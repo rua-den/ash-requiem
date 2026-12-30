@@ -1,5 +1,7 @@
 # ASH REQUIEM — Part I Content Depth: Stage A audit & delivery plan
 
+**Execution update 30/12, 18:44 ICT:** bounded IV candidate `cb789b0` native and hosted full canonical (256/256) PASS, owner scoped visual GO 18:14:11. [IV execution receipt](part1-depth/evidence/bragor-iv/IV_PILOT_EXECUTION.md). This closes the IV technical/taste gates only, not full Part I, human timing/comprehension, physical devices or performance. IV release ref must be verified before post-IV VII scope reconciliation/dispatch.
+
 **Date:** 2026-12-30 (ICT)  
 **Status:** Stage A source/evidence read-only review complete; owner approved the high-level plan/team/workflow and merging these planning docs into `main`. **Owner chose IV then VII (rollout LOCKED); IV approved bounded scope at 17:14; VII bounded design choices approved for preparation at 17:41, rollout HOLD until IV release/visual and learning review.** See [IV implementation plan](../superpowers/plans/2026-12-30-bragor-iv-pilot.md); no additional runtime/asset work authorized outside that scope. [Draft IV packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) · [Draft VII packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md). At 17:09 ICT the owner requested parallel work; the OC runs paper-design review concurrently, with the existing IV→VII rollout and separate implementation gates.
 **Scope:** First-clear Part I, eight seals + Malachar/withdrawal/Cradle epilogue. No Part II. R06 Corruption deferred.

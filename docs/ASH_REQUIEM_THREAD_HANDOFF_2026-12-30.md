@@ -1,5 +1,7 @@
 # ASH REQUIEM — Handoff mở thread mới
 
+**Execution update 30/12, 18:44 ICT:** IV bounded pilot technical + owner visual gates passed; [exact execution receipt](campaign/part1-depth/evidence/bragor-iv/IV_PILOT_EXECUTION.md). No claim 3–5h, human comprehension, Windows/real hardware/FPS/export; 3C dialogue wording remains OPEN. Owner sequence remains IV release verified, then review lessons and refresh VII scope before code. See the subsequent release/dispatch status, not solely the original handoff chronology below.
+
 **Ngày:** 2026-12-30  
 **Mục đích:** tiếp tục brainstorm/game direction mà không mất các quyết định đã chốt. Cập nhật 30/12: owner duyệt high-level plan/team, yêu cầu đưa docs vào `main` trước và merge/push các bước đã được duyệt; đây chưa phải lệnh code cụ thể.
 

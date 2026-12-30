@@ -1,5 +1,7 @@
 # ASH REQUIEM — Paper pilot IV · Bragor / Cold Foundry
 
+**Execution update, 30/12/2026 18:44 ICT:** exact bounded IV product `cb789b08f7fa69d34921c545eeef84629ebc7389` — technical canonical 256/256 on equivalent hosted merge tree, independent native controls and save/UX PASS; owner visual/taste GO 18:14:11 ICT. See [execution and exact evidence](evidence/bragor-iv/IV_PILOT_EXECUTION.md). Human timing/comprehension, physical devices/performance/export NOT_RUN. Scope approval text below is preserved as the historical design lock; no new dialogue implemented.
+
 **Status (2026-12-30): OWNER APPROVED — BOUNDED IV PILOT, lựa chọn khóa tại 17:14 ICT.** Chủ dự án chọn IV→VII (17:03), song song paper design (17:09), và trả lời `1A / 2B / 3B+C / 4B / 5B / 6A` (17:14). Chỉ scope IV đã xác minh dưới đây được phép Dev sau khi OC/Advisor review; [VII packet](NOCTHAR_VII_PILOT_PACKET.md) sau đó đã có lựa chọn/plan tại 17:41 nhưng vẫn rollout HOLD tới IV release/visual và review scope; không triển khai. [Implementation plan](../../superpowers/plans/2026-12-30-bragor-iv-pilot.md). Đây là duyệt scope, không phải runtime/visual PASS.  
 **Source:** audit ban đầu `99f1426b09bfafa7ba72912d3157d60e25f58d97`; trước khi ghi đáp án kiểm main/design `9ccb46b48646e0e007daab5f3df659ab7c595056`, docs-only on runtime R09C `f80a9a86`. Chưa claim test candidate hoặc human time PASS.  
 **Inputs:** [Stage A + delivery gates](../PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md), [Content Depth Plan](../PART_I_CONTENT_DEPTH_PLAN.md), [Design Lock](../../ASH_REQUIEM_DESIGN_LOCK.md), [Story & Encounters IV](../endgame-r01/STORY_AND_ENCOUNTERS.md#iv--lò-rèn-địa-ngục-ai-mở-được-cái-kẹp), [Forge Witness R01](../endgame-r01/FORGE_WITNESS_R01.md), [Gameplay Contract](../../GAMEPLAY_CONTRACT.md) §9.
@@ -143,4 +145,4 @@ Ghi chú 5: B, first-clear tự nhiên, optional hợp lý; phân tích main-onl
 
 Ghi chú 6: A, owner duyệt build phần IV đã xác minh scope, không VII code.
 
-**Disposition:** IV owner-approved bounded scope, test-first implementation after exact Advisor docs review. New dialogue wording, wider chapter expansion, visual acceptance, human time and runtime QA still OPEN/NOT_RUN. B geometry not approved. VII paper concurrently drafted only; IV→VII rollout. No runtime changed in this docs commit.
+**Disposition:** bounded IV product met technical and owner visual release gates; [exact execution receipt](evidence/bragor-iv/IV_PILOT_EXECUTION.md). 3C exact new dialogue wording and wider chapter expansion remain OPEN; B geometry was not approved/implemented. Human first-clear timing/comprehension NOT_RUN. VII paper prepared concurrently, IV→VII release order remains; review IV learning and refresh main before VII runtime dispatch.

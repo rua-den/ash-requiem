@@ -1,0 +1,1259 @@
+{
+  "candidate": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+  "candidate_tree": "9471b35a52c9b0d5fe28bd7639f2d508a7990a9b",
+  "baseline": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+  "product_or_test_changes": [
+    "game/campaign/bragor/art/forge_witness.gd",
+    "game/campaign/bragor/art/foundry_look.gd",
+    "game/campaign/bragor/route/forge_companion.gd",
+    "game/campaign/bragor/route/foundry_floor.gd",
+    "game/campaign/bragor/route/foundry_route.gd",
+    "tests/playtest/bragor_pilot_art_smoke.gd",
+    "tests/playtest/bragor_pilot_art_smoke.gd.uid",
+    "tests/playtest/bragor_pilot_geometry_smoke.gd",
+    "tests/playtest/bragor_pilot_geometry_smoke.gd.uid",
+    "tests/playtest/bragor_pilot_route_smoke.gd",
+    "tests/playtest/bragor_pilot_route_smoke.gd.uid"
+  ],
+  "engine": "4.8.stable.official.6b1d9928d",
+  "validator": "OK",
+  "native": {
+    "E": {
+      "exit": 0,
+      "entered_V": true,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+      },
+      "script_errors": 0,
+      "frame_count": 30,
+      "raw_log_sha256": "ea3a599485debb3d15019d8ba503fb40aa722f13f741ca2770e9fda589808c67",
+      "probes": [
+        "QA_FIRST_TARGET room=0 tick=88 id=@Node3D@1645 event=light_opener_hit hp=48.0 melee_dist=2.19",
+        "QA_TRUE_REPAIR tick=356 count=1 pos=(0.504383, 0.0, -25.14522) plates=1",
+        "QA_FIRST_TARGET room=1 tick=356 id=Riveter event=light_opener_hit hp=48.0 melee_dist=2.09",
+        "QA_TRUE_INTERRUPT tick=598 actor=Riveter damage=12.0 before_hp=48.0 after_hp=36.0 before_repairs=1 before_clock=0.16666666666667 lockout=2.1 repairs=1 hp=36.0 hero=(-0.408824, 0.911987, -24.79923) body=(-1.230873, 0.0, -24.29394)",
+        "WITNESS_READ_DONE sha=65e2c111ecd1439ceb54e479907a90cc3c91f83e3c1bae9a6e8f6af0422d7875 lines=[1341, 1484] state={ \"rooms\": 2, \"mark_seen\": false, \"seal\": false, \"ending_pending\": false, \"ending_ack\": false, \"chapter_complete\": false, \"credited\": { \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true } }",
+        "WITNESS_MARK sha=6d0ad190247ce05e2f37faa087c1cb594badd68fcda6640d43fea864fbfeaa58 cp=M6_ANVIL",
+        "PLATES 816 3 hp=115.0",
+        "PLATES 909 2 hp=115.0",
+        "DEFEAT 1179 (-0.19221, 0.901, -43.64973) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "RETRY 1179 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "PLATES 1290 3 hp=115.0",
+        "PLATES 1383 2 hp=115.0",
+        "PLATES 1708 1 hp=115.0",
+        "PLATES 1865 0 hp=115.0",
+        "QA_FIRST_TARGET room=2 tick=1913 id=Bragor event=heavy_neutral_hit hp=59.0 melee_dist=0.98",
+        "SUBDUAL 2022 rooms=2 mark=true seal=true complete=true pending=true credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "QA_GEOMETRY actual_exists=true inside_below_top={  } on_top={  } min_xz={ \"kane\": 0.9737184047699, \"kagari\": 0.62877011299133, \"grunt.gd\": 6.94577932357788, \"bragor.gd\": 0.586510181427, \"riveter.gd\": 2.34044766426086 } first_targets={ 0: [88, \"@Node3D@1645\", &\"light_opener_hit\", 12.0], 1: [356, \"Riveter\", &\"light_opener_hit\", 12.0], 2: [1913, \"Bragor\", &\"heavy_neutral_hit\", 28.0] }",
+        "ACTION_RESULT case=E pins={  } repairs=1 intr=1 positive=16 per_actor={ \"grunt.gd\": 4, \"bragor.gd\": 7, \"riveter.gd\": 5 } keys=[71, 87, 68, 74, 75, 83, 65, 32]",
+        "JOURNEY_DONE 2022 travel_m=73.2095818493981 tells={ \"lunge\": 2, \"combo\": 7, \"sweep\": 1 } rooms=[[0, 0], [279, 1], [716, 2]] chain_edges=0 catches=[] floor_pins=[] retry=true errors=0",
+        "IV_V_HANDOFF ticks=2022 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "heavy_attack",
+            "jump",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up",
+            "ui_campaign_interact"
+          ],
+          "closed": true,
+          "log_sha256": "1dca52c0d45a732e29d387e6885411e28899de1497182afe823b487a7cac3dcc",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "DEFEAT",
+              "seconds": 35.5,
+              "tick": 2161
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 1,
+            "damage_taken": 122.0,
+            "damage_dealt": 210.0,
+            "actions_started": {
+              "heavy_finish": 1,
+              "heavy_neutral": 5,
+              "light_finish": 2,
+              "light_follow": 2,
+              "light_opener": 3
+            },
+            "actions_pressed": {
+              "attack": 9,
+              "heavy_attack": 23,
+              "jump": 1,
+              "move_down": 5,
+              "move_left": 5,
+              "move_right": 16,
+              "move_up": 15,
+              "ui_campaign_interact": 9
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 6,
+              "invulnerable": 1,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 83,
+            "kills": 4
+          },
+          "session_end_physics_tick": 2162
+        },
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "heavy_attack",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "b648bc2bf4feb86a8e2f7f15c7d478a3a4e3f32f5510a8f3c215b6616b720935",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 914
+            },
+            {
+              "event": "resume",
+              "tick": 2286
+            },
+            {
+              "event": "run_end",
+              "result": "VICTORY",
+              "seconds": 15.23,
+              "tick": 2307
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 58.0,
+            "damage_dealt": 115.0,
+            "actions_started": {
+              "heavy_neutral": 4
+            },
+            "actions_pressed": {
+              "heavy_attack": 28,
+              "move_right": 1,
+              "move_up": 1
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 3,
+              "invulnerable": 1,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 30,
+            "kills": 0
+          },
+          "session_end_physics_tick": 2307
+        },
+        {
+          "session_start": "nerissa_01",
+          "observed_input_actions": [],
+          "closed": true,
+          "log_sha256": "8652ab470bc5c5493f12e73c13205b518a1b25c50e6fcd152525f17e2c1d45e5",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 0.02,
+              "tick": 1
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 0.0,
+            "damage_dealt": 0.0,
+            "actions_started": {},
+            "actions_pressed": {},
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 0,
+              "invulnerable": 0,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 0,
+            "kills": 0
+          },
+          "session_end_physics_tick": 1
+        }
+      ]
+    },
+    "W": {
+      "exit": 0,
+      "entered_V": true,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+      },
+      "script_errors": 0,
+      "frame_count": 34,
+      "raw_log_sha256": "ee0dbb83c39bc6faae4088d832b3ebb97a17907252a6edd7a3731d4c0e8184af",
+      "probes": [
+        "QA_FIRST_TARGET room=0 tick=88 id=@Node3D@1645 event=light_opener_hit hp=48.0 melee_dist=2.19",
+        "QA_TRUE_PIN room=0 tick=628 actor=HAMMER HAND pos=(0.091297, -0.0, -8.063313) brass=(0.0, 0.0, -10.0) hero=(-0.043104, 0.916, -9.985559)",
+        "QA_TRUE_PIN room=1 tick=817 actor=HAMMER HAND pos=(-1.727275, -0.0, -23.0302) brass=(0.0, 0.0, -24.0) hero=(0.011773, 0.916, -23.98433)",
+        "QA_TRUE_REPAIR tick=845 count=1 pos=(-0.131965, 0.015, -24.44743) plates=1",
+        "QA_FIRST_TARGET room=1 tick=858 id=Riveter event=heavy_neutral_hit hp=32.0 melee_dist=1.27",
+        "DEFEAT 1090 (-1.635543, 0.901, -22.8848) rooms=1 mark=false seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true }",
+        "RETRY 1090 (-2.0, 0.9, -16.0) rooms=1 mark=false seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true }",
+        "QA_LIVE_SWAP west=true east=true active=1 hp=107.0→107.0 foot=(2.687031, 0.901, -23.93393) valid=true",
+        "WITNESS_READ_DONE sha=65e2c111ecd1439ceb54e479907a90cc3c91f83e3c1bae9a6e8f6af0422d7875 lines=[2197, 2340] state={ \"rooms\": 2, \"mark_seen\": false, \"seal\": false, \"ending_pending\": false, \"ending_ack\": false, \"chapter_complete\": false, \"credited\": { \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true } }",
+        "WITNESS_MARK sha=6d0ad190247ce05e2f37faa087c1cb594badd68fcda6640d43fea864fbfeaa58 cp=M6_ANVIL",
+        "PLATES 1508 3 hp=115.0",
+        "PLATES 1601 2 hp=115.0",
+        "PLATES 1926 1 hp=115.0",
+        "PLATES 2083 0 hp=115.0",
+        "QA_FIRST_TARGET room=2 tick=2131 id=Bragor event=heavy_neutral_hit hp=59.0 melee_dist=0.98",
+        "SUBDUAL 2240 rooms=2 mark=true seal=true complete=true pending=true credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "QA_GEOMETRY actual_exists=true inside_below_top={  } on_top={  } min_xz={ \"kane\": 0.34734895825386, \"kagari\": 2.2158374786377, \"grunt.gd\": 8.14461135864258, \"bragor.gd\": 1.38206148147583, \"riveter.gd\": 1.04533243179321 } first_targets={ 0: [88, \"@Node3D@1645\", &\"light_opener_hit\", 12.0], 1: [858, \"Riveter\", &\"heavy_neutral_hit\", 28.0], 2: [2131, \"Bragor\", &\"heavy_neutral_hit\", 28.0] }",
+        "ACTION_RESULT case=W pins={ 0: 1, 1: 1 } repairs=1 intr=0 positive=18 per_actor={ \"grunt.gd\": 5, \"bragor.gd\": 7, \"riveter.gd\": 6 } keys=[71, 87, 68, 74, 75, 83, 65, 32]",
+        "JOURNEY_DONE 2240 travel_m=76.3616854096763 tells={ \"lunge\": 1, \"combo\": 4, \"sweep\": 1 } rooms=[[0, 0], [675, 1], [1409, 2]] chain_edges=0 catches=[] floor_pins=[] retry=true errors=0",
+        "IV_V_HANDOFF ticks=2240 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "heavy_attack",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up",
+            "ui_campaign_interact"
+          ],
+          "closed": true,
+          "log_sha256": "3c099334e2d296c9f621ec6393f4495fef92a6d94ac64bce049a122a30260daa",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "DEFEAT",
+              "seconds": 22.5,
+              "tick": 1381
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 1,
+            "damage_taken": 122.0,
+            "damage_dealt": 165.0,
+            "actions_started": {
+              "heavy_finish": 1,
+              "heavy_neutral": 4,
+              "light_finish": 2,
+              "light_follow": 2,
+              "light_opener": 2
+            },
+            "actions_pressed": {
+              "attack": 7,
+              "heavy_attack": 15,
+              "move_down": 3,
+              "move_left": 7,
+              "move_right": 9,
+              "move_up": 12,
+              "ui_campaign_interact": 2
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 7,
+              "invulnerable": 1,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 55,
+            "kills": 3
+          },
+          "session_end_physics_tick": 1383
+        },
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "heavy_attack",
+            "jump",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up",
+            "ui_campaign_interact"
+          ],
+          "closed": true,
+          "log_sha256": "f2b246635390c6e1b1ddc4c7c052ad792edee3a4f444437c80250c9397c065aa",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 2040
+            },
+            {
+              "event": "resume",
+              "tick": 3412
+            },
+            {
+              "event": "run_end",
+              "result": "VICTORY",
+              "seconds": 34.0,
+              "tick": 3442
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 89.0,
+            "damage_dealt": 220.0,
+            "actions_started": {
+              "heavy_neutral": 8
+            },
+            "actions_pressed": {
+              "heavy_attack": 38,
+              "jump": 1,
+              "move_down": 4,
+              "move_left": 4,
+              "move_right": 9,
+              "move_up": 11,
+              "ui_campaign_interact": 7
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 5,
+              "invulnerable": 2,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 74,
+            "kills": 2
+          },
+          "session_end_physics_tick": 3451
+        },
+        {
+          "session_start": "nerissa_01",
+          "observed_input_actions": [],
+          "closed": true,
+          "log_sha256": "50c2a14d4a5a9cdedb0a02e820dd8c79d1c8ca03e611680899a428a5c8dfd2e5",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 0.02,
+              "tick": 1
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 0.0,
+            "damage_dealt": 0.0,
+            "actions_started": {},
+            "actions_pressed": {},
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 0,
+              "invulnerable": 0,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 0,
+            "kills": 0
+          },
+          "session_end_physics_tick": 1
+        }
+      ]
+    },
+    "CONTROL": {
+      "exit": 1,
+      "entered_V": false,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "script_errors": 0,
+      "frame_count": 0,
+      "raw_log_sha256": "a1958465e05809e752bc769134b06c0179cc8c0d14603ea0bef990c73386478d",
+      "probes": [
+        "QA_FIRST_TARGET room=0 tick=193 id=@Node3D@1629 event=light_opener_hit hp=48.0 melee_dist=2.31",
+        "QA_TRUE_REPAIR tick=706 count=1 pos=(0.583294, -0.0, -25.03372) plates=1",
+        "QA_FIRST_TARGET room=1 tick=848 id=Riveter event=heavy_neutral_hit hp=32.0 melee_dist=3.19",
+        "PLATES 1342 3 hp=115.0",
+        "DEFEAT 1616 (-3.740434, 0.901, -43.5267) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "RETRY 1616 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "PLATES 1727 3 hp=115.0",
+        "PLATES 2137 2 hp=115.0",
+        "PLATES 2555 1 hp=115.0",
+        "PLATES 2809 0 hp=115.0",
+        "QA_FIRST_TARGET room=2 tick=2862 id=Bragor event=heavy_neutral_hit hp=59.0 melee_dist=0.96",
+        "SUBDUAL 2971 rooms=2 mark=true seal=true complete=true pending=true credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "QA_GEOMETRY actual_exists=true inside_below_top={  } on_top={  } min_xz={ \"kane\": 1.89329016208649, \"kagari\": 0.7338855266571, \"grunt.gd\": 7.41557502746582, \"bragor.gd\": 0.97289925813675, \"riveter.gd\": 2.09708642959595 } first_targets={ 0: [193, \"@Node3D@1629\", &\"light_opener_hit\", 12.0], 1: [848, \"Riveter\", &\"heavy_neutral_hit\", 28.0], 2: [2862, \"Bragor\", &\"heavy_neutral_hit\", 28.0] }",
+        "ACTION_RESULT case=CONTROL pins={  } repairs=1 intr=0 positive=14 per_actor={ \"grunt.gd\": 4, \"bragor.gd\": 7, \"riveter.gd\": 3 } keys=[87, 68, 83, 65, 74, 75, 71]",
+        "JOURNEY_DONE 2971 travel_m=96.392156819813 tells={ \"lunge\": 2, \"combo\": 6, \"sweep\": 2 } rooms=[[0, 0], [616, 1], [1103, 2]] chain_edges=0 catches=[] floor_pins=[] retry=true errors=0",
+        "FAIL actual Skip on IV ending then genuine Results; not mislabeled watch"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "heavy_attack",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up",
+            "ui_campaign_interact"
+          ],
+          "closed": true,
+          "log_sha256": "ec84e083c5a63f691f6967a24fbb1e8e8c17a3d8fd3886d177bbe2f1355341a9",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "DEFEAT",
+              "seconds": 30.88,
+              "tick": 1884
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 1,
+            "damage_taken": 134.0,
+            "damage_dealt": 210.0,
+            "actions_started": {
+              "heavy_finish": 1,
+              "heavy_neutral": 10,
+              "light_finish": 1,
+              "light_follow": 1,
+              "light_opener": 1
+            },
+            "actions_pressed": {
+              "attack": 5,
+              "heavy_attack": 31,
+              "move_down": 5,
+              "move_left": 9,
+              "move_right": 33,
+              "move_up": 11,
+              "ui_campaign_interact": 1
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 7,
+              "invulnerable": 2,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 95,
+            "kills": 4
+          },
+          "session_end_physics_tick": 1915
+        },
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "heavy_attack",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "488c32f2609b081bbf4a5288c56bb5ced8b814d056c10c6200d40f371e6f394c",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 1411
+            },
+            {
+              "event": "resume",
+              "tick": 2783
+            },
+            {
+              "event": "run_end",
+              "result": "VICTORY",
+              "seconds": 23.52,
+              "tick": 2813
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 101.0,
+            "damage_dealt": 115.0,
+            "actions_started": {
+              "heavy_neutral": 6
+            },
+            "actions_pressed": {
+              "heavy_attack": 36,
+              "move_down": 2,
+              "move_left": 1,
+              "move_right": 4,
+              "move_up": 2
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 5,
+              "invulnerable": 2,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 45,
+            "kills": 0
+          },
+          "session_end_physics_tick": 2864
+        }
+      ]
+    },
+    "STOCK": {
+      "exit": 0,
+      "entered_V": false,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "93a8723c88deac69380e0bc105f7c5767f6b37d54b6e1e387c7d8aa0ce2e7d09"
+      },
+      "script_errors": 0,
+      "frame_count": 0,
+      "raw_log_sha256": "c25965aa7ffaa0b2efdca654aa629eb70bbe6a4ff7a611d8438d332a11749a46",
+      "probes": [
+        "QA_TOP_DAMAGE kind=lunge state=4 last_result=hit eligible_arm=false hp=98.0->76.0 hero=(-0.015631, 1.741, -19.67768) smith=(-1.094082, -0.0, -20.32836)",
+        "QA_TOP_DAMAGE kind=combo state=4 last_result=hit eligible_arm=false hp=76.0->58.0 hero=(0.395157, 1.741, -19.33753) smith=(-1.094082, -0.0, -20.32836)",
+        "QA_TOP_DAMAGE kind=combo state=4 last_result=hit eligible_arm=false hp=58.0->40.0 hero=(0.839192, 1.741, -19.04211) smith=(-1.094082, -0.0, -20.32836)",
+        "QA_STOCK_SWEEP classification=NOT_OBSERVED eligible_ticks=0 windups=0 actual_damages=3 valid_top_samples=297 top=0.83999997377396 max_hero_y=1.7409999370575"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "dodge",
+            "heavy_attack",
+            "jump",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "55fed482301fb839077af152ab0b8407e12c65fd02570ab641c422673760fb87",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 15.93,
+              "tick": 956
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 80.0,
+            "damage_dealt": 105.0,
+            "actions_started": {
+              "heavy_neutral": 2
+            },
+            "actions_pressed": {
+              "attack": 2,
+              "dodge": 1,
+              "heavy_attack": 8,
+              "jump": 1,
+              "move_down": 2,
+              "move_left": 2,
+              "move_right": 6,
+              "move_up": 4
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 4,
+              "invulnerable": 1,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 26,
+            "kills": 2
+          },
+          "session_end_physics_tick": 956
+        }
+      ]
+    },
+    "UX": {
+      "exit": 1,
+      "entered_V": false,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "93a8723c88deac69380e0bc105f7c5767f6b37d54b6e1e387c7d8aa0ce2e7d09"
+      },
+      "script_errors": 0,
+      "frame_count": 10,
+      "raw_log_sha256": "2d105b88f79185ceb3bb4295958a9490e13759ec114ab61767d0f075d2d1276c",
+      "probes": [
+        "FAIL local player preferences: muted Low FX, fixed 100% resolution, no scene setter",
+        "QA_UX_END errors=1 case from genuine pre-trigger CP1, no fake actor state"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "",
+            "attack",
+            "camera_zoom_in",
+            "camera_zoom_out",
+            "heavy_attack",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "784ceae83dcf78b6167270c6c0457c14d7391967fb6f173bc9e0f45c45b368b9",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 429
+            },
+            {
+              "event": "resume",
+              "tick": 465
+            },
+            {
+              "event": "pause",
+              "tick": 468
+            },
+            {
+              "event": "resume",
+              "tick": 474
+            },
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 17.23,
+              "tick": 1076
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 22.0,
+            "damage_dealt": 105.0,
+            "actions_started": {
+              "heavy_neutral": 1,
+              "katana_heavy_sweep_spin": 1,
+              "light_opener": 1
+            },
+            "actions_pressed": {
+              "attack": 3,
+              "camera_zoom_in": 1,
+              "camera_zoom_out": 1,
+              "heavy_attack": 7,
+              "move_right": 4,
+              "move_up": 5
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 1,
+              "invulnerable": 0,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 22,
+            "kills": 2
+          },
+          "session_end_physics_tick": 1076
+        }
+      ]
+    },
+    "CONTROL-mature": {
+      "exit": 0,
+      "entered_V": true,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+      },
+      "script_errors": 0,
+      "frame_count": 0,
+      "raw_log_sha256": "9bbcd6b3751cfe46c6acce3b5c8ed13d06f136d3810d2834271c3bc6308e5674",
+      "probes": [
+        "QA_FIRST_TARGET room=0 tick=193 id=@Node3D@1629 event=light_opener_hit hp=48.0 melee_dist=2.31",
+        "QA_TRUE_REPAIR tick=706 count=1 pos=(0.583294, -0.0, -25.03372) plates=1",
+        "QA_FIRST_TARGET room=1 tick=848 id=Riveter event=heavy_neutral_hit hp=32.0 melee_dist=3.19",
+        "PLATES 1342 3 hp=115.0",
+        "DEFEAT 1616 (-3.740434, 0.901, -43.5267) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "RETRY 1616 (0.0, 0.9, -31.0) rooms=2 mark=true seal=false complete=false pending=false credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "PLATES 1727 3 hp=115.0",
+        "PLATES 2137 2 hp=115.0",
+        "PLATES 2555 1 hp=115.0",
+        "PLATES 2809 0 hp=115.0",
+        "QA_FIRST_TARGET room=2 tick=2862 id=Bragor event=heavy_neutral_hit hp=59.0 melee_dist=0.96",
+        "SUBDUAL 2971 rooms=2 mark=true seal=true complete=true pending=true credits={ \"sentry\": true, \"smith\": true, \"winder\": true, \"shield\": true }",
+        "QA_GEOMETRY actual_exists=true inside_below_top={  } on_top={  } min_xz={ \"kane\": 1.89329016208649, \"kagari\": 0.7338855266571, \"grunt.gd\": 7.41557502746582, \"bragor.gd\": 0.97289925813675, \"riveter.gd\": 2.09708642959595 } first_targets={ 0: [193, \"@Node3D@1629\", &\"light_opener_hit\", 12.0], 1: [848, \"Riveter\", &\"heavy_neutral_hit\", 28.0], 2: [2862, \"Bragor\", &\"heavy_neutral_hit\", 28.0] }",
+        "ACTION_RESULT case=CONTROL pins={  } repairs=1 intr=0 positive=14 per_actor={ \"grunt.gd\": 4, \"bragor.gd\": 7, \"riveter.gd\": 3 } keys=[87, 68, 83, 65, 74, 75, 71]",
+        "JOURNEY_DONE 2971 travel_m=96.392156819813 tells={ \"lunge\": 2, \"combo\": 6, \"sweep\": 2 } rooms=[[0, 0], [616, 1], [1103, 2]] chain_edges=0 catches=[] floor_pins=[] retry=true errors=0",
+        "QA_MATURE_SKIP age=0.7 index=0",
+        "QA_SKIP_RESULT beats=[0] pressed=true results=true",
+        "IV_V_HANDOFF ticks=2971 beats=[0] errors=0"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "heavy_attack",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up",
+            "ui_campaign_interact"
+          ],
+          "closed": true,
+          "log_sha256": "5478985e1499c9ad7cc4afcc609fefb1923ffaff2ca898f39ce4130f46132590",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "DEFEAT",
+              "seconds": 30.88,
+              "tick": 1877
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 1,
+            "damage_taken": 134.0,
+            "damage_dealt": 210.0,
+            "actions_started": {
+              "heavy_finish": 1,
+              "heavy_neutral": 10,
+              "light_finish": 1,
+              "light_follow": 1,
+              "light_opener": 1
+            },
+            "actions_pressed": {
+              "attack": 5,
+              "heavy_attack": 31,
+              "move_down": 5,
+              "move_left": 9,
+              "move_right": 33,
+              "move_up": 11,
+              "ui_campaign_interact": 1
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 7,
+              "invulnerable": 2,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 95,
+            "kills": 4
+          },
+          "session_end_physics_tick": 1877
+        },
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "heavy_attack",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "1a7f1e6e0b4493d9a2345d37250692d9f3822269df8c88998432036598b7b4fe",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 1411
+            },
+            {
+              "event": "resume",
+              "tick": 1457
+            },
+            {
+              "event": "run_end",
+              "result": "VICTORY",
+              "seconds": 23.52,
+              "tick": 1488
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 101.0,
+            "damage_dealt": 115.0,
+            "actions_started": {
+              "heavy_neutral": 6
+            },
+            "actions_pressed": {
+              "heavy_attack": 36,
+              "move_down": 2,
+              "move_left": 1,
+              "move_right": 4,
+              "move_up": 2
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 5,
+              "invulnerable": 2,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 45,
+            "kills": 0
+          },
+          "session_end_physics_tick": 1510
+        },
+        {
+          "session_start": "nerissa_01",
+          "observed_input_actions": [],
+          "closed": true,
+          "log_sha256": "f0aeeb8120877c86b2f3ac4c0fdf5de5ff5812fa1571395891bbb5df7201d315",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 0.05,
+              "tick": 3
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 0.0,
+            "damage_dealt": 0.0,
+            "actions_started": {},
+            "actions_pressed": {},
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 0,
+              "invulnerable": 0,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 0,
+            "kills": 0
+          },
+          "session_end_physics_tick": 3
+        }
+      ]
+    },
+    "STOCK-recenter": {
+      "exit": 0,
+      "entered_V": false,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "93a8723c88deac69380e0bc105f7c5767f6b37d54b6e1e387c7d8aa0ce2e7d09"
+      },
+      "script_errors": 0,
+      "frame_count": 0,
+      "raw_log_sha256": "8e6bfcf5bf78871f71d9a3dbae1796c66932bd2c81c69f0dd1e025f2ac927e4f",
+      "probes": [
+        "QA_TOP_DAMAGE kind=lunge state=4 last_result=hit eligible_arm=false hp=98.0->76.0 hero=(-0.179088, 1.741, -19.69483) smith=(-1.048229, -0.0, -20.28018)",
+        "QA_TOP_DAMAGE kind=combo state=4 last_result=hit eligible_arm=false hp=76.0->58.0 hero=(-0.172659, 1.741, -19.70537) smith=(-1.349173, 0.0, -20.47773)",
+        "QA_TOP_DAMAGE kind=combo state=4 last_result=hit eligible_arm=false hp=58.0->40.0 hero=(-0.25583, 1.741, -19.78783) smith=(-1.349173, 0.0, -20.47773)",
+        "QA_TOP_DAMAGE kind=sweep state=4 last_result=hit eligible_arm=true hp=40.0->27.0 hero=(-0.266829, 1.741, -19.73062) smith=(-1.425985, -0.0, -20.53074)",
+        "QA_STOCK_SWEEP classification=VALID_SWEEP_DAMAGED eligible_ticks=66 windups=1 actual_damages=4 valid_top_samples=517 top=0.83999997377396 max_hero_y=1.7409999370575"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "attack",
+            "dodge",
+            "heavy_attack",
+            "jump",
+            "move_down",
+            "move_left",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "983642af2db98f6b939df8d85f390f97500793b3ff1b8c405749a80c48148b42",
+          "run_clock": [
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 20.0,
+              "tick": 1200
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 93.0,
+            "damage_dealt": 105.0,
+            "actions_started": {
+              "heavy_neutral": 2
+            },
+            "actions_pressed": {
+              "attack": 2,
+              "dodge": 1,
+              "heavy_attack": 8,
+              "jump": 1,
+              "move_down": 3,
+              "move_left": 10,
+              "move_right": 5,
+              "move_up": 9
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 5,
+              "invulnerable": 1,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 39,
+            "kills": 2
+          },
+          "session_end_physics_tick": 1200
+        }
+      ]
+    },
+    "UX-isolated": {
+      "exit": 0,
+      "entered_V": false,
+      "predecessors_unchanged": true,
+      "before_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+      },
+      "after_hashes": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "93a8723c88deac69380e0bc105f7c5767f6b37d54b6e1e387c7d8aa0ce2e7d09"
+      },
+      "script_errors": 0,
+      "frame_count": 10,
+      "raw_log_sha256": "4b91cdc432d1be0f0ead52b9028b1caa244aa3920a6f2bac7e62bc4830fdd8e3",
+      "probes": [
+        "QA_UX_END errors=0 case from genuine pre-trigger CP1, no fake actor state"
+      ],
+      "gameplay_logs": [
+        {
+          "session_start": "bragor_01",
+          "observed_input_actions": [
+            "",
+            "attack",
+            "camera_zoom_in",
+            "camera_zoom_out",
+            "heavy_attack",
+            "move_right",
+            "move_up"
+          ],
+          "closed": true,
+          "log_sha256": "4cc8f2e84cb9dcdb9b77680cabfb8bad9a6a496f5aafc79b8a0a7da11bce6fa8",
+          "run_clock": [
+            {
+              "event": "pause",
+              "tick": 429
+            },
+            {
+              "event": "resume",
+              "tick": 465
+            },
+            {
+              "event": "pause",
+              "tick": 468
+            },
+            {
+              "event": "resume",
+              "tick": 474
+            },
+            {
+              "event": "run_end",
+              "result": "unfinished",
+              "seconds": 17.23,
+              "tick": 1076
+            }
+          ],
+          "facts": {
+            "outcome": null,
+            "player_deaths": 0,
+            "damage_taken": 22.0,
+            "damage_dealt": 105.0,
+            "actions_started": {
+              "heavy_neutral": 1,
+              "katana_heavy_sweep_spin": 1,
+              "light_opener": 1
+            },
+            "actions_pressed": {
+              "attack": 3,
+              "camera_zoom_in": 1,
+              "camera_zoom_out": 1,
+              "heavy_attack": 7,
+              "move_right": 4,
+              "move_up": 5
+            },
+            "outcomes": {
+              "dodge": 0,
+              "guard": 0,
+              "hit": 1,
+              "invulnerable": 0,
+              "perfect_guard": 0
+            },
+            "max_issen_chain": 0,
+            "keys": 22,
+            "kills": 2
+          },
+          "session_end_physics_tick": 1076
+        }
+      ]
+    }
+  },
+  "negative_controls": {
+    "qualified": true
+  },
+  "baseline_east_interrupt": [
+    "QA_TRUE_INTERRUPT tick=381 actor=Riveter damage=12.0 before_hp=60.0 after_hp=48.0 before_repairs=0 before_clock=0.61666666666667 lockout=2.1 repairs=0 hp=48.0 hero=(1.24425, 0.912698, -23.56169) body=(0.494903, 0.0, -25.23136)",
+    "ACTION_RESULT case=E pins={  } repairs=0 intr=1 positive=16 per_actor={ \"grunt.gd\": 3, \"bragor.gd\": 9, \"riveter.gd\": 4 } keys=[87, 68, 75, 74, 83, 65, 71]"
+  ],
+  "other": {
+    "saves": {
+      "partial-death": {
+        "rc": 1,
+        "stable_i_iii": true,
+        "start": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+        },
+        "end": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        },
+        "sha256_log": "abae03b0889c05723e7f49d3bc7cc8b3e6842c55eed5ba4ffb0ee5a89627fd04",
+        "key": [
+          "REAL_PARTIAL tick=244 rooms=0 mark=false seal=false complete=false pending=false credits={ \"sentry\": true } digest=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb next_soul=2",
+          "FAIL focusable <missing>",
+          "FAIL real Results Retry → CP0, original one credit",
+          "FAIL actual retry respawns both sentry+smith despite earlier partial",
+          "PARTIAL_DEATH_DONE errors=3 digest=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb original=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        ]
+      },
+      "cold-decline": {
+        "rc": 0,
+        "stable_i_iii": true,
+        "start": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "65e2c111ecd1439ceb54e479907a90cc3c91f83e3c1bae9a6e8f6af0422d7875"
+        },
+        "end": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+        },
+        "sha256_log": "5f5a9baf5279a66b7578ee9555091669cbe5a4726cb7de2b6eca1cc23e5980e5",
+        "key": [
+          "WITNESS_MARK sha=6d0ad190247ce05e2f37faa087c1cb594badd68fcda6640d43fea864fbfeaa58 cp=M6_ANVIL",
+          "WITNESS_ACTIVE_DENIED sha=6d0ad190247ce05e2f37faa087c1cb594badd68fcda6640d43fea864fbfeaa58 pos=(-5.937998, 0.901, -31.17021) objective=Read the hammer   ·   U tug chain on wind-up",
+          "JOURNEY_DONE 765 travel_m=25.6524291727692 tells={ \"lunge\": 1, \"sweep\": 2, \"combo\": 2 } rooms=[[0, 2]] chain_edges=1 catches=[372] floor_pins=[] retry=false errors=0",
+          "IV_V_HANDOFF ticks=765 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+        ]
+      },
+      "replay": {
+        "rc": 0,
+        "stable_i_iii": true,
+        "start": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+        },
+        "end": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "e868d8d58de69b13da81422bcf07ca16aaa18f925d584cd25c9981d5909a283b",
+          "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+        },
+        "sha256_log": "3d3018963949837b1531af2ba7aa57ea1d13b4deb7aca41caefd8aa970d8d289",
+        "key": [
+          "QA_REPLAY errors=0 seal=true ack=true rooms=0 credited={  }"
+        ]
+      }
+    },
+    "saves_mapped": {
+      "partial-death": {
+        "rc": 0,
+        "stable_i_iii": true,
+        "start": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+        },
+        "end": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        },
+        "sha256_log": "10595e82cb71549d021e22039ed862d6b7a74d759f0d69eade2dc64378328e8f",
+        "key": [
+          "REAL_PARTIAL tick=244 rooms=0 mark=false seal=false complete=false pending=false credits={ \"sentry\": true } digest=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb next_soul=2",
+          "PARTIAL_DEATH_DONE errors=0 digest=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb original=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        ]
+      },
+      "partial-cold": {
+        "rc": 0,
+        "stable_i_iii": true,
+        "start": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        },
+        "end": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb"
+        },
+        "sha256_log": "8500ba702fdd2cf3c025d95ffa31626e03be2213582fa75a734dc3017ab06f92",
+        "key": [
+          "COLD_REPLAY_PAIR tick=72 credited=sentry both=true next=1",
+          "PARTIAL_COLD_DONE errors=0 digest=8701cfc854cb6c9af48e1c0a5eb7f78934a4bfa4a0a6047e2604337ba2c2bfcb next_soul=1 before=1 still=[\"smith\"]"
+        ]
+      }
+    },
+    "baseline_low_comparator": {
+      "rc": 0,
+      "wall": 64.11,
+      "const_predecessors": true,
+      "full_exit_to_V": false,
+      "sha256_log": "ea2527dc2ca5d074234b8dcc92fcc3e2e20cd9e7f224c4762a589a402f228132",
+      "checks": [
+        "QA_UX_END errors=0 case from genuine pre-trigger CP1, no fake actor state"
+      ]
+    }
+  },
+  "human_playtest_timing": "NOT_RUN",
+  "owner_visual_review": "GO (18:14:11 ICT 2026-12-30, scope: exact cb789b0 IV gallery + matched Low pair through approval gallery 83b9; separate from technical results)",
+  "hardware": "NOT_RUN",
+  "timing_note": "No human elapsed timing. Recorder wall-clock and image capture overhead are not representative. Route loop ticks omit awaited read/ending/retry frames; physics ticks are fixed 60 Hz and do not certify performance.",
+  "notes": [
+    "CONTROL first attempt correctly failed because Enter preceded the native 0.6s initial lockout; corrected identical neutral battle activated mapped Skip at age0.7s, only beat 0 observed, and Results -> V.",
+    "First UX attempt kept game defaults under default-config write guard. Its Low/fixed/mute assertion failed; corrected run uses IsolatedUserConfig.begin then the same preference APIs and verifies current runtime values. No guard bypass or user save.",
+    "First partial-death attempt looked up a nonexistent retry_button field. The corrected independent attempt waited for accepting_input and selected the visible enabled Retry by button text; fresh physical Enter.",
+    "Stationary stock-top trial naturally took lunge/combo damage but did not see a sweep before knockback. On the distinct re-center trial ordinary movement kept Kane inside the actual arc; truthful validity and HP change in log.",
+    "W baited the apprentice hammer pin before attacking; first damaged actor in room1 was actually Riveter on W and E. These are overlapping choices, not exclusive roles or newly created enemy mechanics.",
+    "Neutral qualification uses actual headless input on final candidate. The gallery image labeled E missed the first stamp is an E-run completed repair, not captured during the independent neutral complete run.",
+    "No human first-clear duration or blind player comprehension measurement, Windows, controller hardware, phone or hardware FPS; the owner separately approved the exact IV gallery, not gameplay comprehension."
+  ],
+  "canonical": {
+    "status": "PASS_HOSTED_EQUIVALENT",
+    "summary": [
+      "256/256 passed (jobs=1, wall 1465s); validator OK; all 256 unique rows match local candidate canonical discovery exactly, exit=0/script_errors=0 for every job."
+    ],
+    "native_sha": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+    "hosted_sha": "786420932c5ab53c272aef9664e42b45c9a84e4d",
+    "equivalent_tree": "7e44b65b9b96d72e6a612020902e64cb07162276",
+    "branch_head": "196e67f7dc27f86ea39c4d2b1d47c5f57b9cd829",
+    "changed_paths": 40,
+    "changed_nondocs": 0,
+    "job_id": 163227541359,
+    "action_url": "https://github.com/rua-den/ash-requiem/actions/runs/52739100987",
+    "hosted_log_sha256": "86a31ce2bdac5bcb26ec8ab7a7bb1a305f7d32bb0af12cc6254922d2669e1d1a",
+    "local": {
+      "status": "SUPERSEDED_EQUIVALENT_CI",
+      "unfinished": 79,
+      "pass": 177,
+      "fail_observed": 0,
+      "full_pass": false,
+      "process_exit": 130,
+      "stopped": "18:46:29 ICT",
+      "raw_partial_log_sha256": "bb6ffb3eadf4af6b35e446fcbc988eaa86db6a4101c4939c1f4bde2134c43d4b"
+    }
+  }
+}
