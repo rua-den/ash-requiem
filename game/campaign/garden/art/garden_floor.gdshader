@@ -8,7 +8,6 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 const vec3 LIMESTONE = vec3(0.585, 0.546, 0.496);
 const vec3 BARK = vec3(0.575, 0.530, 0.472);
 const vec3 MINERAL = vec3(0.519, 0.534, 0.518);
-const vec3 WATER = vec3(0.359, 0.407, 0.428);
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 uniform float garden_from = -30.0;
@@ -97,48 +96,73 @@ vec2 mineral_metres(vec2 p) {
 	return vec2(p.x + p.y * 0.17, p.y - p.x * 0.19 + curl);
 }
 
-// Leaning crowns break up the water reflections beside the real banks.
-float branch_shadow(vec2 p, float axis, float span, float width) {
-	float bark = 1.0 - smoothstep(width, width * 2.9 + 0.035, abs(p.y - axis));
-	return bark * (1.0 - smoothstep(span * 0.52, span, p.x));
+// Branches taper from the bank and spread into the reflected sky. Ripples
+// shear the silhouettes laterally without breaking the quiet middle into lines.
+float branch_shadow(vec2 p, float axis, float width, float start, float end) {
+	float reach = clamp((p.x - start) / (end - start), 0.0, 1.0);
+	float taper = width * mix(1.0, 0.12, reach);
+	float branch = 1.0 - smoothstep(taper * 0.31, taper + 0.16, abs(p.y - axis));
+	return branch * smoothstep(start - 0.6, start, p.x) * (1.0 - smoothstep(0.70, 1.0, reach));
+}
+
+float water_wave(vec2 p) {
+	vec2 current = vec2(p.y + p.x * 0.39, p.x - p.y * 0.24);
+	float drift = noise(current * vec2(0.73, 0.51) + 28.0);
+	float bank = smoothstep(0.31, 0.70, noise(current * vec2(0.39, 1.1) + 16.5));
+	return (sin(current.x * 8.15 + drift * 6.2) * 0.47
+		+ sin(current.x * 16.3 + current.y * 1.48 + drift * 8.0) * 0.16) * bank;
 }
 
 float bank_canopy(vec2 p, vec2 root, float side, float extent) {
 	vec2 q = (p - root) * vec2(side, 1.0);
+	float wave = water_wave(p);
+	q += vec2(wave * 0.28, wave * 0.24);
 	float reach = q.x / extent;
-	float envelope = smoothstep(-1.9, 0.10, q.x) * (1.0 - smoothstep(0.30, 1.08, reach));
-	vec2 ripple_space = vec2(p.y * 0.44 + p.x * 0.27, p.x * 0.23 - p.y * 0.37);
-	float distort = (noise(ripple_space * 4.9 + 17.3) - 0.5) * 0.28;
-	q.y += distort + sin(q.x * 0.62) * 0.24;
-	float fork = -0.27 * q.x - 0.36;
-	float trunk = branch_shadow(q, fork, extent, mix(0.24, 0.035, clamp(reach, 0.0, 1.0)));
-	float limb = branch_shadow(q, 0.73 * q.x - 1.67, extent * 0.79, 0.085) * smoothstep(0.8, 2.3, q.x);
-	float twig = branch_shadow(q, -0.61 * q.x + 0.62, extent * 0.95, 0.052) * smoothstep(1.55, 3.1, q.x);
-	float crown = exp(-abs(q.y - fork) * 0.19) * envelope;
-	vec2 dapple = vec2(q.x * 0.68, q.y * 0.82) + vec2(q.y * 0.23, q.x * 0.24);
-	float leaves = noise(dapple + vec2(13.0, 25.0)) * 0.69 + noise(dapple * 2.7 + 31.0) * 0.31;
-	float clusters = smoothstep(0.39, 0.70, leaves) * crown;
-	float veiled = 0.31 + 0.69 * smoothstep(0.22, 0.66, leaves);
-	float twigs = max(trunk * veiled, max(limb * 0.81, twig * 0.73)) * envelope;
-	return clamp(clusters * 0.71 + twigs * 0.38, 0.0, 1.0);
+	float envelope = smoothstep(-2.3, 0.74, q.x) * (1.0 - smoothstep(0.42, 1.02, reach));
+	float fork = -0.22 * q.x - 0.58 * sin(q.x * 0.55);
+	float trunk = branch_shadow(q, fork, 0.44, -0.1, extent);
+	float limb = branch_shadow(q, fork + (q.x - 1.5) * 0.79, 0.27, 1.35, extent * 0.83);
+	float twig = branch_shadow(q, fork - (q.x - 2.30) * 0.69, 0.23, 2.15, extent * 0.97);
+	float spur = branch_shadow(q, fork + (q.x - 3.30) * 1.36, 0.18, 3.15, extent * 0.77);
+	float crown = 1.0 - smoothstep(0.7, 4.6, abs(q.y - fork));
+	vec2 dapple = vec2(q.x * 1.04 + q.y * 0.28, q.y * 0.90);
+	float leaves = noise(dapple + vec2(13.0, 25.0)) * 0.71 + noise(dapple * 2.8 + 31.0) * 0.29;
+	float foliage = smoothstep(0.35, 0.67, leaves) * crown * envelope;
+	float branch = max(max(trunk, limb), max(twig, spur));
+	branch *= (0.55 + 0.45 * smoothstep(0.25, 0.68, leaves)) * 0.87;
+	return max(foliage * 0.92, branch);
 }
 
 vec3 fountain_shallows(vec2 p, vec3 base) {
-	float bank = abs(p.x + 1.0) * 0.087;
-	float depth = smoothstep(0.16, 0.92, bank);
-	vec3 water = mix(base * vec3(0.92, 0.96, 0.99), base * vec3(0.50, 0.67, 0.75), depth);
-	float left_crown = bank_canopy(p, vec2(-11.7, -136.9), 1.0, 9.2);
-	float right_crown = bank_canopy(p, vec2(11.2, -144.0), -1.0, 8.9);
-	water *= mix(vec3(1.0), vec3(0.45, 0.56, 0.62), max(left_crown, right_crown));
+	float depth = smoothstep(2.3, 11.0, abs(p.x + 0.9) + noise(p * 0.24) * 1.7);
+	float sky = fbm(p * 0.26 + vec2(23.0, 8.0));
+	float silt = fbm(p * 1.9 + vec2(6.0, 37.0));
+	float bank = abs(p.x + 0.6 + 1.7 * sin(p.y * 0.37)) + 0.7 * sin(p.y * 1.93);
+	float shelf = smoothstep(5.45, 5.92, bank) * (1.0 - smoothstep(6.15, 6.54, bank));
+	float submerged = smoothstep(0.31, 0.69, fbm(p * 0.47 + vec2(34.0, 23.0)));
+	vec3 water = mix(base * vec3(0.92, 1.02, 1.09), base * vec3(0.57, 0.70, 0.79), depth);
+	water *= mix(0.87, 1.10, sky) * mix(0.93, 1.065, silt);
+	water += base * (submerged * 0.050 + shelf * mix(0.012, 0.145, silt)) * vec3(1.06, 0.99, 0.71);
+	float west = max(bank_canopy(p, vec2(-11.0, -135.1), 1.0, 8.9),
+		bank_canopy(p, vec2(-11.9, -143.0), 1.0, 8.5));
+	float east = max(bank_canopy(p, vec2(11.8, -139.6), -1.0, 8.4),
+		bank_canopy(p, vec2(10.1, -145.9), -1.0, 8.8));
+	float canopy = max(west, east);
+	water *= mix(vec3(1.0), vec3(0.36, 0.44, 0.53), canopy);
 
-	// A faint reflection of the fountain's outer petals beside the real statue.
+	// A warm, broken outline under the stone petals and only in their lee.
 	vec2 petal_at = p - vec2(0.84, -147.82);
 	vec2 petal = vec2(petal_at.x - petal_at.y, petal_at.x + petal_at.y) * vec2(0.39, 0.54);
-	petal.x += (noise(p * 2.5 + 22.1) - 0.5) * 0.16;
+	petal.x += water_wave(p) * 0.14;
 	float angle = atan(petal.y, petal.x + 0.00001);
 	float arc = length(petal) - (0.76 + 0.20 * sin(angle * 5.0 + 0.82));
 	float petal_rim = (1.0 - smoothstep(0.024, 0.11, abs(arc))) * smoothstep(-0.52, 0.11, petal.y);
-	return water + base * petal_rim * vec3(0.32, 0.28, 0.20);
+	float wave = water_wave(p);
+	float grain = noise(p * vec2(6.8, 3.1) + 19.0);
+	float fine = smoothstep(0.37, 0.71, noise(p * 1.78 + 9.3));
+	float riffle = sin(p.x * 9.2 + p.y * 17.2 + grain * 4.8) * fine;
+	water *= 1.0 + wave * mix(0.027, 0.063, canopy) + riffle * 0.025;
+	return water * vec3(1.0, 0.945, 0.885) + base * petal_rim * vec3(0.26, 0.22, 0.15);
 }
 
 void vertex() {
@@ -172,6 +196,9 @@ void fragment() {
 			metres = vec2(face.x > face.z ? at.z : at.x, at.y * 1.25);
 		}
 		detail = ground_detail(metres / 3.4, vec2(2.0, 1.0), MINERAL);
+		float earth = smoothstep(0.41, 0.74, fbm(p * 1.14 + vec2(3.0, 47.0)));
+		float sod = smoothstep(0.012, 0.13, base.g - base.b);
+		color = mix(color, moss * vec3(0.75, 0.71, 0.60), earth * sod * 0.57);
 		rough = 0.74;
 	} else {
 		float garden = smoothstep(0.0, 1.0, clamp((at.z - garden_from) / (garden_to - garden_from), 0.0, 1.0));
@@ -217,13 +244,18 @@ void fragment() {
 				line *= 1.0 - max(scrape, smear) * 0.58;
 			}
 		} else if (kind == 1) {
-			color *= vec3(1.10, 1.10, 1.06);
+			color *= vec3(1.13, 1.10, 1.03);
+			if (p.y < -104.0) {
+				float calm = 1.0 - smoothstep(2.6, 6.3, abs(p.x + 0.3));
+				strength = mix(0.68, 0.46, calm);
+				color *= mix(vec3(0.92, 0.96, 1.035), vec3(0.945, 1.01, 1.11), calm);
+			}
 		} else if (kind == 2) {
 			mineral = true;
 			color *= vec3(1.10, 1.09, 1.07);
 		} else if (kind == 3) {
 			// Blue limestone forms the broad channel floor beneath its mineral lips.
-			color *= vec3(1.19, 1.20, 1.12);
+			color *= vec3(1.16, 1.18, 1.16);
 			rough = 0.78;
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
@@ -240,15 +272,12 @@ void fragment() {
 				color *= mix(vec3(1.15, 1.16, 1.12), vec3(0.63, 0.75, 0.75), overhang);
 			} else {
 				color = fountain_shallows(p, base) * vec3(1.08, 1.10, 1.05);
-				tile = vec2(2.0, 2.0);
-				mean_rgb = WATER;
-				// Stretch the reflected wavelets along the court. Keep the darkest
-				// part of the atlas soft so the nearby banks supply the tree shapes.
-				metres = mineral_metres(p) * vec2(0.60, 1.0);
-				strength = 0.52;
-				displacement = 0.004;
-				rough = 0.26;
-				specular = 0.48;
+				// The reflected crowns carry the low-frequency detail of the court.
+				// Limestone chips and fibre swatches would read as white scratches here.
+				strength = 0.0;
+				displacement = 0.0;
+				rough = 0.58;
+				specular = 0.13;
 			}
 		} else if (kind == 6) {
 			// Ramps: shallow steps that only look like steps.
@@ -265,16 +294,12 @@ void fragment() {
 			// Exposed mineral rims stay visible while the worn centre reads as one shelf.
 			float centre = -1.1 + 1.0 * sin(p.y * 0.38);
 			float outer = smoothstep(3.1, 8.2, abs(p.x - centre));
-			strength = mix(0.45, 0.83, outer);
+			strength = mix(0.30, 0.69, outer);
 			displacement = 0.012;
 		}
 		float spacing = mineral ? 5.8 : 3.25;
-		detail = ground_detail(metres / spacing, tile, mean_rgb);
-		if (rough < 0.30) {
-			float luminance = dot(detail, LUMA);
-			detail = mix(vec3(luminance), detail, 0.36);
-			detail = 1.0 + (detail - 1.0) * mix(0.62, 0.76, smoothstep(0.65, 1.15, luminance));
-		} else {
+		if (strength > 0.0) {
+			detail = ground_detail(metres / spacing, tile, mean_rgb);
 			float mossy = smoothstep(0.55, 0.75, fbm(p * 0.56 + 57.0));
 			mossy *= kind == 0 ? garden : 0.40;
 			color = mix(color, moss, mossy * (0.30 + 0.48 * line));

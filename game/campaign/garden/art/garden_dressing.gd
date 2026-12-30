@@ -64,9 +64,9 @@ func build() -> void:
 	if _has("ColonnadeU2"):
 		_root_underside()
 		_root_branches()
+		_bridge_ribs()
 		# These curtains fall behind the root bridge and away from the channel route.
-		_cascade(Vector3(-25.9, 7.24, -51.3), 1.61)
-		_cascade(Vector3(-26.7, 6.18, -54.7), 1.30)
+		_bridge_falls()
 		_cascade(Vector3(4.5, -0.88, -54.9), 0.89)
 	for rail_data: Dictionary in _rails:
 		_vines(rail_data)
@@ -74,12 +74,7 @@ func build() -> void:
 	if _has("Road07a"):
 		_road_landmarks()
 		_gate_roots(Vector3(-9.4, 0.0, -113.0), 1.0)
-		_root(PackedVector3Array([Vector3(-9.65, 0.25, -113.2), Vector3(-8.04, 0.47, -112.0),
-			Vector3(-7.52, 0.12, -110.0), Vector3(-5.85, 0.00, -108.1)]), 0.71, 0.54)
-		_root(PackedVector3Array([Vector3(-9.16, 0.09, -112.9), Vector3(-8.13, 0.42, -114.4),
-			Vector3(-7.64, 0.06, -115.6), Vector3(-5.25, 0.00, -116.7)]), 0.61, 0.58)
-		_root(PackedVector3Array([Vector3(8.82, -0.72, -117.9), Vector3(8.26, 0.43, -117.0),
-			Vector3(7.83, 0.28, -115.0), Vector3(7.19, 0.0, -111.9)]), 0.62, 0.59)
+		_gate_causeway()
 	if _has("Gate08a"):
 		_terrace_landmarks()
 	if _has("FountainCourt"):
@@ -316,6 +311,7 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 	var rows: Array[PackedVector3Array] = []
 	var shelf: Array[PackedVector3Array] = []
 	var coping: Array[PackedVector3Array] = []
+	var spillway: Array[PackedVector3Array] = []
 	var steps: int = maxi(1, ceili(start.distance_to(finish) / 0.36))
 	var mineral: bool = room.begins_with("Channel") or room.begins_with("Shell") or room == "Pool08c"
 	var wet: bool = mineral or room in ["FountainCourt", "Gate07g"]
@@ -324,15 +320,16 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 	for index: int in range(steps + 1):
 		var at: Vector3 = start.lerp(finish, index / float(steps))
 		var wave: float = 0.52 + sin(at.z * 1.99 + at.x * 1.27) * 0.28 + sin(at.z * 4.23 - at.x) * 0.20
-		var lobe: float = 0.50 + sin(at.z * 1.1 - side * 0.52) * 0.31 + sin(at.z * 2.51 + at.x) * 0.19
+		var lobe: float = 0.50 + sin(at.z * 1.40 + at.x * 0.26 - side * 0.52) * 0.35 \
+			+ sin(at.z * 2.51 + at.x) * 0.15
 		var out := Vector3.RIGHT * side
 		if mineral:
-			var crest: Vector3 = at + out * (0.04 + lobe * 0.22)
+			var crest: Vector3 = at + out * (0.08 + lobe * 0.28)
 			coping.append(PackedVector3Array([
 				crest - out * (0.17 + 0.17 * wave) + Vector3.UP * (0.036 + wave * 0.018),
 				crest - out * 0.06 + Vector3.UP * 0.075,
-				crest + out * (0.19 + lobe * 0.42) - Vector3.UP * 0.048,
-				crest + out * (0.22 + lobe * 0.43) - Vector3.UP * (0.18 + wave * 0.12),
+				crest + out * (0.24 + lobe * 0.58) - Vector3.UP * 0.048,
+				crest + out * (0.28 + lobe * 0.63) - Vector3.UP * (0.25 + wave * 0.12),
 			]))
 		# Moss spreads farther in beside exposed timber and gathers in bays.
 		var spread: float = 0.46 + wave * 0.30 + lobe * 0.24
@@ -345,40 +342,55 @@ func _bank_lip(start: Vector3, finish: Vector3, side: float, root: bool, room: S
 			at + out * (0.13 + wave * 0.24) + Vector3.DOWN * (0.24 + wave * 0.17),
 		]))
 		if wet:
+			var lip: float = 0.67 + lobe * 1.39
+			var toe: float = 1.01 + lobe * 1.74
 			shelf.append(PackedVector3Array([
-				at + out * 0.06 + Vector3.DOWN * 0.81,
-				at + out * (0.38 + lobe * 0.52) + Vector3.DOWN * (0.85 + wave * 0.07),
-				at + out * (0.62 + lobe * 0.86) + Vector3.DOWN * (0.82 + wave * 0.06),
-				at + out * (0.68 + lobe * 0.90) + Vector3.DOWN * (1.05 + wave * 0.16),
+				at + out * 0.06 + Vector3.DOWN * 0.68,
+				at + out * (lip * 0.53) + Vector3.DOWN * (0.74 + wave * 0.10),
+				at + out * lip + Vector3.DOWN * (0.64 + wave * 0.09),
+				at + out * (lip + 0.10) + Vector3.DOWN * (0.96 + wave * 0.13),
 			]))
+			if room != "Gate07g":
+				spillway.append(PackedVector3Array([
+					at + out * 0.12 + Vector3.DOWN * 1.26,
+					at + out * (toe * 0.75) + Vector3.DOWN * (1.34 + wave * 0.07),
+					at + out * toe + Vector3.DOWN * (1.21 + wave * 0.06),
+					at + out * (toe + 0.10) + Vector3.DOWN * (1.49 + wave * 0.12),
+				]))
 		if index < steps:
 			var edge_y: float = 0.05 + wave * 0.026
-			var cluster: float = smoothstep(0.15, 0.86, 0.51 + 0.33 * sin(at.z * 2.21 + at.x * 0.93)
-				+ 0.16 * sin(at.z * 0.92 - at.x * 1.35))
+			var cluster: float = smoothstep(0.26, 0.79, 0.51 + 0.36 * sin(at.z * 1.03 + at.x * 0.93)
+				+ 0.13 * sin(at.z * 2.29 - at.x * 1.35))
 			if cluster > 0.54 and index % 2 == 0:
 				var crest: Vector3 = at + Vector3.UP * edge_y - out * rng.randf_range(0.32, spread * 0.88)
 				if _floor_near(crest):
-					_art.batch.clump(&"foliage", crest, Vector3(0.31 + cluster * 0.41, 0.050, 0.41),
-						_look.moss.lerp(_look.hedge, rng.randf()), rng)
+					for shoot: int in 7:
+						var tuft := crest + Vector3(rng.randf_range(-0.27, 0.27), rng.randf_range(0.001, 0.023),
+							rng.randf_range(-0.29, 0.29))
+						var tint: Color = _look.moss.lerp(_look.hedge, rng.randf()).darkened(0.11)
+						_art.batch.leaf(&"foliage", tuft, Vector3.UP,
+							Vector3.FORWARD.rotated(Vector3.UP, rng.randf_range(0.0, TAU)), rng.randf_range(0.10, 0.24), tint)
 			for leaf: int in roundi(4.0 + cluster * 24.0):
-				var distance: float = pow(rng.randf(), 2.2) * (0.68 + 1.58 * cluster)
+				var distance: float = pow(rng.randf(), 1.7) * (0.64 + 1.85 * cluster)
 				var fleck := Vector3(0.0, edge_y, rng.randf_range(-0.16, 0.16)) - out * (0.11 + distance)
 				var spot: Vector3 = at + fleck
 				if not _floor_near(spot):
 					continue
 				var tint: Color = _look.moss.lerp(_look.hedge, rng.randf())
 				var length: float = rng.randf_range(0.11, 0.26)
-				if rng.randf() < 0.13 + cluster * 0.30:
-					tint = _look.wine.lerp(_look.petal, rng.randf_range(0.31, 1.0))
-					length *= 0.76
+				if rng.randf() < 0.16 + cluster * 0.47:
+					tint = _look.wine.lerp(_look.petal, rng.randf_range(0.28, 0.83))
+					length *= 0.88
 				_art.batch.leaf(&"foliage", spot, Vector3.UP,
 					Vector3.FORWARD.rotated(Vector3.UP, rng.randf_range(0.0, TAU)), length, tint)
 	var edge_tint: Color = _look.colonnade.lerp(_look.moss, 0.76) if root else _look.coping.lerp(_look.moss, 0.72)
 	_skin(&"floor", rows, Vector3.UP, Color(edge_tint, ROOT_SURFACE if root else 1.0))
 	if mineral:
-		_skin(&"floor", coping, Vector3.UP, Color(_look.coping.lerp(Color("d9cca7"), 0.61), 1.0))
+		_skin(&"floor", coping, Vector3.UP, Color("bdb493"))
 	if wet:
-		_skin(&"floor", shelf, Vector3.UP, _look.coping.lerp(_look.channel, 0.24))
+		_skin(&"floor", shelf, Vector3.UP, _look.coping.lerp(_look.moss, 0.44))
+	if not spillway.is_empty():
+		_skin(&"floor", spillway, Vector3.UP, _look.channel.lerp(_look.coping, 0.38))
 
 
 ## Curving, continuous bands follow the true slab edge, with the relief below the walking surface.
@@ -449,9 +461,9 @@ func _root(knots: PackedVector3Array, radius: float, flatten := 1.0, weathering 
 		var t: float = index / float(points.size() - 1)
 		var width: float = radius * lerpf(1.0, 0.035, pow(t, 1.45))
 		var row := PackedVector3Array()
-		for spoke: int in 9:
-			var angle: float = TAU * spoke / 8.0
-			var flute: float = 1.0 + 0.14 * sin(angle * 3.0 + t * 7.0)
+		for spoke: int in 13:
+			var angle: float = TAU * spoke / 12.0 + 0.62 * sin(t * PI * 1.5)
+			var flute: float = 1.0 + 0.17 * sin(angle * 3.0 + t * 7.0) + 0.06 * cos(angle * 5.0 - t * 3.0)
 			row.append(points[index] + (side * cos(angle) + cross * sin(angle) * flatten) * width * flute)
 		rows.append(row)
 	var tint := Color(_look.colonnade.lerp(_look.coping, 0.36).lerp(_look.bark, weathering), ROOT_SURFACE)
@@ -480,8 +492,9 @@ func _root_underside() -> void:
 			var cx := station.y + hw
 			for k: int in 19:
 				var phi := k * PI / 18.0
-				var depth := hw * 0.65 + 0.52 * sin(station.x * 0.28)
-				var flute := 0.19 * sin(phi * 20.0 + station.x * 0.37)
+				var depth := hw * (0.62 + 0.14 * sin(station.x * 0.42)) + 0.31 * sin(station.x * 0.92)
+				var flute := sin(phi) * (0.49 * sin(phi * 10.0 + station.x * 0.44)
+					+ 0.22 * sin(phi * 17.0 - station.x * 0.82))
 				row.append(Vector3(cx + cos(phi) * (hw + flute),
 					station.w - 0.20 - sin(phi) * (depth + flute), station.x))
 			rows.append(row)
@@ -507,6 +520,43 @@ func _root_branches() -> void:
 				at + out * 2.68 + Vector3(0.0, -2.83, bend + 1.34),
 				at + out * 1.95 + Vector3(0.0, -4.18, bend + 3.24),
 				at - out * 1.38 + Vector3(0.0, -5.52, bend + 4.38)]), 1.15, 0.68)
+
+
+## Ribs from the living bridge double back underneath their own deck.
+func _bridge_ribs() -> void:
+	_root(PackedVector3Array([
+		Vector3(-11.6, 6.74, -51.5), Vector3(-8.5, 6.41, -52.5),
+		Vector3(-6.4, 5.18, -54.65), Vector3(-7.38, 3.89, -56.3),
+		Vector3(-10.4, 3.90, -56.0), Vector3(-11.97, 4.90, -54.69),
+	]), 1.38, 0.82, 0.23)
+	_root(PackedVector3Array([
+		Vector3(-20.8, 6.74, -53.7), Vector3(-24.08, 6.43, -54.16),
+		Vector3(-25.25, 4.30, -55.33), Vector3(-24.04, 3.33, -57.81),
+		Vector3(-20.78, 4.34, -59.24), Vector3(-19.17, 4.69, -59.39),
+	]), 1.17, 0.86, 0.30)
+
+
+## Intertwined roots hold the gate shelf and descend into the water clear of the stone lane.
+func _gate_causeway() -> void:
+	_root(PackedVector3Array([
+		Vector3(-11.36, -1.08, -108.6), Vector3(-9.82, -0.28, -109.98),
+		Vector3(-8.75, 0.63, -112.42), Vector3(-8.68, 1.08, -114.44),
+		Vector3(-10.21, 2.21, -117.09), Vector3(-11.85, 3.32, -117.73),
+	]), 1.13, 0.88, 0.27)
+	_root(PackedVector3Array([
+		Vector3(-9.6, 0.17, -113.15), Vector3(-8.02, 0.63, -112.00),
+		Vector3(-7.41, 0.32, -110.00), Vector3(-6.81, -0.13, -107.7),
+		Vector3(-8.31, -0.65, -105.9),
+	]), 0.76, 0.63, 0.12)
+	_root(PackedVector3Array([
+		Vector3(-9.36, -0.06, -113.29), Vector3(-8.28, 0.55, -114.43),
+		Vector3(-7.75, 0.32, -116.52), Vector3(-6.0, 0.05, -117.08),
+	]), 0.71, 0.68, 0.16)
+	_root(PackedVector3Array([
+		Vector3(8.70, -0.13, -118.8), Vector3(7.65, 0.60, -117.60),
+		Vector3(7.21, 0.34, -115.75), Vector3(7.31, -0.53, -113.59),
+		Vector3(9.37, -0.80, -111.90), Vector3(10.39, -1.25, -112.94),
+	]), 1.02, 0.68, 0.20)
 
 
 ## The gate's mature tree stays west of the lane, with a crown over its roots and tiny buds along the bank.
@@ -810,9 +860,10 @@ func _thicket(center: Vector3, scale: float) -> void:
 ## Recessed spillways mark the wet bands. Their threads hug the cliff instead of crossing the lane.
 func _rim_water() -> void:
 	for spec: Array in [["Gate07g", -108.7, 1.0], ["Gate07g", -110.4, 1.0], ["Gate07g", -114.6, -1.0],
+			["Gate07g", -109.0, -1.0], ["Gate07g", -110.0, -1.0],
 			["ColonnadeU2", -53.8, -1.0], ["ColonnadeU2", -56.0, -1.0], ["ColonnadeU2", -56.7, 1.0],
 			["ChannelD2", -52.6, 1.0], ["ChannelD2", -55.2, 1.0],
-			["ChannelD2", -57.2, -1.0], ["FountainCourt", -140.3, 1.0], ["FountainCourt", -144.7, -1.0],
+			["ChannelD2", -57.2, -1.0], ["ChannelD2", -57.6, 1.0], ["FountainCourt", -140.3, 1.0], ["FountainCourt", -144.7, -1.0],
 			["Pool08c", -97.2, 1.0], ["Pool08c", -98.8, -1.0], ["Pool08c", -101.2, 1.0]]:
 		var z: float = spec[1]
 		var section: Vector3 = _layout.section(spec[0], z)
@@ -1111,6 +1162,36 @@ func _lotus(center: Vector3, radius: float, height: float) -> void:
 			for edge: int in [0, 4]:
 				for row: int in range(1, rows.size()):
 					_art.batch.limb(&"foliage", rows[row - 1][edge], rows[row][edge], 0.016, 0.012, Color("af9e78"), 3)
+
+
+## Curtains in the west ravine are layered behind the living bridge ribs.
+func _bridge_falls() -> void:
+	for spec: Vector3 in [Vector3(-26.7, 8.25, -48.5), Vector3(-26.4, 7.58, -51.3), Vector3(-27.8, 8.62, -54.7)]:
+		var ledge: Array[PackedVector3Array] = []
+		for station: int in 17:
+			var t: float = station / 16.0
+			var across: float = (t - 0.5) * 4.8
+			var head: Vector3 = spec + Vector3(0.10 + 0.18 * sin(t * TAU), across * 0.17, across)
+			ledge.append(PackedVector3Array([
+				head + Vector3(-3.2, 0.83 + 0.24 * sin(t * TAU), 0),
+				head + Vector3(-1.16, 0.38, 0),
+				head + Vector3(0.32, 0.14, 0),
+				head + Vector3(0.38, -0.38, 0),
+				head + Vector3(-0.38, -1.85, 0),
+			]))
+		_skin(&"floor", ledge, Vector3.UP, _look.wall.lerp(_look.moss, 0.23))
+		var rows: Array[PackedVector3Array] = []
+		for step: int in 17:
+			var t: float = step / 16.0
+			var row := PackedVector3Array()
+			for thread: int in 13:
+				var flow: float = thread / 12.0 - 0.5
+				var ripple: float = 0.15 * sin(thread * 2.32 + t * 4.0) + 0.07 * cos(thread * 5.11 - t * 7.0)
+				row.append(spec + Vector3(0.15 + 1.18 * t + ripple,
+					-10.35 * pow(t, 1.65) + flow * 0.64, flow * lerpf(3.7, 4.8, t)))
+			rows.append(row)
+		_skin(&"glass", rows, Vector3.RIGHT, Color(0.49, 0.76, 0.80, 0.76))
+		_cascade(spec + Vector3(0.18, -0.05, 0.43), 1.16)
 
 
 ## A spout on the shortcut's east side, its fall stopped halfway to the land.
