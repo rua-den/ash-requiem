@@ -36,11 +36,17 @@ void fragment() {
 	g.x += 0.5 * mod(floor(g.y), 2.0);
 	vec2 f = fract(g);
 	vec2 border = min(f, 1.0 - f) * unit;
-	float seam = smoothstep(0.008, 0.028, min(border.x, border.y));
-	float mottling = noise(metres * 2.6) * 0.6 + noise(metres * 8.0) * 0.4;
-	vec3 color = pow(COLOR.rgb, vec3(2.2)) * (0.82 + 0.22 * hash(floor(g)) + 0.18 * mottling) * mix(0.55, 1.0, seam);
-	// Old damp climbing from the ground.
-	color *= 1.0 - 0.3 * smoothstep(0.45, 0.75, noise(metres * 0.8 + 13.0)) * step(face.y, 0.62);
+	float wear = noise(metres * 7.3 + 18.0);
+	float joint = min(border.x, border.y) + (wear - 0.5) * 0.013;
+	float seam = smoothstep(0.007, 0.027, joint);
+	float mottling = noise(metres * 2.6) * 0.68 + noise(metres * 11.0) * 0.32;
+	float chalk = smoothstep(0.51, 0.79, wear) * smoothstep(0.49, 0.73, mottling);
+	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec3 color = base * (0.80 + 0.12 * hash(floor(g)) + 0.25 * mottling) * mix(0.67, 1.0, seam);
+	color += base * vec3(0.42, 0.39, 0.30) * chalk;
+	// Mineral deposits give way to darker, greener damp on the face.
+	float damp = smoothstep(0.43, 0.78, noise(metres * 0.82 + 13.0)) * step(face.y, 0.62);
+	color *= mix(vec3(1.0), vec3(0.68, 0.79, 0.75), damp);
 	ALBEDO = color;
 	ROUGHNESS = 0.93;
 	SPECULAR = 0.2;

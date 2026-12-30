@@ -5,6 +5,7 @@ extends SmokeBase
 const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const Fountain := preload("res://game/campaign/garden/terrain/fountain.gd")
 const Art := preload("res://game/campaign/garden/art/garden_art.gd")
+const Dressing := preload("res://game/campaign/garden/art/garden_dressing.gd")
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Floor := preload("res://game/campaign/garden/art/garden_floor.gdshader")
 const GroundSheet := preload("res://game/campaign/surfaces/ground_sheet.png")
@@ -104,6 +105,8 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 	var mineral := 0
 	var lower_shelf := 0
 	var pool_shelves := 0
+	var carved_shells := 0
+	var shell_span := AABB()
 	var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", false, false)
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Floor"):
@@ -120,6 +123,9 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 			var color: Color = colors[index]
 			var at: Vector3 = vertices[index]
 			var kind := roundi(color.a * 8.0)
+			if color.is_equal_approx(Dressing.FOUNTAIN_CARTOUCHE):
+				shell_span = AABB(at, Vector3.ZERO) if carved_shells == 0 else shell_span.expand(at)
+				carved_shells += 1
 			relief += int(kind == 8)
 			root += int(kind == 7)
 			shallows += int(kind == 5)
@@ -128,6 +134,12 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 				lower_shelf += 1
 			if kind == 8 and at.x > 8.8 and at.z < -94.0 and at.z > -102.5 and at.y > 1.7 and at.y < 3.2:
 				pool_shelves += 1
+	_check((carved_shells > 200) == (label != "map 3"), label + ": the fountain plinth carries five sculpted shells")
+	if carved_shells > 0:
+		_check(shell_span.size.x > 4.0 and shell_span.size.y > 0.45 and shell_span.size.z > 0.04,
+			label + ": the carvings span the face of the plinth and have real relief")
+		_check(AABB(Vector3(-3.0, 5.0, -149.6), Vector3(6.0, 1.1, 1.6)).encloses(shell_span),
+			label + ": the carved relief fits the existing fountain blocker")
 	_check((shallows > 0) == (label != "map 3"), label + ": shallow water is confined to the reservoir and fountain")
 	_check((mineral > 100) == (label == "map 4"), label + ": scalloped mineral coping is batched along the channel and reservoir")
 	_check((lower_shelf > 16) == (label == "map 4"), label + ": mineral terraces extend below the channel lip")
