@@ -151,12 +151,13 @@ func _offer_order(delta:float,foot:Vector3,pressed:bool)->void:
 		order_armed=false
 		_hint.text="Face the waiting ranks"
 		return
-	_hint.text="%s   ·   %s" % [AshCampaignInteract.label(), Story.ORDER_ACTION_LABEL]
+	_hint.text=Story.ORDER_ACTION_LABEL
 	if Input.is_action_pressed("ui_cancel"):
 		order_armed=false
 		return
 	if not AshCampaignInteract.held() and not pressed and _order_delay<=0:
 		order_armed=true
+		_hint.text="%s   ·   %s" % [AshCampaignInteract.label(), Story.ORDER_ACTION_LABEL]
 		return
 	if not order_armed or _order_delay>0 or not pressed: return
 	order_armed=false
