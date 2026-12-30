@@ -12,7 +12,13 @@ The owner explicitly delegated detailed decisions, scoped visual review and incr
 | II Garden | [Delegated GO after D2 correction](evidence/garden-ii/README.md), de0dcd33. Independent QA SHIP, 261/261. Earlier bare layout 094ee201 held. Pushed 2b61b8e2. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52809753491). |
 | III Morthis | [Delegated GO after motion review](evidence/morthis-iii/README.md), 4c463262. Independent QA SHIP, 262/262. Two regular strings after W, four on bypass. Pushed ddb5ce88. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52814484962). Fresh journey verified all 15 stages. |
 | VI Gharoth | [Delegated GO](evidence/gharoth-vi/README.md), be56ef33. Independent QA SHIP, 263/263. The attached tow sags only during the existing meadow pause. Both road choices and rescue timing preserved. Pushed 72226ee4. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52852641406). Fresh journey verified 15/15. |
-| VIII Azrakar | [Delegated GO](evidence/azrakar-viii/README.md), cb97feb1. Independent QA SHIP, 264/264. Interrupted rescue stops the call and the crossing pose. Separate surrender checkpoint preserved. |
-| Throne | Next pilot clarifies the separate fresh order at the officer post. Preserve both road reports and the same evacuation. |
+| VIII Azrakar | [Delegated GO](evidence/azrakar-viii/README.md), cb97feb1. Independent QA SHIP, 264/264. Interrupted rescue stops the call and the crossing pose. Separate surrender checkpoint preserved. Pushed 9818bb55. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52857083127). |
+| Throne | [Delegated GO](evidence/throne/README.md), ccbf0aa4. Independent QA SHIP, 265/265. Both roads and failed orders checked. Full fresh journey 15/15 to cold title. |
+
+## Nine bounded pilots
+
+These pilots cover a return route, approach to a slowing field, recognition of summons, foundry cover, delayed strikes, cart pressure, identifying the real body, protecting a soldier and giving a separate order. The pilots kept the existing rewards and chapter ownership. The service deck and covered rescue change what players can do or see without extending the fight. Human discovery of the returning garments, brief slack and post readiness still needs observation at ordinary play speed.
+
+[Human playtest sheet](PILOT_PLAYTEST.md) · [Blank session log](first-play.csv). Human duration remains unmeasured. Independent gates for broader artwork, listening, hardware performance and physical controllers remain open. The current scope ends with these pilots. No Stage E release claim.
 
 The dated Dot handoff describes the pre-release snapshot. For subsequent work use this ledger and the individual execution receipts.
