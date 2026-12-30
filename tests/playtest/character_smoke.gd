@@ -68,8 +68,11 @@ func _run() -> void:
 	_check(CharacterRegistry.get_def(&"ronin").display_name == "Kane", "Kane retains the older ronin ID")
 	_check(CharacterRegistry.get_def(&"kagari").display_name == "Kagari", "Kagari display name")
 	_check(CharacterRegistry.selected() == &"ronin", "fresh selection is Kane")
-	_check(CharacterRegistry.is_unlocked(&"ronin") and CharacterRegistry.is_unlocked(&"kagari"), "both fighters playable in fresh PLAY")
-	_check(CharacterRegistry.select(&"kagari") and CharacterRegistry.selected() == &"kagari", "Kagari selection persists")
+	_check(CharacterRegistry.is_unlocked(&"ronin"), "Kane playable in fresh PLAY")
+	var dev_roster := OS.is_debug_build() or OS.has_feature("dev_roster")
+	_check(CharacterRegistry.is_unlocked(&"kagari") == dev_roster, "Kagari requires a development build")
+	_check(not CharacterRegistry.unlock(&"kagari"), "a persistent unlock cannot grant access to Kagari")
+	_check(CharacterRegistry.select(&"ronin"), "Kane selection persists")
 	_check(FileAccess.file_exists(CFG), "character.cfg written")
 	var legacy := ConfigFile.new()
 	legacy.set_value("skin", "ronin", "ronin_chibi")
@@ -86,10 +89,21 @@ func _run() -> void:
 			_check(not CharacterRegistry.select(id) and not CharacterRegistry.unlock(id), "%s cannot be selected or unlocked" % id)
 		_check(FileAccess.get_md5(CFG) == saved_md5, "legacy load never rewrites the save")
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	_check(SkinRegistry.resolve(CharacterRegistry.get_def(&"ronin")).id == &"ronin_chibi", "Kane keeps the unlocked ronin skin")
-	_check(CharacterRegistry.select(&"kagari") and CharacterRegistry.selected() == &"kagari" and SkinRegistry.resolve(CharacterRegistry.get_def(&"ronin")).id == &"ronin_chibi", "selecting an active fighter preserves old skin settings")
-	# Exercise the stock rig below.
-	_check(SkinRegistry.select(CharacterRegistry.get_def(&"ronin"), &"ashcroft_plate"), "reset fixture to Kane's default skin")
+	legacy.set_value("character", "selected", "kagari")
+	legacy.set_value("unlocked", "kagari", true)
+	_check(legacy.save(CFG) == OK, "seed a legacy Kagari selection and unlock")
+	var legacy_md5 := FileAccess.get_md5(CFG)
+	for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.TRAINING]:
+		PlaytestSession.mode = mode
+		var expected: StringName = &"kagari" if dev_roster else &"ronin"
+		_check(CharacterRegistry.selected() == expected and CharacterRegistry.resolve_id(&"kagari") == expected, "legacy Kagari obeys the build gate in mode %d" % mode)
+		_check(CharacterRegistry.is_unlocked(&"kagari") == dev_roster, "legacy Kagari unlock cannot bypass the build gate")
+		_check(not CharacterRegistry._is_unlocked_for_build(&"kagari", false), "release policy blocks Kagari even with an old unlock in mode %d" % mode)
+		_check(CharacterRegistry._is_unlocked_for_build(&"ronin", false), "Kane remains playable in release mode %d" % mode)
+		_check(SkinRegistry.resolve(CharacterRegistry.get_def(&"ronin")).id == &"kane_r4_graphite", "legacy Kane skin respects the NG+ gate")
+	_check(FileAccess.get_md5(CFG) == legacy_md5, "resolving a legacy config preserves its contents")
+	_check(CharacterRegistry.select(&"kagari") == dev_roster, "selecting Kagari obeys the build gate")
+	_check(CharacterRegistry.select(&"ronin"), "reset fixture to Kane")
 
 	# ---- world
 	var floor_body := StaticBody3D.new()

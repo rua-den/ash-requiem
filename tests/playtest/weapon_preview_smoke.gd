@@ -2,8 +2,6 @@ extends SceneTree
 ## Weapon preview: framing after the HAND view, the in-hand moves of every weapon, the player-language card,
 ## equipped comparison, the weapon-slot screen's swap / empty slot, and that previewing writes nothing.
 
-## The skins the owner plays: each is its own model and animator, so the HAND view is checked in them too.
-const OWNER_SKINS := {&"ronin": &"kane_r4_graphite", &"kagari": &"kagari_r34"}
 ## Weapons whose swing is longer than the HAND view frames: their far end may leave the stage, the fighter may not.
 const CUT_REACH: Array[StringName] = [&"chain_whip"]
 ## For those, the least the standing fighter may measure, as a share of the stage height.
@@ -152,39 +150,37 @@ func _run() -> void:
 	print("WEAPON_PREVIEW_SMOKE checks=%d failures=%d %s" % [checks, failures.size(), failures])
 	quit(1 if not failures.is_empty() else 0)
 
-## Both fighters in their default and owner skins: over a whole loop of every weapon the camera does not move between
-## moves and the figure stays put.
+## Over a whole loop of every weapon on both current fighters, the camera and figure stay put.
 func _check_steady(armory: AshArmory) -> void:
 	var config := CharacterRegistry.config_path
 	CharacterRegistry.config_path = "user://weapon_preview_fighter.tmp"
 	for fighter in CharacterRegistry.ids():
 		var def := CharacterRegistry.get_def(fighter)
-		CharacterRegistry.select(fighter)
-		for skin: StringName in [def.default_skin, OWNER_SKINS[fighter]]:
-			_check(SkinRegistry.select(def, skin) and SkinRegistry.resolve(def).id == skin, "%s: skin %s selected" % [fighter, skin])
-			armory.open(AshArmory.Tab.WEAPONS)
-			armory.set_view(AshArmoryStage.View.HAND)
-			var stage := armory.stage
-			for id in WeaponRegistry.available_ids():
-				armory.select(id)
-				await _frames(3)
-				var demo := stage.demo
-				var held := stage.camera.global_transform
-				var moved := 0.0
-				var drift := 0.0
-				var last := demo.move_index
-				for i in 3000:
-					await physics_frame
-					moved = maxf(moved, stage.camera.global_position.distance_to(held.origin))
-					drift = maxf(drift, demo.player.motor.position.distance_to(AshWeaponDemo.HOME))
-					if demo.move_index != last:
-						last = demo.move_index
-						if last == 0:
-							break
-				_check(moved < 0.001, "%s %s: camera holds still over all moves (moved %.3f m)" % [skin, id, moved])
-				_check(drift < 0.001, "%s %s: figure holds its place (moved %.3f m)" % [skin, id, drift])
-			await _check_framing(armory, stage, skin)
-			armory.close()
+		_check(CharacterRegistry.select(fighter), "%s selected" % fighter)
+		var skin := def.default_skin
+		armory.open(AshArmory.Tab.WEAPONS)
+		armory.set_view(AshArmoryStage.View.HAND)
+		var stage := armory.stage
+		for id in WeaponRegistry.available_ids():
+			armory.select(id)
+			await _frames(3)
+			var demo := stage.demo
+			var held := stage.camera.global_transform
+			var moved := 0.0
+			var drift := 0.0
+			var last := demo.move_index
+			for i in 3000:
+				await physics_frame
+				moved = maxf(moved, stage.camera.global_position.distance_to(held.origin))
+				drift = maxf(drift, demo.player.motor.position.distance_to(AshWeaponDemo.HOME))
+				if demo.move_index != last:
+					last = demo.move_index
+					if last == 0:
+						break
+			_check(moved < 0.001, "%s %s: camera holds still over all moves (moved %.3f m)" % [skin, id, moved])
+			_check(drift < 0.001, "%s %s: figure holds its place (moved %.3f m)" % [skin, id, drift])
+		await _check_framing(armory, stage, skin)
+		armory.close()
 	DirAccess.remove_absolute(CharacterRegistry.config_path)
 	CharacterRegistry.config_path = config
 

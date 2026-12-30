@@ -41,8 +41,9 @@ func _run() -> void:
 	_finish("LAB_R34_MOTION")
 
 func _select(skin: StringName) -> void:
-	_check(SkinRegistry.select(CharacterRegistry.get_def(&"kagari"), skin), "select %s" % skin)
-	CharacterRegistry.apply_to(player, &"kagari")
+	var skin_def := SkinRegistry.get_skin(skin)
+	_check(skin_def != null, "load %s" % skin)
+	CharacterRegistry.apply_to(player, &"kagari", skin_def)
 	player.set_loadout(WeaponRegistry.build_loadout([&"gauntlets"]))
 	player.reset_player()
 	player.motor.global_position = Vector3(0, 0.90, 0)

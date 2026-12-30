@@ -4,6 +4,9 @@ const PLAYER := preload("res://game/player/player_combat.tscn")
 const MEASURE := preload("res://tests/tools/diagnostics/measure_strike_frames.gd")
 const BLADE_ACTIONS: Array[StringName] = [&"light_opener", &"light_follow", &"light_finish"]
 const BLADE_CLIPS: Array[String] = ["Sword_Attack", "Sword_Return_Cut", "Sword_Finishing_Cut"]
+const KAGARI_BLADE_CLIPS: Array[String] = ["KGR_Slash_Diag_LR_V1", "KGR_Slash_Diag_RL_V1", KagariR34Animator.VESPER_DOWN_CLIP]
+const KANE_TWIN_NATIVE := "Kane_Ember_Rime_Blade_Native"
+const TWIN_ACTIONS: Array[StringName] = [&"twin_blades_light_1", &"twin_blades_light_2", &"twin_blades_light_3"]
 
 var _player: Node3D
 var _model: SuperheroCharacterModel
@@ -28,12 +31,18 @@ func _run() -> void:
 	for fighter: StringName in CharacterRegistry.ids():
 		await _spawn(&"katana", fighter)
 		_check(_player.get_meta(&"character_id") == fighter and _model != null and _model.animator is SuperheroAnimator, "%s default skeletal skin" % fighter)
-		await _light_chain("%s katana" % fighter, BLADE_ACTIONS, BLADE_CLIPS)
+		var clips := KAGARI_BLADE_CLIPS if fighter == &"kagari" else BLADE_CLIPS
+		await _light_chain("%s katana" % fighter, BLADE_ACTIONS, clips)
+		var archive: StringName = &"kagari_hood" if fighter == &"kagari" else &"ashcroft_plate"
+		await _spawn(&"katana", fighter, SkinRegistry.get_skin(archive))
+		await _light_chain("%s katana" % archive, BLADE_ACTIONS, BLADE_CLIPS)
 		if _model != null:
-			_blade_arcs(fighter)
+			_blade_arcs(archive)
 
 	await _spawn(&"twin_blades", &"ronin")
-	await _light_chain("twin blades", [&"twin_blades_light_1", &"twin_blades_light_2", &"twin_blades_light_3"], ["Sword_Attack", "Punch_Jab", "Sword_Finishing_Cut"])
+	await _light_chain("Kane twin blades", TWIN_ACTIONS, [KANE_TWIN_NATIVE, KANE_TWIN_NATIVE, KANE_TWIN_NATIVE])
+	await _spawn(&"twin_blades", &"ronin", SkinRegistry.get_skin(&"ashcroft_plate"))
+	await _light_chain("archived twin blades", TWIN_ACTIONS, ["Sword_Attack", "Punch_Jab", "Sword_Finishing_Cut"])
 	await _spawn(&"gauntlets", &"ronin")
 	# light_3 is the high kick: the body is posed through the launcher layer on the Idle base (gauntlet_body_smoke checks the leg)
 	await _light_chain("gauntlets", [&"gauntlets_light_1", &"gauntlets_light_2", &"gauntlets_light_3"], ["Punch_Jab", "Punch_Cross", "Idle"])
@@ -44,7 +53,7 @@ func _run() -> void:
 	_finish("LIGHT_COMBO_ANIM_SMOKE")
 
 
-func _spawn(weapon: StringName, fighter: StringName = &"") -> void:
+func _spawn(weapon: StringName, fighter: StringName = &"", skin: SkinDef = null) -> void:
 	if _player != null:
 		_player.queue_free()
 		await process_frame
@@ -52,7 +61,7 @@ func _spawn(weapon: StringName, fighter: StringName = &"") -> void:
 	root.add_child(_player)
 	_player.set_loadout(WeaponRegistry.build_loadout([weapon, &"bow" if weapon == &"katana" else &"katana"]))
 	if fighter != &"":
-		CharacterRegistry.apply_to(_player, fighter)
+		CharacterRegistry.apply_to(_player, fighter, skin)
 	input_target = _player
 	_model = _player.get_node_or_null("Motor/Body/CharModel") as SuperheroCharacterModel
 	await _frames(12)

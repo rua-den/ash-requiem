@@ -304,22 +304,22 @@ func _build_hints() -> void:
 		_hint_bar.remove_child(child)
 		child.queue_free()
 	_pad_hints = AshTutorialKeys.pad_mode()
+	var hints: Array = []
 	if _pad_hints:
-		_hint_bar.add_child(AshPreviewKit.hint_row([
-			[PackedStringArray(["D-Pad ←→"]), "choose"],
-			[PackedStringArray(["LB", "RB"]), "skin"],
-			[PackedStringArray(["A"]), "pick"],
-			[PackedStringArray(["B"]), "back"],
-		]))
-		return
-	var accept := InputSettings.get_binding_text("attack")
-	var pick: PackedStringArray = PackedStringArray(["Enter"]) if accept == "Enter" else PackedStringArray(["Enter", accept])
-	_hint_bar.add_child(AshPreviewKit.hint_row([
-		[PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "choose"],
-		[PackedStringArray(["PgUp", "PgDn"]), "skin"],
-		[pick, "pick"],
-		[PackedStringArray(["Esc"]), "back"],
-	]))
+		hints.append([PackedStringArray(["D-Pad ←→"]), "choose"])
+		if _skin_stage.visible:
+			hints.append([PackedStringArray(["LB", "RB"]), "skin"])
+		hints.append([PackedStringArray(["A"]), "pick"])
+		hints.append([PackedStringArray(["B"]), "back"])
+	else:
+		var accept := InputSettings.get_binding_text("attack")
+		var pick := PackedStringArray(["Enter"]) if accept == "Enter" else PackedStringArray(["Enter", accept])
+		hints.append([PackedStringArray([InputSettings.get_binding_text("move_left"), InputSettings.get_binding_text("move_right")]), "choose"])
+		if _skin_stage.visible:
+			hints.append([PackedStringArray(["PgUp", "PgDn"]), "skin"])
+		hints.append([pick, "pick"])
+		hints.append([PackedStringArray(["Esc"]), "back"])
+	_hint_bar.add_child(AshPreviewKit.hint_row(hints))
 
 func _close() -> void:
 	visible = false
@@ -371,6 +371,8 @@ func _build_cards() -> void:
 		cards[i].focus_neighbor_top = cards[i].get_path_to(prev)
 		cards[i].focus_neighbor_right = cards[i].get_path_to(next)
 		cards[i].focus_neighbor_bottom = cards[i].get_path_to(next)
+		if skin_prev_buttons[i] == null:
+			continue
 		skin_prev_buttons[i].focus_neighbor_right = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_prev_buttons[i].focus_neighbor_left = skin_prev_buttons[i].get_path_to(skin_next_buttons[i])
 		skin_next_buttons[i].focus_neighbor_left = skin_next_buttons[i].get_path_to(skin_prev_buttons[i])
@@ -391,8 +393,13 @@ func _set_cursor(idx: int, build := true) -> void:
 	for i in _preview_holders.size():
 		var on := i == idx
 		_preview_holders[i].visible = on
-		_skin_rows[i].visible = on
+		if _skin_rows[i] != null:
+			_skin_rows[i].visible = on
 		_info_panels[i].visible = on
+	var show_skin_row := idx < _skin_rows.size() and _skin_rows[idx] != null
+	if _skin_stage.visible != show_skin_row:
+		_skin_stage.visible = show_skin_row
+		_build_hints()
 
 func _refresh_chosen() -> void:
 	var chosen_id := _chosen_id
@@ -539,9 +546,16 @@ func _build_card(def: CharacterDef) -> void:
 		lock_text.offset_top = 28.0
 		lock_text.offset_bottom = 52.0
 		lock_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var skin_host := _fill_stage(_skin_stage)
-	_skin_rows.append(skin_host)
-	_build_skin_row(skin_host, def, idx, unlocked)
+	if unlocked and skin_list.size() > 1:
+		var skin_host := _fill_stage(_skin_stage)
+		_skin_rows.append(skin_host)
+		_build_skin_row(skin_host, idx)
+	else:
+		_skin_rows.append(null)
+		skin_prev_buttons.append(null)
+		skin_next_buttons.append(null)
+		skin_labels.append(null)
+		_skin_pips.append(null)
 	# --- right: ratings / ability / passive
 	var info := VBoxContainer.new()
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -757,7 +771,7 @@ func _freeze_portrait(idx: int, generation: int) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_portrait_placeholders[idx].visible = false
 
-func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool) -> void:
+func _build_skin_row(host: Control, idx: int) -> void:
 	var row := HBoxContainer.new()
 	row.name = "SkinRow"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -772,7 +786,7 @@ func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool)
 	middle.custom_minimum_size = Vector2(240, 0)
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(middle)
-	var label := _label(middle, "", 13, EMBER if unlocked else MUTED)
+	var label := _label(middle, "", 13, EMBER)
 	label.name = "SkinName"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.clip_text = true
@@ -782,10 +796,6 @@ func _build_skin_row(host: Control, def: CharacterDef, idx: int, unlocked: bool)
 	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	middle.add_child(pips)
 	var next := _skin_button(row, &"chevron_right", idx, 1)
-	var many: bool = _card_skins[idx].size() > 1
-	prev.visible = many
-	next.visible = many
-	pips.visible = many
 	skin_prev_buttons.append(prev)
 	skin_next_buttons.append(next)
 	skin_labels.append(label)
@@ -817,7 +827,7 @@ func _refresh_skin_label(idx: int) -> void:
 
 ## Shows the next/previous skin of fighter `idx` (wraps). An unlocked skin is persisted for that class at once.
 func cycle_skin(idx: int, step: int) -> void:
-	if idx < 0 or idx >= cards.size() or _card_skins[idx].size() < 2:
+	if idx < 0 or idx >= cards.size() or _skin_rows[idx] == null:
 		return
 	var list: Array = _card_skins[idx]
 	_card_skin_idx[idx] = (_card_skin_idx[idx] + step + list.size()) % list.size()
@@ -987,6 +997,8 @@ func _card_of_focus() -> int:
 	if viewport == null:
 		return -1
 	var focused := viewport.gui_get_focus_owner() as Button
+	if focused == null:
+		return -1
 	var i := skin_prev_buttons.find(focused)
 	return i if i >= 0 else skin_next_buttons.find(focused)
 

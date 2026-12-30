@@ -34,12 +34,21 @@ static func get_skin(id: StringName) -> SkinDef:
 			return skin
 	return null
 
-## The skins a class offers, in its own order (unknown ids skipped).
+## Technical model tests can still use get_skin() to build archived assets directly.
+static func _is_offered(id: StringName) -> bool:
+	match id:
+		&"ashcroft_plate", &"ronin_chibi":
+			return CampaignBook.new_game_plus_active()
+		&"kagari_hood", &"kagari_chibi":
+			return false
+	return true
+
+## The skins a class offers, in its own order.
 static func skins_for(def: CharacterDef) -> Array[SkinDef]:
 	var out: Array[SkinDef] = []
 	for id in def.skins:
 		var skin := get_skin(id)
-		if skin != null:
+		if skin != null and _is_offered(id):
 			out.append(skin)
 	return out
 
@@ -50,17 +59,17 @@ static func _load_cfg() -> ConfigFile:
 	cfg.load(CharacterRegistry.config_path)
 	return cfg
 
-## Training unlocks every skin; Play uses the default flag or the persisted unlock.
+## Training bypasses unlock flags for offered skins. Both legacy Kane skins are NG+ rewards.
 static func is_unlocked(id: StringName) -> bool:
 	var skin := get_skin(id)
-	if skin == null:
+	if skin == null or not _is_offered(id):
 		return false
-	if PlaytestSession.mode == PlaytestSession.Mode.TRAINING or skin.unlocked_by_default:
+	if id == &"ronin_chibi" or PlaytestSession.mode == PlaytestSession.Mode.TRAINING or skin.unlocked_by_default:
 		return true
 	return bool(_load_cfg().get_value(UNLOCK_SECTION, String(id), false))
 
 static func unlock(id: StringName) -> bool:
-	if get_skin(id) == null:
+	if get_skin(id) == null or not _is_offered(id):
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(UNLOCK_SECTION, String(id), true)
@@ -72,13 +81,13 @@ static func lock(id: StringName) -> void:
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
 		cfg.save(CharacterRegistry.config_path)
 
-## Persisted skin for a class (raw; may be locked). Falls back to the class default.
+## A hidden or invalid saved skin falls back to the class default without rewriting the save.
 static func selected_id(def: CharacterDef) -> StringName:
 	var id := StringName(String(_load_cfg().get_value(SECTION, String(def.id), String(def.default_skin))))
-	return id if def.skins.has(id) and get_skin(id) != null else def.default_skin
+	return id if def.skins.has(id) and _is_offered(id) and get_skin(id) != null else def.default_skin
 
 static func select(def: CharacterDef, skin_id: StringName) -> bool:
-	if not def.skins.has(skin_id) or get_skin(skin_id) == null:
+	if not def.skins.has(skin_id) or not is_unlocked(skin_id):
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(SECTION, String(def.id), String(skin_id))

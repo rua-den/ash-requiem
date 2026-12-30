@@ -77,9 +77,8 @@ func _spawn(character: StringName, loadout: Array[StringName], skin := &"") -> v
 	root.add_child(_player)
 	_player.set_loadout(WeaponRegistry.build_loadout(loadout))
 	await physics_frame
-	if skin != &"":
-		SkinRegistry.select(CharacterRegistry.get_def(character), skin)
-	CharacterRegistry.apply_to(_player, character)
+	var explicit_skin := SkinRegistry.get_skin(skin) if skin != &"" else null
+	CharacterRegistry.apply_to(_player, character, explicit_skin)
 	for i in 6:
 		await physics_frame
 	_model = _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
@@ -456,7 +455,6 @@ func _run() -> void:
 	if _model != null:
 		await _transitions("kagari")
 		await _locomotion_checks("kagari")
-	PlaytestSession.mode = PlaytestSession.Mode.TRAINING # unlocks the KayKit chibi skins
 	await _spawn(&"ronin", [&"katana", &"gauntlets"], &"ronin_chibi")
 	_check(_model != null and not (_model.animator is SuperheroAnimator), "ronin chibi wears the KayKit body")
 	if _model != null:

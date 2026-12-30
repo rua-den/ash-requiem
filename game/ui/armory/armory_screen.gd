@@ -217,7 +217,9 @@ func set_tab(p_tab: int) -> void:
 			if WeaponRegistry.get_def(id) != null:
 				ids.append(id)
 	else:
-		ids = CharacterRegistry.ids()
+		for id in CharacterRegistry.ids():
+			if CharacterRegistry.is_unlocked(id):
+				ids.append(id)
 	for id in ids:
 		var b := _make_entry(id)
 		_list.add_child(b)
