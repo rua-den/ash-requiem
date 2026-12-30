@@ -1,0 +1,212 @@
+[
+  {
+    "file": "iii-base1-descent.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "f948eb70af0f655fe99bbf35f4cc3e311ffc768e067a19f20353ed8184f9db5f",
+    "jpg_sha256": "948b58a0a0cfda0c3e9eeefe412e4b83c6a3dd7c34983660bd28676737a92b5f"
+  },
+  {
+    "file": "iii-base1-pair.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "a6340663fc8593e86286822fe7d780e344e86bcfd3eca8544115de57037a8ed9",
+    "jpg_sha256": "01663d549fe81fe3bfc5c6239b1bcc96c6fbb90c899b82c4c4d6a23a161912b8"
+  },
+  {
+    "file": "iii-base1-boss-48.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "86710a7d06f57bd6e92b348ede5f967d46526285b66168c01be4e795373bd9ec",
+    "jpg_sha256": "6dfdec4639dcf967fe5fea7986ab757f131216097ccaf50ebce02893397d0483"
+  },
+  {
+    "file": "iii-actual-1-1280x720-descent.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "ec86c5e6c97703c7e29ad6af08accb22b0595326d67fe4fbc8536e34adfdf343",
+    "jpg_sha256": "6589d1953c86bd7e61044ee31342ff0cbe87dd0491d3311c21932a565a9fd438"
+  },
+  {
+    "file": "iii-actual-1-1280x720-pair.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "9a68994605d610d5108a8221e15458f2cc084508129732834fb3ddff2c4ea492",
+    "jpg_sha256": "d1c37d7c71f77749c8a3ba65c6806a370abffd20bf8fb590dc310dd8e136dc17"
+  },
+  {
+    "file": "iii-actual-1-1280x720-boss-48.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "65e65b3390cad68c97250aea13b64ad5ada8a907ca2bce55efc50cd7e6172847",
+    "jpg_sha256": "5d7a65a79760a12bff2a6b3e457facbd2b2d461389cba9fb85e82cc5674fac95"
+  },
+  {
+    "file": "iii-base0-boss-22.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "6269924e371f34c2bf48832a600310bd1fc158528c1dd94bebb3f0bea68e4dbc",
+    "jpg_sha256": "66a2d7efd36f8460464614aa8904d5aaa838acb22c4ee5c1ccadee9625079003"
+  },
+  {
+    "file": "iii-base0-boss-48.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "97f982a623ba4cf4265d6d33cec4e23728d9165ba8c170d49142c5808ed3d6a3",
+    "jpg_sha256": "806c49eafedb9cdd15363db1a71a86e4a70ea834bba03eb36dcf6138c3327bf6"
+  },
+  {
+    "file": "iii-base0-boss-160.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "f54ef97c48b20f2e9143a626f8081749b62c2f8e517270d4af4171e89857c0f0",
+    "jpg_sha256": "4423b5e1d2f63af93a5421e3050755c59e73faf16aebb6f7b3b267588eed69d3"
+  },
+  {
+    "file": "iii-actual-0-1920x1080-boss-22.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "5ddb768b384ee0e7bd49e9346efcc34e9641d39417ee9d2a80b859744ba8d505",
+    "jpg_sha256": "7b9b87667906b3053cf2b46b25613b97b095acc5d78a425e3d6a4eec22128e76"
+  },
+  {
+    "file": "iii-actual-0-1920x1080-boss-48.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "363689583be489d645fa5c975b1c11a0531515ae34732c5b5dcc62e576ae7f55",
+    "jpg_sha256": "9f3de7ccca1b125deb0f32c0f62597f39036387fb997248af82334230d21b0f6"
+  },
+  {
+    "file": "iii-actual-0-1920x1080-boss-160.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "d5c0a4c750e3dc149276e3eefdb5f0e587e15bf14a76a4861faf764a36a5f126",
+    "jpg_sha256": "ea1e7d3151148163c88328de408f2dde8a3a1459db4c1ecb9935eeb10d600b5d"
+  },
+  {
+    "file": "iii-actual-1-1920x1080-descent.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "fd4a8e2a34e211dadc0dd5d607a2051ce747879c5dfb600574bcb7b122f4de40",
+    "jpg_sha256": "e91d8b51c2bead4162cf40ceb9d65ac22a864c59ad74f7e598eaa2d7289a630c"
+  },
+  {
+    "file": "iii-actual-1-1920x1080-pair.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "788ce66aed173d1240a8ba8b72ed02d463f45ccd014dbc9b9a7600158f464e92",
+    "jpg_sha256": "e505409092fa55627ac1731e1d83a7ff6e2db1f57eb79996611b8d7d4878c947"
+  },
+  {
+    "file": "iii-actual-1-1920x1080-boss-48.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "629d7c024bc1c1b6e474889185b5737def9b40e243a8615132d0c6191832bdab",
+    "jpg_sha256": "c1132da0c50e9e3d6186ab9540924f2629935ea126dd5b3bb632b61591f9f8b4"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-22.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "19279190dd0da660532b0242f719ae8b4f8712c57d9207536ba36e54000684ed",
+    "jpg_sha256": "d9b6851fc0f0b6035c8ddcfd4da6cbe8d80d137a76b0b1e164519244f75cf241"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-220.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "4afcec678cfcb76ce72eaea4fae4f8fd45151801bc2b5de2a368453235a8b41d",
+    "jpg_sha256": "93f75179f6559e3826412a1571aa0a476503cc46b57d942e043b4c2901f459fa"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-280.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "1e88cdeec043779f9db6719f449b3b453f820d2785805b0d1b958a65aef0ba1f",
+    "jpg_sha256": "3cfe49d35fd2dd0d50cb5713cc660c8a307ab70a3575da187d9b32c92091ec0f"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-360.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "c43b36c81220483ea0f6dadf0c24bbc4ad78e24b19a70b21063424193a49450b",
+    "jpg_sha256": "a382e1e1b7c9e3e7e1a6fc747653b8ad68197d79077fcd6078544afea48456ac"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-540.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "dd549caf211c77f78cba3973b7f6d02e6318e9be2f12780d0afdce4de1cd5a02",
+    "jpg_sha256": "28a01cea7c9cc88724f8d582ba81e0d2882659014dfed665854bb2b5a99f744e"
+  },
+  {
+    "file": "iii-actual-0-1280x720-boss-900.jpg",
+    "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "7c51679d099b1de00ce339443c59200581369b2c2205870687ed84b6a3f4fac8",
+    "jpg_sha256": "4143c163af57695fb07a7092b867f929054c94b00fbcc0429041e3bfde859872"
+  }
+]

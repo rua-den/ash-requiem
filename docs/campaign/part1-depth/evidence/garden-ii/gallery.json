@@ -1,0 +1,282 @@
+[
+  {
+    "file": "ii-old-live-crack.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "90e37bcfe9d512c19e7990320b9e728213ccec162fb31c0dd1062490fe96fae9",
+    "jpg_sha256": "931a7c2518b20377b27886deaff24ce39f667e923b4f95a0582ea7d2c98f3bc4"
+  },
+  {
+    "file": "ii-old-live-hit.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "52289190fd6dab623b95ceb1763d4a1e16c3a4cb3f65259947444ac5f5210cd2",
+    "jpg_sha256": "78f8162f790902d2ecd2c1d335520b5a22ff11918eb9f33fe420e585c8f61e3f"
+  },
+  {
+    "file": "ii-old-live-outside.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "6f5a89dfc8871c14a9db88f8ace066040ae1708537d08587acf9eeae6e2fbf76",
+    "jpg_sha256": "4b41c5e36a495fae4ef49ee879ffc68772669a1aa21ce00127863075d2b0f202"
+  },
+  {
+    "file": "ii-old-live-phase-0.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "bfcbed9ead07dea2fd1fe4991dbee3784c327c74f74938f85f93416b2efb5c25",
+    "jpg_sha256": "0068e4df4c182a9a43bd3b9684cf63eed3e5f5620ff52205bb2f2b4b3b934a48"
+  },
+  {
+    "file": "ii-old-live-slowed.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "8e188333350459fc6d4424b3f287b70952a3c58dacdeeefaf617b4702092822c",
+    "jpg_sha256": "6e6869914e29b82070ee7431e2e365000a791c2962a048e613a0e6922195da0b"
+  },
+  {
+    "file": "ii-live-flank-1280x720-outside.jpg",
+    "revision": "094ee2011be15a76c88f9c1463185ebcfe97c080",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "cf9114115b0045e92fb8451350562f6d3195ffa48fbc7cb3033e70450bdabd00",
+    "jpg_sha256": "16df4f3a311ef27c560d2cf4d014765bb92a80f1f2d851266e5df7c274b2dbf1"
+  },
+  {
+    "file": "ii-live-inner-1920x1080-outside.jpg",
+    "revision": "094ee2011be15a76c88f9c1463185ebcfe97c080",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "e294a46f2509a8f1406d942ea2a48dab09e6a16057a697f1ea002d66d62faf67",
+    "jpg_sha256": "7b71f2c4271d2916cc6c4a5a21360ff506210c830a1e4e6b005d88c02708b3a8"
+  },
+  {
+    "file": "ii-final-flank-1280x720-hit.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "1257d7b34bb26c1dba29a0cfe6a3fe2e43b48cbbffe5b76b35284c703ad141e2",
+    "jpg_sha256": "72de1a33cd0439a4269e22a81a6c4aecaa2ad5e82d12a5ad344c9542bda9c96f"
+  },
+  {
+    "file": "ii-final-flank-1280x720-outside.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "7c64593b0caccee48cedd9afab096371cb576250b81bb735e7ed0a773e666e14",
+    "jpg_sha256": "a0d87d89433563332b636feec58f787de928b065502180186a347a1b562013f6"
+  },
+  {
+    "file": "ii-final-flank-1280x720-phase-0.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "c4f09e91e6ced3aca76faab82b2846823b8760f99920750d51144e6388e42661",
+    "jpg_sha256": "68c932d3febec923032fcafc05bd09f7feb4070dd532b9b5660c495c1a9ca3cf"
+  },
+  {
+    "file": "ii-final-flank-1920x1080-hit.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "d8201ed1cccb969ab6a282c7a367aab73b74db0b3c219e14eb729665c5e68a2b",
+    "jpg_sha256": "7192813b6d2b41553b7786c95651caa40160cddc147eff73c2b8c38db5a26914"
+  },
+  {
+    "file": "ii-final-flank-1920x1080-outside.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "1f74f88db1fe41347038379e7543381a7f9b6b8fd2093c087bffe78f746845cf",
+    "jpg_sha256": "c2fa9f0b02caa86901a3ecf1f51ce5e46b22677d5537f18a0da89345f2bb1416"
+  },
+  {
+    "file": "ii-final-flank-1920x1080-phase-0.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "46fca9e94ecff254bc0eccdd3bbfa3d893d818830e6adc0bac0c882c2137f401",
+    "jpg_sha256": "da749000af6c7f9bc288935a8450e59b0bb18ab3f7f65d4f411a308158dea66f"
+  },
+  {
+    "file": "ii-final-inner-1280x720-hit.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "3a276032a001a2542cd4857cbdd2da5a0bab841545a8b5d5f9e8bbc36c8326a1",
+    "jpg_sha256": "26aca53fd423352303d9d63da20b14c6a5dd53ab2c0f84b7a54bc60435ed7da7"
+  },
+  {
+    "file": "ii-final-inner-1280x720-outside.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "b6c0557494f807dce30b30fd5cae19029503fa043c4e51bf0dc4a6eb26e66db7",
+    "jpg_sha256": "d746c468d2c08ca294921b3370f47ddf5cfa2a73a33e5a1b875dae83daaffd0b"
+  },
+  {
+    "file": "ii-final-inner-1280x720-phase-0.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "bebdf86b3b9c722a09dcaebd36f9e9205cfe46510d7a276b38b95ff38c860e53",
+    "jpg_sha256": "f74ea308bb8a63ab099ee8cfbfbc10eb06e3bfa3d0e365bf9529641938decb59"
+  },
+  {
+    "file": "ii-final-inner-1280x720-slowed.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "62fcba78900a4964ad549d26a4f45e3106e00688a04284ed617df8a6d3c082bd",
+    "jpg_sha256": "836c479000185e343d458900d3f0ca9235fadd2fbb0cbe75ecb5b2f3a1aec10a"
+  },
+  {
+    "file": "ii-final-inner-1920x1080-hit.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "ba7a6b1ea7098951ca419df3ea327589e191fad16a7d3895a1541cce908f9f31",
+    "jpg_sha256": "ec97a878d617ef8c316dd01c1bcbdf4251d22885b0f91ab4c916062d38a0e8e7"
+  },
+  {
+    "file": "ii-final-inner-1920x1080-outside.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "59fb9652dd93f33ded026e9a41d849e2cce92ed33c8c034b1cc00a50800046b6",
+    "jpg_sha256": "d4986c6e25a6b8ee816beb814e73ee8bf5d2cf391eb940e5637c8b827ab536f8"
+  },
+  {
+    "file": "ii-final-inner-1920x1080-phase-0.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "36ece9ff5c8ac35e804faefdc1511097de756ca8bdacd0941656867431bcfa15",
+    "jpg_sha256": "fd7d9cae6a4dd5c1c933cc9054a914d851cef746808b5cdb447b45f91cf15fe0"
+  },
+  {
+    "file": "ii-final-inner-1920x1080-slowed.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "2308309c8325c8619dceade84b8d91af9a18f836946366581667000080ed8ad0",
+    "jpg_sha256": "f70058a9bca2f779af32a248c461257b48f1d32f314dc6a66821e5878c266525"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-crack.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "75b3d132d75fac5caaf7c88f10a652fa4b1fd3d6e172e428d34c3e0e5855fbc0",
+    "jpg_sha256": "f5dfe33e7ec8852b222951133f8713226a3a596c393300a76c996e8899dd6676"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-guide-1280.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "b0cff7f205616bb2cbec4147db1cc59eadf2a786693e1b90b88b29fe1e2cd7ed",
+    "jpg_sha256": "10286eda19d3aafae4ec05573fa01f5a756ef1ded50c9f34f87b6116fc35de13"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-guide-1920.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "19a80232fd2f9ca5ec179f51468e984a073db95d170f28f8ade0b83383cd6236",
+    "jpg_sha256": "ba635dfb785584a91fc1a10b909e69fb5874830eac80d78ffbd37239840ac17c"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-hit.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "1928dc7e7bab4ba82abdf9a639ee0c14046478db5b2f5cfba62e79e4be0b7b5a",
+    "jpg_sha256": "233eca41fbd3db5969cf9a667fc09638f3cb57652bc4995cefcf9cb0e7037f6b"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-outside.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "efd13de0c0e9e4c329f5a7097ea7ccb3f31fc677ba35afa7020a89a80a3e940c",
+    "jpg_sha256": "edde0576b554dd0b6ac3bad69198fa2150e8aff57a969f5bacfd36cef76c6366"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-phase-0.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "05f1d19a0825e931368b5e75dfbba6e19c127fc3cf09ea61bf8ccdedd3a1756c",
+    "jpg_sha256": "0957f731b5d2803249e1b7049eab9b7390284725c60f0321848d7e4a031d5027"
+  },
+  {
+    "file": "ii-final-orbit-1280x720-slowed.jpg",
+    "revision": "de0dcd33e7518b89a6db3015ef24549b24249421",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "3aecc6a8dd546cccdd71337a467d546c59c036dee7e2101c03dc25686dd4e29a",
+    "jpg_sha256": "10b8b18b48482f371e3318f9d047cac1eb71421b454e94826963ef5991051e79"
+  }
+]
