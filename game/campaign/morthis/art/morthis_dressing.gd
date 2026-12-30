@@ -15,6 +15,8 @@ const BASE_Y := -7.8
 const DECK_DEPTH := 0.8
 ## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
 const LOW_M := 1.2
+## Selects the broken slate finish in morthis_masonry.gdshaderinc.
+const SLATE_EDGE := 0.16
 const MOURNER_AT := Vector3(-4.6, 4.45, -19.85)
 const STATUE := Color("8d877d")
 const HOLLOW := Color("161215")
@@ -111,15 +113,15 @@ func rail(corners: PackedVector3Array) -> void:
 	var length: float = a.distance_to(b)
 	var offset: float = 0.0
 	while offset < length - 0.01:
-		var end: float = minf(offset + _stone_rng.randf_range(0.54, 2.1), length)
+		var end: float = minf(offset + _stone_rng.randf_range(0.52, 1.76), length)
 		var start: Vector3 = floor_a.lerp(floor_b, offset / length) - (b - a).normalized() * 0.02
-		var finish: Vector3 = floor_a.lerp(floor_b, end / length)
+		var finish: Vector3 = floor_a.lerp(floor_b, maxf(end - 0.035, offset + 0.01) / length)
 		var middle: Vector3 = (start + finish) * 0.5
 		var bedding: float = 0.5 + 0.5 * sin(middle.x * 0.73 + middle.z * 0.64)
-		var height: float = _stone_rng.randf_range(0.07, 0.23) + bedding * 0.15
-		var reach: float = _stone_rng.randf_range(0.25, 0.78) + bedding * 0.58
+		var height: float = _stone_rng.randf_range(0.035, 0.15) + bedding * 0.10
+		var reach: float = _stone_rng.randf_range(0.19, 0.55) + bedding * 0.39
 		var terrace: Color = _look.skirt.lerp(_look.coping, _stone_rng.randf_range(0.19, 0.73))
-		_slate_ledge(start, finish, outside, height, reach, 0.36 + bedding * 0.29, terrace)
+		_slate_ledge(start, finish, outside, height, reach, 0.24 + bedding * 0.24, terrace)
 		if bedding > 0.19:
 			var tier: Vector3 = outside * 0.13 - Vector3.UP * (0.48 + 0.15 * bedding)
 			_slate_ledge(start.lerp(finish, 0.12) + tier, finish + tier, outside,
@@ -134,20 +136,22 @@ func rail(corners: PackedVector3Array) -> void:
 			var rubble := Vector3(0.42, drop * 1.27, _stone_rng.randf_range(0.35, 0.87)) + outside.abs() * reach * 0.57
 			if not hides_floor(AABB(toe - rubble, rubble * 2.0)):
 				_batch.clump(&"base", toe, rubble, Color(terrace.darkened(0.26), 0.0), _stone_rng)
-		if bedding > 0.63:
-			var extent := Vector3(0.23, 0.13 + bedding * 0.20, 0.24) + outside.abs() * reach * 0.22
-			var crest: Vector3 = middle + outside * reach * 0.44 + Vector3.UP * height * 0.73
-			_batch.clump(&"base", crest, extent, Color(terrace.lightened(bedding * 0.12), 0.10), _stone_rng)
+		if bedding > 0.59:
+			var slope: Vector3 = outside * reach * 0.30 + Vector3.UP * height * 0.69
+			_slate_ledge(start.lerp(finish, 0.26) + slope, finish.lerp(start, 0.11) + slope,
+				outside, 0.10, reach * 0.58, 0.14, terrace.lightened(bedding * 0.13))
 		offset = end
 
 
 ## Each weathered layer is inset into the platform and broken along its outer edge.
 func _slate_ledge(start: Vector3, finish: Vector3, outside: Vector3, rise: float, reach: float, drop: float, tint: Color) -> void:
+	var break_at: float = 0.19 + 0.12 * sin(start.x * 3.7 + start.z * 2.83)
+	var taper: float = 0.57 + 0.24 * cos(finish.x * 2.8 + finish.z * 3.42)
 	var top := PackedVector3Array([
-		start - outside * 0.25 + Vector3.UP * rise * 0.66,
-		start.lerp(finish, 0.12) + outside * reach + Vector3.UP * rise,
-		finish.lerp(start, 0.08) + outside * reach * 0.62 + Vector3.UP * rise * 0.33,
-		finish - outside * 0.24 + Vector3.UP * rise * 0.48,
+		start - outside * 0.19 + Vector3.UP * rise * 0.63,
+		start.lerp(finish, break_at) + outside * reach + Vector3.UP * rise,
+		finish.lerp(start, 0.09) + outside * reach * taper + Vector3.UP * rise * 0.39,
+		finish - outside * 0.17 + Vector3.UP * rise * 0.36,
 	])
 	var bottom := PackedVector3Array([
 		start - outside * 0.17 - Vector3.UP * drop * 0.58,
@@ -159,26 +163,56 @@ func _slate_ledge(start: Vector3, finish: Vector3, outside: Vector3, rise: float
 		top.reverse()
 		bottom.reverse()
 	top.append_array(bottom)
-	_batch.prism(&"base", top, Color(tint, 0.12))
+	_batch.prism(&"base", top, Color(tint, SLATE_EDGE))
 
 
-## The well: a ring of worn blocks around a throat that glows a little, with a chain over its lip.
+## Uneven well coping surrounds a dark bed of banked embers.
 func well(center: Vector3, size: Vector3) -> void:
 	var foot: Vector3 = center - Vector3.UP * size.y * 0.5
-	var radius: float = size.x * 0.5 - 0.2
-	for index: int in 12:
-		var turn: float = TAU * index / 12.0
-		var at: Vector3 = foot + Vector3(cos(turn) * radius, size.y * 0.5, sin(turn) * radius)
-		_batch.box(&"stone", at, Vector3(0.34, size.y, 0.56), _look.wall, -turn)
-		_batch.box(&"stone", at + Vector3.UP * (size.y * 0.5), Vector3(0.44, 0.12, 0.58), _look.coping, -turn)
-	# Held high in the throat, or the kerb would hide it from the camera.
-	_disc(&"glow", foot + Vector3.UP * (size.y - 0.24), radius - 0.14, Color("5a200c"))
-	_disc(&"glow", foot + Vector3.UP * (size.y - 0.22), radius * 0.55, EMBER)
-	for index: int in 9:
-		var t: float = index / 8.0
-		var at := foot + Vector3(radius * (1.0 - t * 0.9) + 0.1, size.y + 0.1 - t * t * 0.7, 0.45)
-		_batch.box(&"winch", at, Vector3(0.17, 0.06, 0.09) if index % 2 == 0 else Vector3(0.13, 0.12, 0.05), BRONZE.darkened(0.25))
+	var radius: float = size.x * 0.5
+	const BLOCKS := 13
+	for index: int in BLOCKS:
+		var angle: float = TAU * index / BLOCKS
+		var arc: float = TAU / BLOCKS
+		var wear: float = 0.5 + 0.5 * sin(index * 4.13)
+		var course: Color = _look.wall.lerp(_look.skirt, wear * 0.44)
+		var ledge: float = size.y - 0.22 + wear * 0.06
+		_well_block(foot, Vector2(angle + 0.012, angle + arc - 0.012), Vector2(radius - 0.47, radius - 0.12),
+			Vector2(0.0, ledge), course)
+		_well_block(foot, Vector2(angle + 0.048, angle + arc - 0.027), Vector2(radius - 0.51, radius - wear * 0.05),
+			Vector2(ledge - 0.015, ledge + 0.12 + wear * 0.07), _look.coping.darkened(0.05 + wear * 0.19))
+	var bowl: Vector3 = foot + Vector3.UP * (size.y - 0.31)
+	_disc(&"glow", bowl, radius - 0.43, Color("342124"))
+	var coals := RandomNumberGenerator.new()
+	coals.seed = 338
+	for index: int in 27:
+		var shift: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, index * 2.39996) * sqrt(index / 27.0) * (radius - 0.59)
+		var chunk := Vector3(coals.randf_range(0.065, 0.145), 0.04, coals.randf_range(0.065, 0.14))
+		var hot: float = coals.randf()
+		_batch.clump(&"glow", bowl + shift + Vector3.UP * 0.018, chunk,
+			Color("241d21").lerp(EMBER, hot * hot), coals)
+		if hot > 0.72:
+			_batch.clump(&"glow", bowl + shift + Vector3.UP * 0.06, chunk * 0.46, Color("ca713b"), coals)
+	var iron: Vector3 = foot + Vector3(radius - 0.12, size.y + 0.025, 0.24)
+	var throat: Vector3 = foot + Vector3(0.59, size.y - 0.06, 0.24)
+	var chain := Relics.new(_batch)
+	chain.chain(iron, throat, 0.17)
+	chain.chain(throat, throat - Vector3.UP * 0.28, 0.17)
+	_batch.box(&"winch", iron, Vector3(0.16, 0.06, 0.31), BRONZE)
 	_lamp(foot + Vector3.UP * 1.25, Color("dc8b47"), 0.72, 4.1)
+
+
+func _well_block(foot: Vector3, arc: Vector2, radius: Vector2, height: Vector2, color: Color) -> void:
+	var a: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, arc.x)
+	var b: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, arc.y)
+	var corners := PackedVector3Array()
+	for tier: float in [height.y, height.x]:
+		var at: Vector3 = foot + Vector3.UP * tier
+		corners.append(at + a * radius.x)
+		corners.append(at + a * radius.y)
+		corners.append(at + b * radius.y)
+		corners.append(at + b * radius.x)
+	_batch.prism(&"stone", corners, Color(color, SLATE_EDGE))
 
 
 # ---- the sight rule ----------------------------------------------------------
