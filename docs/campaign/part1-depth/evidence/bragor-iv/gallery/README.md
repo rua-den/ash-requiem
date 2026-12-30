@@ -1,6 +1,6 @@
-# Bragor IV · Gameplay gallery (review sớm)
+# Bragor IV · Gameplay gallery — candidate review
 
-**Source final candidate:** `cb789b08f7fa69d34921c545eeef84629ebc7389` · **baseline** `9ccb46b48646e0e007daab5f3df659ab7c595056` (R09C). **HOLD:** full integrated QA/native controls, remaining boss/Results frame set, human timing, and owner visual approval. Đây là ảnh gameplay thật từ profile QA earned I–III, không phải concept, mockup hoặc hình gen. Cặp trước/sau mốc gameplay, camera yaw45°/pitch−52°/ortho16.5, Linux llvmpipe. Không suy thành Windows/FPS/3–5h.
+**Source final candidate:** `cb789b08f7fa69d34921c545eeef84629ebc7389` · **baseline** `9ccb46b48646e0e007daab5f3df659ab7c595056` (R09C). **Visual review ready:** E và W native exact candidate đều đi thật IV→V; **HOLD:** full integrated QA/neutral+stock+UX controls, human timing, and owner visual approval. Đây là ảnh gameplay thật từ profile QA earned I–III, không phải concept, mockup hoặc hình gen. Cặp trước/sau mốc gameplay, camera yaw45°/pitch−52°/ortho16.5, Linux llvmpipe. Không suy thành Windows/FPS/3–5h.
 
 [Gallery HTML (download alongside frames)](index.html) · [Capture receipt: source/tick/camera + original PNG and published JPEG SHA256](source-receipt.json).
 
@@ -31,10 +31,20 @@ E: hit đầu tiên tại room1 vào Riveter; một lần sửa hoàn tất rồ
 |---|---|
 | [![Before tray](frames/baseline-e-tray-prompt-1080.jpg)](frames/baseline-e-tray-prompt-1080.jpg) | [![After tray](frames/final-e-tray-prompt-1080.jpg)](frames/final-e-tray-prompt-1080.jpg) |
 
-[Trước 720p](frames/baseline-e-tray-prompt-720.jpg) · [Sau 720p](frames/final-e-tray-prompt-720.jpg). Hai câu thoại cũ và tray optional giữ nguyên; không thêm Light3D/loot/read gate. **Render disclosure:** final E-interrupt 720 và final tray 720 có internal render scale 0.85; framebuffer vẫn 1280×720. Baseline capture không log internal scale. Không dùng để claim so sánh pixel cùng chất lượng/hardware speed. Tất cả JPEG từ PNG gameplay thật Q92, nguyên kích thước, không crop/recolor.
+[Trước 720p](frames/baseline-e-tray-prompt-720.jpg) · [Sau 720p](frames/final-e-tray-prompt-720.jpg). Hai câu thoại cũ và tray optional giữ nguyên; không thêm Light3D/loot/read gate. **Render disclosure:** final 720 first-smith-pinned và re-seat scale1.00; pressure-swap và two-plates-open-seam scale0.70; E-interrupt, tray, anvil, Results scale0.85. Framebuffer vẫn 1280×720; baseline capture không log internal scale. Không claim so sánh pixel cùng chất lượng/hardware speed. Tất cả JPEG từ PNG gameplay thật Q92 nguyên kích thước, không crop/recolor.
 
-## 4. Pending
+## 4. Actual pressure, mandatory mark và boss
 
-- Ảnh boss/Results candidate và actual neutral control sẽ bổ sung khi QA hoàn tất. [Anvil baseline](frames/baseline-e-mandatory-anvil-720.jpg) · [Seam baseline](frames/baseline-e-two-plates-open-seam-720.jpg) · [Results baseline](frames/baseline-e-earned-results-720.jpg) lưu để ghép, chưa có candidate pair trong batch sớm.
+[W búa ghim](frames/final-w-first-smith-pinned-720.jpg) · [W→E đổi vai khi địch đang sống](frames/final-w-west-east-pressure-swap-720.jpg) · [E lần sửa kịp — control thật](frames/final-e-control-actual-reseat-720.jpg). Không chấm nhát đánh/đọc đúng giả lập; tối ưu tác dụng trong cùng luật cũ.
+
+| Baseline | Final candidate |
+|---|---|
+| [![Trước anvil](frames/baseline-e-mandatory-anvil-720.jpg)](frames/baseline-e-mandatory-anvil-720.jpg) | [![Sau anvil](frames/final-e-mandatory-anvil-720.jpg)](frames/final-e-mandatory-anvil-720.jpg) |
+| [![Trước seam](frames/baseline-e-two-plates-open-seam-720.jpg)](frames/baseline-e-two-plates-open-seam-720.jpg) | [![Sau seam](frames/final-e-two-plates-open-seam-720.jpg)](frames/final-e-two-plates-open-seam-720.jpg) |
+| [![Trước Results](frames/baseline-e-earned-results-720.jpg)](frames/baseline-e-earned-results-720.jpg) | [![Sau Results](frames/final-e-earned-results-720.jpg)](frames/final-e-earned-results-720.jpg) |
+
+E và W actual native đều qua IV→V, cả hai no U, genuine ordered plates3→2→1→0, HP subdual và 7 ending beats, actual Results. E t2022 và W t2240 simulated ticks, không phải human playtime. E có một lần re-seat trước khi ngắt thật; W actual pin trước tình huống đánh địch đầu. Không claim W damage target đầu là Hammer. Các ảnh này không chứng nhận full regression hoặc stock-top sweep; QA tiếp tục kiểm control/UX/cold.
+
+## 5. Pending
 - Candidate runtime source detached QA vẫn là `cb789b08f7fa69d34921c545eeef84629ebc7389`. Tài liệu/ảnh trên nhánh không đổi product code. Main chưa phát hành IV runtime.
-- Owner taste chưa duyệt; human first-clear 3–5h vẫn NOT_RUN. Bộ ảnh sớm chỉ phục vụ duyệt hình và hướng thiết kế.
+- Owner taste chưa duyệt; human first-clear 3–5h vẫn NOT_RUN. Bộ ảnh phục vụ duyệt hình và hướng thiết kế trong lúc full QA còn chạy.
