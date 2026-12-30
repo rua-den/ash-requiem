@@ -102,6 +102,7 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 	var root := 0
 	var shallows := 0
 	var mineral := 0
+	var lower_shelf := 0
 	var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", false, false)
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Floor"):
@@ -111,25 +112,41 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 		if material != null:
 			_check(material.get_shader_parameter("ground_sheet") == GroundSheet,
 				label + ": the dressed surface shader uses the shared texture atlas")
-		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-		for color: Color in colors:
+		var surface: Array = mesh.mesh.surface_get_arrays(0)
+		var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		for index: int in colors.size():
+			var color: Color = colors[index]
+			var at: Vector3 = vertices[index]
 			var kind := roundi(color.a * 8.0)
 			relief += int(kind == 8)
 			root += int(kind == 7)
 			shallows += int(kind == 5)
-			mineral += int(kind == 8 and color.r > 0.78 and color.g > 0.73 and color.r - color.b > 0.12)
+			mineral += int(kind == 8 and color.r > 0.73 and color.g > 0.69 and color.r - color.b > 0.12)
+			if kind == 8 and at.x > 21.55 and at.z < -52.1 and at.z > -59.0 and at.y < -2.10 and at.y > -2.7:
+				lower_shelf += 1
 	_check((shallows > 0) == (label != "map 3"), label + ": shallow water is confined to the reservoir and fountain")
 	_check((mineral > 100) == (label == "map 4"), label + ": scalloped mineral coping is batched along the channel and reservoir")
+	_check((lower_shelf > 16) == (label == "map 4"), label + ": mineral terraces extend below the channel lip")
 	_check(relief > 500 and root > 200, "%s: sculpted forms are merged with the floor batches" % label)
 	var falls := 0
+	var bridge_curtain := 0
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Glass"):
 			continue
 		var shader := mesh.material_override as ShaderMaterial
 		_check(shader != null and shader.shader == Glass, "%s: still water uses the shared painted-glass shader" % label)
-		var normals: PackedVector3Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
-		for normal: Vector3 in normals:
-			falls += int(absf(normal.y) < 0.64)
+		var surface: Array = mesh.mesh.surface_get_arrays(0)
+		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		for index: int in normals.size():
+			if absf(normals[index].y) >= 0.64:
+				continue
+			falls += 1
+			var at: Vector3 = vertices[index]
+			if at.x < -24.0 and at.z < -46.0 and at.z > -57.5 and at.y < 3.5 and at.y > -1.6:
+				bridge_curtain += 1
+	_check((bridge_curtain > 80) == (label == "map 4"), label + ": layered falls extend into the ravine west of the bridge")
 	_check(falls > 24, "%s: frozen waterfall strips have steep faces (%d)" % [label, falls])
 	_check(meshes.size() <= 48, "%s: dressing stays in its batched mesh budget (%d)" % [label, meshes.size()])
 
