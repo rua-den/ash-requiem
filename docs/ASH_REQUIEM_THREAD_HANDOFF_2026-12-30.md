@@ -9,10 +9,11 @@
 - Design branch: `design/part1-playtime-audit-handoff`
 - Design Lock: [`docs/ASH_REQUIEM_DESIGN_LOCK.md`](ASH_REQUIEM_DESIGN_LOCK.md)
 - Handoff này: [`docs/ASH_REQUIEM_THREAD_HANDOFF_2026-12-30.md`](ASH_REQUIEM_THREAD_HANDOFF_2026-12-30.md)
+- **Plan mới — Part I Content Depth & Campaign Expansion:** [`docs/campaign/PART_I_CONTENT_DEPTH_PLAN.md`](campaign/PART_I_CONTENT_DEPTH_PLAN.md). Đây là working proposal để audit/mở rộng chiều sâu cả tám vùng và Finale, có playtime envelope giả thuyết và brief cho independent agent review. **Không phải owner decision / Design Lock.**
 - Base source khi audit: `main` tại `84e45f4274d108b39ded6c875e0c8d4350cabd4e`.
 - Design Lock đã chứa R01–R05 và audit thời lượng Part I. Handoff này là hướng dẫn tiếp tục hội thoại.
 
-**Nguồn sự thật cho lựa chọn người dùng là Design Lock.** Đọc file này trước khi hỏi bất kỳ câu nào. Không hỏi lại những nội dung đã LOCKED.
+**Nguồn sự thật cho lựa chọn người dùng là Design Lock.** Đọc file này trước khi hỏi bất kỳ câu nào. Không hỏi lại những nội dung đã LOCKED. Plan Content Depth bổ sung hướng nghiên cứu, không thay thế các lựa chọn của chủ dự án.
 
 ## 2. Quy trình brainstorm bắt buộc
 
@@ -23,7 +24,7 @@ Cho mỗi vòng:
 2. Đưa 5–10 câu hỏi dạng checkbox. Mỗi câu phải có **một ô note riêng**. Cho phép tick nhiều đáp án ở một câu khi có thể kết hợp; giữ tùy chọn E/Khác khi phù hợp.
 3. Không tô đậm, gắn badge hoặc ghi “recommended/best” cho đáp án. Không chọn thay người dùng.
 4. Sau khi có câu trả lời: phân tích lựa chọn, kiểm tra xung đột với code/ADR/plan, ghi rõ LOCKED / OPEN / CONFLICT; không âm thầm tự giải quyết conflict.
-5. Cập nhật Design Lock trên GitHub và **commit/push sau mỗi vòng đã trả lời**. Xác minh file và commit trên branch trước khi chuyển vòng kế.
+5. Cập nhật tài liệu thiết kế liên quan trên GitHub và **commit/push sau mỗi vòng đã trả lời**. Xác minh file và commit trên branch trước khi chuyển vòng kế.
 6. Chỉ thay đổi tài liệu trong workflow brainstorm. Không code, không gọi agents, không sửa project files/production ADR hoặc merge vào `main` trừ khi chủ dự án yêu cầu riêng.
 
 Ngôn ngữ hội thoại: tiếng Việt, thân mật. Người dùng không muốn phải nhắc lại câu hỏi đã trả lời.
@@ -77,7 +78,7 @@ Ngôn ngữ hội thoại: tiếng Việt, thân mật. Người dùng không mu
 ### R05 — Monster & Boss Design
 - Một quân đoàn quỷ thống nhất, đồng thời mỗi Demon Lord có lực lượng riêng (A+C).
 - Roster tăng dần theo từng Demon Lord.
-- Quái phối hợp theo cặp: một loại ép vị trí, một loại khai thác sơ hở.
+- Quái phối hợp theo cặp: một loại ép vị trí, loại kia khai thác sơ hở.
 - Mỗi archetype có kháng/nhược điểm riêng theo vũ khí/trạng thái.
 - Có một số Mini-boss cố định trong khu vực.
 - Mỗi boss có mechanic đặc trưng mới, đồng thời có thể phối hợp mechanic cũ và kiểm tra weapon skills (A+D).
@@ -101,7 +102,7 @@ Part I không còn chỉ là Veyr, Garden, Morthis. Current campaign story order
 
 Sau khi thắng Malachar, người chơi còn phải tự ra lệnh rút quân; hai phía đưa người bị thương về; Cradle mở từ bên trong; Tur từ biệt; epilogue là hai quả táo. Part II / Heaven retaliation để riêng, không thêm vào scope Part I.
 
-[STORY_AND_ENCOUNTERS.md](campaign/endgame-r01/STORY_AND_ENCOUNTERS.md) là encounter/story sequence; [THRONE.md](campaign/endgame-r01/THRONE.md) là finale. PR [#106](https://github.com/rua-den/ash-requiem/pull/106) đã merge và báo cáo journey 15/15 process, tám seals, Malachar, explicit withdrawal order và ending. Đây là test/continuity evidence; nó không phải xác nhận Windows, tay cầm vật lý, phần cứng/FPS, chất lượng audio hay final art.
+[`STORY_AND_ENCOUNTERS.md`](campaign/endgame-r01/STORY_AND_ENCOUNTERS.md) là encounter/story sequence; [`THRONE.md`](campaign/endgame-r01/THRONE.md) là finale. PR [#106](https://github.com/rua-den/ash-requiem/pull/106) đã merge và báo cáo journey 15/15 process, tám seals, Malachar, explicit withdrawal order và ending. Đây là test/continuity evidence; nó không phải xác nhận Windows, tay cầm vật lý, phần cứng/FPS, chất lượng audio hay final art.
 
 ## 5. Part I playtime — kết luận của audit 30/12
 
@@ -123,11 +124,13 @@ Sau khi thắng Malachar, người chơi còn phải tự ra lệnh rút quân; 
 - Project Charter và PROJECT_STATUS vẫn mô tả Combat Lab v1/P7 gate. Không hiểu chúng là xác nhận full-game release.
 - NEXT_FEATURES_VI và LONG_TERM_ROADMAP chứa proposal/draft, không tự biến thành quyết định chủ dự án.
 
-Nguồn chính: [OC_CRITICAL_PLAYTEST.md](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md) OC-15, [FROZEN_LINUX.md](../tests/tools/part1_journey/evidence/FROZEN_LINUX.md), [Part I Journey README](../tests/tools/part1_journey/README.md), Sprints 17–28.
+Nguồn chính: [`OC_CRITICAL_PLAYTEST.md`](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md) OC-15, [`FROZEN_LINUX.md`](../tests/tools/part1_journey/evidence/FROZEN_LINUX.md), [Part I Journey README](../tests/tools/part1_journey/README.md), Sprints 17–28.
 
 ## 6. Vòng 06 — đã trình bày nhưng CHƯA được trả lời
 
-Chủ dự án chưa tick bất kỳ lựa chọn nào. Khi mở thread mới, tiếp tục hỏi Vòng 06 bằng checkbox, mỗi câu có ô note riêng, giữ wording sau (có thể cải thiện cách trình bày nhưng không thay đổi ý nghĩa/options):
+Chủ dự án chưa tick bất kỳ lựa chọn nào. Các câu hỏi về Corruption vẫn tồn tại và không bị hủy. **Tuy nhiên, Vòng 06 được tạm hoãn** để ưu tiên audit và mở rộng chiều sâu level/campaign theo [Part I Content Depth Plan](campaign/PART_I_CONTENT_DEPTH_PLAN.md). Không tự động quay lại R06 trước khi owner review hướng campaign và quyết định thứ tự tiếp theo.
+
+Các câu hỏi R06 gốc vẫn là:
 
 1. **Bản chất Corruption**
    - A. Dấu vết sức mạnh quỷ Tur truyền vào Kane.
@@ -187,11 +190,12 @@ Chủ dự án chưa tick bất kỳ lựa chọn nào. Khi mở thread mới, t
 
 ## 7. Next thread checklist
 
-1. Đọc [Design Lock](ASH_REQUIEM_DESIGN_LOCK.md) và handoff này.
-2. Trả lời ngắn gọn về thời lượng: target Part I 3–5h chưa đạt theo evidence; hiện provisional 20–40m cho first clear nhưng chưa có human timing. Giải thích rõ bot timing không phải playtime.
-3. Mở lại Vòng 06 ở checkbox + note UI và để chủ dự án chọn. Không tự chọn.
-4. Sau khi nhận Vòng 06, phân tích với các hệ Corruption/respawn/checkpoint, Story progression, Cinders và Difficulty; cập nhật Design Lock và commit/push ngay trên branch `design/part1-playtime-audit-handoff`.
-5. Tiếp tục các vòng theo quy trình §2; trước mỗi round phải xem code/ADR/plan mới nhất.
+1. Đọc [Design Lock](ASH_REQUIEM_DESIGN_LOCK.md), handoff này và [Part I Content Depth Plan](campaign/PART_I_CONTENT_DEPTH_PLAN.md).
+2. Tiếp nhận kết quả independent review do chủ dự án cung cấp. Không giả định review đã đồng ý với plan; phải đối chiếu phản biện, source/ADR và chỉ ra chỗ đúng/sai.
+3. Thực hiện **Stage A — Evidence and Level Audit** trong plan: kiểm tra từng chapter trên source hiện tại, phân biệt existing-and-verified / documented-but-unverified / proposed / missing / conflicting.
+4. Sau khi thống nhất baseline, tiếp tục thiết kế chiều sâu từng chapter và campaign pacing theo các vòng owner-led. Hỏi bằng checkbox + note riêng khi cần owner decision; không chọn thay.
+5. Giữ R06 Corruption ở trạng thái pending/deferred cho tới khi owner quyết định quay lại.
+6. Sau mỗi vòng đã được owner trả lời/chốt, cập nhật đúng tài liệu, commit/push lên branch `design/part1-playtime-audit-handoff`, xác minh commit/file trước khi chuyển vòng kế.
 
 ## 8. Điều không được làm
 
@@ -201,3 +205,4 @@ Chủ dự án chưa tick bất kỳ lựa chọn nào. Khi mở thread mới, t
 - Không claim 3–5h đạt khi chưa có timing từ người chơi thật.
 - Không hỏi lại “Part I tới map nào?” — đã trả lời: hết VIII/Azrakar, sau đó Throne/Malachar và ending.
 - Không thay đổi story Part II thành scope hiện tại.
+- Không ghi bất kỳ nội dung nào trong Content Depth Plan thành LOCKED trước khi chủ dự án lựa chọn rõ ràng.
