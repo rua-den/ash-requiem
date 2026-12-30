@@ -47,14 +47,38 @@ func _run() -> void:
 				"new meshes do not obscure the hammer rectangle or first cover")
 	_check_setpiece(dressed, bare, "Geometry/BrokenFoundryAprons", 5)
 	_check_setpiece(dressed, bare, "Geometry/SplinteredCourtShoulder", 4)
+	_check_setpiece(dressed, bare, "Geometry/BuriedCourtMachinery", 6)
+	var wreckage := dressed.get_node("Geometry/BuriedCourtMachinery") as Node3D
+	var western_iron := PackedVector3Array()
+	for mesh: MeshInstance3D in wreckage.find_children("*", "MeshInstance3D", true, false):
+		var material := mesh.material_override as ShaderMaterial
+		if not is_equal_approx(float(material.get_shader_parameter("oxide")), 0.78):
+			continue
+		_check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+			"cast iron shades the clay around the buried machinery")
+		for at: Vector3 in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if at.x < 0.0:
+				western_iron.append(at)
+	var highest: float = -INF
+	var lowest: float = INF
+	for at: Vector3 in western_iron:
+		highest = maxf(highest, at.y)
+		lowest = minf(lowest, at.y)
+	_check(highest > 14.1 and lowest < 10.0, "an oversized iron gear rises out of the western clay bank")
+	var replay := Node3D.new()
+	LandEdges.banner_court(replay)
+	_check(_vertices(wreckage) == _vertices(replay.get_node("BuriedCourtMachinery")),
+		"cast iron, rock and shattered beams are placed deterministically")
+	replay.free()
 	var clear_span: bool = true
 	for at: Vector3 in _vertices(dressed.get_node("Geometry/BrokenFoundryAprons")):
 		var row: Vector4 = Layout.Sections.sample(Layout.Sections.FORGE, at.z)
 		clear_span = clear_span and absf(at.x - row.x) > 3.65
-	for at: Vector3 in _vertices(dressed.get_node("Geometry/SplinteredCourtShoulder")):
-		var row: Vector4 = Layout.Sections.sample(Layout.Sections.COURT, at.z)
-		clear_span = clear_span and (absf(at.x - row.x) > 5.5 or at.y < row.y + 0.05)
-	_check(clear_span, "broken aprons and timber barricades stay outside both combat centers")
+	for shoulder: Node3D in [dressed.get_node("Geometry/SplinteredCourtShoulder"), wreckage]:
+		for at: Vector3 in _vertices(shoulder):
+			var row: Vector4 = Layout.Sections.sample(Layout.Sections.COURT, at.z)
+			clear_span = clear_span and (absf(at.x - row.x) > 5.5 or at.y < row.y + 0.05)
+	_check(clear_span, "broken aprons, timber and iron stay outside both combat centers")
 	_finish("VEYR_FOUNDRY_ART")
 
 

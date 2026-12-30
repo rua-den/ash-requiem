@@ -12,6 +12,9 @@ const TIMBER := Color("493729")
 const IRON := Color("61544b")
 const ROCK := &"base"
 const HARDWARE := &"stone"
+const CAST_IRON := &"winch"
+const COURT_GEAR_CENTER := Vector3(-9.32, 11.56, -91.4)
+const COURT_GEAR_RADIUS := 2.43
 
 
 static func ashfield(parent: Node3D) -> void:
@@ -35,6 +38,10 @@ static func ashfield(parent: Node3D) -> void:
 	var frame := Basis(Vector3.UP, -0.48) * Basis(Vector3.RIGHT, 1.22)
 	_wheel(batch, Transform3D(frame, hub), 0.61, 0.11, rng)
 	batch.limb(HARDWARE, hub - Vector3(0.14, 0.21, 0.72), hub + Vector3(0.36, 0.15, 0.59), 0.091, 0.071, TIMBER)
+	var burnt_shoring: Vector3 = _edge(Sections.FIELD, 1.0, -5.3) + Vector3(0.08, -0.12, 0.0)
+	_splintered_balk(batch, burnt_shoring, burnt_shoring + Vector3(-0.83, 0.46, 1.76), 0.15, rng)
+	_splintered_balk(batch, burnt_shoring + Vector3(-0.18, 0.05, -0.71),
+		burnt_shoring + Vector3(0.48, 1.01, 0.15), 0.19, rng)
 	_commit(parent, "BrokenRoadShoulders", batch)
 
 
@@ -56,6 +63,11 @@ static func foundry(parent: Node3D) -> void:
 			var seat: Vector3 = edge + Vector3(side * 0.07, 0.08, 0.0)
 			batch.box(HARDWARE, seat, Vector3(0.48, 0.35, 0.58), IRON, rng.randf_range(-0.2, 0.2))
 			batch.limb(HARDWARE, seat, seat + Vector3(side * 0.46, -0.83, -0.14), 0.123, 0.098, RUST, 4)
+			if z < -9.0:
+				var cheek: Vector3 = edge + Vector3(-side * 0.49, -0.075, -0.43)
+				_slab(batch, cheek, Vector3(0.87, 0.32, 1.57), SLAG.lerp(RUST, 0.24), rng)
+				batch.box(HARDWARE, edge + Vector3(-side * 0.29, -0.12, 0.13),
+					Vector3(1.15, 0.19, 0.24), RUST.darkened(0.16), rng.randf_range(-0.24, 0.24))
 	_commit(parent, "BrokenFoundryAprons", batch)
 
 
@@ -105,6 +117,102 @@ static func banner_court(parent: Node3D) -> void:
 			var brace: Vector3 = foot + Vector3(bay.x * 0.77, -0.24, 0.47)
 			batch.limb(HARDWARE, foot.lerp(tip, 0.43), brace, 0.083, 0.065, IRON, 4)
 	_commit(parent, "SplinteredCourtShoulder", batch)
+	_court_wreckage(parent)
+
+
+static func _court_wreckage(parent: Node3D) -> void:
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 84921
+	# The collapse buried the lower teeth in the clay. The tilted face looks inward.
+	var face := Basis(Vector3.UP, 0.83) * Basis(Vector3.RIGHT, -0.19)
+	var gear := Transform3D(face, COURT_GEAR_CENTER)
+	_drive_gear(batch, gear, COURT_GEAR_RADIUS, 0.51, 16, rng)
+	for i: int in 8:
+		var spill: Vector3 = gear.origin + Vector3(rng.randf_range(-1.44, 1.04), 0.40,
+			rng.randf_range(-2.12, 2.24))
+		_slab(batch, spill, Vector3(0.81, rng.randf_range(0.18, 0.62), 0.96),
+			SLAG.lerp(GRAYWACKE, rng.randf_range(0.0, 0.51)), rng)
+	# The axle and dragged frame cross the margin in different directions.
+	var axle: Vector3 = gear.origin + Vector3(0.57, 0.39, 1.15)
+	batch.limb(CAST_IRON, gear.origin - face.z * 0.61, axle, 0.24, 0.22, IRON, 10)
+	_splintered_balk(batch, Vector3(-10.81, 12.47, -89.8), Vector3(-8.12, 12.08, -90.2), 0.42, rng)
+	_splintered_balk(batch, Vector3(-10.23, 12.28, -93.95), Vector3(-7.76, 12.02, -93.15), 0.31, rng)
+	_splintered_balk(batch, Vector3(10.56, 12.51, -100.8), Vector3(8.34, 12.08, -97.55), 0.46, rng)
+	_splintered_balk(batch, Vector3(10.82, 12.44, -99.94), Vector3(9.01, 12.03, -97.82), 0.36, rng)
+	# A second gear broke loose and came to rest on its web near the near-side drop.
+	var loose_gear := Transform3D(Basis(Vector3.UP, -0.45) * Basis(Vector3.RIGHT, -1.29),
+		Vector3(8.93, 11.96, -92.9))
+	_drive_gear(batch, loose_gear, 1.34, 0.23, 12, rng)
+	_splintered_balk(batch, Vector3(9.69, 12.37, -91.9), Vector3(6.94, 12.05, -90.43), 0.25, rng)
+	for i: int in 8:
+		var start := Vector3(7.45 + rng.randf_range(0.0, 1.8), 12.04, -92.33 + rng.randf_range(-1.49, 2.63))
+		var end: Vector3 = start + Vector3(rng.randf_range(-0.35, 0.48), 0.03, rng.randf_range(0.21, 0.94))
+		_splintered_balk(batch, start, end, rng.randf_range(0.035, 0.091), rng)
+	_commit(parent, "BuriedCourtMachinery", batch)
+
+
+static func _drive_gear(batch: Batch, frame: Transform3D, radius: float, depth: float,
+		teeth: int, rng: RandomNumberGenerator) -> void:
+	var pitch: float = TAU / teeth
+	for i: int in teeth:
+		var angle: float = i * pitch
+		var tarnish: Color = IRON.lerp(RUST, rng.randf_range(0.24, 0.87))
+		_gear_segment(batch, frame, Vector2(radius * 0.71, radius), Vector2(angle, angle + pitch),
+			depth, tarnish)
+		_gear_segment(batch, frame.translated_local(Vector3(0, 0, depth * 0.51)),
+			Vector2(radius * 0.83, radius * 0.985), Vector2(angle, angle + pitch),
+			depth * 0.16, tarnish.lightened(0.24))
+		_gear_segment(batch, frame, Vector2(radius * 0.94, radius * 1.19),
+			Vector2(angle + pitch * 0.18, angle + pitch * 0.70), depth * 1.20, RUST.lightened(0.15))
+		if i % 2 == 0:
+			var spoke_angle: float = angle + pitch * 0.5
+			_gear_segment(batch, frame, Vector2(radius * 0.19, radius * 0.75),
+				Vector2(spoke_angle - 0.074, spoke_angle + 0.074), depth * 0.89, tarnish.darkened(0.13))
+		_gear_segment(batch, frame, Vector2(radius * 0.12, radius * 0.30), Vector2(angle, angle + pitch),
+			depth * 1.45, tarnish)
+
+
+static func _gear_segment(batch: Batch, frame: Transform3D, radii: Vector2, arc: Vector2,
+		depth: float, tint: Color) -> void:
+	var corners := PackedVector3Array()
+	for z: float in [depth * 0.5, -depth * 0.5]:
+		for rim: Vector2 in [Vector2(radii.y, arc.x), Vector2(radii.y, arc.y),
+				Vector2(radii.x, arc.y), Vector2(radii.x, arc.x)]:
+			corners.append(frame * Vector3(cos(rim.y) * rim.x, sin(rim.y) * rim.x, z))
+	batch.prism(CAST_IRON, corners, tint)
+
+
+static func _splintered_balk(batch: Batch, start: Vector3, end: Vector3, width: float,
+		rng: RandomNumberGenerator) -> void:
+	var along: Vector3 = (end - start).normalized()
+	var across: Vector3 = Vector3.UP.cross(along).normalized() * width
+	var rise: Vector3 = along.cross(across) * 0.72
+	var center: Vector3 = start.lerp(end, 0.50)
+	var half: Vector3 = (end - start) * 0.50
+	_balk_prism(batch, center, across, rise, half, TIMBER.lightened(0.16))
+	for slat: int in 3:
+		var side: float = (slat - 1.0) * 0.58
+		var split: Vector3 = end - along * width * 0.30 + across * side
+		var tip: Vector3 = end + along * width * rng.randf_range(0.36, 1.44) + across * side * 1.24
+		tip += rise * rng.randf_range(-0.35, 0.73)
+		batch.limb(HARDWARE, split, tip, width * 0.29, width * 0.042,
+			TIMBER.lerp(Color("886b4e"), rng.randf_range(0.42, 0.82)), 4)
+	if width > 0.17:
+		var cuff: Vector3 = start.lerp(end, 0.30)
+		_balk_prism(batch, cuff, across * 1.09, rise * 1.13, along * width * 0.26, IRON.lerp(RUST, 0.29))
+		for side: float in [-0.59, 0.59]:
+			batch.box(HARDWARE, cuff + rise * 1.23 + across * side, Vector3.ONE * width * 0.22,
+				RUST.lightened(0.19), 0.27)
+
+
+static func _balk_prism(batch: Batch, center: Vector3, across: Vector3, rise: Vector3,
+		half: Vector3, tint: Color) -> void:
+	var corners := PackedVector3Array()
+	for y: float in [1.0, -1.0]:
+		for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			corners.append(center + rise * y + across * corner.x + half * corner.y)
+	batch.prism(HARDWARE, corners, tint)
 
 
 static func _edge(rows: Array[Vector4], side: float, z: float) -> Vector3:
@@ -215,4 +323,7 @@ static func _commit(parent: Node3D, label: String, batch: Batch) -> void:
 	var timber := ShaderMaterial.new()
 	timber.shader = WORKS
 	timber.set_shader_parameter("oxide", 0.42)
-	batch.commit(group, {ROCK: mineral, HARDWARE: timber})
+	var iron := ShaderMaterial.new()
+	iron.shader = WORKS
+	iron.set_shader_parameter("oxide", 0.78)
+	batch.commit(group, {ROCK: mineral, HARDWARE: timber, CAST_IRON: iron})
