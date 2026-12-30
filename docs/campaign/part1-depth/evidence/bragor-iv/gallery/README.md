@@ -45,6 +45,17 @@ E: hit đầu tiên tại room1 vào Riveter; một lần sửa hoàn tất rồ
 
 E và W actual native đều qua IV→V, cả hai no U, genuine ordered plates3→2→1→0, HP subdual và 7 ending beats, actual Results. E t2022 và W t2240 simulated ticks, không phải human playtime. E có một lần re-seat trước khi ngắt thật; W actual pin trước tình huống đánh địch đầu. Không claim W damage target đầu là Hammer. Các ảnh này không chứng nhận full regression hoặc stock-top sweep; QA tiếp tục kiểm control/UX/cold.
 
-## 5. Pending
+## 5. Bổ sung — cùng Low FX, mute, internal scale100%
+
+Actual baseline/candidate same camera, same world position, tick475/478; both runtime settings FX0/audio0/scale1.0.
+
+| Baseline Low 100% | Candidate Low 100% |
+|---|---|
+| [![Baseline 720](low/baseline-cp1-low-fixed100-720.jpg)](low/baseline-cp1-low-fixed100-720.jpg) | [![Final 720](low/final-cp1-low-fixed100-720.jpg)](low/final-cp1-low-fixed100-720.jpg) |
+| [Baseline 1080p](low/baseline-cp1-low-fixed100-1080.jpg) | [Final 1080p](low/final-cp1-low-fixed100-1080.jpg) |
+
+[Low comparator HTML](low/index.html) · [exact source receipt](low/receipt.json). Frame pairs only; không FPS hoặc owner taste approval.
+
+## 6. Pending
 - Candidate runtime source detached QA vẫn là `cb789b08f7fa69d34921c545eeef84629ebc7389`. Tài liệu/ảnh trên nhánh không đổi product code. Main chưa phát hành IV runtime.
 - Owner taste chưa duyệt; human first-clear 3–5h vẫn NOT_RUN. Bộ ảnh phục vụ duyệt hình và hướng thiết kế trong lúc full QA còn chạy.

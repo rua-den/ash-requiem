@@ -1,0 +1,62 @@
+[
+  {
+    "label": "Baseline",
+    "revision": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+    "settings": "QA_RENDER cp1-low-fixed-zoom-720 active_scale=1.0 effects=0 audio_master=0.0",
+    "camera": "QA_CAMERA cp1-low-fixed-zoom-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "capture": "WITNESS_CAPTURE cp1-low-fixed-zoom-720 engine_frame=475 dims=(1280, 720) pos=(0.058463, 0.901, -16.75937) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(657.7505, 363.3593) legal=true",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "original_png_sha256": "6bf3a2e4b10cb50bea1e11361240c614e895535c50f1ed4650c0a61d48f55ebd",
+    "jpeg_file": "baseline-cp1-low-fixed100-720.jpg",
+    "jpeg_sha256": "54d01fe63e38f28f6b4de1888ac1640dc7a1b8b9fc52b7d2ffeea0bd14feeba6",
+    "encoding": "Q92 4:4:4; unchanged dimensions; no crop/recolor; JPEG is lossy"
+  },
+  {
+    "label": "Pilot",
+    "revision": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+    "settings": "QA_RENDER cp1-low-fixed-zoom-720 active_scale=1.0 effects=0 audio_master=0.0",
+    "camera": "QA_CAMERA cp1-low-fixed-zoom-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "capture": "WITNESS_CAPTURE cp1-low-fixed-zoom-720 engine_frame=475 dims=(1280, 720) pos=(0.058463, 0.901, -16.75937) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(657.7505, 363.3593) legal=true",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "original_png_sha256": "3c0cc77a7dc045dedcdc5ce115f3152fe956ad8f67daa75f729bd6033c8b910a",
+    "jpeg_file": "final-cp1-low-fixed100-720.jpg",
+    "jpeg_sha256": "0a336098511e25024250b15e3a583ca71d4b38053610898c65959dde76ee4ceb",
+    "encoding": "Q92 4:4:4; unchanged dimensions; no crop/recolor; JPEG is lossy"
+  },
+  {
+    "label": "Baseline",
+    "revision": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+    "settings": "QA_RENDER cp1-low-fixed-zoom-1080 active_scale=1.0 effects=0 audio_master=0.0",
+    "camera": "QA_CAMERA cp1-low-fixed-zoom-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "capture": "WITNESS_CAPTURE cp1-low-fixed-zoom-1080 engine_frame=478 dims=(1920, 1080) pos=(0.061262, 0.901, -16.76379) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(652.0691, 364.8788) legal=true",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "original_png_sha256": "69761937c2504eff1c16a9a9d6d25e2aa04d9fc5e6090acdbb20af832b0343b6",
+    "jpeg_file": "baseline-cp1-low-fixed100-1080.jpg",
+    "jpeg_sha256": "80d33c0223fbd762c3b2f6eecc290311a1d519b15d36566b6230a6383b9075b8",
+    "encoding": "Q92 4:4:4; unchanged dimensions; no crop/recolor; JPEG is lossy"
+  },
+  {
+    "label": "Pilot",
+    "revision": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+    "settings": "QA_RENDER cp1-low-fixed-zoom-1080 active_scale=1.0 effects=0 audio_master=0.0",
+    "camera": "QA_CAMERA cp1-low-fixed-zoom-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "capture": "WITNESS_CAPTURE cp1-low-fixed-zoom-1080 engine_frame=478 dims=(1920, 1080) pos=(0.061262, 0.901, -16.76379) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(652.0691, 364.8788) legal=true",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "original_png_sha256": "acea7b01ca887f8d808e69aaf3d80abf4b5af604c1a68b16dbc85da9816dec81",
+    "jpeg_file": "final-cp1-low-fixed100-1080.jpg",
+    "jpeg_sha256": "d4cc4b9fbf4376c28b8e919f730cddbea140cad0bc24ac8dc546a268cd84a522",
+    "encoding": "Q92 4:4:4; unchanged dimensions; no crop/recolor; JPEG is lossy"
+  }
+]
