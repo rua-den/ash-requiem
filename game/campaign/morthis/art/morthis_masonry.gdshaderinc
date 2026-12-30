@@ -85,6 +85,16 @@ void fragment() {
 		color *= (0.86 + 0.32 * veins + fleck * 0.10)
 			* (1.0 - split * 0.46) * (1.0 - cliff * seam_depth * (0.14 + veins * 0.23));
 		relief += (veins - 0.5) * 0.022 - split * 0.009 - cliff * seam_depth * 0.014;
+		if (abs(COLOR.a - 0.16) < 0.008) {
+			// Grain follows the thin broken beds. Chalk clings to exposed lips,
+			// and the sheltered pits are a shade darker than the stone around them.
+			vec2 lamina = vec2(metres.x * 5.2 + veins * 0.68, metres.y * 21.0 + metres.x * 2.7);
+			float bedding_grain = noise(lamina);
+			float pits = smoothstep(0.59, 0.83, fleck * 0.61 + bedding_grain * 0.39);
+			float chalk = smoothstep(0.47, 0.82, bedding_grain * 0.67 + veins * 0.33);
+			color *= 0.94 + 0.25 * chalk - 0.29 * pits;
+			relief += 0.005 * chalk - 0.007 * pits;
+		}
 	}
 #ifndef MORTHIS_BRIDGE_FADE
 	if (effigy > 0.5) {
@@ -100,6 +110,17 @@ void fragment() {
 		float mouth = gaussian(lip / 0.062) * (1.0 - smoothstep(0.32, 0.68, x));
 		float nostril = gaussian((x - 0.24) / 0.12) * gaussian((y + 0.64) / 0.075);
 		color *= (0.92 - 0.22 * socket) * (1.0 - max(max(lid * 0.62, mouth * 0.56), nostril * 0.39));
+		// Hairline mineral faults across the worn brow and along the outer cheek.
+		float fault_warp = (noise(carving * 7.7) - 0.5) * 0.066;
+		float brow = carving.x + 0.47 * y - 1.11 + fault_warp;
+		float cheek = carving.x - 0.38 * y + 1.67 + fault_warp;
+		float brow_split = (1.0 - smoothstep(0.008, 0.027, abs(brow)))
+			* smoothstep(0.07, 0.49, y) * (1.0 - smoothstep(0.90, 1.45, y));
+		float cheek_split = (1.0 - smoothstep(0.006, 0.023, abs(cheek)))
+			* smoothstep(-1.46, -1.00, y) * (1.0 - smoothstep(-0.87, -0.42, y));
+		float fault = max(brow_split * 0.42, cheek_split * 0.48);
+		color *= 1.0 - fault;
+		relief -= fault * 0.026;
 	}
 	vec3 u = cross(dFdy(VERTEX), NORMAL);
 	vec3 v = cross(NORMAL, dFdx(VERTEX));

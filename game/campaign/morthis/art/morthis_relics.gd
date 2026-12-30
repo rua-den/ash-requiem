@@ -8,6 +8,7 @@ const VEIL := Color("827e7f")
 const RIND := Color("666364")
 const IRON := Color("4b3d35")
 const BRASS := Color("7b6043")
+const BELL_BAND := Color("907556")
 const SHALE := Color("615961")
 var _batch: Batch
 var _orb: Array
@@ -268,23 +269,40 @@ func belfry(at: Vector3) -> void:
 ## A hollow casting with a flared lip. Lathe sections run along the fallen bell's axis.
 func bell(at: Vector3, axis: Vector3, scale: float) -> void:
 	var orient := Basis(Quaternion(Vector3.UP, axis.normalized()))
-	var profile: Array[Vector2] = [Vector2(0.04, -1.8), Vector2(0.82, -1.6), Vector2(1.04, -1.3),
-		Vector2(1.10, -0.5), Vector2(1.24, 0.52), Vector2(1.48, 1.1), Vector2(1.86, 1.42),
-		Vector2(1.86, 1.59), Vector2(1.63, 1.59), Vector2(1.13, 0.64), Vector2(0.9, -1.1), Vector2(0.01, -1.24)]
-	for i: int in profile.size() - 1:
-		var shell := CylinderMesh.new()
-		shell.radial_segments = 20
-		shell.rings = 0
-		shell.cap_top = false
-		shell.cap_bottom = false
-		shell.flip_faces = i >= 8
-		var a: Vector2 = profile[i]
-		var b: Vector2 = profile[i + 1]
-		shell.top_radius = (b.x if i < 8 else a.x) * scale
-		shell.bottom_radius = (a.x if i < 8 else b.x) * scale
-		shell.height = maxf(absf(b.y - a.y), 0.01) * scale
-		var color: Color = BRASS if i in [1, 5, 7] else (Color("241d21") if i >= 8 else Color("655449"))
-		_batch.add(&"winch", shell.get_mesh_arrays(), Transform3D(orient, at + orient.y * (a.y + b.y) * 0.5 * scale), Color(color, 0.0))
+	var outside: Array[Vector2] = [
+		Vector2(0.04, -1.80), Vector2(0.82, -1.60), Vector2(1.04, -1.30), Vector2(1.09, -0.81),
+		Vector2(1.15, -0.77), Vector2(1.15, -0.68), Vector2(1.10, -0.61), Vector2(1.10, -0.50),
+		Vector2(1.24, 0.52), Vector2(1.48, 1.10), Vector2(1.73, 1.31), Vector2(1.88, 1.40),
+		Vector2(1.91, 1.47), Vector2(1.90, 1.57), Vector2(1.85, 1.59), Vector2(1.63, 1.59),
+	]
+	var inside: Array[Vector2] = [
+		Vector2(0.01, -1.24), Vector2(0.90, -1.10), Vector2(1.13, 0.64), Vector2(1.63, 1.59),
+	]
+	var pose := Transform3D(orient.scaled(Vector3.ONE * scale), at)
+	for i: int in outside.size() - 1:
+		var tint: Color = Color("65544900")
+		if i in [4, 11, 13, 14]:
+			tint = Color(BELL_BAND, 0.41)
+		elif i in [1, 5, 10, 12]:
+			tint = Color(BRASS, 0.18)
+		_bell_ring(pose, outside[i], outside[i + 1], tint, false)
+	for i: int in inside.size() - 1:
+		_bell_ring(pose, inside[i], inside[i + 1], Color("241d2100"), true)
 	var clapper: Vector3 = at + orient.y * 1.1 * scale + Vector3.DOWN * 0.35 * scale
 	_rod(at - orient.y * scale, clapper, scale * 0.21, IRON, &"winch")
 	_batch.add(&"winch", _orb, Transform3D(Basis.from_scale(Vector3.ONE * 0.67 * scale), clapper), Color(BRASS.darkened(0.20), 0.0))
+
+
+## One course of the casting. The inside is a darker concave shell.
+func _bell_ring(pose: Transform3D, a: Vector2, b: Vector2, tint: Color, hollow: bool) -> void:
+	var shell := CylinderMesh.new()
+	shell.radial_segments = 24
+	shell.rings = 0
+	shell.cap_top = false
+	shell.cap_bottom = false
+	shell.flip_faces = hollow
+	shell.top_radius = b.x
+	shell.bottom_radius = a.x
+	shell.height = maxf(b.y - a.y, 0.01)
+	_batch.add(&"winch", shell.get_mesh_arrays(),
+		pose * Transform3D(Basis.IDENTITY, Vector3.UP * (a.y + b.y) * 0.5), tint)

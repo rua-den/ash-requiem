@@ -17,6 +17,8 @@ const MARKERS: Array[String] = ["map_entry", "M5_ENTRY", "M5_WELL", "M5_COURT", 
 const EDGE_STRIDE := 6
 ## Meshes the dressing may add; the Garden's map 3 draws with about thirty.
 const MESH_BUDGET := 48
+## ArrayMesh packs vertex colors into bytes.
+const COLOR_STEP := 1.0 / 255.0
 
 
 func _run() -> void:
@@ -208,6 +210,7 @@ func _check_dressing() -> void:
 	_check_hiding(art)
 	_check_monuments(art)
 	_check_masonry(art)
+	_check_relic_finishes(art)
 	_check_surface_kinds(art)
 	_check_atmosphere(art)
 	var silhouette: Dictionary = _scenery_signature(art)
@@ -303,6 +306,7 @@ func _scenery_signature(art: Node3D) -> Dictionary:
 func _check_masonry(art: Node3D) -> void:
 	var masonry := 0
 	var fracture_vertices := 0
+	var shale_vertices := 0
 	for batch: Node in art.get_children():
 		if batch is MeshInstance3D and (batch.name.begins_with("Stone") or batch.name.begins_with("Base")):
 			masonry += 1
@@ -316,8 +320,11 @@ func _check_masonry(art: Node3D) -> void:
 				for color: Color in colors:
 					if color.a < 0.24:
 						fracture_vertices += 1
+					if absf(color.a - Art.Dressing.SLATE_EDGE) <= COLOR_STEP:
+						shale_vertices += 1
 	_check(masonry > 0, "permanent masonry batches are present")
 	_check(fracture_vertices > 1000, "the fractured rims and cliff rubble use the uncut stone profile")
+	_check(shale_vertices > 1000, "the exposed shale ledges reach the merged foundation mesh (%d vertices)" % shale_vertices)
 	var bridge_meshes: Array[Node] = art.bridge.find_children("*", "MeshInstance3D", true, false)
 	_check(not bridge_meshes.is_empty() and bridge_meshes.all(func(mesh: MeshInstance3D) -> bool:
 		return (mesh.material_override == art._bridge_material
@@ -327,14 +334,41 @@ func _check_masonry(art: Node3D) -> void:
 		"the bridge fade and opaque stone have separate shaders")
 
 
+func _check_relic_finishes(art: Node3D) -> void:
+	var coping := 0
+	var highest := 0.0
+	for mesh: MeshInstance3D in art.find_children("Stone*", "MeshInstance3D", false, false):
+		var arrays: Array = mesh.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i: int in vertices.size():
+			if absf(colors[i].a - Art.Dressing.SLATE_EDGE) > COLOR_STEP:
+				continue
+			var offset: Vector3 = vertices[i] - Morthis.WELL_AT
+			if Vector2(offset.x, offset.z).length_squared() <= 1.22 * 1.22 and offset.y >= 0.0:
+				coping += 1
+				highest = maxf(highest, offset.y)
+	_check(coping >= 13 * 2 * 36 and highest <= 0.95,
+		"well coping has two courses and stays below a standing actor (%d vertices, %.2f m)" % [coping, highest])
+
+	var bands := 0
+	for mesh: MeshInstance3D in art.find_children("Winch*", "MeshInstance3D", false, false):
+		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		for tint: Color in colors:
+			if absf(tint.a - 0.41) <= COLOR_STEP:
+				bands += 1
+	_check(bands > 200, "the bells retain raised bronze bands in their merged metal meshes (%d vertices)" % bands)
+
+
 ## The room-specific finish must reach the merged mesh and still share the opaque floor shader.
 func _check_surface_kinds(art: Node3D) -> void:
 	var kinds: Dictionary = {}
 	for mesh: MeshInstance3D in art.find_children("Floor*", "MeshInstance3D", false, false):
 		var material := mesh.material_override as ShaderMaterial
 		_check(material != null and material.shader == Art.FLOOR
-			and material.get_shader_parameter("ground_sheet") == GroundSheet,
-			str(mesh.name) + " binds the ground sheet to the Morthis floor shader")
+			and material.get_shader_parameter("ground_sheet") == GroundSheet
+			and material.get_shader_parameter("grain_map") == art.grain,
+			str(mesh.name) + " binds the ground sheet and seeded grain to the Morthis floor shader")
 		var colors: PackedColorArray = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		for color: Color in colors:
 			kinds[roundi(color.a * 8.0)] = true
