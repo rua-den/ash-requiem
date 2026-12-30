@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-30_22-57-57.jsonl
+FAIL holding Interact while approaching and turning toward the ranks shows only the action
+FAIL cancel disarms while the action label stays visible
+FAIL resuming with Interact held neither offers a binding nor saves
+FAIL a press inherited across rebinding stays action-only
+FAIL a fresh rebound press fails the disk write and retains save-failure feedback
+FAIL releasing during the retry cooldown keeps the action label alone
+FAIL a pad press during cooldown cannot arm, show a binding or auto-retry when cooldown expires
+throne_pilot_order_smoke checks=31 failures=7 ["holding Interact while approaching and turning toward the ranks shows only the action", "cancel disarms while the action label stays visible", "resuming with Interact held neither offers a binding nor saves", "a press inherited across rebinding stays action-only", "a fresh rebound press fails the disk write and retains save-failure feedback", "releasing during the retry cooldown keeps the action label alone", "a pad press during cooldown cannot arm, show a binding or auto-retry when cooldown expires"]
+throne_pilot_order_smoke: exit=1, elapsed=6.83s
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-30_22-58-14.jsonl
+throne_pilot_order_smoke checks=31 failures=0 []
+throne_pilot_order_smoke: exit=0, elapsed=6.58s
