@@ -1,0 +1,264 @@
+{
+  "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+  "runs": [
+    {
+      "route": "vi-probe-checkpoint-branch",
+      "log_sha256": "6621ea8d66cd43c3b524fbff2e989b28f7b64eae8fd743407e994677b1b0dee2",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [],
+      "trace": [
+        "OK genuine ack V opens F5 VI chooser",
+        "VI_CUTS 334 [&\"first\"] pos=(-0.135662, 0.901, -18.24049) guards=0",
+        "VI_CUTS 389 [] pos=(-1.242597, 0.901, -19.21785) guards=0",
+        "VI_BRANCH_CP 599 pos=(-0.330005, 0.901, -20.75168) distance=25.7350458106957"
+      ]
+    },
+    {
+      "route": "vi-probe-skip-road",
+      "log_sha256": "373441ef63e7f91bd5ec71c3ff9237048bdc9cf0e3f18cb371fee1ef67b98687",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-probe-skip-road-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "39d3a1648af093d36ed312c54ea61b935d9f684cb9a3312cc4d697a7c7063a68",
+          "png_sha256": "0cb1a988d18264a4d672c0209d4dc76596ddca394e853a74ea36129a094cd0c8"
+        },
+        {
+          "file": "vi-probe-skip-road-paused.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "e4c6d77747d6e5ca044e626bea33eac6320550eb750da721032f610f4c706da1",
+          "png_sha256": "ee0238a48ba96ee1b4b658648d68c8e4074dad472f44e219b1cc43a49eaf8721"
+        },
+        {
+          "file": "vi-probe-skip-road-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "942a746179ac8930cfdd246ff8c6fb68aa90d9132de61d8184e63e2c23327c16",
+          "png_sha256": "82b7a036b5dc48c1b25da330bd09699f57509e3877658040691d3c1b68da52e7"
+        }
+      ],
+      "trace": [
+        "OK genuine ack V opens F5 VI chooser",
+        "OK cold rescue station has no partial cuts",
+        "CART_SHOT attached tick=160 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(1.085802, 0.901005, -37.70903)",
+        "CART_SHOT cut tick=248 size=(1280, 720) cuts=[&\"flank\"] age=163.0 pause=80.0 wheel=(-2.0, 0.0, -36.32857) tow=true pos=(2.609056, 0.901005, -43.74295)",
+        "VI_CUTS 248 [&\"flank\"] pos=(2.609056, 0.901005, -43.74295) guards=3",
+        "CART_SHOT paused tick=274 size=(1280, 720) cuts=[&\"flank\"] age=163.0 pause=54.0 wheel=(-2.0, 0.0, -36.32857) tow=true pos=(1.693353, 0.901005, -42.82726)",
+        "VI_CUTS 309 [&\"flank\", &\"wheel\"] pos=(-0.146144, 0.901005, -40.98777) guards=3",
+        "CART_SHOT released tick=322 size=(1280, 720) cuts=[&\"flank\", &\"wheel\"] age=163.0 pause=67.0 wheel=(-1.120588, 0.0, -36.02269) tow=false pos=(-0.446144, 0.901005, -40.98777)",
+        "VI_FLIGHT 346 count=1 pos=(-2.085306, 0.901005, -41.46861)",
+        "VI_CUTS 370 [&\"flank\", &\"wheel\", &\"high\"] pos=(-3.329749, 0.901005, -42.11272) guards=3",
+        "VI_LANDING 370 landed=1",
+        "VI_DONE ticks=712 travel_m=36.5460798153654 attempts=1 misses=0 flights=[346] landings=[370] guards=3 road=false errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=712 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-alt-play",
+      "log_sha256": "1218451f51ec7541502fe207cbdd389e0d7a04a79c5f8a6fbf0f752ab0ffcf1e",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-alt-play-attached.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "9bc19ab2e5372f8d66d77061a920c60c8cba4f48c9ed28ef8cf153d33f7ed91b",
+          "png_sha256": "b485d35870cc775cf80db7725f3baa38ee9b6cdeef7fb7d6f70906078c639bc1"
+        },
+        {
+          "file": "vi-alt-play-released.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "b240bef39ce74fbc9d5fad4816d97df625a7720c1cad47888be2ef81d7aa0423",
+          "png_sha256": "8cad44ff0cfaec671397e93b45fa8effa0138abd7fd2ab2afb6dccf32361a274"
+        },
+        {
+          "file": "vi-alt-play-returned.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "da15427e503d3e8b8f520ce43e7ef0c6fbc6c99dba78b9e94f3207efc1003972",
+          "png_sha256": "921083791cb16a87e48fbd1460d1151cf1a545bbc0f28eceb700769fb027a7be"
+        }
+      ],
+      "trace": [
+        "OK genuine ack V opens F5 VI chooser",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1920, 1080) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-5.064528, 0.901, -37.29079)",
+        "VI_CUTS 1721 [&\"wheel\"] pos=(-0.592965, 0.901, -38.75999) guards=3",
+        "CART_SHOT released tick=1734 size=(1920, 1080) cuts=[&\"wheel\"] age=83.0 pause=67.0 wheel=(-1.120588, 0.0, -34.87983) tow=false pos=(-0.380833, 0.901, -38.97212)",
+        "CART_SHOT returned tick=1789 size=(1920, 1080) cuts=[&\"wheel\"] age=83.0 pause=12.0 wheel=(2.6, 0.0, -33.58572) tow=false pos=(1.837421, 0.901, -42.26825)",
+        "VI_CUTS 1813 [&\"wheel\", &\"flank\"] pos=(2.475872, 0.901, -43.81177) guards=3",
+        "VI_FLIGHT 1886 count=1 pos=(-2.067029, 0.901, -42.95369)",
+        "VI_CUTS 1910 [&\"wheel\", &\"flank\", &\"high\"] pos=(-3.381349, 0.901, -42.26915) guards=3",
+        "VI_LANDING 1910 landed=1",
+        "VI_DONE ticks=2367 travel_m=109.695519130823 attempts=3 misses=1 flights=[1886] landings=[1910] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=2367 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-alt-flank",
+      "log_sha256": "965a0d667ff067c42656352f507964cc5382bc4ccce2abe2b2fb9ed4dc47dc71",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-alt-flank-attached.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "4e60aabf5e4385791b0062cad9baf86bc865363f17578d5ef12704204ab91373",
+          "png_sha256": "0944bfed2ce767e8de62755cb63f55e048cb673c8ba88b9453d32484f7fa1cfd"
+        },
+        {
+          "file": "vi-alt-flank-paused.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "5bba90bac2b3d7b76d711ac8d1de40b0a6f09e0ccb81c561d32d306d47986fc3",
+          "png_sha256": "ccf515bb424106b3308f365d861a4bf19b4b851bc303fb685b2b6dda3cf9e199"
+        },
+        {
+          "file": "vi-alt-flank-released.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "58644c58c202e3ed565280a9e69626d1a89354ecbc33e3d7bae60c8b1f723888",
+          "png_sha256": "9581ef4315c65619c5f5eb98aecc3f39e069d87482c0ed935accb9630b41726d"
+        }
+      ],
+      "trace": [
+        "OK genuine ack V opens F5 VI chooser",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1920, 1080) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.694671, 0.901, -42.85779)",
+        "VI_CUTS 1060 [&\"flank\", &\"wheel\"] pos=(-0.199037, 0.901, -40.96409) guards=3",
+        "CART_SHOT released tick=1073 size=(1920, 1080) cuts=[&\"flank\", &\"wheel\"] age=200.0 pause=67.0 wheel=(-1.120588, 0.0, -36.55126) tow=false pos=(-0.499037, 0.901, -40.96409)",
+        "VI_FLIGHT 1096 count=1 pos=(-2.061532, 0.901, -41.44493)",
+        "VI_CUTS 1120 [&\"flank\", &\"wheel\", &\"high\"] pos=(-3.375852, 0.901, -42.12946) guards=3",
+        "VI_LANDING 1120 landed=1",
+        "VI_DONE ticks=1489 travel_m=74.3457339052111 attempts=2 misses=0 flights=[1096] landings=[1120] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1489 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-last-ledge",
+      "log_sha256": "59c581add83eeb3b18ad9e27f7137555c5df004aec1301f80cfddbcf9d73c661",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-last-ledge-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "8c9dc5001c4d20bd0f7d896c6c2798d9bdc611c635161d5f50f6a67d2406c019",
+          "png_sha256": "4ea2dace8a38000388c7da05392709d4576c89cca6124c637d380b193492fcc9"
+        },
+        {
+          "file": "vi-last-ledge-paused.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "29cdb29d08d23ed6fe4ae66f5f935575c0054d884633f2dbcd37c655ec3d58e1",
+          "png_sha256": "4069e28b175ef27e4997ea53cb7eb40b2816fc2a2bb2e2debf3379fbf5c82c29"
+        },
+        {
+          "file": "vi-last-ledge-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "d3efba721cbfabdba8ede831ce227816e2c6857456fb275f42b27954a45c6a08",
+          "png_sha256": "c0ad317811675e5c15d60435beea1914b83e45912ad17e931c2f12a27e962b67"
+        },
+        {
+          "file": "vi-last-ledge-resumed.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "1ffa143aba2ad109caaae8746a01d269b0aa63e9396dfa62291973eb05ef9e7b",
+          "png_sha256": "aa6bfde403d932c7da07de88d42ff34ac709d23db0e1796fd5a9764c498d1bf9"
+        }
+      ],
+      "trace": [
+        "OK genuine ack V opens F5 VI chooser",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.315375, 0.901, -43.77348)",
+        "CART_SHOT late tick=1069 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=9.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(-1.822101, 0.901, -43.019)",
+        "VI_FLIGHT 1073 count=1 pos=(-2.052231, 0.901, -42.83422)",
+        "CART_SHOT resumed tick=1078 size=(1280, 720) cuts=[&\"flank\"] age=201.0 pause=0.0 wheel=(-2.0, 0.0, -36.87143) tow=true pos=(-2.403674, 0.901, -42.75724)",
+        "VI_CUTS 1097 [&\"flank\", &\"high\"] pos=(-3.335544, 0.901, -42.28412) guards=3",
+        "VI_LANDING 1097 landed=1",
+        "VI_CUTS 1128 [&\"flank\", &\"high\", &\"wheel\"] pos=(-1.935631, 0.901, -40.88421) guards=3",
+        "CART_SHOT released tick=1141 size=(1280, 720) cuts=[&\"flank\", &\"high\", &\"wheel\"] age=219.0 pause=67.0 wheel=(-1.120588, 0.0, -36.82269) tow=false pos=(-1.935631, 0.901, -40.88421)",
+        "VI_DONE ticks=1555 travel_m=75.38658452034 attempts=2 misses=0 flights=[1073] landings=[1097] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1555 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    }
+  ]
+}
