@@ -23,10 +23,13 @@ func _run() -> void:
 	_player = PLAYER.instantiate() as Node3D
 	root.add_child(_player)
 	input_target = _player
-	CharacterRegistry.apply_to(_player, &"ronin")
+	var skin := SkinRegistry.get_skin(&"ashcroft_plate")
+	CharacterRegistry.apply_to(_player, &"ronin", skin)
 	_model = _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
-	_check(_model != null and _model.skeleton.find_bone("calf_l") >= 0, "test uses the rigged Warden")
-	if _model == null:
+	var warden := skin != null and _model != null and _model.scene_file_path == skin.model_scene.resource_path \
+		and _model.skeleton != null and _model.skeleton.find_bone("calf_l") >= 0
+	_check(warden, "test uses the rigged Warden")
+	if not warden:
 		_finish("GEAR_FIT_SMOKE")
 		return
 	for bone: String in ["hand_r", "hand_l", "calf_r", "calf_l", "foot_r", "foot_l"]:

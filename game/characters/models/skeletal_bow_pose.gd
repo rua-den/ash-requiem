@@ -1,6 +1,6 @@
 class_name SkeletalBowPose
 extends SkeletonModifier3D
-## Archery arm pose for the KayKit rigs. Presentation only: after the animation has posed the skeleton it
+## Archery arm pose for the rigged characters. Presentation only: after the animation has posed the skeleton it
 ## bends both arms (two-bone IK) so the left hand holds the bow out along the aim line and the right hand
 ## draws the string back to the cheek. BowRig sets `draw` (0 = animation untouched, 1 = full pose), `pull_m`
 ## (string draw in metres) and `recoil` (release kick); it reads back `grip` and `hand` to place the bow.
@@ -13,8 +13,8 @@ const BONES_UE := ["upperarm_%s", "lowerarm_%s", "hand_%s"]
 ## the way to the mean of the finger-root bones.
 const PALM_FINGERS := ["index_01_%s", "middle_01_%s", "ring_01_%s", "pinky_01_%s"]
 const PALM_FRACTION := 0.9
-## Where the bow grip sits relative to the left shoulder when the arm is raised to aim.
-const GRIP_OFFSET := Vector3(0.16, 0.14, 0.6)
+## Where the bow grip sits relative to the left shoulder, within reach of the draw hand.
+const GRIP_OFFSET := Vector3(0.13, 0.14, 0.53)
 ## Carry the bow just outside the silhouette by posing the arm, never by offsetting the prop.
 const CARRY_OFFSET := Vector3(0.18, 0.045, 0.16)
 ## Archer's stance: the chest turns so the bow shoulder leads, the head keeps looking down the aim line.
@@ -129,17 +129,21 @@ func _process_modification() -> void:
 	var left_target := shoulder_l + GRIP_OFFSET + RECOIL_LEFT * recoil
 	if carry:
 		left_target = carry_anchor.origin.lerp(left_target, smoothstep(0.0, 0.65, draw))
-	var nock := left_target - aim * ((AshBowMesh.BELLY + pull_m) * inv_scale) + Vector3.UP * (AshBowMesh.NOCK_RISE * inv_scale)
-	var right_target := nock + RECOIL_RIGHT * recoil
 	# The bow arm uses its continuous target from carry to draw; draw weight only lifts the free hand.
 	grip = _solve_palm("l", left_target, POLE_LEFT, 1.0 if carry else draw)
-	hand = _solve_palm("r", right_target, POLE_RIGHT, draw)
+	# The bow rides the solved palm even when the requested grip is beyond reach.
+	var left_palm: Vector3 = _palm["l"]
+	var up := (_skeleton.global_basis.inverse() * Vector3.UP).slide(aim).normalized()
+	var nock := grip * left_palm + (-aim * (AshBowMesh.BELLY + pull_m) + up * AshBowMesh.NOCK_RISE) * inv_scale
+	hand = _solve_palm("r", nock + RECOIL_RIGHT * recoil, POLE_RIGHT, draw)
 
 ## `_solve` for a target that is the palm, not the hand bone: the bone is pulled back by where the palm sits on it.
 func _solve_palm(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
 	var palm: Vector3 = _palm[side]
-	if palm == Vector3.ZERO:
-		return _solve(side, target, pole, weight)
+	# The free hand stays rigid with the forearm, so its palm can be the IK endpoint.
+	# The bow hand rolls independently and needs its offset measured after the roll.
+	if side == "r" or palm == Vector3.ZERO:
+		return _solve(side, target, pole, weight, palm)
 	var offset := Vector3.ZERO
 	var result := Transform3D.IDENTITY
 	for i in 2:
@@ -147,8 +151,8 @@ func _solve_palm(side: String, target: Vector3, pole: Vector3, weight: float) ->
 		offset = result.basis * palm
 	return result
 
-## Two-bone IK that lands the hand slot on `target`; the forearm, wrist and hand turn rigidly with the elbow.
-func _solve(side: String, target: Vector3, pole: Vector3, weight: float) -> Transform3D:
+## Two-bone IK that lands a hand-local point on `target`.
+func _solve(side: String, target: Vector3, pole: Vector3, weight: float, end_offset := Vector3.ZERO) -> Transform3D:
 	var ids: Array = _ids[side]
 	var anim: Array[Transform3D] = []
 	for id in ids:
@@ -156,11 +160,11 @@ func _solve(side: String, target: Vector3, pole: Vector3, weight: float) -> Tran
 	var rest_up := _skeleton.get_bone_global_rest(ids[0])
 	var rest_low := _skeleton.get_bone_global_rest(ids[1])
 	var last := ids.size() - 1
-	var rest_end := _skeleton.get_bone_global_rest(ids[last])
+	var rest_end := _skeleton.get_bone_global_rest(ids[last]) * end_offset
 	var len_a := rest_low.origin.distance_to(rest_up.origin)
-	var len_b := rest_end.origin.distance_to(rest_low.origin)
+	var len_b := rest_end.distance_to(rest_low.origin)
 	var rest_dir_a := (rest_low.origin - rest_up.origin).normalized()
-	var rest_dir_b := (rest_end.origin - rest_low.origin).normalized()
+	var rest_dir_b := (rest_end - rest_low.origin).normalized()
 	var shoulder := anim[0].origin
 	var to_target := target - shoulder
 	var dist := clampf(to_target.length(), absf(len_a - len_b) + 0.01, len_a + len_b - 0.005)
