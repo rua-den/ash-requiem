@@ -1,5 +1,7 @@
 # ASH REQUIEM — Handoff mở thread mới
 
+**Codex takeover 30/12, 20:16 ICT:** [short exact Codex handoff](campaign/part1-depth/CODEX_HANDOFF_2026-12-30.md) supersedes the execution-status portions of this historical document. IV released main `d1fe12c`; VII exact product `a1bbbce` native + hosted canonical 258/258 PASS, work `ca3e42d` evidence, draft PR108. Owner visual VII PENDING; no VII main runtime, no additional code. Dot lanes ended. Read the short handoff first.
+
 **Execution update 30/12, 18:44 ICT:** IV bounded pilot technical + owner visual gates passed; [exact execution receipt](campaign/part1-depth/evidence/bragor-iv/IV_PILOT_EXECUTION.md). No claim 3–5h, human comprehension, Windows/real hardware/FPS/export; 3C dialogue wording remains OPEN. IV release verified at `d1fe12c89091fe64c0073d658bf593a8076bda28`; [VII post-IV reconciliation](superpowers/plans/2026-12-30-nocthar-vii-pilot.md) confirms same owner choices and bounded dispatch. Historical chronology below preserved; VII implementation now authorized within exact reviewed local leases, not QA PASS.
 
 **Ngày:** 2026-12-30  
