@@ -1,0 +1,33 @@
+{
+  "revision": "4c463262d89a2c4a8745917d6ad0b730405793cb",
+  "log_sha256": "6efd1c369ad16722cef2872a62b134b7aac16833d4bc1f6287ae547affa215b3",
+  "checks": [
+    "UX OK real F1 opens focused guide",
+    "UX OK guide freezes movement/time/save",
+    "UX OK resize and focus (1280, 720)",
+    "UX OK resize and focus (1920, 1080)",
+    "UX OK resize and focus (1280, 720)",
+    "UX OK actual pointer Resume exits",
+    "UX OK actual simulated pad Start pause focus",
+    "UX pre-back delta=0.08357991278172 action=<null> v=(-0.607632, 0.0, -0.800439)",
+    "UX back false open=false delta=0.08921698480844 current=<null>",
+    "UX back movement=0.00563707342371 velocity=(0.0, 0.0, 0.0)",
+    "UX OK no action triggered by Back",
+    "UX OK pad Back closes and releases",
+    "STEP ok   Retry puts Kane at M5_COURT with full health",
+    "MORTHIS_CHAIN_RESULT ok=true i=8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e ii=956a7f9d03a74565f4715abac430ada027cb21e1bc15f15f7bb68baa52f9feeb iii=78abce9c2e3c82b459fa5da85cdcaf4895cce8939b66c896cce76a3cdf8ecaa3 beats=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] entered_iv=true",
+    "GARDEN_BOT_DONE profile=standard branch=U n1=true seed=1 VICTORY sim=233.7 deaths=1 "
+  ],
+  "frames": [
+    {
+      "file": "guide-1280.jpg",
+      "png_sha256": "2a19c4869381a3c917b2c184359eeea8b441950103e707c78b3de4cf53b771ab",
+      "jpg_sha256": "45288da1827036de9b47c023ee4542276b95d8451c86553a3b9e3867375f007b"
+    },
+    {
+      "file": "guide-1920.jpg",
+      "png_sha256": "5222c2ff8544d30876f17cf43963be4e0ef7e5353eb3465f51f8a578aeb048e7",
+      "jpg_sha256": "e3ef61c983c3382ee1d243a882ac3a48543348c1849b9c4ad61b275551a0dc36"
+    }
+  ]
+}
