@@ -22,3 +22,5 @@ The developer's focused test first failed only the two bend assertions and then 
 ## Delegated visual gate
 
 Designer, Advisor and OC reviewed native gameplay and gave GO for the short tow only. There is no record of personal owner viewing. Matched 720p images differ on the tow during pause and late pause. Attached, immediate cut, resumed and released frames match pixel for pixel. The sag is subtle at 720p. An existing objective grazes the keeper health bar in one control and candidate frame, remaining legible. The Advisor independently verified all 26 gallery images and the ten raw logs, original frames and earlier saves. The preview merge retains the III release evidence and matches the four-file candidate outside documentation.
+
+Canonical Linux PASS on the exact candidate, 263/263 in 917 seconds with two workers. The initial archive matched all 3,586 tracked inputs. After import only the generated import sidecars differed.
