@@ -96,7 +96,7 @@ func _run() -> void:
 	var fighter := CharacterRegistry.get_def(&"kagari")
 	var demo := AshWeaponDemo.new()
 	root.add_child(demo)
-	demo.build(fighter, SkinRegistry.get_skin(fighter.default_skin))
+	demo.build(fighter, SkinRegistry.get_skin(&"kagari_hood"))
 	for id in [&"twin_blades", &"katana"]:
 		await _weapon_case(demo, id)
 	print("armor_cloth_smoke: ", _checks, " checks, ", _failures.size(), " failures")

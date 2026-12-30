@@ -7,7 +7,7 @@ func _run() -> void:
  PlaytestSession.mode=PlaytestSession.Mode.PLAY
  PlaytestSession.intro_seen=true
  var p=PLAYER.instantiate();root.add_child(p)
- CharacterRegistry.apply_to(p,&"ronin")
+ CharacterRegistry.apply_to(p, &"ronin", SkinRegistry.get_skin(&"ashcroft_plate"))
  p.set_loadout(WeaponRegistry.build_loadout([&"gauntlets",&"katana"]))
  input_target=p
  await _frames(16)

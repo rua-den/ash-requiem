@@ -44,10 +44,9 @@ func _run() -> void:
 	if _dir != "":
 		DirAccess.make_dir_recursive_absolute(_dir)
 	IsolatedUserConfig.begin("arena_parity")
-	# Kane's passive slow-motion runs on the wall clock. Use Kagari, unlocking only the
-	# disposable profile so this probe also works on the pre-roster baseline.
-	if not CharacterRegistry.unlock(&"kagari") or not CharacterRegistry.select(&"kagari"):
-		push_error("Could not select Kagari for arena parity trace")
+	# Kane's passive slow-motion runs on the wall clock. The trace uses the development roster.
+	if not CharacterRegistry.select(&"kagari"):
+		push_error("Run the arena parity trace in a build with the development roster")
 		IsolatedUserConfig.end()
 		quit(1)
 		return

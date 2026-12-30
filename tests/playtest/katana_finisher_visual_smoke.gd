@@ -36,26 +36,25 @@ func _run() -> void:
 	_check(CharacterRegistry.select(kagari.id), "select Kagari in isolated live config")
 	for skin: StringName in SKINS:
 		_skin = skin
-		if skin != kagari.default_skin:
-			_check(SkinRegistry.unlock(skin) and SkinRegistry.select(kagari, skin), "opt in to Crimson Shroud R34")
-		_check(SkinRegistry.resolve(kagari).id == skin, "registry resolves %s through live skin settings" % skin)
-		await _run_skin()
+		await _run_skin(kagari)
 		_arena.queue_free()
 		await _frames(6)
 	IsolatedUserConfig.end()
 	_finish("KATANA_FINISHER_VISUAL")
 
 
-func _run_skin() -> void:
+func _run_skin(kagari: CharacterDef) -> void:
 	_arena = (load(PlaytestSession.ARENA_SCENE) as PackedScene).instantiate()
 	root.add_child(_arena)
 	current_scene = _arena
 	_arena.set_physics_process(false)
 	_player = _arena.player
+	var skin_def := SkinRegistry.get_skin(_skin)
+	if _skin != kagari.default_skin:
+		CharacterRegistry.apply_visual(_player, kagari, skin_def)
 	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"katana"])), "equip real Katana on %s" % _skin)
 	_player.set_target_candidates([])
 	_model = _player.get_node_or_null("Motor/Body/CharModel") as SuperheroCharacterModel
-	var skin_def: SkinDef = SkinRegistry.get_skin(_skin)
 	_check(_model != null and _model.animator is SuperheroAnimator and _model.scene_file_path == skin_def.model_scene.resource_path,
 		"%s uses the expected real skeletal scene and runtime animator" % _skin)
 	if _model == null:

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"kagari_r34"
-display_name = "CRIMSON SHROUD"
+display_name = "Kagari"
 description = "Crimson hood, flowing cape and leather armour with brass trim."
 model_family = &"quaternius"
 body = &"female"

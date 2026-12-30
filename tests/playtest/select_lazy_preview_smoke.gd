@@ -1,5 +1,5 @@
 extends SceneTree
-## Fighter Select builds only the cursor fighter's 3D preview on open; the others on first focus or skin change.
+## Fighter Select builds only the cursor fighter's 3D preview on open and builds others on first focus.
 ## Previews stay cached while the screen is open and everything is freed on close.
 ##   godot --headless --path . --script res://tests/playtest/select_lazy_preview_smoke.gd
 
@@ -42,7 +42,7 @@ func _run() -> void:
 	select.cards[first].grab_focus()
 	await process_frame
 	_check(_built(select) == 2 and select._previews[first] == kept, "preview is cached, not rebuilt, on return")
-	# Reopen to exercise a skin change before the other fighter has been focused.
+	# Reopen to verify that a skin command for a one-skin fighter never builds an unfocused preview.
 	select._close()
 	await process_frame
 	_check(select._previews.is_empty() and select._stage.get_child_count() == 0 and select.cards.is_empty(), "close frees every preview and card")
@@ -54,7 +54,7 @@ func _run() -> void:
 	kept = select._previews[first]
 	select.cycle_skin(other, 1)
 	await process_frame
-	_check(_built(select) == 2 and select._preview_players[other] != null, "skin change builds the unfocused preview")
+	_check(_built(select) == 1 and select._preview_players[other] == null, "one-skin fighter has no preview until focused")
 	_check(select._previews[first] == kept, "skin change leaves the active preview cached")
 	var rot := select._previews[first].rotation.y
 	await process_frame

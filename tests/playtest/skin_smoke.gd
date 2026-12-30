@@ -69,16 +69,17 @@ func _run() -> void:
 	# ---- registry + validator
 	var errors := SkinRegistry.validate()
 	_check(errors.is_empty(), "skin data valid %s" % str(errors))
-	_check(SkinRegistry.all().size() == 6, "six active skins (%d)" % SkinRegistry.all().size())
-	var defaults := {&"ronin": &"ashcroft_plate", &"kagari": &"kagari_hood"}
+	_check(SkinRegistry.all().size() == 6, "six loadable skin assets (%d)" % SkinRegistry.all().size())
+	var defaults := {&"ronin": &"kane_r4_graphite", &"kagari": &"kagari_r34"}
 	var bodies := {&"ronin": &"male", &"kagari": &"female"}
-	var variants := {&"ronin": &"heavy_plate", &"kagari": &"light_hood"}
+	var variants := {&"ronin": &"builtin_kane_r4", &"kagari": &"builtin_r34"}
 	for def in CharacterRegistry.all():
 		var skin := SkinRegistry.get_skin(def.default_skin)
 		_check(def.default_skin == defaults[def.id] and skin != null, "%s default skin %s" % [def.id, def.default_skin])
 		_check(skin.model_family == SkinDef.FAMILY_QUATERNIUS and skin.armor_variant == variants[def.id] and skin.unlocked_by_default, "%s default is a realistic unlocked skin (%s)" % [def.id, skin.armor_variant])
 		_check(skin.body == bodies[def.id], "%s default body %s" % [def.id, skin.body])
-		_check(def.skins.size() == 3, "%s skin count %d" % [def.id, def.skins.size()])
+		_check(SkinRegistry.skins_for(def) == [skin], "%s exposes only its default on a fresh save" % def.id)
+		_check(skin.display_name == def.display_name, "%s default skin has the fighter's display name" % def.id)
 	_check(SkinRegistry.get_skin(&"nope") == null and not SkinRegistry.is_unlocked(&"nope"), "unknown skin")
 	# Broken data is caught.
 	var broken := CharacterDef.new()
@@ -98,21 +99,24 @@ func _run() -> void:
 	# ---- persistence + locks (per class)
 	var ronin := CharacterRegistry.get_def(&"ronin")
 	var kagari := CharacterRegistry.get_def(&"kagari")
-	_check(SkinRegistry.selected_id(ronin) == &"ashcroft_plate", "fresh cfg selects the default")
-	_check(not SkinRegistry.is_unlocked(&"ronin_chibi"), "chibi locked in PLAY")
-	_check(SkinRegistry.select(ronin, &"ronin_chibi") and SkinRegistry.selected_id(ronin) == &"ronin_chibi", "select persists")
-	_check(SkinRegistry.resolve(ronin).id == &"ashcroft_plate", "locked skin resolves to the default")
-	_check(not SkinRegistry.select(ronin, &"kagari_hood") and not SkinRegistry.select(ronin, &"nope"), "select rejects foreign/unknown skins")
-	_check(SkinRegistry.selected_id(kagari) == &"kagari_hood", "selection is per class")
-	_check(not SkinRegistry.select(ronin, &"kagari_r34"), "R34 cannot be selected for Ronin")
-	_check(SkinRegistry.select(kagari, &"kagari_r34") and SkinRegistry.resolve(kagari).id == &"kagari_r34", "R34 selection persists in PLAY")
-	_check(SkinRegistry.selected_id(ronin) == &"ronin_chibi", "R34 selection preserves Ronin")
-	_check(SkinRegistry.select(kagari, &"kagari_hood") and SkinRegistry.resolve(kagari).id == &"kagari_hood", "Silver Hood can be restored")
-	_check(SkinRegistry.unlock(&"ronin_chibi") and SkinRegistry.resolve(ronin).id == &"ronin_chibi", "unlock lets the chibi through")
-	SkinRegistry.lock(&"ronin_chibi")
-	_check(SkinRegistry.resolve(ronin).id == &"ashcroft_plate", "lock reverts")
-	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
-	_check(SkinRegistry.resolve(ronin).id == &"ronin_chibi", "TRAINING unlocks every skin")
+	_check(SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "fresh cfg selects Kane")
+	_check(SkinRegistry.selected_id(kagari) == &"kagari_r34", "fresh cfg selects Kagari")
+	_check(not SkinRegistry.select(ronin, &"kagari_r34") and not SkinRegistry.select(ronin, &"nope"), "select rejects foreign or unknown skins")
+	_check(SkinRegistry.select(kagari, &"kagari_r34"), "Kagari selection persists in PLAY")
+	var legacy := ConfigFile.new()
+	for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.TRAINING]:
+		PlaytestSession.mode = mode
+		for pair: Array in [[ronin, [&"ashcroft_plate", &"ronin_chibi"]], [kagari, [&"kagari_hood", &"kagari_chibi"]]]:
+			var def := pair[0] as CharacterDef
+			for id: StringName in pair[1]:
+				legacy.set_value("skin", String(def.id), String(id))
+				legacy.set_value("skins_unlocked", String(id), true)
+				_check(legacy.save(CFG) == OK, "seed saved %s in mode %d" % [id, mode])
+				var saved_md5 := FileAccess.get_md5(CFG)
+				_check(SkinRegistry.get_skin(id) != null, "%s asset remains available for model tests" % id)
+				_check(not SkinRegistry.is_unlocked(id) and not SkinRegistry.select(def, id), "%s stays unavailable in mode %d" % [id, mode])
+				_check(SkinRegistry.selected_id(def) == def.default_skin and SkinRegistry.resolve(def).id == def.default_skin, "%s falls back to %s" % [id, def.default_skin])
+				_check(FileAccess.get_md5(CFG) == saved_md5, "skin fallback leaves the save intact")
 
 	# ---- armour palette API stays backward compatible
 	var plate := SkinRegistry.get_skin(&"ashcroft_plate")
@@ -143,13 +147,14 @@ func _run() -> void:
 	player.set_loadout(WeaponRegistry.build_loadout([&"katana", &"bow"]))
 	await _frames(6)
 
-	# ---- every class x skin
+	# ---- runtime rig and grip checks for every loadable skin, including archived models
 	for def in CharacterRegistry.all():
-		for skin_id in def.skins:
+		for skin in SkinRegistry.all():
+			if skin.body != bodies[def.id]:
+				continue
+			var skin_id := skin.id
 			var tag := "%s/%s" % [def.id, skin_id]
-			var skin := SkinRegistry.get_skin(skin_id)
-			SkinRegistry.select(def, skin_id)
-			CharacterRegistry.apply_to(player, def.id)
+			CharacterRegistry.apply_to(player, def.id, skin)
 			await _frames(4)
 			var model := player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
 			_check(model != null and model.skeleton != null and model.animation_player != null, "%s builds a rigged model" % tag)
@@ -198,31 +203,17 @@ func _run() -> void:
 
 	# ---- select screen skin switcher
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
-	SkinRegistry.lock(&"ronin_chibi")
-	SkinRegistry.select(ronin, &"ashcroft_plate")
-	SkinRegistry.select(kagari, &"kagari_hood")
 	var select := CharacterSelect.new()
 	root.add_child(select)
 	select.open(PlaytestSession.Mode.PLAY)
-	await process_frame
-	await process_frame
-	_check(select.cards.size() == 2 and select.skin_labels.size() == 2, "two cards with skin rows")
-	_check(select.skin_labels[0].text.contains("BLACKENED PLATE") and select.skin_prev_buttons[0].visible, "ronin shows its default skin and arrows")
-	_check(select.skin_prev_buttons[0].focus_mode == Control.FOCUS_ALL and select.skin_next_buttons[0].focus_mode == Control.FOCUS_ALL, "skin buttons take pad focus")
-	_check(select.skin_next_buttons[1].visible, "Kagari skin switcher visible")
-	select.skin_prev_buttons[1].pressed.emit()
-	await process_frame
-	_check(select.skin_labels[1].text.contains("CRIMSON SHROUD") and SkinRegistry.selected_id(kagari) == &"kagari_r34", "Kagari cycles back to R34")
-	select.skin_next_buttons[1].pressed.emit()
-	await process_frame
-	_check(select.skin_labels[1].text.contains("SILVER HOOD") and SkinRegistry.selected_id(kagari) == &"kagari_hood", "Kagari wraps to Silver Hood")
-	select.skin_next_buttons[0].pressed.emit()
-	await process_frame
-	_check(select.skin_labels[0].text.contains("CHIBI") and select.skin_labels[0].text.contains("LOCKED"), "chibi shown as locked in PLAY")
-	_check(SkinRegistry.selected_id(ronin) == &"ashcroft_plate" and select.status.text.contains("locked"), "locked skin not persisted")
-	select.skin_next_buttons[0].pressed.emit()
-	await process_frame
-	_check(select.skin_labels[0].text.contains("KANE R4 · JAWPINNED") and SkinRegistry.selected_id(ronin) == &"kane_r4_graphite", "owner skin selectable in PLAY")
+	for frame in CharacterSelect.PORTRAIT_DELAY_FRAMES + 2:
+		await process_frame
+	_check(select.cards.size() == 2 and not select._skin_stage.visible, "two cards and no single-skin switcher")
+	for i in select.cards.size():
+		_check(select.skin_labels[i] == null and select.skin_prev_buttons[i] == null and select.skin_next_buttons[i] == null and select._skin_pips[i] == null, "card %d has no redundant skin controls" % i)
+		_check(select._hint_bar.get_child(0).get_child_count() == 3, "keyboard hints have no redundant skin shortcut")
+		select.cycle_skin(i, 1)
+	_check(SkinRegistry.resolve(ronin).id == &"kane_r4_graphite" and SkinRegistry.resolve(kagari).id == &"kagari_r34", "cycling a single skin leaves it selected")
 	# The full figure and the cached card portrait are different SubViewport players.
 	var stage_lip := _jaw_lip_pass(select._preview_players[0])
 	var portrait_lip := _jaw_lip_pass(select._portrait_players[0])
@@ -232,24 +223,14 @@ func _run() -> void:
 	_check(_jaw_wears_helmet(select._preview_players[0]), "JawPinned wears the helmet in the live Character Select stage")
 	_check(_jaw_wears_helmet(select._portrait_players[0]), "JawPinned wears the helmet in the actual card portrait")
 	_check(not _jaw_wears_helmet(select._portrait_players[1]), "no JawPinned helmet on Kagari")
-	select.skin_next_buttons[0].pressed.emit()
-	_check(select.skin_labels[0].text.contains("BLACKENED PLATE"), "cycle wraps")
-	_check(_jaw_lip_pass(select._preview_players[0]) == null and _jaw_lip_pass(select._portrait_players[0]) == null, "stock Kane stage and portrait have no lip pass")
-	_check(not _jaw_wears_helmet(select._preview_players[0]) and not _jaw_wears_helmet(select._portrait_players[0]), "stock Kane stays without the JawPinned helmet")
-	SkinRegistry.unlock(&"ronin_chibi")
-	select.skin_next_buttons[0].pressed.emit()
+	select.cards[1].grab_focus()
 	await process_frame
-	_check(SkinRegistry.selected_id(ronin) == &"ronin_chibi", "unlocked skin persists on cycle")
-	var preview_model := select._preview_players[0].get_node_or_null("Motor/Body/CharModel")
-	_check(preview_model != null and not preview_model is SuperheroCharacterModel, "preview shows the chibi model")
-	var step := InputEventKey.new()
-	step.keycode = KEY_PAGEDOWN
-	step.pressed = true
-	_check(CharacterSelect._skin_cycle_step(step) == 1, "PageDown cycles")
+	_check(not select._skin_stage.visible and select._preview_defs[select._cursor] == kagari, "the second card also has no switcher")
 	var pad := InputEventJoypadButton.new()
 	pad.button_index = JOY_BUTTON_LEFT_SHOULDER
 	pad.pressed = true
-	_check(CharacterSelect._skin_cycle_step(pad) == -1, "left shoulder cycles back")
+	select._track_device(pad)
+	_check(select._hint_bar.get_child(0).get_child_count() == 3, "pad hints have no redundant skin shortcut")
 	# Heavy skin files stream on a worker thread (menu start) and report ready.
 	var r34 := SkinRegistry.get_skin(&"kagari_r34")
 	_check(r34 != null and not r34.preload_paths.is_empty(), "R34 skin lists its heavy glTF for async preload")

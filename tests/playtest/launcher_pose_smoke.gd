@@ -12,21 +12,23 @@ func _run() -> void:
 		await _trial(id)
 	# An actual switch into Slot 2; an empty swing must still animate upward and clear at neutral.
 	await _trial(&"bow", true)
-	# The alternate selectable body family must also lift and mount its weapon.
-	SkinRegistry.select(CharacterRegistry.get_def(&"ronin"), &"ronin_chibi")
-	await _trial(&"katana")
+	# The archived KayKit body must also lift and mount its weapon.
+	var chibi := SkinRegistry.get_skin(&"ronin_chibi")
+	await _trial(&"katana", false, false, chibi)
 	# Protected Elite accepts the ordinary hit but never enters the airborne response.
-	await _trial(&"katana", false, true)
-	await _trial(&"gauntlets")
+	await _trial(&"katana", false, true, chibi)
+	await _trial(&"gauntlets", false, false, chibi)
 	CharacterRegistry.select(&"kagari")
 	await _trial(&"gauntlets")
 	IsolatedUserConfig.end()
 	_finish("launcher_pose")
 
-func _trial(id: StringName, whiff := false, protected_elite := false) -> void:
+func _trial(id: StringName, whiff := false, protected_elite := false, skin: SkinDef = null) -> void:
 	var arena: Node3D = ARENA.instantiate()
 	root.add_child(arena)
 	var player: Node3D = arena.get("player") as Node3D
+	if skin != null:
+		CharacterRegistry.apply_visual(player, CharacterRegistry.get_def(&"ronin"), skin)
 	input_target = player
 	var loadout := WeaponRegistry.build_loadout([&"katana", id] if whiff else [id])
 	_check(player.call("set_loadout", loadout), "%s equips the requested loadout" % id)

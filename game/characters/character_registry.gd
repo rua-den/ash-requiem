@@ -11,6 +11,7 @@ const DEFS: Array[String] = [
 ]
 ## Kane keeps the original fighter ID so saved selections and skins still resolve.
 const DEFAULT_ID := &"ronin"
+const DEV_FIGHTER_ID := &"kagari"
 const SECTION := "character"
 const UNLOCK_SECTION := "unlocked"
 const MODEL_NODE := "CharModel"
@@ -48,20 +49,28 @@ static func _load_cfg() -> ConfigFile:
 	cfg.load(config_path)
 	return cfg
 
-## Training mode treats every character as unlocked; Play uses the persisted flags.
+static func dev_roster_enabled() -> bool:
+	return OS.is_debug_build() or OS.has_feature("dev_roster")
+
+## Training bypasses persisted flags for the production roster.
 static func is_unlocked(id: StringName) -> bool:
+	return _is_unlocked_for_build(id, dev_roster_enabled())
+
+static func _is_unlocked_for_build(id: StringName, dev_roster: bool) -> bool:
 	var def := get_def(id)
 	if def == null:
 		return false
+	if id == DEV_FIGHTER_ID:
+		return dev_roster
 	if PlaytestSession.mode == PlaytestSession.Mode.TRAINING:
 		return true
 	if def.unlocked_by_default:
 		return true
 	return bool(_load_cfg().get_value(UNLOCK_SECTION, String(id), false))
 
-## Story hook: persists the unlock flag. Returns false for an unknown id.
+## Story hook: persists an unlock flag for the production roster.
 static func unlock(id: StringName) -> bool:
-	if get_def(id) == null:
+	if id == DEV_FIGHTER_ID or get_def(id) == null:
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(UNLOCK_SECTION, String(id), true)
@@ -73,13 +82,13 @@ static func lock(id: StringName) -> void:
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
 		UserConfig.save(cfg, config_path)
 
-## An old or unknown roster ID reads as Kane without rewriting the save.
+## An unavailable saved fighter reads as Kane while preserving the saved ID.
 static func selected() -> StringName:
 	var id := StringName(String(_load_cfg().get_value(SECTION, "selected", String(DEFAULT_ID))))
-	return id if get_def(id) != null else DEFAULT_ID
+	return resolve_id(id)
 
 static func select(id: StringName) -> bool:
-	if get_def(id) == null:
+	if not is_unlocked(id):
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(SECTION, "selected", String(id))
@@ -87,7 +96,7 @@ static func select(id: StringName) -> bool:
 
 ## The id that will actually be played: the requested one when unlocked, else Kane.
 static func resolve_id(id: StringName) -> StringName:
-	return id if get_def(id) != null and is_unlocked(id) else DEFAULT_ID
+	return id if is_unlocked(id) else DEFAULT_ID
 
 # ------------------------------------------------------------------ application
 
