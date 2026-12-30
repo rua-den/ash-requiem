@@ -162,7 +162,7 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	float fine = smoothstep(0.37, 0.71, noise(p * 1.78 + 9.3));
 	float riffle = sin(p.x * 9.2 + p.y * 17.2 + grain * 4.8) * fine;
 	water *= 1.0 + wave * mix(0.027, 0.063, canopy) + riffle * 0.025;
-	return water * vec3(1.0, 0.945, 0.885) + base * petal_rim * vec3(0.26, 0.22, 0.15);
+	return water * vec3(1.0, 0.960, 0.929) + base * petal_rim * vec3(0.26, 0.22, 0.15);
 }
 
 void vertex() {
@@ -245,11 +245,11 @@ void fragment() {
 			}
 		} else if (kind == 1) {
 			color *= vec3(1.13, 1.10, 1.03);
-			if (p.y < -104.0) {
-				float calm = 1.0 - smoothstep(2.6, 6.3, abs(p.x + 0.3));
-				strength = mix(0.68, 0.46, calm);
-				color *= mix(vec3(0.92, 0.96, 1.035), vec3(0.945, 1.01, 1.11), calm);
-			}
+			float gate = 1.0 - smoothstep(-111.5, -100.0, p.y);
+			float calm = 1.0 - smoothstep(2.6, 6.3, abs(p.x + 0.3));
+			strength = mix(strength, mix(0.68, 0.46, calm), gate);
+			vec3 stone_tint = mix(vec3(0.93, 0.96, 1.008), vec3(0.993, 1.01, 1.035), calm);
+			color *= mix(vec3(1.0), stone_tint, gate);
 		} else if (kind == 2) {
 			mineral = true;
 			color *= vec3(1.10, 1.09, 1.07);
