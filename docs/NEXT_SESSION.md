@@ -1,5 +1,11 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R09B · Sàn, vật thể và chữ trên map
+
+Game `cd65a904` trên `main`. [Báo cáo, số đo màu và cách kiểm tra](campaign/endgame-r01/r09b/README.md). Validator, 253/253 smoke, bot, kiểm tra UI và QA độc lập đạt trên Linux. Camera trùng R09 ở 15/15 góc, giữ tắt báo đòn và vùng đánh của quái. Nhãn hiện trong 4 m, tương tác vẫn ở 2,45 m. Ảnh và thư viện so sánh nằm trong `.agent-work/previews/art2/` trên máy dựng.
+
+Màu cục bộ gần tranh hơn ở cả ba khu. Cần cải thiện ánh sáng cầu V3, bờ và bóng phản chiếu G4, vệt tro M1/M5. Giữ nguyên camera, tiếp tục ưu tiên hình ảnh. Hoãn tối ưu FPS và bỏ qua Windows theo chỉ đạo mới nhất.
+
 ## R07–R09 · Đã tích hợp cả ba khu
 
 Game `1633fe6a` trên `main`. [Báo cáo và cách chụp lại](campaign/endgame-r01/r09/README.md). Linux đạt validator, 253/253 smoke, bot, kiểm tra UI và QA độc lập. Giữ nguyên camera ở 15/15 góc, va chạm và luật ẩn cảnh báo đòn quái. Đã dọn worktree. Ảnh và thư viện nằm trong `.agent-work/previews/r09/` trên máy dựng.
