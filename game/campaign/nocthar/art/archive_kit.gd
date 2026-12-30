@@ -63,13 +63,15 @@ static func _disc(b: RefCounted, bin: StringName, at: Vector3, lower: float, upp
 static func _lantern(b: RefCounted, origin: Vector3) -> void:
 	# A stepped oil reservoir, sloped eight-sided hood, open iron cage, weathered finial.
 	# Crucially, there is no static flame. The negative space between the ribs really empties.
+	# Keep the aperture cheeks/ribs dark, not luminous bronze. The original
+	# moving amber glass can read both open and compressed against the cage.
 	var up := Vector3.UP
 	_disc(b,&"stone",origin+up*0.06,0.37,0.33,0.12,SHALE)
 	_disc(b,&"winch",origin+up*0.17,0.27,0.18,0.15,OXIDE)
 	_disc(b,&"winch",origin+up*0.58,0.14,0.10,0.70,LEAD)
 	_disc(b,&"winch",origin+up*0.96,0.14,0.16,0.09,RIM)
-	_disc(b,&"winch",origin+up*1.12,0.15,0.32,0.24,BRONZE)
-	_disc(b,&"winch",origin+up*1.245,0.33,0.31,0.055,RIM)
+	_disc(b,&"winch",origin+up*1.12,0.15,0.32,0.24,OXIDE.darkened(0.08))
+	_disc(b,&"winch",origin+up*1.245,0.33,0.31,0.055,LEAD)
 	for k in 4:
 		var a: float = PI*0.125+TAU*k/4.0
 		var unit := Vector3(cos(a),0,sin(a))
@@ -77,8 +79,8 @@ static func _lantern(b: RefCounted, origin: Vector3) -> void:
 		var bow := origin+up*1.56+unit*0.31
 		var top := origin+up*1.77+unit*0.27
 		b.limb(&"winch",bottom,bow,0.045,0.036,LEAD,5)
-		b.limb(&"winch",bow,top,0.036,0.047,BRONZE,5)
-	_disc(b,&"winch",origin+up*1.80,0.41,0.38,0.075,RIM)
+		b.limb(&"winch",bow,top,0.036,0.047,OXIDE.darkened(0.08),5)
+	_disc(b,&"winch",origin+up*1.80,0.41,0.38,0.075,LEAD)
 	_disc(b,&"winch",origin+up*1.94,0.405,0.14,0.235,OXIDE)
 	_disc(b,&"winch",origin+up*2.065,0.155,0.092,0.065,BRONZE)
 	_disc(b,&"winch",origin+up*2.19,0.082,0.008,0.22,RIM,6)
@@ -163,15 +165,18 @@ static func _letter(parent: Node3D, at: Vector3, roll: float, paper: Color, mate
 	var b := Batch.new()
 	b.box(&"base", Vector3.ZERO, Vector3(0.60, 0.058, 0.76), paper.darkened(0.18))
 	b.box(&"base", Vector3(0, 0.037, 0), Vector3(0.58, 0.024, 0.74), paper)
-	# The two edges of the closed flap disappear beneath the same unbroken disc.
+	# The closed flap has stronger physical edges; both still end underneath
+	# one intact seal rather than separating into an open sheet.
 	for side: float in [-1.0, 1.0]:
-		b.limb(&"base", Vector3(0.264 * side, 0.056, -0.305), Vector3(0, 0.056, 0.035), 0.016, 0.016, HIDE, 5)
+		b.limb(&"base", Vector3(0.264 * side, 0.056, -0.305), Vector3(0, 0.056, 0.035), 0.022, 0.022, HIDE.darkened(0.10), 5)
 	# Address marks are on the outside; the petition does not need to be opened.
 	b.box(&"base", Vector3(0.025, 0.052, 0.251), Vector3(0.24, 0.005, 0.018), INK)
 	b.box(&"base", Vector3(0.051, 0.052, 0.286), Vector3(0.15, 0.005, 0.015), INK)
-	_disc(b, &"glass", Vector3(0, 0.064, 0.02), 0.139, 0.152, 0.040, Color("682d3b"), 12)
-	_disc(b, &"glass", Vector3(0, 0.091, 0.02), 0.141, 0.129, 0.030, Color("a44c58"), 12)
-	_disc(b, &"glass", Vector3(0, 0.112, 0.02), 0.077, 0.069, 0.013, Color("bd6d72"), 10)
+	# Widen the existing three stacked wax sections within the same packet.
+	# Dark wax and a round pressed center read against the pale vellum.
+	_disc(b, &"glass", Vector3(0, 0.064, 0.02), 0.158, 0.174, 0.040, Color("602637"), 12)
+	_disc(b, &"glass", Vector3(0, 0.091, 0.02), 0.160, 0.146, 0.030, Color("89404b"), 12)
+	_disc(b, &"glass", Vector3(0, 0.112, 0.02), 0.088, 0.079, 0.013, Color("ad5c65"), 10)
 	b.commit(packet, materials)
 
 static func courier(body: Node3D, cover: Node3D, pin: Node3D, letters: Node3D) -> void:

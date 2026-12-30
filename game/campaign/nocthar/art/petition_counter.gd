@@ -54,7 +54,7 @@ static func make(parent: Node3D) -> Node3D:
 		for i: int in range(route.size()-1):
 			var first: Vector2 = route[i]
 			var last: Vector2 = route[i+1]
-			b.limb(&"base",Vector3(0.113,1.72+first.x,first.y),Vector3(0.113,1.72+last.x,last.y),0.041,0.041,Archive.INK,6)
+			b.limb(&"base",Vector3(0.113,1.72+first.x,first.y),Vector3(0.113,1.72+last.x,last.y),0.055,0.055,Archive.INK,6)
 	var stamp := CylinderMesh.new()
 	stamp.top_radius = 0.095
 	stamp.bottom_radius = 0.105
