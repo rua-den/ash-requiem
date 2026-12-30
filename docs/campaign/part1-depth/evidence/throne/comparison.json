@@ -1,0 +1,252 @@
+[
+  {
+    "case": "west",
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK all eight real acknowledged owners unlock throne",
+      "OK focusable CONTINUE",
+      "OK real throne route from title",
+      "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+      "OK eight real distinct grooves and no ninth",
+      "OK cold crown but separate order still undone",
+      "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+      "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+      "FRAME crown size=(1280, 720) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+      "FRAME wrong size=(1280, 720) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=The road you mended still holds. We can carry them. hint=Face the waiting ranks",
+      "OK wrong facing plus held confirm did not order",
+      "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal",
+      "OK correct facing still-held confirm did not order",
+      "FRAME ready size=(1280, 720) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "THRONE_ROOM 274 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+      "OK only one physical new order creates pending ending; no IX",
+      "OK wrong facing and held confirm could not order",
+      "FRAME withdraw-2 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-30 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-60 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-95 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-105 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "THRONE_ORDER_DONE ticks=274 distance=11.8402661499567 commands=1 errors=0"
+    ],
+    "changes": [
+      [
+        "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal"
+      ]
+    ],
+    "prior": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "save_sha256": "0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97",
+    "frames": []
+  },
+  {
+    "case": "west-retry",
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK all eight real acknowledged owners unlock throne",
+      "OK focusable CONTINUE",
+      "OK real throne route from title",
+      "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+      "OK eight real distinct grooves and no ninth",
+      "OK cold crown but separate order still undone",
+      "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+      "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+      "FRAME crown size=(1280, 720) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+      "FRAME wrong size=(1280, 720) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=The road you mended still holds. We can carry them. hint=Face the waiting ranks",
+      "OK wrong facing plus held confirm did not order",
+      "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal",
+      "OK correct facing still-held confirm did not order",
+      "FRAME ready size=(1280, 720) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "OK private order write fault installed",
+      "OK private order write fault installed",
+      "OK failed order could not persist or release Cradle",
+      "OK private order write fault cleared",
+      "OK private order write fault cleared",
+      "FRAME failed size=(1280, 720) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=Order the withdrawal",
+      "FRAME rearmed size=(1280, 720) tick=316 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "THRONE_ROOM 317 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+      "OK only one physical new order creates pending ending; no IX",
+      "OK wrong facing and held confirm could not order",
+      "OK failed save required actual re-confirm",
+      "FRAME withdraw-2 size=(1280, 720) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-30 size=(1280, 720) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-60 size=(1280, 720) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-95 size=(1280, 720) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-105 size=(1280, 720) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "THRONE_ORDER_DONE ticks=317 distance=11.8402661499567 commands=1 errors=0"
+    ],
+    "changes": [
+      [
+        "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal"
+      ],
+      [
+        "FRAME failed size=(1280, 720) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME failed size=(1280, 720) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=Order the withdrawal"
+      ]
+    ],
+    "prior": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "save_sha256": "0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97",
+    "frames": [
+      {
+        "file": "west-failed.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "ed57c8e574b81148136dbbc0371dbea9454dab2cbfe246bf80bf00376f275b9c",
+        "png_sha256": "1a479b3e4b770098e8a77e6db7292122092f34812f4c2a80a50b471d6105851e"
+      },
+      {
+        "file": "west-rearmed.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "4eb5d9be9f7ea0ee64970ccfb2298f7b22fc77779c03a5136963b2f3b146afc2",
+        "png_sha256": "696735a52ce8f036c81dd43272bed88dd3b8715bc51adf280db208743948fa74"
+      }
+    ]
+  },
+  {
+    "case": "east",
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK all eight real acknowledged owners unlock throne",
+      "OK focusable CONTINUE",
+      "OK real throne route from title",
+      "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+      "OK eight real distinct grooves and no ninth",
+      "OK cold crown but separate order still undone",
+      "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+      "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+      "FRAME crown size=(1920, 1080) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+      "FRAME wrong size=(1920, 1080) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=We can carry them round the washout. hint=Face the waiting ranks",
+      "OK wrong facing plus held confirm did not order",
+      "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal",
+      "OK correct facing still-held confirm did not order",
+      "FRAME ready size=(1920, 1080) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "THRONE_ROOM 274 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+      "OK only one physical new order creates pending ending; no IX",
+      "OK wrong facing and held confirm could not order",
+      "FRAME withdraw-2 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-30 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-60 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-95 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-105 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "THRONE_ORDER_DONE ticks=274 distance=11.8402661499567 commands=1 errors=0"
+    ],
+    "changes": [
+      [
+        "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal"
+      ]
+    ],
+    "prior": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "680295330679ef6b48050855ffd084e67b5635b91e324806437bb2f0cef8c9de",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "save_sha256": "0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97",
+    "frames": []
+  },
+  {
+    "case": "east-retry",
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK all eight real acknowledged owners unlock throne",
+      "OK focusable CONTINUE",
+      "OK real throne route from title",
+      "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+      "OK eight real distinct grooves and no ninth",
+      "OK cold crown but separate order still undone",
+      "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+      "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+      "FRAME crown size=(1920, 1080) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+      "FRAME wrong size=(1920, 1080) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=We can carry them round the washout. hint=Face the waiting ranks",
+      "OK wrong facing plus held confirm did not order",
+      "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal",
+      "OK correct facing still-held confirm did not order",
+      "FRAME ready size=(1920, 1080) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "OK private order write fault installed",
+      "OK private order write fault installed",
+      "OK failed order could not persist or release Cradle",
+      "OK private order write fault cleared",
+      "OK private order write fault cleared",
+      "FRAME failed size=(1920, 1080) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=Order the withdrawal",
+      "FRAME rearmed size=(1920, 1080) tick=316 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+      "THRONE_ROOM 317 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+      "OK only one physical new order creates pending ending; no IX",
+      "OK wrong facing and held confirm could not order",
+      "OK failed save required actual re-confirm",
+      "FRAME withdraw-2 size=(1920, 1080) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-30 size=(1920, 1080) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-60 size=(1920, 1080) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-95 size=(1920, 1080) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "FRAME withdraw-105 size=(1920, 1080) tick=317 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+      "THRONE_ORDER_DONE ticks=317 distance=11.8402661499567 commands=1 errors=0"
+    ],
+    "changes": [
+      [
+        "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=Order the withdrawal"
+      ],
+      [
+        "FRAME failed size=(1920, 1080) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "FRAME failed size=(1920, 1080) tick=275 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=0 words= hint=Order the withdrawal"
+      ]
+    ],
+    "prior": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "680295330679ef6b48050855ffd084e67b5635b91e324806437bb2f0cef8c9de",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "save_sha256": "0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97",
+    "frames": [
+      {
+        "file": "east-failed.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "482bc076025550e08e3c0cd8ababba847c1f85ecefdf755177be490a93984c8e",
+        "png_sha256": "7b3914fdc0716dc58c7dbc08c23f3c0e08411a1e5c0488c5bef1a6a4b3d5029c"
+      },
+      {
+        "file": "east-rearmed.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "69512a141d75880105cd04257b75785a17480d53cf689162dfbf51c0ff07f90e",
+        "png_sha256": "00f46d3c491a8ab61aec0be90d2662407ed5042b26d8fa9b4c3b0f0731abd3cb"
+      }
+    ]
+  }
+]
