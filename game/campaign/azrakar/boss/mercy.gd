@@ -96,6 +96,7 @@ func advance(delta:float)->void:
 		return
 	if state==State.SUPPORTING:
 		if not pressed or not _inside():
+			_motion.pause()
 			_miss()
 			return
 		var p:=clampf(elapsed/SHELTER_TICKS,0,1)
