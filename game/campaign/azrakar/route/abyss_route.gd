@@ -17,6 +17,7 @@ var boss:Keeper
 var _arena:Node3D
 var _hint:Label
 var _said:Dictionary={}
+var _owns_cover_pair := false
 var _event:=&""
 var _retry:=0.0
 var _ending:=false
@@ -51,11 +52,15 @@ func start()->void:
 	mercy.setup(_arena.player,hands,companion,_seed)
 	# Keep the rescue line clear of the walk the soldier makes while it is on screen.
 	subs.avoid(mercy.soldier,-4.55,1.1)
-	mercy.escaped.connect(func()->void: _say(&"missed"))
+	mercy.escaped.connect(_mercy_missed)
 	mercy.braced.connect(func()->void:
 		companion.cover(S.soldier_point(mercy.side)+Vector3(0,0,1.15),S.impact_point(mercy.side))
+		_owns_cover_pair = not _said.has(&"cover") and subs.pending() == 0 \
+			and subs.line().is_empty() and subs.speaker().is_empty()
 		_say(&"cover"))
-	mercy.saved.connect(func()->void: _settle(&"rescue"))
+	mercy.saved.connect(func()->void:
+		_owns_cover_pair = false
+		_settle(&"rescue"))
 	_hint=Label.new()
 	_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_constant_override("outline_size",7)
@@ -135,6 +140,18 @@ func _mercy()->void:
 	hands.zone(Hands.Kind.MERCY,S.YIELDING_BOSS,boss)
 	mercy.side=run.surrender_side
 	mercy.begin()
+
+func _mercy_missed() -> void:
+	if _owns_cover_pair:
+		_owns_cover_pair = false
+		# The first cover line outlasts SUPPORTING. Both lines may still be waiting in the preceding gap.
+		var first: Dictionary = Story.lines(&"cover")[0]
+		var active: bool = subs.pending() == 1 and subs.line() == first.text and subs.speaker() == first.speaker
+		var waiting := subs.pending() == 2 and subs.line().is_empty() and subs.speaker().is_empty()
+		if active or waiting:
+			subs.clear()
+			_said.erase(&"cover")
+	_say(&"missed")
 
 func _settle(event:StringName)->void:
 	var ok:=false
