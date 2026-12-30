@@ -30,6 +30,7 @@ const GROUP_NAMES: Dictionary[String, String] = {
 }
 ## Over Kane's head: lower, Kane stood in front of a winch's words.
 const LABEL_HEIGHT_M := 2.6
+const REACH_M := 2.45
 var run: Run
 var layout := Layout.new()
 var passages := Passage.new()
@@ -72,7 +73,6 @@ func build_art() -> void:
 	for id: String in NAMES:
 		if layout.points.has(id):
 			_labels[id] = Passage.label_at(layout, NAMES[id], layout.point(id) + Vector3.UP * LABEL_HEIGHT_M)
-			_labels[id].hide()
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var encounter := AshEncounterDef.new()
@@ -153,9 +153,11 @@ func advance(delta: float) -> void:
 		return
 	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
+		_hide_words()
 		_hint.text = field.error
 		return
 	if not _pending.is_empty() or _blocked:
+		_hide_words()
 		_hint.text = "SAVE FAILED   /   %s to retry" % AshCampaignInteract.label()
 		if pressed:
 			_retry_write()
@@ -170,10 +172,7 @@ func advance(delta: float) -> void:
 	var foot: Vector3 = _arena.player.motor.global_position
 	field.tick(foot)
 	_observe_group()
-	passages.show_nearby(foot)
 	var nearest := _nearby(foot)
-	for id: String in _labels:
-		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() else _interaction_name(id)
 	if not nearest.is_empty() and run.active_group.is_empty():
 		_hint.text = AshCampaignInteract.label() + "    ·    " + _interaction_name(nearest)
 		if pressed:
@@ -214,18 +213,37 @@ func _nearby(foot: Vector3) -> String:
 	var nearest := ""
 	var best := INF
 	var ready := false
-	for id in _labels:
+	var approach := ""
+	var best_approach := Passage.APPROACH_M_SQUARED
+	for id: String in _labels:
+		if not _show(id) or (id == "T04" and run.active_group == "A3"):
+			continue
 		var distance := foot.distance_squared_to(layout.point(id))
-		var clear_of_a3: bool = id != "T04" or run.active_group != "A3"
-		_labels[id].visible = distance < 64 and clear_of_a3 and _show(id)
-		if not _labels[id].visible or distance > 2.45 * 2.45:
+		if distance <= best_approach:
+			best_approach = distance
+			approach = id
+		if distance > REACH_M * REACH_M:
 			continue
 		var usable: bool = not id.begins_with("T") or run.can_open_chest(id)
 		if (usable and not ready) or (usable == ready and distance < best):
 			best = distance
 			nearest = id
 			ready = usable
+	var shown := nearest if not nearest.is_empty() else approach
+	var note := _labels.get(shown) as Label3D
+	if note != null:
+		note.text = SHORT_NAMES[shown] if shown == nearest and run.active_group.is_empty() else _interaction_name(shown)
+	Passage.show_only(_labels, note)
+	var fork_visible := _fork != null and _fork.show_nearby(foot, note == null)
+	# A usable red door already has its own label at the same anchor as the closed gate.
+	passages.show_nearby(foot, note == null and not fork_visible)
 	return nearest
+
+func _hide_words() -> void:
+	Passage.show_only(_labels)
+	passages.hide_notes()
+	if _fork != null:
+		_fork.hide_labels()
 
 func _show(id: String) -> bool:
 	match id:
@@ -245,7 +263,7 @@ func interact(id: String) -> bool:
 		_log_interaction(id, "refused")
 		return false
 	var motor: Node3D = _arena.player.motor
-	if motor.global_position.distance_to(layout.point(id)) > 2.45:
+	if motor.global_position.distance_to(layout.point(id)) > REACH_M:
 		_log_interaction(id, "refused")
 		return false
 	var changed := false
@@ -277,6 +295,7 @@ func interact(id: String) -> bool:
 				_arena.hud.flash(message + "  /  " + SHORT_NAMES[id], 1.5)
 	_log_interaction(id, "ok" if changed else ("save_failed" if run.save_error != OK else "refused"))
 	if changed:
+		_labels[id].hide()
 		_refresh()
 	elif run.save_error != OK:
 		_arena.hud.flash("SAVE FAILED  /  TRY AGAIN", 2.0)
@@ -325,6 +344,7 @@ func _objective() -> String:
 
 func _cross() -> void:
 	_crossing = true
+	_hide_words()
 	if _stage == 1:
 		VeyrChapter.record_opening(_arena.stats.summary(_arena.elapsed, "VICTORY"))
 	VeyrChapter.arrival = "map_entry" if _stage == 1 else "CP1"
@@ -385,6 +405,7 @@ func _retry_write() -> void:
 		_finish_outro()
 
 func _begin_outro() -> void:
+	_hide_words()
 	_subdual = preload("res://game/campaign/veyr/subdual.gd").new()
 	_arena.add_child(_subdual)
 	_subdual.play(_arena, layout, field.boss, AshCampaignInteract.label())

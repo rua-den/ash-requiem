@@ -1,6 +1,8 @@
 extends Node3D
 ## The collision and the visible portcullis always share a single open state.
 ## Narrow bars preserve the camera sightline across the bridge.
+const APPROACH_M_SQUARED := 4.0 * 4.0
+
 var _barriers: Dictionary[String, StaticBody3D] = {}
 var _notes: Dictionary[String, Label3D] = {}
 var _layout: Node3D
@@ -53,16 +55,32 @@ func _gate(id: String, width: float, caption: String, across_x := false) -> void
 static func label_at(parent: Node3D, caption: String, at: Vector3) -> Label3D:
 	var note := Label3D.new()
 	note.text = caption
-	note.modulate = Color("#ffe3ad")
-	note.outline_modulate = Color("#1a1218")
-	# Large with a heavy dark edge: the words must read at 1280x720 on Veyr's pale stone.
-	note.outline_size = 24
-	note.pixel_size = 0.006
-	note.font_size = 72
+	note.modulate = Color("#fff0c8")
+	note.outline_modulate = Color("#130e11")
+	note.outline_size = 28
+	note.pixel_size = 0.0062
+	note.font_size = 80
 	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	note.position = at
+	note.hide()
 	parent.add_child(note)
 	return note
+
+## Gate and waystone labels are attached to the fixtures that set their approach distance.
+static func nearest_fixture_label(labels: Dictionary, foot: Vector3) -> Label3D:
+	var nearest: Label3D
+	var best := APPROACH_M_SQUARED
+	for note: Label3D in labels.values():
+		var fixture := note.get_parent() as Node3D
+		var distance := foot.distance_squared_to(fixture.global_position)
+		if fixture.is_visible_in_tree() and distance <= best:
+			nearest = note
+			best = distance
+	return nearest
+
+static func show_only(labels: Dictionary, chosen: Label3D = null) -> void:
+	for note: Label3D in labels.values():
+		note.visible = note == chosen
 
 func _beam(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> void:
 	var part := MeshInstance3D.new()
@@ -78,7 +96,10 @@ func update_gate(id: String, opened: bool) -> void:
 	if gate != null and gate.visible == opened:
 		gate.visible = not opened
 		gate.collision_layer = 0 if opened else 1
+		_notes[id].hide()
 
-func show_nearby(foot: Vector3) -> void:
-	for id in _notes:
-		_notes[id].visible = foot.distance_squared_to(_barriers[id].position) < 25.0
+func show_nearby(foot: Vector3, enabled: bool) -> void:
+	show_only(_notes, nearest_fixture_label(_notes, foot) if enabled else null)
+
+func hide_notes() -> void:
+	show_only(_notes)

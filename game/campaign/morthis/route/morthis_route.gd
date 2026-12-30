@@ -24,6 +24,9 @@ const NAMES := {
 	"two_at_well": "Cut their string", "plate_688": "A plate on the stones", "plate_702": "A plate on the stones",
 	"small_bell": "A small bell",
 }
+const SHORT_NAMES := {
+	"two_at_well": "Two at the well", "plate_688": "Plate", "plate_702": "Plate", "small_bell": "Bell",
+}
 const OBJECTIVES := {
 	"10a": "One soldier   /   which hit ends him?",
 	"10b": "Who deserves the heavy blow?",
@@ -97,7 +100,6 @@ func build_art() -> void:
 	for id: String in NAMES:
 		if _has(id):
 			_labels[id] = Passage.label_at(layout, NAMES[id], _point(id) + Vector3.UP * LABEL_HEIGHT_M)
-			_labels[id].hide()
 
 func place_player(motor: CharacterBody3D) -> Vector3:
 	var id := run.retry_checkpoint()
@@ -151,9 +153,11 @@ func advance(delta: float) -> void:
 		_refresh_inputs()
 	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
+		Passage.show_only(_labels)
 		_hint.text = field.error
 		return
 	if _end_left >= 0.0:
+		Passage.show_only(_labels)
 		if _end_left > 0.0:
 			if is_instance_valid(companion):
 				companion.call(&"step", delta)
@@ -502,6 +506,7 @@ func interact(id: String) -> bool:
 		_said.erase(id)
 		_say(id)
 		_said["read_" + id] = true
+	_labels[id].hide()
 	_log_interaction(id, "ok")
 	return true
 
@@ -511,15 +516,23 @@ func _offered(id: String) -> bool:
 	return not _said.has("read_" + id)
 
 func _nearby(foot: Vector3) -> String:
+	if not run.active_group.is_empty():
+		Passage.show_only(_labels)
+		return ""
 	var nearest := ""
-	var best := REACH_M * REACH_M
+	var best := Passage.APPROACH_M_SQUARED
 	for id: String in _labels:
 		var distance := foot.distance_squared_to(_point(id))
-		_labels[id].visible = distance < 64.0 and run.active_group.is_empty() and _offered(id)
-		if _labels[id].visible and distance <= best:
+		if distance <= best and _offered(id):
 			best = distance
 			nearest = id
-	return nearest
+	var in_reach := best <= REACH_M * REACH_M
+	var note := _labels.get(nearest) as Label3D
+	if note != null:
+		var has_hint := in_reach and _pending.is_empty() and not field.save_failed and _knot != Knot.ASKED
+		note.text = SHORT_NAMES[nearest] if has_hint else NAMES[nearest]
+	Passage.show_only(_labels, note)
+	return nearest if in_reach else ""
 
 func _log_interaction(id: String, outcome: String) -> void:
 	if _arena.logger != null:

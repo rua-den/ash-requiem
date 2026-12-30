@@ -29,8 +29,10 @@ func _run() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
 	_names()
 	await _garden()
+	await _morthis()
 	await _veyr()
 	CampaignBook.reset()
+	MorthisChapter.save_path = MorthisChapter.Run.DEFAULT_SAVE_PATH
 	GardenChapter.save_path = GardenChapter.Run.DEFAULT_SAVE_PATH
 	VeyrChapter.save_path = VeyrChapter.Run.DEFAULT_SAVE_PATH
 	PlaytestLogger.log_dir = PlaytestLogger.LOG_DIR
@@ -82,16 +84,24 @@ func _stand(at: Vector3) -> void:
 	await _frames(4)
 
 ## Out of reach the words say what the thing does; in reach the top line says it and the words only name the thing.
-func _words(id: String, long: String, short: String) -> void:
+func _words(id: String, long: String, short: String, approach_from := Vector3.LEFT) -> void:
 	var note: Label3D = _route._labels[id]
 	var at: Vector3 = _route.layout.point(id)
-	await _stand(at + Vector3(-4.0, 0.0, 0.0))
-	_check(note.visible and note.text == long, "%s from afar: '%s'" % [id, note.text])
-	await _stand(at + Vector3(-1.0, 0.0, 0.0))
+	var outside := at + approach_from * 4.6
+	await _stand(outside)
+	_check(not note.visible, id + " is hidden beyond the approach range")
+	await _stand(at + approach_from * 3.4)
+	_check(note.visible and note.text == long, "%s on approach: '%s'" % [id, note.text])
+	_check(not _route._hint.text.begins_with(AshCampaignInteract.label() + "    ·    ") and not _route.interact(id),
+		id + " cannot be used from the approach range")
+	await _stand(at + approach_from)
 	var top: String = _route._hint.text
 	_check(note.visible and note.text == short, "%s in reach: '%s'" % [id, note.text])
 	_check(top.contains(long) and not top.contains(note.text + "    "), "%s: the top line has the action: '%s'" % [id, top])
-	_check(note.font_size >= 72 and note.outline_size >= 20, id + " words are large with a dark edge")
+	_check(note.font_size >= 80 and note.outline_size >= 28 and not note.no_depth_test,
+		id + " words are large with a dark edge and use world depth")
+	await _stand(outside)
+	_check(not note.visible, id + " words disappear on departure")
 
 func _winch_shows() -> void:
 	var meshes: Array[Node] = _route.layout.get_node("GardenArt").find_children("Winch*", "MeshInstance3D", false, false)
@@ -185,6 +195,38 @@ func _garden() -> void:
 		_results_name(checkpoint["id"])
 	await _kagari_line()
 
+func _morthis() -> void:
+	var garden: Run = GardenChapter.run
+	if not garden.active_group.is_empty():
+		_check(garden.retreat(), "Reset the staged Kagari encounter")
+	_clear_all(garden, ["09"])
+	_check(garden.finish_rebirth(), "Garden rebirth opens Morthis")
+	MorthisChapter.save_path = _save_path.replace("_garden.cfg", "_morthis.cfg")
+	CampaignBook.chapter = MorthisChapter.ID
+	_check(MorthisChapter.resume() == OK, "Morthis opens its isolated save")
+	await _load(MorthisChapter.MAP_FIVE_SCENE)
+	_labels_over_kane("Morthis")
+	for note: Label3D in _route._labels.values():
+		_check(not note.visible, "Morthis finds stay hidden at spawn")
+	for id: String in ["10a", "10b"]:
+		_check(_route.run.activate(id), id + " is ready on the street")
+		for actor: Dictionary in _route.run.actors(id):
+			_route.run.register_spawn(actor.id, _route.run.active_attempt)
+			_route.run.record_death(actor.id, _route.run.active_attempt)
+	await _words("plate_688", "A plate on the stones", "Plate", Vector3.RIGHT)
+	await _stand(_route.layout.point("plate_688") + Vector3.RIGHT)
+	var inspect := InputEventJoypadButton.new()
+	inspect.button_index = JOY_BUTTON_DPAD_DOWN
+	inspect.pressed = true
+	Input.parse_input_event(inspect)
+	Input.flush_buffered_events()
+	await _frames(2)
+	inspect.pressed = false
+	Input.parse_input_event(inspect)
+	Input.flush_buffered_events()
+	_check(_route._said.has("read_plate_688") and not _route._labels["plate_688"].visible,
+		"A simulated pad can read the plate, which stops showing its sign")
+
 func _zone_on_floor() -> void:
 	var tuning: Tuning = load("res://game/campaign/garden/route/garden_route_tuning.tres")
 	var zone: AshGardenZoneDef = load("res://game/campaign/garden/rules/still_zone.tres")
@@ -275,6 +317,15 @@ func _veyr() -> void:
 	_route._refresh()
 	_flashed("CPX")
 	_veyr_advance(["05c", "05d", "05e"], "CP2")
+	var gate: StaticBody3D = _route.passages.get_node("red_door")
+	var gate_note: Label3D = _route.passages._notes["red_door"]
+	await _stand(_route.layout.point("red_door") + Vector3.BACK * 3.0)
+	_check(_route._labels["red_door"].visible and not gate_note.visible and gate.collision_layer != 0,
+		"A closed red door shows one caption once its action is offered")
+	await _stand(_route.layout.point("red_door") + Vector3.BACK)
+	_check(_route.interact("red_door") and not gate.visible and gate.collision_layer == 0
+		and not gate_note.is_visible_in_tree() and not _route._labels["red_door"].visible,
+		"Opening the red door removes both captions and the blocker")
 	for id: String in Veyr.CHECKPOINTS:
 		_results_name(id)
 

@@ -3,8 +3,8 @@ extends Node3D
 ## an approach, and either path can still be explored after the court.
 const Passage := preload("res://game/campaign/veyr/passage.gd")
 const LABEL_AT := Vector3(0.0, 2.8, -0.65)
-## The three-line echo stands higher: it stays over Kane's head from anywhere inside the marker.
-const ECHO_AT := Vector3(0.0, 3.8, -0.65)
+## Raise the longer echo toward the fixed view so it clears the aqueduct arch and Kane's head.
+const ECHO_AT := Vector3(1.4, 6.6, 0.55)
 const AQUEDUCT := &"aqueduct"
 const WEIR := &"weir"
 const AQUEDUCT_ECHO := "Kane: Why are they targeting their own?"
@@ -16,10 +16,10 @@ var _labels: Dictionary[StringName, Label3D] = {}
 
 func build(arena: Node3D, layout: Node3D) -> void:
 	_arena = arena
-	_marker(AQUEDUCT, layout.point("waystone_a"), Color("#75a69d"))
-	_marker(WEIR, layout.point("waystone_b"), Color("#bb9c6a"))
+	_marker(AQUEDUCT, layout.point("waystone_a"))
+	_marker(WEIR, layout.point("waystone_b"))
 
-func _marker(id: StringName, at: Vector3, tint: Color) -> void:
+func _marker(id: StringName, at: Vector3) -> void:
 	var signpost := Area3D.new()
 	signpost.name = str(id) + "_marker"
 	signpost.position = at
@@ -34,12 +34,18 @@ func _marker(id: StringName, at: Vector3, tint: Color) -> void:
 	signpost.add_child(shape)
 	var label := Passage.label_at(signpost, _title(id), LABEL_AT)
 	label.name = "Waystone"
-	label.modulate = tint.lightened(0.32)
 	_labels[id] = label
 	signpost.body_entered.connect(_entered.bind(id))
 	signpost.body_exited.connect(_exited.bind(id))
 	add_child(signpost)
 
+func show_nearby(foot: Vector3, enabled: bool) -> bool:
+	var nearest := Passage.nearest_fixture_label(_labels, foot) if enabled else null
+	Passage.show_only(_labels, nearest)
+	return nearest != null
+
+func hide_labels() -> void:
+	Passage.show_only(_labels)
 
 static func _title(id: StringName) -> String:
 	return "AQUEDUCT" if id == AQUEDUCT else "NORTH WEIR"

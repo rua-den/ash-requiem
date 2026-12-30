@@ -25,25 +25,31 @@ func _test_route(expected: StringName, direct: bool = false) -> void:
 	var journey := Journey.new(self, arena, _check)
 	var route = arena._campaign_route
 	var fork := arena.get_node("CampaignMapOne/CausewayFork") as Fork
+	var west := fork.get_node("aqueduct_marker/Waystone") as Label3D
+	var east := fork.get_node("weir_marker/Waystone") as Label3D
 	input_target = arena.player
 	await _frames(60)
 	_check(fork.choice == &"" and arena.grunts.is_empty(), "Idle at CP0 never chooses or spawns")
+	_check(not west.visible and not east.visible, "Waystone words stay hidden at spawn")
 	if not await journey.approach():
 		return
 	await journey.at("CPR")
 	_check(fork.choice == &"" and not route.run.court_open() and not arena.finished,
 		"02b opens the fork without auto-selecting the weir")
-	var west := fork.get_node("aqueduct_marker/Waystone") as Label3D
-	var east := fork.get_node("weir_marker/Waystone") as Label3D
-	_check(west.text == "AQUEDUCT" and east.text == "NORTH WEIR" and not west.no_depth_test
+	_check(not west.visible and not east.visible and west.text == "AQUEDUCT"
+		and east.text == "NORTH WEIR" and not west.no_depth_test
 		and not east.no_depth_test, "Distinct waystones never draw through the world")
 	if not direct:
 		var is_west := expected == Fork.AQUEDUCT
 		var cue := west if is_west else east
+		var other := east if is_west else west
 		var title := cue.text
 		var echo := "Kane: Why are they targeting their own?" if is_west else "Tur: Do you want to live?"
 		var tell := "Bell sweep: back out of reach." if is_west else "Bell rush: step aside."
-		await journey.at("waystone_a" if is_west else "waystone_b", Vector3.BACK * 1.55)
+		var marker := "waystone_a" if is_west else "waystone_b"
+		await journey.at(marker, Vector3.BACK * 2.5)
+		_check(cue.visible and not other.visible and cue.text == title, "Approach shows one title before the echo area")
+		await journey.at(marker, Vector3.BACK * 1.55)
 		_key(KEY_W, true)
 		_key(KEY_D, true)
 		for frame in 60:
@@ -54,11 +60,11 @@ func _test_route(expected: StringName, direct: bool = false) -> void:
 		_key(KEY_D, false)
 		await _frames(32)
 		print("ECHO ", cue.text, " position=", arena.player.motor.global_position, " camera=", _waystone_in_frame(cue))
-		_check(cue.text == "%s / VEYR ECHO\n%s\n%s" % [title, echo, tell]
+		_check(cue.visible and cue.text == "%s / VEYR ECHO\n%s\n%s" % [title, echo, tell]
 			and _waystone_in_frame(cue) and fork.choice == &"", "Optional echo fits stock camera and does not commit")
 		await journey.at("CPR")
 		await _frames(4)
-		_check(cue.text == title and fork.choice == &"", "Walking away restores the title")
+		_check(not cue.visible and cue.text == title and fork.choice == &"", "Leaving the waystone hides its restored title")
 	else:
 		_check(not route.interact("shortcut_winch"), "Shortcut rejects remote activation from CPR")
 		if not await journey.clear("A1"):

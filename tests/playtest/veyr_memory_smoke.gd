@@ -18,8 +18,11 @@ func _overlap(ally: bool, reverse: bool) -> void:
 		route.run.register_spawn(actor.id, route.run.active_attempt)
 		route.run.record_death(actor.id, route.run.active_attempt)
 	_check(route._nearby(overlap) == "wheel", "usable wheel wins over closer locked Memory")
-	_check(route._labels["T04"].visible, direction + " A3 clear restores the Memory label")
+	_check(route._labels["wheel"].visible and not route._labels["T04"].visible,
+		direction + " usable wheel is the only visible sign when both overlap")
 	_check(route._nearby(Vector3(-22, 0, -70)) == "T04", "outside wheel range keep Memory explanation")
+	_check(route._labels["T04"].visible and not route._labels["wheel"].visible,
+		direction + " closer Memory regains the sign outside the wheel's reach")
 	_check(("wheel" if ally else "Kagari") in route._interaction_name("T04"), "show actual missing condition")
 	_check(route.run.latch_wheel() and route._nearby(overlap) == "T04", "latched wheel yields to Memory")
 	_check((route._interaction_name("T04") == "Open Memory") == ally, "only offer an earned action")
