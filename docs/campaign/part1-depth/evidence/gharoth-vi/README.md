@@ -18,3 +18,7 @@ Ten runs reproduced the control events, including shot positions, checks and cut
 - [F1 at 720p](vi-new-guide-guide-1280.jpg) and [resize to 1080p](vi-new-guide-guide-1920.jpg) retained focus and froze movement, age, tow, pause and save. Pointer Resume and simulated pad Start and Back passed. No physical pad test. The compatibility renderer warned about VSync and Forward+ scaling.
 
 The developer's focused test first failed only the two bend assertions and then passed 1/1. Independent QA returned SHIP on the exact candidate. The Windows build was exported on Linux. Windows execution, human recognition, campaign duration and the wider terrain review remain open.
+
+## Delegated visual gate
+
+Designer, Advisor and OC reviewed native gameplay and gave GO for the short tow only. There is no record of personal owner viewing. Matched 720p images differ on the tow during pause and late pause. Attached, immediate cut, resumed and released frames match pixel for pixel. The sag is subtle at 720p. An existing objective grazes the keeper health bar in one control and candidate frame, remaining legible. The Advisor independently verified all 26 gallery images and the ten raw logs, original frames and earlier saves. The preview merge retains the III release evidence and matches the four-file candidate outside documentation.
