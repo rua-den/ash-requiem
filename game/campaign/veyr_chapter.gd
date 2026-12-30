@@ -10,7 +10,7 @@ static var arrival := ""
 const MAP_ONE_SCENE := "res://game/campaign/maps/map_one.tscn"
 const ID := &"veyr_01"
 const FIGHTER_ID := &"ronin"
-const SKIN_ID := &"kane_r4_graphite"  # Current Kane R4 · JawPinned registry entry.
+const SKIN_ID := &"kane_r4_graphite"
 static var _opening_totals: Dictionary = {}
 
 static func destination() -> String:
@@ -37,11 +37,22 @@ static func resume() -> bool:
 
 static func replay() -> bool:
 	if run == null:
-		run = saved_run()
+		return _replay_saved()
 	if not run.start_new():
 		return false
 	_opening_totals.clear()
 	arrival = ""
+	return true
+
+static func _replay_saved(new_game_plus: bool = false) -> bool:
+	var saved := saved_run()
+	var error := saved.load_save()
+	if error != OK and (new_game_plus or error != ERR_FILE_NOT_FOUND):
+		return false
+	if not saved.start_new(new_game_plus):
+		return false
+	reset_opening()
+	run = saved
 	return true
 
 static func for_map(stage: int) -> Run:
@@ -76,10 +87,13 @@ static func include_opening(summary: Dictionary) -> void:
 	if ranks.find(String(_opening_totals.get("rank", "D"))) > ranks.find(String(summary.get("rank", "D"))):
 		summary["rank"] = _opening_totals["rank"]
 
-## Canon loadout for this chapter only. Neither registry's saved preferences are mutated.
+## Kane wears his current armor until the player has entered New Game+.
 static func skin() -> SkinDef:
+	if CampaignBook.new_game_plus_active():
+		return SkinRegistry.resolve(CharacterRegistry.get_def(FIGHTER_ID))
 	return SkinRegistry.get_skin(SKIN_ID)
 
+## Veyr always equips Vesper without changing the saved Lab loadout.
 static func loadout() -> WeaponLoadout:
 	# Use the production Vesper definition and rig, not a chapter-only clone or rename.
 	return WeaponRegistry.build_loadout([WeaponRegistry.DEFAULT_ID])

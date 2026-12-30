@@ -89,12 +89,22 @@ static func replay() -> bool:
 
 ## Veyr Replay from a menu: the save is loaded first, so its rewards survive the new run.
 static func replay_saved_veyr() -> bool:
-	VeyrChapter.reset_opening()
-	var saved := VeyrChapter.saved_run()
-	if saved.load_save() not in [OK, ERR_FILE_NOT_FOUND]:
-		return false
-	VeyrChapter.run = saved
-	return VeyrChapter.replay()
+	return VeyrChapter._replay_saved()
+
+## Part I completion and the eight owner seals are read again when the offer is accepted.
+static func new_game_plus_available() -> bool:
+	var throne := ThroneChapter.peek()
+	return (throne.save_error == OK and throne.has_entitlement(ThroneChapter.Run.COMPLETE)
+		and ThroneChapter.unlocked())
+
+## Completion makes the offer available. Only accepting it puts the entitlement in Veyr's save.
+static func start_new_game_plus() -> bool:
+	return new_game_plus_available() and VeyrChapter._replay_saved(true)
+
+## A durable Veyr reward, including after quitting or replaying a chapter.
+static func new_game_plus_active() -> bool:
+	var saved := VeyrChapter.Run.new(VeyrChapter.save_path)
+	return saved.load_save() == OK and saved.has_entitlement(VeyrChapter.Run.NEW_GAME_PLUS)
 
 static func reset() -> void:
 	chapter = VeyrChapter.ID
