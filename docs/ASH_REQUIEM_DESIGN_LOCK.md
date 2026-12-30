@@ -129,4 +129,55 @@ Tham chiếu: [ADR-0029 — Morthis Chapter and Companion](adr/0029-morthis-chap
 
 ## 8. Current next step
 
-Tiếp tục vòng brainstorm tiếp theo về Monster & Boss Design. Các câu hỏi cần được trình bày dạng checklist, mỗi câu có một ô ghi chú riêng để chủ dự án có thể chọn một hoặc nhiều phương án và bổ sung ràng buộc. Chưa có quyết định nào của Vòng 05 trong tài liệu này.
+Vòng 05 đã hoàn tất. Tiếp tục vòng brainstorm kế tiếp sau khi đối chiếu code và các thiết kế đã chốt. Câu hỏi phải ở dạng checklist; mỗi câu có ô ghi chú riêng; cho phép tick nhiều phương án khi chủ dự án muốn kết hợp lựa chọn. Không hỏi lại quyết định đã khóa.
+
+## 9. Design Lock 05 — Monster & Boss Design
+
+| ID | Quyết định | Trạng thái / ranh giới |
+|---|---|---|
+| R05-01 | Quân đoàn quỷ có một cấu trúc thống nhất; đồng thời mỗi Demon Lord có lực lượng/đội quân riêng. | LOCKED theo hai lựa chọn A + C; cách tổ chức chỉ huy và quan hệ giữa các lực lượng chưa chốt. |
+| R05-02 | Roster tăng dần theo tiến trình Demon Lord; càng về cuối càng đa dạng. | LOCKED |
+| R05-03 | Quái phối hợp theo cặp: một loại ép vị trí, loại kia khai thác sơ hở. | LOCKED |
+| R05-04 | Mỗi archetype có kháng/nhược điểm riêng với một số vũ khí hoặc trạng thái. | LOCKED về nguyên tắc; ma trận cụ thể chưa chốt. |
+| R05-05 | Có một số Mini-boss cố định trong các khu vực. | LOCKED về sự hiện diện; số lượng, vị trí và phần thưởng chưa chốt. |
+| R05-06 | Mỗi boss có cơ chế đặc trưng mới; đồng thời hệ thống boss có thể kết hợp cơ chế đã học và kiểm tra cách sử dụng vũ khí. | LOCKED theo A + D; bảng phân phối cơ chế theo từng boss chưa chốt. |
+| R05-07 | Difficulty điều chỉnh HP, damage, tốc độ, telegraph, recovery và độ nguy hiểm của đòn. | LOCKED theo A + B; không bao gồm thay đổi composition/AI đội hình ở lựa chọn hiện tại. |
+| R05-08 | Có thể rematch boss từ Hub với thông số campaign gốc. | LOCKED về rematch; Hub chưa có implementation được xác nhận, vị trí/UX và cách mở màn rematch chưa chốt. |
+
+### Clarification — Part I
+
+Theo campaign structure và nội dung tích hợp trên `main`, Part I gồm tám vùng/ấn theo thứ tự:
+
+1. I — Veyr
+2. II — Garden (Kagari)
+3. III — Morthis
+4. IV — Foundry (Bragor)
+5. V — Nerissa
+6. VI — Gharoth
+7. VII — Nocthar
+8. VIII — Azrakar
+9. Finale — Throne / Malachar (trận thứ chín, không có ấn IX)
+
+Sau trận Malachar còn có mệnh lệnh rút quân, mở Nôi từ bên trong và epilogue; đó là điểm kết Part I.
+
+Evidence: [STORY_AND_ENCOUNTERS.md](campaign/endgame-r01/STORY_AND_ENCOUNTERS.md), [THRONE.md](campaign/endgame-r01/THRONE.md), [PR #106 — Part I integration](https://github.com/rua-den/ash-requiem/pull/106). PR #106 đã merge; body ghi nhận lượt journey hồ sơ trắng đạt FINAL_VERIFIED 15/15, đủ tám ấn, Malachar, explicit withdrawal order và ending plates. Đây là bằng chứng tích hợp/kiểm thử campaign, không thay thế nghiệm thu thẩm mỹ, Windows, tay cầm vật lý, FPS phần cứng hay thử nghiệm người chơi.
+
+`README.md` ở main vẫn mô tả build 0.8.6 với Campaign từ Veyr tới Morthis; thông tin đó cũ hơn các ghi nhận tích hợp Part I sau này. Không dùng riêng README để suy ra giới hạn nội dung hiện tại.
+
+### Các ranh giới và câu hỏi còn mở từ Vòng 05
+
+1. **Unified army + Lord-specific armies:** tạm ghi nhận như một quân đoàn thống nhất có các lực lượng chuyên biệt dưới từng Demon Lord. Chưa chốt cơ cấu chỉ huy, lòng trung thành và quan hệ đồng minh/cạnh tranh giữa các Lord.
+2. **Roster scaling:** chưa chốt số archetype độc quyền mỗi vùng, tần suất giới thiệu, hoặc cách tận dụng lại biến thể cũ.
+3. **Pair coordination:** code hiện có bounded coordination/director và nhiều archetype có vai trò riêng. Thiết kế phối hợp theo cặp cần tôn trọng telegraph rõ, không tạo simultaneous attacks không đọc được.
+4. **Resistance table:** chưa xác định từng vũ khí/status có kháng/nhược điểm với loại quái nào; tránh biến nó thành bắt buộc đổi vũ khí nếu chưa có tín hiệu dạy rõ.
+5. **Mini-boss:** chưa chốt một số lượng cụ thể, liệu mỗi mini-boss có reward/permanent unlock hay chỉ là encounter set-piece.
+6. **Boss matrix:** tám Lord có tám identity; chưa gán rõ mechanic mới, cơ chế tái sử dụng và weapon mastery test nào cho từng boss.
+7. **Difficulty:** chỉ khóa các biến số HP/damage/speed/telegraph/recovery/danger; chưa chọn con số, scaling curve hoặc accessibility guardrails.
+8. **Boss Rematch Hub:** Hub chưa phải một hệ thống đã được xác nhận trong implementation hiện tại. Cần làm rõ Hub là khu vực in-world hay một màn menu/terminal; rematch không được cấp lại seal, boss reward hay progression payout không chủ đích.
+
+### Snapshot code được đối chiếu cho Vòng 05
+
+Roster hiện tại đã có Grunt, Caster, Elite, Lancer, Burster, Assassin, Chainbearer cùng các biến thể campaign-specific. Boss/chapter encounter hiện có nhiều cơ chế chuyên biệt: Kagari (ba phase), Morthis (puppet strings/knot gates), Bragor (armor plates/hammer/chain), Nerissa (reflection/exposure), Gharoth (feeders/cart), Nocthar (real body among projections), Azrakar (paired stone hands/surrender-cover), Malachar (human/true-form local ward and final order). Vòng 05 mở rộng định hướng chung, không phủ nhận các encounter riêng đã có.
+
+Tham chiếu code: `game/enemy/grunt.gd`, `game/enemy/caster/caster.gd`, `game/enemy/elite.gd`, `game/enemy/lancer/lancer.gd`, `game/enemy/burster/burster.gd`, `game/enemy/chainbearer/chainbearer.gd`, và các thư mục `game/campaign/<region>/boss/`.
+
