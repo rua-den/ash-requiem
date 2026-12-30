@@ -72,26 +72,26 @@ void fragment() {
 		vec3 detail = ground_detail(strata / (drifted ? 1.68 : 3.8), vec2(1.0, 2.0), vec3(0.343, 0.341, 0.340));
 
 		if (drifted) {
-			// The pale deposits follow the prevailing wind. Fine grit breaks their
-			// edges into teeth, leaving faces of the slate visible through the ash.
+			// Thin, windblown ash softens the slate without covering its bedding.
 			vec2 drift = vec2(dot(p, vec2(0.41, 0.70)), dot(p, vec2(-1.13, 0.64)));
-			float bed = noise(drift * vec2(0.75, 1.28));
-			float tongues = noise(drift * vec2(2.4, 5.6) + vec2(16.0, 5.0));
-			float grit = noise(drift * vec2(9.4, 17.0) + 31.0);
-			float drift_load = bed * 0.53 + tongues * 0.32 + grit * 0.15;
-			sand = smoothstep(0.36, 0.57, drift_load + (kind == 7 ? 0.0 : 0.052));
-			vec3 powder = ground_detail(strata / 1.85, vec2(0.0, 2.0), vec3(0.442, 0.414, 0.399));
-			detail = mix(detail, vec3(luminance(powder)) * (0.87 + 0.26 * grit), sand);
-			float deposit = mix(0.97, 1.08, sand);
+			float bed = noise(drift * vec2(0.83, 1.78));
+			float tongues = noise(drift * vec2(1.9, 7.8) + vec2(16.0, 5.0));
+			float grit = noise(drift * vec2(7.9, 23.0) + 31.0);
+			float drift_load = bed * 0.36 + tongues * 0.40 + grit * 0.24;
+			sand = smoothstep(0.31, 0.64, drift_load + (kind == 7 ? 0.0 : 0.052));
+			vec3 powder = ground_detail(drift * vec2(0.56, 1.04), vec2(0.0, 2.0), vec3(0.442, 0.414, 0.399));
+			float powder_tone = mix(1.0, luminance(powder), 0.62) * (0.92 + 0.16 * grit);
+			detail = mix(detail, vec3(powder_tone), sand * 0.72);
+			float deposit = mix(0.985, 1.055, sand);
 			if (kind == 2) {
-				color *= vec3(1.21, 1.19, 1.22);
+				color *= vec3(1.25, 1.23, 1.26);
 			} else if (kind == 6) {
 				// A slanted pool of light under the hand monument.
 				vec2 ray = p - vec2(-5.2, -35.0);
 				float fall = dot(ray, vec2(0.85, 0.53)) + 0.29 * sin(ray.y * 0.4);
 				float beam = exp(-fall * fall * 0.43) * exp(-dot(ray, ray) * 0.014);
 				wet = (1.0 - smoothstep(0.72, 1.12, luminance(detail))) * (1.0 - sand) * 0.45;
-				color *= vec3(0.72, 0.71, 0.74);
+				color *= vec3(0.74, 0.73, 0.76);
 				color += base * vec3(0.20, 0.18, 0.15) * beam;
 			} else {
 				color *= vec3(1.023, 1.00, 0.966);

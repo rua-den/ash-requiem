@@ -104,8 +104,8 @@ static func weir(parent: Node3D) -> void:
 static func _repaired_bridge(batch: Batch) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 922
-	var pale_plank := Color("9c7f6d")
-	var damp_plank := Color("66584e")
+	var pale_plank := Color("ad907e")
+	var damp_plank := Color("6b5d53")
 	# Split planks span the fracture. Tapered approach boards run into the stone abutments.
 	for index: int in 17:
 		var z: float = -69.96 - index * 0.313
