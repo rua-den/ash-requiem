@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-30  
 **Origin branch:** `design/part1-playtime-audit-handoff`  
-**Status:** High-level plan/team and docs integration approved 2026-12-30; **specific pilot, chapter layouts and unresolved gameplay choices remain WORKING PROPOSALS / OPEN**.  
-**Scope:** Design planning only. No gameplay implementation is authorized by this document. Read the [Stage A audit and gated delivery plan](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) for the current source/evidence comparison, team, pending pilot choice and acceptance conditions.
+**Status:** High-level plan/team and docs integration approved 2026-12-30; **pilot sequence IV then VII is approved; specific chapter layouts and unresolved gameplay choices remain WORKING PROPOSALS / OPEN**.  
+**Scope:** Design planning only. No gameplay implementation is authorized by this document. Read the [Stage A audit and gated delivery plan](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) for the current source/evidence comparison, team, approved pilot sequence and acceptance conditions. [IV Bragor paper packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) is proposed for owner review.
 
 > This document turns the Part I length concern into a structured design/review task. It is not a replacement for the owner’s Design Lock, story canon, ADRs, gameplay contracts, or implementation evidence. Suggestions below are hypotheses for discussion. Do not silently convert them into LOCKED decisions.
 
@@ -296,7 +296,7 @@ Each chapter should eventually have a compact but actionable design packet:
 
 ### Stage A — Evidence and level audit
 
-**2026-12-30 disposition:** [OC + Advisor source/evidence audit complete](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md); no new runtime play or timing has been performed. Pilot selection (IV versus VII or another choice) and its detailed packet are OPEN. Retain the audit method for future re-pins:
+**2026-12-30 disposition:** [OC + Advisor source/evidence audit complete](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md); no new runtime play or timing has been performed. Owner selected IV Bragor first, then VII Nocthar, 30/12 17:03 ICT. The [detailed IV packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) remains OPEN pending approval. Retain the audit method for future re-pins:
 
 - Read the current chapter source, scene/map structure, encounter scripts, ADRs, contracts, story and sprint reports before proposing additions.
 - For I–III, identify actual existing routes and content instead of assuming the old README is current.
@@ -307,7 +307,7 @@ Each chapter should eventually have a compact but actionable design packet:
 ### Stage B — Chapter structure expansion
 
 - Design each chapter's critical path and optional branches.
-- After the owner selects the single bounded pilot (IV, VII, or another choice), design its critical and optional routes on paper first; obtain a separate packet approval before production. Compare the rest of the campaign without assuming equal chapter lengths.
+- Owner selected IV first then VII. Design the first pilot's critical and optional routes on paper; obtain a separate packet approval before production. VII follows IV pilot review, with its own packet and approval. Compare the rest of the campaign without assuming equal chapter lengths.
 - Review chapter identity and mechanic variety across the whole campaign to avoid repeating the same puzzle/combat formula.
 - Explicitly map enemy/mini-boss reuse and reward purpose; do not set arbitrary mini-boss counts.
 - Track dependencies on R02/R03 progression and R05 enemy/boss rules.

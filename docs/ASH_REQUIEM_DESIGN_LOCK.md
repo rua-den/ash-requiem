@@ -133,7 +133,7 @@ Tham chiếu: [ADR-0029 — Morthis Chapter and Companion](adr/0029-morthis-chap
 
 ## 8. Current next step
 
-Vòng 05 đã hoàn tất. R06 Corruption tạm hoãn. OC + Advisor hoàn thành audit nguồn/bằng chứng; chủ dự án duyệt kế hoạch cấp cao/team và yêu cầu đưa docs vào main trước. Tiếp theo chọn một pilot thiết kế (IV/VII/khác) và duyệt packet chi tiết; chưa có lựa chọn pilot hay duyệt triển khai runtime. Xem [audit và delivery gates](campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md). Câu hỏi phải ở dạng checklist; mỗi câu có ô ghi chú riêng; cho phép tick nhiều phương án khi chủ dự án muốn kết hợp lựa chọn. Không hỏi lại quyết định đã khóa.
+Vòng 05 đã hoàn tất. R06 Corruption tạm hoãn. OC + Advisor hoàn thành audit nguồn/bằng chứng; chủ dự án duyệt kế hoạch cấp cao/team và yêu cầu đưa docs vào main trước. Chủ dự án sau đó chọn trình tự “IV trước rồi tới VII được chứ” (30/12, 17:03 ICT). **LOCKED về thứ tự thiết kế:** IV Bragor trước, VII Nocthar sau. **OPEN:** packet chi tiết IV và các lựa chọn layout/mechanics/visual/timing; chưa duyệt runtime, không mặc định tự động triển khai VII. Xem [paper pilot IV](campaign/part1-depth/BRAGOR_IV_PILOT_PACKET.md). Xem [audit và delivery gates](campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md). Câu hỏi phải ở dạng checklist; mỗi câu có ô ghi chú riêng; cho phép tick nhiều phương án khi chủ dự án muốn kết hợp lựa chọn. Không hỏi lại quyết định đã khóa.
 
 ## 9. Design Lock 05 — Monster & Boss Design
 
