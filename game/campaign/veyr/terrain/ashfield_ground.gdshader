@@ -46,7 +46,16 @@ void fragment() {
 	color = mix(color, buried_stone.rgb * (0.64 + chips.y * 0.45 + chips.z * 0.24), stone);
 	color *= 1.0 - rut * 0.23 + berm * 0.08;
 
-	ALBEDO = color * mix(0.34, 1.0, smoothstep(0.11, 0.78, abs(normal_world.y)));
+	// Reflected light on the road opposite the two burning ruin pockets.
+	float bank_fire = max(1.0 - smoothstep(0.50, 4.80, length((p - vec2(-5.66, 0.40)) * vec2(1.0, 0.74))),
+		1.0 - smoothstep(0.35, 4.05, length((p - vec2(3.55, -7.50)) * vec2(1.0, 0.81))));
+	float firelight = bank_fire * mix(1.0, 0.30, lane) * (0.64 + 0.28 * scatter + 0.24 * relief);
+	float verge = (1.0 - lane) * smoothstep(0.34, 0.76, drift * 0.58 + scatter * 0.42);
+	color *= 1.0 - verge * 0.21;
+	color += vec3(0.105, 0.048, 0.019) * firelight;
+	float deck_face = smoothstep(0.11, 0.78, abs(normal_world.y));
+	ALBEDO = color * mix(0.34, 1.0, deck_face);
+	EMISSION = vec3(0.198, 0.056, 0.012) * firelight * mix(0.48, 1.0, deck_face);
 	ROUGHNESS = mix(0.98, 0.83, stone);
 	SPECULAR = 0.14;
 	float height = (relief - 1.0) * 0.0028 - rut * 0.008 + berm * 0.005 + stone * 0.012;

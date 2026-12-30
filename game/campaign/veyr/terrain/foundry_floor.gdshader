@@ -38,15 +38,21 @@ void fragment() {
 	float hot_span = smoothstep(-29.0, -23.0, metres.y) * (1.0 - smoothstep(-9.4, -6.6, metres.y));
 	float heat_room = smoothstep(-0.43, 0.63, UV.x);
 	float rivulet = 1.0 - smoothstep(0.034, 0.14, abs(edge - 0.31 - (cinder - 0.5) * 0.48));
-	float heat = hot_span * heat_room * shoulder * smoothstep(0.41, 0.63, tumble * 0.56 + cinder * 0.44);
+	float heat = hot_span * heat_room * shoulder * smoothstep(0.29, 0.71, tumble * 0.56 + cinder * 0.44);
 	float ember = heat * rivulet * 0.69;
 	float hammer = (1.0 - smoothstep(1.68, 2.0, abs(metres.x - hammer_center_x))) *
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
+	// The inner lip picks up a soft bounce from the furnace and slag below the apron.
+	float furnace = 1.0 - smoothstep(1.3, 7.0, length((metres - vec2(6.40, -15.5)) * vec2(1.1, 0.61)));
+	float bounce = furnace * heat_room * (0.38 + 0.62 * shoulder) * (0.78 + 0.22 * relief);
+	float scale_bed = shoulder * smoothstep(0.32, 0.73, tumble * 0.59 + cinder * 0.41);
+	color *= 1.0 - scale_bed * 0.24;
 	vec3 surface = mix(color, clinker, hammer * 0.27);
 	vec3 pigment = mix(vec3(relief), detail, 0.22);
 	ALBEDO = surface * mix(vec3(1.0), pigment, mix(0.57, 0.38, hammer))
-		+ vec3(0.125, 0.052, 0.018) * heat;
-	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
+		+ vec3(0.125, 0.052, 0.018) * heat + vec3(0.081, 0.034, 0.013) * bounce;
+	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot)
+		+ vec3(0.69, 0.205, 0.045) * ember + vec3(0.30, 0.085, 0.016) * bounce;
 	ROUGHNESS = mix(0.93, 0.72, smoothstep(0.62, 1.30, relief) * (1.0 - hammer));
 	SPECULAR = 0.23;
 	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.0063 - drag * scoring_break * 0.0030);
