@@ -6,6 +6,9 @@ const Layout := preload("res://game/campaign/garden/terrain/layout.gd")
 const GUARD_ID := "Garden.D2.03"
 const EAST := Vector3(20.1, -1, -56.2)
 const INTERIOR := Vector3(16.25, -1, -56.25)
+const FUSE_OBJECTIVE := "East channel   /   Watch the fuse"
+const ACTIVE_OBJECTIVE := "East channel   /   The centre slows the guard"
+const GUARD_OBJECTIVE := "East channel   /   Clear the guard"
 
 var _arena: Node3D
 var _route: RefCounted
@@ -27,16 +30,12 @@ func _run() -> void:
 	_check(_run_now.change_map(4), "existing map gate permits the terraces")
 	_clear_all(_run_now, ["08a", "08b", "D1"])
 	change_scene_to_file(GardenChapter.MAP_FOUR_SCENE)
-	await scene_changed
-	_arena = current_scene
-	_route = _arena.get("_campaign_route")
-	input_target = _arena.get("player")
-	_motor = input_target.motor
-	await _frames(5)
+	await _arrive()
 	var checkpoint: String = _run_now.local_checkpoint()
 	await _exchange("east", EAST)
 	await _exchange("interior", INTERIOR)
 	await _fallback()
+	await _objective_cycle_and_retry()
 	_check(_run_now.local_checkpoint() == checkpoint and not _run_now.cleared_groups.has("D2")
 		and _run_now.group_state("D3") == "locked" and not _run_now.can_open_chest("T06"),
 		"sampling D2 changes no checkpoint, exit or chest access")
@@ -45,6 +44,14 @@ func _run() -> void:
 	_wipe()
 	IsolatedUserConfig.end()
 	_finish("GARDEN_PILOT_CHANNEL")
+
+func _arrive() -> void:
+	await scene_changed
+	_arena = current_scene
+	_route = _arena.get("_campaign_route")
+	input_target = _arena.get("player")
+	_motor = input_target.motor
+	await _frames(5)
 
 func _first_wave(label: String) -> void:
 	_go(Vector3(18, -1, -54))
@@ -117,6 +124,7 @@ func _exchange(label: String, goal: Vector3) -> void:
 	zone.clear()
 	_check(not guard.status.external_slows.has(source) and is_equal_approx(guard.status.speed_scale(), 1.0),
 		label + ": clearing the real zone restores the same guard's normal speed")
+	_check(_route._objective() == GUARD_OBJECTIVE, label + ": the finished zone returns the clear objective")
 	await _reset_fight()
 
 func _fallback() -> void:
@@ -135,6 +143,41 @@ func _fallback() -> void:
 		and _flat(authored - _motor.global_position).length() < Field.TUNING.spawn_clearance_m,
 		"standing at the authored point triggers the original far-point fallback for the same guard")
 	await _reset_fight()
+
+func _objective_cycle_and_retry() -> void:
+	await _first_wave("objective cycle")
+	var hint: Label = _arena.get_node("ChapterObjective").get_child(0)
+	_check(hint.text == FUSE_OBJECTIVE, "wave one keeps the fuse objective while the field forms: " + hint.text)
+	await _frames(4)  # Let the wave-one deaths reach the route and the HUD.
+	await _expect_wave_two_objective(AshGardenStillZone.Phase.WARN, GUARD_OBJECTIVE, "forming")
+	await _expect_wave_two_objective(AshGardenStillZone.Phase.ACTIVE, ACTIVE_OBJECTIVE, "active")
+	await _expect_wave_two_objective(AshGardenStillZone.Phase.CRACK, GUARD_OBJECTIVE, "crack")
+	await _expect_wave_two_objective(-1, GUARD_OBJECTIVE, "absent")
+	await _expect_wave_two_objective(AshGardenStillZone.Phase.WARN, GUARD_OBJECTIVE, "forming again")
+	await _expect_wave_two_objective(AshGardenStillZone.Phase.ACTIVE, ACTIVE_OBJECTIVE, "active again")
+	_arena.restart()
+	await _arrive()
+	_check(_run_now.active_group.is_empty() and not is_instance_valid(_route.field._zone),
+		"retry clears the active D2 fight and field")
+	_go(Vector3(18, -1, -54))
+	await _frames(4)
+	hint = _arena.get_node("ChapterObjective").get_child(0)
+	_check(_run_now.active_group == "D2" and _run_now.active_wave() == 1 and hint.text == FUSE_OBJECTIVE,
+		"retry returns to wave one's fuse objective: " + hint.text)
+	await _reset_fight()
+
+func _expect_wave_two_objective(phase: int, expected: String, label: String) -> void:
+	var hint: Label = _arena.get_node("ChapterObjective").get_child(0)
+	for tick in 240:
+		input_target.health = input_target.max_health
+		await physics_frame
+		var zone: Variant = _route.field._zone
+		var current: int = zone.phase if is_instance_valid(zone) else -1
+		if current == phase:
+			_check(_run_now.active_group == "D2" and _run_now.active_wave() == 2 and hint.text == expected,
+				"wave two %s objective: %s" % [label, hint.text])
+			return
+	_check(false, "wave two reaches the %s field state" % label)
 
 func _same_wave(guard: AshGrunt) -> bool:
 	return _run_now.active_wave() == 2 and guard.get_meta(&"garden_attempt") == _run_now.active_attempt \
