@@ -1,0 +1,363 @@
+{
+  "revision": "72226ee48b718129c6fbddfd1ee4c965012d9baf",
+  "runs": [
+    {
+      "road": "west",
+      "log_sha256": {
+        "vii_viii_handoff.log": "6e4dbb1ac35073c0ade5a2eaf770514f64eb55921716fac2c39b3801a4fe1f52",
+        "azrakar_journey.log": "7c6f50eaa2f99c82ad219f02a016f4108cb03109a0813e5f029754b4739f7ff5",
+        "viii_throne_handoff.log": "c3035825b4a01621c8df11d933506b84c4e24256865efd7f9a955a7b129b5eb6",
+        "live-wings-stop.log": "982f8ba449d69feb2217c9b343c54a6e42b68444a1483a2110b6f828be156a4f",
+        "crown-cold.log": "f58120598d3498905325f96f85b7183812fef461f3f321311c54a5f8f0c7ad8d",
+        "order.log": "f390a2a528c5a1a115d0c85e78c9d15167f9df03c71215bcbb19e2ab7ef1292d"
+      },
+      "prior": {
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "west-gate.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "c2212a7233c17122085de0af7f53ea1709a753c47d74fe0e0a011482bfd9e90a",
+          "png_sha256": "8a4a754ef7d1d2eb93156cf80600337f2a2c8f3f6d196086a9021da7ecb06ddd"
+        },
+        {
+          "file": "west-human-470.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "d273a11068a9ddb8b90f018ff765aabafadbaea8d01958596c91140b24d0217c",
+          "png_sha256": "705980f5c24f5d1037b9e92e2b39ecfc1cf49585ebe30dfa71b917bd1d3e6fce"
+        },
+        {
+          "file": "west-ward-416.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "770a7d1408a0927dbae48f1ac5889ba651698ad2c37477b116d30e2b3120b4b7",
+          "png_sha256": "0c94e9e8a2d7784b75b7864cbf948f8daa6514802159c110c8cda8e6e75a4ea9"
+        },
+        {
+          "file": "west-window.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "26b7191304cca25923d70ca4b3832095036c31e45f7ae6e5e4c84b1602768909",
+          "png_sha256": "a215f0c7299dc8f10b8b61f2be35149052aacf41fc4d859c8d442128850bdccb"
+        },
+        {
+          "file": "west-crown.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "16efbda7fed338ac659529b307061b301854c101eaf30c0f9274aaa9fc16ba16",
+          "png_sha256": "e5edd4169773313f96645cd4691bad041fcb6ce4fa4bc377804250ec0e5e5cca"
+        },
+        {
+          "file": "west-wrong.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "f84920c393f68de4a40975fb2464daf3572ac81724d19c52c8fd80984e783946",
+          "png_sha256": "2e185384da8102209c37ee2ca7ed5336cdf6ab296297cd7bc2e6fbac43a0d65d"
+        },
+        {
+          "file": "west-held.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "457eba31215a09871f5996425e4fd4b6fa7d3c539b48f618f344c44eba3426e6",
+          "png_sha256": "55d64302ac47698c4ad32527341de1cb08312b1a102ff64463b04685fab47de9"
+        },
+        {
+          "file": "west-ready.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "e380a2a5e2a6d7bc1c1de3ac50260e64d5ea963a6023aaa0771dda14b025a3a0",
+          "png_sha256": "542ec2100ae2fca46741b61e0b394a71391df775d9095b4491badb5460bdd337"
+        },
+        {
+          "file": "west-withdraw-2.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "37bf1dba4e24a741cf99cba3d95b1eaa1b460457d690f8b64cf183c50acea320",
+          "png_sha256": "54c45f60179b3409db5476cb41f3703687bc90f04c47f3ec84e4bca21d6a2222"
+        },
+        {
+          "file": "west-withdraw-105.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "7124e9bf6dae0d5657abc4de46a9bda623d8d94e39bea35b0da2eacf3be43ad9",
+          "png_sha256": "26023b204522161cdeeadaa6c67626af1a264f53e7ee9d9e12fcdcb047e4e6aa"
+        }
+      ],
+      "trace": [
+        "VII_VIII_HANDOFF ticks=1684 beats=[0, 1, 2, 3] errors=0",
+        "VIII_THRONE_HANDOFF ticks=1160 beats=[0, 1, 2, 3] errors=0",
+        "THRONE_ENTRY rooms=0 pos=(0.0, 0.903333, 1.0) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "THRONE_ROOM 0 0 pos=(0.0, 0.903333, 1.0) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=0 pos=(0.0, 0.903333, 1.0) hp=120.0 cycle=0",
+        "FRAME approach size=(1280, 720) tick=8 room=0 pos=(0.0, 0.901, 0.819444) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words= hint=Approach the eight outer grooves",
+        "FRAME gate size=(1280, 720) tick=99 room=1 pos=(0.0, 0.901, -6.093892) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=That's all eight. There's no one between us now. hint=Approach the eight outer grooves",
+        "THRONE_ROOM 99 1 pos=(0.0, 0.901, -6.093892) hp=120.0 ordered=false",
+        "FRAME city size=(1280, 720) tick=255 room=1 pos=(0.0, 0.901, -18.03445) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words= hint=Walk to the king who holds the city shield",
+        "FRAME human-403 size=(1280, 720) tick=403 room=1 pos=(0.0, 0.901, -28.6335) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Can you see the windows behind me? hint=",
+        "FRAME human-470 size=(1280, 720) tick=470 room=1 pos=(0.0, 0.901, -29.66066) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Can you see the windows behind me? hint=",
+        "FRAME human-560 size=(1280, 720) tick=560 room=1 pos=(0.0, 0.901, -30.40793) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=They're lit. hint=",
+        "THRONE_ROOM 695 2 pos=(0.0, 0.901, -31.28706) hp=98.0 ordered=false",
+        "WARD_CYCLE 721 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=98.0",
+        "THRONE_LIVE_WINGS_CP ticks=721 hp=64.0 distance=33.3537445068359 errors=0",
+        "THRONE_ENTRY rooms=2 pos=(0.0, 0.903333, -22.0) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "THRONE_ROOM 0 2 pos=(0.0, 0.903333, -22.0) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=2 pos=(0.0, 0.903333, -22.0) hp=120.0 cycle=0",
+        "WARD_CYCLE 104 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=120.0",
+        "WARD_FROZEN 141 count=1",
+        "FRAME ward-155 size=(1280, 720) tick=155 room=2 pos=(3.626916, 0.901, -31.91813) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Only this patch, Kane. I can't hold the roof. hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-164 size=(1280, 720) tick=164 room=2 pos=(3.626916, 0.901, -32.60814) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Only this patch, Kane. I can't hold the roof. hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 165 count=1",
+        "WARD_OUTSIDE 182 count=2",
+        "WARD_CYCLE 367 cycle=1 center=(3.1, 0.0, -32.6) hp=64.0 playerHP=114.0",
+        "WARD_FROZEN 405 count=2",
+        "FRAME ward-416 size=(1280, 720) tick=416 room=2 pos=(3.175284, 0.901, -32.61805) face=(0.052336, 0.0, -0.99863) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-428 size=(1280, 720) tick=428 room=2 pos=(2.664988, 0.901, -33.12834) face=(-0.707107, 0.0, -0.707107) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 429 count=3",
+        "FRAME window size=(1280, 720) tick=440 room=2 pos=(2.014449, 0.901, -33.77887) face=(-0.707107, 0.0, -0.707107) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OPEN 440 walked=3.43498146778438 suspended=2",
+        "WARD_OUTSIDE 446 count=4",
+        "WARD_REAL_HP 461 cycle=1 hp=36.0",
+        "WARD_CYCLE 578 cycle=2 center=(-3.1, 0.0, -32.6) hp=36.0 playerHP=114.0",
+        "WARD_FROZEN 616 count=3",
+        "FRAME ward-623 size=(1280, 720) tick=623 room=2 pos=(-1.517922, 0.901, -33.27919) face=(-0.838671, 0.0, 0.544639) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-638 size=(1280, 720) tick=638 room=2 pos=(-2.325549, 0.901, -32.88352) face=(0.45399, 0.0, 0.891007) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 640 count=5",
+        "WARD_OPEN 655 walked=1.63927614642307 suspended=3",
+        "WARD_OUTSIDE 657 count=6",
+        "WARD_REAL_HP 676 cycle=2 hp=8.0",
+        "FRAME won size=(1280, 720) tick=730 room=3 pos=(-0.377789, 0.901, -34.67804) face=(0.761145, 0.0, -0.648582) phase=0 armed=false held=false commands=0 words=My left arm hasn't been down in years. hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_FINAL_REAL_HP 730 cycle=2 hp=0.0",
+        "THRONE_ROOM 730 3 pos=(-0.377789, 0.901, -34.67804) hp=114.0 ordered=false",
+        "THRONE_CROWN_CP 730 distance=29.8759729723679 openings=[440, 655] damage_windows=[1, 2]",
+        "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "OK cold crown but separate order still undone",
+        "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+        "FRAME crown size=(1280, 720) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+        "FRAME wrong size=(1280, 720) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=The road you mended still holds. We can carry them. hint=Face the waiting ranks",
+        "OK wrong facing plus held confirm did not order",
+        "FRAME held size=(1280, 720) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "OK correct facing still-held confirm did not order",
+        "FRAME ready size=(1280, 720) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "THRONE_ROOM 274 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+        "OK only one physical new order creates pending ending; no IX",
+        "OK wrong facing and held confirm could not order",
+        "FRAME withdraw-2 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-30 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-60 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-95 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-105 size=(1280, 720) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "THRONE_ORDER_DONE ticks=274 distance=11.8402661499567 commands=1 errors=0"
+      ]
+    },
+    {
+      "road": "east",
+      "log_sha256": {
+        "vii_viii_handoff.log": "fb424770a6bb5b43d99d950a49e728500d8734348262e59d58c2616ed6f5a08c",
+        "azrakar_journey.log": "597e0c84a939b4980af69706714b157f1e4a136b09db3f0e2c81ffbf1fbe3726",
+        "viii_throne_handoff.log": "67fe52935bd535642285c31e8301b46ec5d2862e04c4314a1d39e3187f311e9c",
+        "live-wings-stop.log": "8f2796074f7461995c81e8806d85b6ee5a67b8880310a556530d4528caa1c5fa",
+        "crown-cold.log": "3e25f5703821a62bee0dfbc931e36e7fecf5d81f1a7b0444f29ac3cb2c373ee1",
+        "order.log": "97913e2a53756f5da8a1f55a455482c33d6d95e70d76fb7e572fb9faed4b5426"
+      },
+      "prior": {
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "680295330679ef6b48050855ffd084e67b5635b91e324806437bb2f0cef8c9de",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "east-gate.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "5a7a315714f6aa8ddeb8334d0fb93c01bf59a828b9656bff4638785e8a413c32",
+          "png_sha256": "e2496403228044f307e6e4b0fab11915827c735a5c8e4b8a2164a5aa4ff13425"
+        },
+        {
+          "file": "east-human-470.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "d7327286ba78cd8fe11fa12eebf21ba68edc3a4fc27228d83dbd611fbac7ba66",
+          "png_sha256": "b697e4b92765589d72558ae8293d2b04bf508fb19a2bb0e7229c774b05815c27"
+        },
+        {
+          "file": "east-ward-416.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "4da7f08bb79c7b14fbd949f6344cf96cc45cc31f810bfcad01b56a3e03690412",
+          "png_sha256": "366046073f0ada0e2169541cfcbf93466504c0a3d2f9ab72ab68b6cbe0a43e54"
+        },
+        {
+          "file": "east-window.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "9365f375ffcc01c57bd5e920bfb89fe354d5854c6bb86da0e4b9d340ec1b6d34",
+          "png_sha256": "8d42933019af1092e0bdff851c518d110a5b4eaf4337ba626e529d59fb745d95"
+        },
+        {
+          "file": "east-crown.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "d7373107dacdcb89b8c16daa926bbfdf2e17e60274ee923a356a3d7954f7b4c1",
+          "png_sha256": "4563e7714911ede3de660fc765dfd76b2419d032a22a9907ddf7fc2e8ef558a5"
+        },
+        {
+          "file": "east-wrong.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "17dfd702abc3ca94996594d99e9eec48d7c07abd0c271c65f460527d43a048eb",
+          "png_sha256": "ad4731c69430e468d914cab4180ed2d6bd0f1f283d78b13428f1cab4299cb1a3"
+        },
+        {
+          "file": "east-held.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "074f02aec2eb71b2257a2238deb37282c2b52d491f1587f0a3698c41082172f1",
+          "png_sha256": "aed543791044ea8ca3baebac5e3f34eaaf23a6ea8a8ef6b132d2215f0e6de6c9"
+        },
+        {
+          "file": "east-ready.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "a16c0439020d103e0876d4d1ba439eecebe7104ba4af55bd49e7cfb9a6dddc4c",
+          "png_sha256": "268e8c78485df428c77cc255eae26a758b1396c697168b34c65d2178d6ea33ac"
+        },
+        {
+          "file": "east-withdraw-2.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "a66395830cc041d3a9a888c847272d00f56f6b7c6e17e4ff0f65da553a9e2f41",
+          "png_sha256": "0bb7103cfae109eb0f40327a7d745122349aea92f72e1e5ceb43478859ec5b99"
+        },
+        {
+          "file": "east-withdraw-105.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "3d2954c199a07f584939c26203a5b447594eece63d43e1155b277b67e776d62e",
+          "png_sha256": "7389db59d35ba87b853f68eaf0fbf73d2d5e193eb4e59cd8aaa1314ea24a0807"
+        }
+      ],
+      "trace": [
+        "VII_VIII_HANDOFF ticks=1684 beats=[0, 1, 2, 3] errors=0",
+        "VIII_THRONE_HANDOFF ticks=1160 beats=[0, 1, 2, 3] errors=0",
+        "THRONE_ENTRY rooms=0 pos=(0.0, 0.903333, 1.0) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "THRONE_ROOM 0 0 pos=(0.0, 0.903333, 1.0) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=0 pos=(0.0, 0.903333, 1.0) hp=120.0 cycle=0",
+        "FRAME approach size=(1920, 1080) tick=8 room=0 pos=(0.0, 0.901, 0.819444) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words= hint=Approach the eight outer grooves",
+        "FRAME gate size=(1920, 1080) tick=99 room=1 pos=(0.0, 0.901, -6.093892) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=That's all eight. There's no one between us now. hint=Approach the eight outer grooves",
+        "THRONE_ROOM 99 1 pos=(0.0, 0.901, -6.093892) hp=120.0 ordered=false",
+        "FRAME city size=(1920, 1080) tick=255 room=1 pos=(0.0, 0.901, -18.03445) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words= hint=Walk to the king who holds the city shield",
+        "FRAME human-403 size=(1920, 1080) tick=403 room=1 pos=(0.0, 0.901, -28.6335) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Can you see the windows behind me? hint=",
+        "FRAME human-470 size=(1920, 1080) tick=470 room=1 pos=(0.0, 0.901, -29.66066) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Can you see the windows behind me? hint=",
+        "FRAME human-560 size=(1920, 1080) tick=560 room=1 pos=(0.0, 0.901, -30.40793) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=They're lit. hint=",
+        "THRONE_ROOM 695 2 pos=(0.0, 0.901, -31.28706) hp=98.0 ordered=false",
+        "WARD_CYCLE 721 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=98.0",
+        "THRONE_LIVE_WINGS_CP ticks=721 hp=64.0 distance=33.3537445068359 errors=0",
+        "THRONE_ENTRY rooms=2 pos=(0.0, 0.903333, -22.0) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "THRONE_ROOM 0 2 pos=(0.0, 0.903333, -22.0) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=2 pos=(0.0, 0.903333, -22.0) hp=120.0 cycle=0",
+        "WARD_CYCLE 104 cycle=0 center=(0.0, 0.0, -31.3) hp=64.0 playerHP=120.0",
+        "WARD_FROZEN 141 count=1",
+        "FRAME ward-155 size=(1920, 1080) tick=155 room=2 pos=(3.626916, 0.901, -31.91813) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Only this patch, Kane. I can't hold the roof. hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-164 size=(1920, 1080) tick=164 room=2 pos=(3.626916, 0.901, -32.60814) face=(0.0, 0.0, -1.0) phase=0 armed=false held=false commands=0 words=Only this patch, Kane. I can't hold the roof. hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 165 count=1",
+        "WARD_OUTSIDE 182 count=2",
+        "WARD_CYCLE 367 cycle=1 center=(3.1, 0.0, -32.6) hp=64.0 playerHP=114.0",
+        "WARD_FROZEN 405 count=2",
+        "FRAME ward-416 size=(1920, 1080) tick=416 room=2 pos=(3.175284, 0.901, -32.61805) face=(0.052336, 0.0, -0.99863) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-428 size=(1920, 1080) tick=428 room=2 pos=(2.664988, 0.901, -33.12834) face=(-0.707107, 0.0, -0.707107) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 429 count=3",
+        "FRAME window size=(1920, 1080) tick=440 room=2 pos=(2.014449, 0.901, -33.77887) face=(-0.707107, 0.0, -0.707107) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OPEN 440 walked=3.43498146778438 suspended=2",
+        "WARD_OUTSIDE 446 count=4",
+        "WARD_REAL_HP 461 cycle=1 hp=36.0",
+        "WARD_CYCLE 578 cycle=2 center=(-3.1, 0.0, -32.6) hp=36.0 playerHP=114.0",
+        "WARD_FROZEN 616 count=3",
+        "FRAME ward-623 size=(1920, 1080) tick=623 room=2 pos=(-1.517922, 0.901, -33.27919) face=(-0.838671, 0.0, 0.544639) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "FRAME ward-638 size=(1920, 1080) tick=638 room=2 pos=(-2.325549, 0.901, -32.88352) face=(0.45399, 0.0, 0.891007) phase=0 armed=false held=false commands=0 words= hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_OUTSIDE 640 count=5",
+        "WARD_OPEN 655 walked=1.63927614642307 suspended=3",
+        "WARD_OUTSIDE 657 count=6",
+        "WARD_REAL_HP 676 cycle=2 hp=8.0",
+        "FRAME won size=(1920, 1080) tick=730 room=3 pos=(-0.377789, 0.901, -34.67804) face=(0.761145, 0.0, -0.648582) phase=0 armed=false held=false commands=0 words=My left arm hasn't been down in years. hint=Cross Kagari's one still pocket, then strike the king",
+        "WARD_FINAL_REAL_HP 730 cycle=2 hp=0.0",
+        "THRONE_ROOM 730 3 pos=(-0.377789, 0.901, -34.67804) hp=114.0 ordered=false",
+        "THRONE_CROWN_CP 730 distance=29.8759729723679 openings=[440, 655] damage_windows=[1, 2]",
+        "THRONE_ENTRY rooms=3 pos=(0.0, 0.903333, -35.2) proof=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"]",
+        "OK cold crown but separate order still undone",
+        "THRONE_ROOM 0 3 pos=(0.0, 0.903333, -35.2) hp=120.0 ordered=false",
+        "THRONE_PROGRESS 0 room=3 pos=(0.0, 0.903333, -35.2) hp=120.0 cycle=0",
+        "FRAME crown size=(1920, 1080) tick=9 room=3 pos=(0.16892, 0.901, -35.03109) face=(0.987688, 0.0, 0.156434) phase=0 armed=false held=false commands=0 words= hint=The officer waits on the road back",
+        "FRAME wrong size=(1920, 1080) tick=131 room=3 pos=(3.91931, 0.901, -30.75687) face=(0.0, 0.0, -1.0) phase=2 armed=false held=true commands=0 words=We can carry them round the washout. hint=Face the waiting ranks",
+        "OK wrong facing plus held confirm did not order",
+        "FRAME held size=(1920, 1080) tick=234 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=true commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "OK correct facing still-held confirm did not order",
+        "FRAME ready size=(1920, 1080) tick=268 room=3 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=true held=false commands=0 words= hint=G   \u00b7   Order the withdrawal",
+        "THRONE_ROOM 274 4 pos=(3.91931, 0.901, -31.85686) hp=120.0 ordered=true",
+        "OK only one physical new order creates pending ending; no IX",
+        "OK wrong facing and held confirm could not order",
+        "FRAME withdraw-2 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-30 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-60 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-95 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "FRAME withdraw-105 size=(1920, 1080) tick=274 room=4 pos=(3.91931, 0.901, -31.85686) face=(0.0, 0.0, 1.0) phase=5 armed=false held=false commands=1 words= hint=Withdrawal ordered",
+        "THRONE_ORDER_DONE ticks=274 distance=11.8402661499567 commands=1 errors=0"
+      ]
+    }
+  ]
+}
