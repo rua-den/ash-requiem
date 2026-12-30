@@ -17,6 +17,7 @@ const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
 const FLOOR := preload("res://game/campaign/morthis/art/morthis_floor.gdshader")
 const STONE := preload("res://game/campaign/morthis/art/morthis_opaque_stone.gdshader")
 const BRIDGE_STONE := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
+const METAL := preload("res://game/campaign/morthis/art/morthis_metal.gdshader")
 const SHAFT := preload("res://game/campaign/morthis/art/morthis_shaft.gdshader")
 const NODE_NAME := &"MorthisArt"
 
@@ -211,13 +212,9 @@ func _materials() -> Dictionary:
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	# Bronze: the bell, the plates' rings and the chain.
-	var metal := StandardMaterial3D.new()
-	metal.vertex_color_use_as_albedo = true
-	metal.vertex_color_is_srgb = true
-	metal.roughness = 0.60
-	metal.metallic = 0.46
-	metal.emission_enabled = true
-	metal.emission = Color(0.023, 0.017, 0.011)
+	var metal := ShaderMaterial.new()
+	metal.shader = METAL
+	metal.set_shader_parameter("grain_map", grain)
 	return {&"winch": metal, &"floor": ground, &"stone": stone, &"base": stone, &"hedge": foliage,
 		&"foliage": foliage, &"glow": glow, &"glass": glass}
 

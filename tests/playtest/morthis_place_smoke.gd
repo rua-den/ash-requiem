@@ -202,11 +202,13 @@ func _check_dressing() -> void:
 	print("morthis art meshes=", meshes, " lamps=", art.find_children("*", "OmniLight3D", true, false).size(),
 		" left out=", art.scenery.left_out)
 	_check(meshes <= MESH_BUDGET, "the art is a few merged meshes (%d)" % meshes)
-	_check(art.scenery.memorials == ["Mourner", "Hand", "FallenBell", "CourtBell", "CourtBell"],
+	_check(art.scenery.memorials == ["Mourner", "Hand", "FallenBell", "CourtBell", "CourtBell", "WellSentinel"],
 		"all memorials fit outside the walkable area and camera sight lines %s" % [art.scenery.memorials])
 	_check_hiding(art)
 	_check_masonry(art)
 	_check_surface_kinds(art)
+	_check_atmosphere(art)
+	var silhouette: Dictionary = _scenery_signature(art)
 
 	var stand_in := Node3D.new()
 	root.add_child(stand_in)
@@ -233,6 +235,30 @@ func _check_dressing() -> void:
 	await _frames(3)
 	_check(again != art and _layout.find_children("MorthisArt*", "", false, false).size() == 1
 		and int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) <= nodes, "dressing again replaces the old art")
+	_check(silhouette == _scenery_signature(again), "rebuilding Morthis yields the same geometry and colors")
+
+
+func _check_atmosphere(art: Node3D) -> void:
+	var mist: MeshInstance3D = art.get_node("Mist")
+	var shafts: MeshInstance3D = art.get_node("Shafts")
+	for effect: MeshInstance3D in [mist, shafts]:
+		var material := effect.material_override as ShaderMaterial
+		_check(effect.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			and material != null and material.get_shader_parameter("grain_map") == art.grain,
+			str(effect.name) + " is textured and casts no shadow")
+	_check(mist.position.y < 0.0, "the windblown mist is below every walking surface")
+	art.scenery.apply_quality(0)
+	_check(not mist.visible and not shafts.visible, "atmosphere honors minimum effects")
+	art.scenery.apply_quality(1)
+	_check(mist.visible and shafts.visible, "atmosphere is present above minimum effects")
+
+
+func _scenery_signature(art: Node3D) -> Dictionary:
+	var signature: Dictionary = {}
+	for mesh: MeshInstance3D in art.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh is ArrayMesh:
+			signature[art.get_path_to(mesh)] = hash(mesh.mesh.surface_get_arrays(0))
+	return signature
 
 
 func _check_masonry(art: Node3D) -> void:
@@ -249,7 +275,7 @@ func _check_masonry(art: Node3D) -> void:
 			if batch.name.begins_with("Base"):
 				var colors: PackedColorArray = batch.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 				for color: Color in colors:
-					if is_zero_approx(color.a):
+					if color.a < 0.24:
 						fracture_vertices += 1
 	_check(masonry > 0, "permanent masonry batches are present")
 	_check(fracture_vertices > 1000, "the fractured rims and cliff rubble use the uncut stone profile")
