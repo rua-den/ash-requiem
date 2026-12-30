@@ -74,3 +74,22 @@ vec3 basalt_relief(vec3 point, vec3 normal, float height) {
 	return normalize(max(abs(det), 0.000001) * normal - sign(det) *
 		(dFdx(height) * u + dFdy(height) * v));
 }
+
+// Scale-separated grains: broad surface tone comes from the bed around them.
+float basalt_grit(vec2 p) {
+	float grains = basalt_weather(p * 18.0) - 0.5;
+	float aggregate = basalt_weather(p * 8.2 + vec2(7.8, 4.5)) - 0.5;
+	float footprint = max(length(dFdx(p)), length(dFdy(p)));
+	return grains * 0.62 * (1.0 - smoothstep(0.035, 0.105, footprint)) + aggregate * 0.38;
+}
+
+// Abraded scores fade where the cup of the track fills with loose debris.
+float basalt_wheel_score(vec2 p, float path_x, float track, float width) {
+	float packed = basalt_weather(vec2(p.x * 3.5, p.y * 0.83));
+	float fill = basalt_weather(vec2(3.7 + track * 0.93, p.y * 0.63));
+	float edge = basalt_weather(vec2(p.x * 5.6, p.y * 1.43));
+	float skip = smoothstep(0.28, 0.77, fill * 0.73 + packed * 0.18 + edge * 0.19);
+	float jitter = (packed - 0.5) * width * 0.93;
+	float score = abs(path_x - track + jitter);
+	return (1.0 - smoothstep(width * 0.06, width, score)) * skip;
+}

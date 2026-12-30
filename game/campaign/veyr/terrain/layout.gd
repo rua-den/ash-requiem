@@ -381,8 +381,8 @@ func _dress_causeway() -> void:
 	var a4_art := AqueductMasonry.cover(_geometry, "A4Cover", point("pillar_a_reverse"))
 	ViewCover.mark(_geometry.get_node("A4Cover") as StaticBody3D, a4_art)
 	AqueductMasonry.cover(_geometry, "CanalBaffle", locate(Vector3(-13.5, -2, -64.5)), 0.78)
-	_replace("LeftBridgePier", PILLAR, locate(Vector3(13.4, 8, -58)), 0, Vector3(0.93, 0.7, 0.93))
-	_replace("RightBridgePier", PILLAR, locate(Vector3(18.7, 8, -64.5)), 0, Vector3(0.93, 0.7, 0.93))
+	AqueductMasonry.cover(_geometry, "LeftBridgePier", locate(Vector3(13.4, 8, -58)), 0.72)
+	AqueductMasonry.cover(_geometry, "RightBridgePier", locate(Vector3(18.7, 8, -64.5)), 0.72)
 	(_geometry.get_node("NorthWeirDeck").get_child(0) as MeshInstance3D).hide()
 	_module(BROKEN_ARCH, Vector3(-10.9, -0.2, -24.8), -12)
 	_module(TOWER, Vector3(10.7, -1.2, -29.6), 22)
@@ -409,8 +409,10 @@ func _dress_causeway() -> void:
 		var deck_y: float = lerpf(3.0, 5.0, (-z - 36.0) / 65.0)
 		var support_y: float = (deck_y - 0.8 + 6.2) / 2.3
 		_module(PILLAR, Vector3(0, -6.2, z), 0, Vector3(1.24, support_y, 1.24))
-	_module(PILLAR, point("waystone_a") + Vector3(0, 0, -1.3), 25, Vector3(0.54, 0.42, 0.54))
-	_module(PILLAR, point("waystone_b") + Vector3(0, 0, -1.3), -25, Vector3(0.54, 0.42, 0.54))
+	AqueductMasonry.pier(_geometry, "CanalWaystoneFoot", point("waystone_a") + Vector3(0, 0, -1.3),
+		Vector3(0.58, 0.42, 0.58))
+	AqueductMasonry.pier(_geometry, "WeirWaystoneFoot", point("waystone_b") + Vector3(0, 0, -1.3),
+		Vector3(0.58, 0.42, 0.58))
 	_scree([Vector3(12.7, -1.3, -19), Vector3(-15, -2.65, -26), Vector3(16, -1.6, -27)], 3)
 	AqueductMasonry.dress(_geometry)
 	AqueductBanks.dress(_geometry, _geometry.get_node("Water") as MeshInstance3D)
@@ -439,8 +441,8 @@ func _dress_foundry() -> void:
 	SiegeWorks.banner_court(_geometry)
 	LandEdges.foundry(_geometry)
 	LandEdges.banner_court(_geometry)
-	_replace("ForgeCover", PILLAR, point("pillar_forge"))
-	_replace("ForgeSidePier", PILLAR, locate(Vector3(5.6, 8, -6)), 0, Vector3(0.8, 0.6, 0.8))
+	FoundryWorks.cover(_geometry, "ForgeCover", point("pillar_forge"))
+	FoundryWorks.cover(_geometry, "ForgeSidePier", locate(Vector3(5.6, 8, -6)), Vector3(0.72, 0.60, 0.72))
 	_replace("Furnace", MOLD, locate(Vector3(5.9, 8, -28)), 90, Vector3(1.0, 1.16, 1.0))
 	_replace("RedDoorCover", PILLAR, Vector3(3.1, 8, -58.3), 0, Vector3(0.95, 0.7, 0.95))
 	_module(ARCH, point("map_return"))
@@ -458,8 +460,8 @@ func _dress_foundry() -> void:
 	_ritual_floor(locate(Vector3(0, 12, -94)))
 	_terrace(Vector3(-14.88, 10.09, -98.9), Vector2(7.02, 16.35), BANNER)
 	_terrace(Vector3(14.3, 10.09, -96.3), Vector2(6.35, 18), BANNER)
-	_module(PILLAR, Vector3(-12.89, 11.25, -90.3), 0, Vector3(1.0, 1.15, 1.0))
-	_module(PILLAR, Vector3(12.9, 11.28, -92.6), 0, Vector3(1.0, 1.15, 1.0))
+	AqueductMasonry.pier(_geometry, "WestCourtPier", Vector3(-12.89, 11.25, -90.3), Vector3(1.0, 1.15, 1.0))
+	AqueductMasonry.pier(_geometry, "EastCourtPier", Vector3(12.9, 11.28, -92.6), Vector3(1.0, 1.15, 1.0))
 	_module(STANDARD, point("banner"))
 	_module(STANDARD, Vector3(-12.6, 11.25, -105), -5, Vector3(0.7, 0.7, 0.7))
 	_module(STANDARD, Vector3(12.6, 11.25, -105), 12, Vector3(0.7, 0.7, 0.7))
@@ -765,9 +767,9 @@ func _material(color: Color) -> Material:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
 			ashfield.set_shader_parameter("ground_sheet", GROUND_SHEET)
-			ashfield.set_shader_parameter("lane_color", Color("514032"))
-			ashfield.set_shader_parameter("shoulder_color", Color("3c3633"))
-			ashfield.set_shader_parameter("buried_stone", Color("41403c"))
+			ashfield.set_shader_parameter("lane_color", Color("4b3528"))
+			ashfield.set_shader_parameter("shoulder_color", Color("292a29"))
+			ashfield.set_shader_parameter("buried_stone", Color("4b4943"))
 			_materials[color] = ashfield
 		elif color == WATER:
 			var water := ShaderMaterial.new()

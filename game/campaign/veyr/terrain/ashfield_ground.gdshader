@@ -17,47 +17,46 @@ void vertex() {
 
 void fragment() {
 	vec2 p = world_at.xz;
-	float drift = basalt_weather(p * vec2(0.59, 0.42));
-	float scatter = basalt_weather(p * vec2(3.12, 2.94));
-	float wander = 0.39 * sin(p.y * 0.30) - 0.16 * sin(p.y * 0.65);
+	float drift = basalt_weather(p * vec2(0.84, 0.43));
+	float scatter = basalt_weather(p * vec2(3.63, 2.47));
+	float wander = 0.31 * sin(p.y * 0.34) - 0.13 * sin(p.y * 0.78);
 	float track_x = UV.x - wander;
-	float lane_width = 2.83 + (drift - 0.5) * 1.05 + (scatter - 0.5) * 0.53;
-	float lane = 1.0 - smoothstep(lane_width - 0.71, lane_width + 1.33, abs(track_x));
-	float ledges = (1.0 - lane) * smoothstep(0.24, 0.68, drift * 0.71 + scatter * 0.29);
+	float lane_width = 2.47 + (drift - 0.5) * 1.39 + (scatter - 0.5) * 0.61;
+	float verge = smoothstep(lane_width - 0.48, lane_width + 0.83, abs(track_x));
+	float streak = basalt_weather(vec2(track_x * 2.8, p.y * 0.63));
+	float sweep = smoothstep(0.41, 0.73, drift * 0.47 + streak * 0.42 + scatter * 0.24);
+	float ash = clamp(verge * (0.41 + 0.53 * sweep) + 0.24 * sweep, 0.0, 1.0);
 
-	vec3 detail = ground_detail(p / 1.96, vec2(0.0, 0.0), vec3(0.383, 0.314, 0.262));
+	vec3 detail = ground_detail(p / 1.35, vec2(0.0, 0.0), vec3(0.383, 0.314, 0.262));
 	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
-	vec3 dirt = mix(shoulder_color.rgb, lane_color.rgb, lane);
-	vec3 color = mix(dirt, buried_stone.rgb, ledges * 0.64);
-	color *= mix(vec3(1.0), mix(vec3(relief), detail, 0.15), mix(0.52, 0.38, lane));
-	color *= 0.83 + 0.29 * drift + 0.09 * scatter;
+	float grit = basalt_grit(p);
+	vec3 color = mix(lane_color.rgb, shoulder_color.rgb, ash);
+	color *= 0.94 + 0.14 * scatter + 0.36 * grit;
+	color *= mix(1.0, clamp(relief, 0.54, 1.42), 0.31 + verge * 0.11);
 
-	// Wheels cut across the old bed, skating back towards the gate through loose ash.
-	float swept = basalt_weather(vec2(12.4, p.y * 0.51));
-	float run = 0.14 * sin(p.y * 0.51) + (drift - 0.5) * 0.26 + (scatter - 0.5) * 0.10;
-	float furrow = abs(abs(track_x - run) - (0.94 + 0.15 * drift));
-	float rut = (1.0 - smoothstep(0.039, 0.21, furrow)) *
-		(0.06 + 0.94 * smoothstep(0.28, 0.87, swept * 0.42 + scatter * 0.72));
-	float berm = (1.0 - smoothstep(0.040, 0.145, abs(furrow - 0.25))) *
-		smoothstep(0.34, 0.67, drift * 0.3 + scatter * 0.7);
-	float spill = smoothstep(0.43, 0.80, drift * 0.60 + scatter * 0.40);
-	vec3 chips = basalt_gravel(p * 9.1);
-	float stone = chips.x * mix(0.12, 0.50, 1.0 - lane) * mix(0.47, 1.0, spill);
-	color = mix(color, buried_stone.rgb * (0.64 + chips.y * 0.45 + chips.z * 0.24), stone);
-	color *= 1.0 - rut * 0.23 + berm * 0.08;
+	// The wheels follow the cut bed. Smaller dragged edges peter out before the fork.
+	float run = track_x + 0.12 * sin(p.y * 0.71);
+	float rut = max(basalt_wheel_score(p, run, -1.24, 0.36), basalt_wheel_score(p, run, 0.88, 0.29));
+	float berm = max(basalt_wheel_score(p, run, -1.53, 0.12), basalt_wheel_score(p, run, 1.16, 0.15));
+	vec2 broken = basalt_fracture(p * vec2(1.72, 1.16) + (scatter - 0.5) * 0.10);
+	vec2 split = basalt_chips(broken);
+	float crust = (0.30 + verge * 0.67) * smoothstep(0.40, 0.67, drift * 0.45 + scatter * 0.37 + broken.y * 0.29);
+	vec3 chips = basalt_gravel(p * 8.1);
+	float stone = chips.x * mix(0.18, 0.46, verge) * (0.68 + 0.32 * sweep);
+	color = mix(color, buried_stone.rgb * (0.57 + chips.y * 0.66 + chips.z * 0.36), stone);
+	color *= 1.0 - rut * 0.28 + berm * 0.12 - split.x * crust * 0.43 + split.y * crust * 0.20;
 
 	// Reflected light on the road opposite the two burning ruin pockets.
 	float bank_fire = max(1.0 - smoothstep(0.50, 4.80, length((p - vec2(-5.66, 0.40)) * vec2(1.0, 0.74))),
 		1.0 - smoothstep(0.35, 4.05, length((p - vec2(3.55, -7.50)) * vec2(1.0, 0.81))));
-	float firelight = bank_fire * mix(1.0, 0.30, lane) * (0.64 + 0.28 * scatter + 0.24 * relief);
-	float verge = (1.0 - lane) * smoothstep(0.34, 0.76, drift * 0.58 + scatter * 0.42);
-	color *= 1.0 - verge * 0.21;
+	float firelight = bank_fire * mix(0.30, 1.0, verge) * (0.64 + 0.28 * scatter + 0.24 * relief);
 	color += vec3(0.105, 0.048, 0.019) * firelight;
 	float deck_face = smoothstep(0.11, 0.78, abs(normal_world.y));
 	ALBEDO = color * mix(0.34, 1.0, deck_face);
 	EMISSION = vec3(0.198, 0.056, 0.012) * firelight * mix(0.48, 1.0, deck_face);
 	ROUGHNESS = mix(0.98, 0.83, stone);
 	SPECULAR = 0.14;
-	float height = (relief - 1.0) * 0.0028 - rut * 0.008 + berm * 0.005 + stone * 0.012;
+	float height = grit * 0.00075 + (relief - 1.0) * 0.0014 - rut * 0.003
+		+ berm * 0.003 + stone * 0.0015 - crust * split.x * 0.003;
 	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }

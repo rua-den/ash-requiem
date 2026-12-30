@@ -62,10 +62,20 @@ func _run() -> void:
 	var view_cover := ViewCover.new()
 	_check(cover.is_in_group(ViewCover.GROUP) and view_cover.prepare(cover), "A4 optical cover can ghost its replaced basalt")
 	_check(not (cover.get_child(0) as MeshInstance3D).visible, "visible A4 basalt replaces the physics proxy")
-	for label: String in ["A1CoverBasalt", "A4CoverBasalt", "CanalBaffleBasalt"]:
-		var remnant := dressed.get_node_or_null("Geometry/" + label) as Node3D
-		_check(remnant != null and not remnant.find_children("*", "MeshInstance3D", true, false).is_empty()
-			and remnant.find_children("*", "CollisionObject3D", true, false).is_empty(), "%s uses visual-only basalt" % label)
+	for label: String in ["A1Cover", "A4Cover", "CanalBaffle", "LeftBridgePier", "RightBridgePier"]:
+		var shape_owner := dressed.get_node("Geometry/" + label) as StaticBody3D
+		_check(not (shape_owner.get_child(0) as MeshInstance3D).visible, "%s hides its original box" % label)
+		_check_setpiece(dressed, bare, "Geometry/" + label + "Basalt", 2)
+	for label: String in ["CanalWaystoneFoot", "WeirWaystoneFoot"]:
+		_check_setpiece(dressed, bare, "Geometry/" + label, 2)
+	var block := dressed.get_node("Geometry/A1CoverBasalt")
+	var cover_bounds := AABB()
+	for mesh: MeshInstance3D in block.find_children("*", "MeshInstance3D", true, false):
+		var finish := mesh.material_override as ShaderMaterial
+		_check(finish != null and finish.shader == SCREE_STONE
+			and float(finish.get_shader_parameter("damp")) > 0.5, "aqueduct cover shades its stone faces with damp basalt")
+		cover_bounds = mesh.get_aabb() if cover_bounds == AABB() else cover_bounds.merge(mesh.get_aabb())
+	_check(cover_bounds.size.y > 2.05 and cover_bounds.size.x > 1.25, "the broken cover still reads at full cover height")
 	_check_surface_material(dressed, "Aqueduct", CanalStone)
 	_check_surface_material(dressed, "WheelLedge", CanalStone)
 	_check_surface_material(dressed, "NorthWeir", SharedStone)
