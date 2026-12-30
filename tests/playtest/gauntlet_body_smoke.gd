@@ -7,6 +7,7 @@ extends SmokeBase
 const PLAYER := preload("res://game/player/player_combat.tscn")
 const KEY_H_HEAVY := 75
 const BONES: Array[String] = ["hand_l", "hand_r", "foot_l", "foot_r", "pelvis"]
+const CHIBI_SKINS := {&"ronin": &"ronin_chibi", &"kagari": &"kagari_chibi"}
 
 var _bones: Array[String] = BONES
 var _player: Node3D
@@ -32,9 +33,7 @@ func _run() -> void:
 	floor_body.position = Vector3(0, -0.5, 0)
 	root.add_child(floor_body)
 	_static_checks()
-	await _spawn()
-	_check(_skel != null and _anim != null, "player has a skeleton and animator")
-	if _skel != null:
+	if await _spawn(&"ronin", &"ashcroft_plate"):
 		await _chain_checks()
 	await _kaykit_checks()
 	IsolatedUserConfig.end()
@@ -49,22 +48,42 @@ func _static_checks() -> void:
 		_check(SkeletalAnimator.CHAIN_POSES.has(id) and SkeletalAnimator.LAUNCH_POSES.has(SkeletalAnimator.CHAIN_POSES[id]), "%s has a body pose style" % id)
 
 
-func _spawn() -> void:
+func _spawn(fighter: StringName, skin_id: StringName) -> bool:
+	if is_instance_valid(_player):
+		_player.queue_free()
+		await _frames(4)
+	_drawn.clear()
+	_rest.clear()
+	var skin := SkinRegistry.get_skin(skin_id)
+	_check(skin != null, "%s fixture is registered" % skin_id)
+	if skin == null:
+		return false
 	_player = PLAYER.instantiate()
 	root.add_child(_player)
-	CharacterRegistry.apply_to(_player, CharacterRegistry.selected())
-	_player.set_loadout(WeaponRegistry.build_loadout([&"gauntlets", &"katana"]))
+	CharacterRegistry.apply_to(_player, fighter, skin)
+	var equipped: bool = _player.set_loadout(WeaponRegistry.build_loadout([&"gauntlets", &"katana"]))
+	_check(equipped, "%s equips gauntlets" % skin_id)
+	if not equipped:
+		return false
 	input_target = _player
 	await _frames(12)
-	var found := _player.find_children("*", "SkeletalAnimator", true, false)
-	if found.is_empty():
-		return
-	_anim = found[0] as SkeletalAnimator
-	_skel = _anim.pose_layer.get_parent() as Skeleton3D
+	var model := _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+	var uses_fixture := model != null and model.scene_file_path == skin.model_scene.resource_path \
+		and model.animator != null and model.skeleton != null
+	_check(uses_fixture, "%s wears the rigged fixture" % skin_id)
+	if not uses_fixture:
+		return false
+	_anim = model.animator
+	_skel = model.skeleton
+	for bone: String in _bones:
+		if _skel.find_bone(bone) < 0:
+			_check(false, "%s has bone %s" % [skin_id, bone])
+			return false
 	_skel.skeleton_updated.connect(_record)
 	await _frames(20)
 	await process_frame
 	_rest = _drawn.duplicate()
+	return true
 
 
 func _record() -> void:
@@ -149,32 +168,12 @@ func _wait_strike(action_id: StringName) -> void:
 func _kaykit_checks() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	_bones = ["hand.l", "hand.r"]
-	var skins := 0
-	for def in CharacterRegistry.all():
-		for skin_id in def.skins:
-			if SkinRegistry.get_skin(skin_id).model_family != &"kaykit":
-				continue
-			skins += 1
-			_player.queue_free()
-			await _frames(4)
-			_drawn.clear()
-			_rest.clear()
-			SkinRegistry.select(def, skin_id)
-			_player = PLAYER.instantiate()
-			root.add_child(_player)
-			CharacterRegistry.apply_to(_player, def.id)
-			_player.set_loadout(WeaponRegistry.build_loadout([&"gauntlets", &"katana"]))
-			input_target = _player
-			await _frames(12)
-			_anim = _player.find_children("*", "SkeletalAnimator", true, false)[0] as SkeletalAnimator
-			_skel = _anim.pose_layer.get_parent() as Skeleton3D
-			_skel.skeleton_updated.connect(_record)
-			await _frames(20)
-			await process_frame
-			_rest = _drawn.duplicate()
-			_tap(KEY_J)
-			for row: Array in [[&"gauntlets_light_1", "hand.l", "hand.r"], [&"gauntlets_light_2", "hand.r", "hand.l"]]:
-				var ran := await _watch(row[0], KEY_J if row[0] == &"gauntlets_light_1" else -1)
-				_check(ran and float(_reach.get(row[1], 0.0)) > float(_reach.get(row[2], 0.0)) + 0.1, "%s %s leads with %s (%.2f vs %.2f)" % [skin_id, row[0], row[1], _reach.get(row[1], 0.0), _reach.get(row[2], 0.0)])
-			await _frames(60)
-	_check(skins == 2, "both chibi skins checked (%d)" % skins)
+	for fighter: StringName in CHIBI_SKINS:
+		var skin_id: StringName = CHIBI_SKINS[fighter]
+		if not await _spawn(fighter, skin_id):
+			continue
+		_tap(KEY_J)
+		for row: Array in [[&"gauntlets_light_1", "hand.l", "hand.r"], [&"gauntlets_light_2", "hand.r", "hand.l"]]:
+			var ran := await _watch(row[0], KEY_J if row[0] == &"gauntlets_light_1" else -1)
+			_check(ran and float(_reach.get(row[1], 0.0)) > float(_reach.get(row[2], 0.0)) + 0.1, "%s %s leads with %s (%.2f vs %.2f)" % [skin_id, row[0], row[1], _reach.get(row[1], 0.0), _reach.get(row[2], 0.0)])
+		await _frames(60)
