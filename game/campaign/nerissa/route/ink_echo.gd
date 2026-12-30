@@ -19,6 +19,8 @@ var _after := 0.0
 var _delay := 1.0
 var _last_heading := Vector3.FORWARD
 var _heavy := false
+var _pool: MeshInstance3D
+var _reflection: Node3D
 
 
 func setup(player: Node) -> void:
@@ -31,14 +33,26 @@ func setup(player: Node) -> void:
 	pool.top_radius = 1.85
 	pool.bottom_radius = 1.85
 	pool.height = 0.035
-	var surface := AshGardenShape.instance(pool,AshGardenShape.material(Color("283e49")))
-	get_parent().add_child(surface)
-	preload("res://game/campaign/nerissa/art/lake_look.gd").water_imprint(surface)
-	surface.position = global_position + Vector3.UP*0.025
-	surface.scale.z = 0.76
+	_pool = AshGardenShape.instance(pool,AshGardenShape.material(Color("283e49")))
+	get_parent().add_child(_pool)
+	preload("res://game/campaign/nerissa/art/lake_look.gd").water_imprint(_pool)
+	_pool.position = global_position + Vector3.UP*0.025
+	_pool.scale.z = 0.76
 	add_child(soldier)
 	soldier.make(true)
 	soldier.rotation.y = -2.6
+	# The pool stays in place while the temporary reflection sits under the original footprint.
+	_reflection = Node3D.new()
+	_reflection.name = "BrokenEchoReflection"
+	_reflection.hide()
+	_pool.add_sibling(_reflection)
+	var body := soldier.find_child("Body", true, false) as MeshInstance3D
+	for shard: Vector4 in [Vector4(-0.39, -0.12, 0.17, 0.06), Vector4(0.10, 0.10, 0.14, 0.04),
+			Vector4(0.37, -0.16, 0.10, 0.05)]:
+		var fragment := AshGardenShape.instance(pool, body.material_override)
+		fragment.position = Vector3(shard.x, 0.0, shard.y)
+		fragment.scale = Vector3(shard.z, 0.08, shard.w)
+		_reflection.add_child(fragment)
 
 func step(delta: float, danger: bool) -> void:
 	var ticks := AshGardenClock.ticks(delta)
@@ -46,7 +60,11 @@ func step(delta: float, danger: bool) -> void:
 	if _after > 0.0:
 		_after = maxf(0,_after-ticks)
 		soldier.swing(_heavy,lerpf(_strike_fraction(),0.96,1.0-_after/23.0))
-		if _after <= 0.0: soldier.pose_idle()
+		if _after <= 0.0:
+			soldier.pose_idle()
+			_reflection.hide()
+		elif _reflection.visible:
+			_reflection.scale = Vector3(_after / 23.0, 1.0, _after / 23.0)
 	if _life >= 0.0:
 		_life -= ticks
 		soldier.swing(_heavy,_strike_fraction()*clampf(1.0-_life/_delay,0,1))
@@ -64,6 +82,7 @@ func step(delta: float, danger: bool) -> void:
 	if runner.current_action.hit_windows.is_empty():
 		return
 	var motor: Node3D = _player.motor
+	_reflection.hide()
 	last_action = id
 	recorded += 1
 	_heavy = id.contains("heavy") or id.contains("slam")
@@ -88,12 +107,18 @@ func _resolve() -> void:
 	_life = -1.0
 	resolved += 1
 	_after = 23.0
-	if not _show_damage:
-		return
-	var p: Vector3 = _player.motor.global_position - last_origin
+	var motor: CharacterBody3D = _player.motor
+	var p := motor.global_position - last_origin
 	var along := p.dot(_last_heading)
 	var side := absf(p.dot(Vector3(-_last_heading.z,0,_last_heading.x)))
-	if along >= 0.0 and along <= RULES.echo_reach and side <= RULES.echo_radius and p.y < 2.2:
+	var within_reach := along >= 0.0 and along <= RULES.echo_reach
+	if within_reach and side > RULES.echo_radius and motor.is_on_floor():
+		_reflection.global_position = Vector3(last_origin.x, _pool.global_position.y + 0.02, last_origin.z)
+		_reflection.rotation.y = rotation.y
+		_reflection.scale = Vector3.ONE
+		_reflection.reset_physics_interpolation()
+		_reflection.show()
+	if _show_damage and within_reach and side <= RULES.echo_radius and p.y < 2.2:
 		var result := String(_player.receive_enemy_attack({"damage": RULES.echo_damage, "attacker_position":last_origin,
 			"attacker_id":7500,"attack":"nerissa_echo_"+last_action}))
 		if result == "hit":
@@ -102,4 +127,5 @@ func _resolve() -> void:
 func clear() -> void:
 	_show_damage = false
 	_life = -1.0
+	_reflection.hide()
 	hide()
