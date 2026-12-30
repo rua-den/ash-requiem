@@ -107,9 +107,15 @@ func _run() -> void:
 	_records_before = FileAccess.get_file_as_bytes(RunRecords.config_path)
 	var kane := CharacterRegistry.get_def(&"ronin")
 	var kagari := CharacterRegistry.get_def(&"kagari")
-	_check(SkinRegistry.select(kane, &"ronin_chibi") and SkinRegistry.select(kagari, &"kagari_r34")
+	_check(SkinRegistry.select(kagari, &"kagari_r34")
 		and CharacterRegistry.select(&"kagari") and WeaponRegistry.save_loadout([&"bow", &"gauntlets"]),
-		"Seed a different saved Lab fighter, both skins and Bow/Moon slots")
+		"Seed the developer Lab fighter, skin and Bow/Moon slots")
+	var character_config := ConfigFile.new()
+	_check(character_config.load(CharacterRegistry.config_path) == OK, "Read the isolated Lab configuration")
+	character_config.set_value(SkinRegistry.SECTION, String(kane.id), "ronin_chibi")
+	character_config.set_value(SkinRegistry.UNLOCK_SECTION, "ronin_chibi", true)
+	_check(character_config.save(CharacterRegistry.config_path) == OK
+		and SkinRegistry.selected_id(kane) == &"kane_r4_graphite", "Old Kane skin preferences are retained and hidden before New Game+")
 	_character_before = FileAccess.get_file_as_bytes(CharacterRegistry.config_path)
 	_loadout_before = FileAccess.get_file_as_bytes(WeaponRegistry.config_path)
 	# The campaign coach must not consume this first-time flag from the scored Lab.
@@ -170,9 +176,9 @@ func _run() -> void:
 		and VeyrChapter.skin().id == &"kane_r4_graphite"
 		and blade.display_name == "Vesper" and blade == WeaponRegistry.get_def(&"katana")
 		and arena.player.weapon_loadout.slots[1] == null,
-		"Stage 1 uses Kane JawPinned and exactly the live one-slot Vesper definition/rig")
+		"Stage 1 uses Kane's current armor and exactly the live one-slot Vesper definition/rig")
 	_check(WeaponRegistry.get_def(&"katana").display_name == "Vesper" and CharacterRegistry.selected() == &"kagari"
-		and SkinRegistry.selected_id(kane) == &"ronin_chibi" and _still_unmodified(),
+		and SkinRegistry.selected_id(kane) == &"kane_r4_graphite" and _still_unmodified(),
 		"Story overrides neither the global Vesper definition nor saved Lab fighter, skin and armory slots")
 	# Kill as soon as the real receiver exists: a player with a powerful weapon may
 	# clear simultaneous adds before authored delays. No missing spawns or false clears.

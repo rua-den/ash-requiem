@@ -49,6 +49,7 @@ var chapter_box: VBoxContainer
 var chapter_line: Label
 var veyr_continue_button: Button
 var veyr_replay_button: Button
+var _veyr_new_game_plus_offered: bool = false
 var garden_continue_button: Button
 var garden_replay_button: Button
 ## Shown only when the Garden save cannot be read.
@@ -178,9 +179,7 @@ func _build_menu() -> void:
 	column.anchor_right = 0.445
 	_box = column
 	var unlocked := AshLateChapters.unlocked_entries()
-	if not unlocked.is_empty() and unlocked.back().id == ThroneChapter.ID:
-		var ending := ThroneChapter.peek()
-		_part_i_complete = ending.save_error == OK and ending.part_i_complete
+	_part_i_complete = CampaignBook.new_game_plus_available()
 	var serif: Font = AshUiTheme.serif()
 	var kicker := HBoxContainer.new()
 	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -213,7 +212,7 @@ func _build_menu() -> void:
 	if not unlocked.is_empty():
 		story = "Kane's story. The road now reaches " + unlocked.back().place + "."
 	if _part_i_complete:
-		story = "Part I complete. Choose a chapter or replay the final duel."
+		story = "Part I complete. Choose a chapter or start New Game+ in Veyr."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
@@ -581,9 +580,16 @@ func _set_status(status: Label, text: String, bad: bool = false) -> void:
 func _refresh_chapters() -> void:
 	var veyr := VeyrChapter.Run.new(VeyrChapter.save_path)
 	var veyr_done := veyr.load_save() == OK and veyr.outro_seen
+	_veyr_new_game_plus_offered = CampaignBook.new_game_plus_available()
 	_set_status(veyr_status, "Complete" if veyr_done else "In progress")
-	_offer(veyr_continue_button, "CONTINUE", "Chapter complete. Replay plays it again." if veyr_done else "Resume Veyr from its last checkpoint.", not veyr_done)
-	_offer(veyr_replay_button, "REPLAY", "Start Veyr again. Its rewards are kept; the Garden is not touched.")
+	_offer(veyr_continue_button, "CONTINUE", "Resume Veyr from its last checkpoint.", not veyr_done)
+	if _veyr_new_game_plus_offered:
+		var description := "Restart Veyr with earned rewards and unlock Kane's archived outfits."
+		if veyr.has_entitlement(VeyrChapter.Run.NEW_GAME_PLUS):
+			description = "Restart Veyr with earned rewards and your chosen Kane outfit."
+		_offer(veyr_replay_button, "NEW GAME+", description)
+	else:
+		_offer(veyr_replay_button, "REPLAY", "Restart Veyr and keep its earned rewards.")
 	var garden := GardenChapter.peek()
 	var unreadable := garden.save_error not in [OK, ERR_FILE_NOT_FOUND]
 	var done := not unreadable and garden.chapter_complete and not garden.rebirth_pending
@@ -675,7 +681,8 @@ func _default_chapter_button() -> Button:
 
 func _on_veyr_replay() -> void:
 	_prepare_campaign()
-	if not CampaignBook.replay_saved_veyr():
+	var entered := CampaignBook.start_new_game_plus() if _veyr_new_game_plus_offered else CampaignBook.replay_saved_veyr()
+	if not entered:
 		veyr_replay_button.text = "SAVE ERROR  /  RETRY"
 		return
 	_start_chapter(VeyrChapter.ID)

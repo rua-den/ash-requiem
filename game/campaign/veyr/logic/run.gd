@@ -14,6 +14,7 @@ const CHECKPOINT_NAMES: Dictionary[String, String] = {
 const BOSS_ACTOR := "Veyr.06.01"
 const DEFAULT_SAVE_PATH := Store.DEFAULT_PATH
 const SEAL_I := "Veyr.Seal.I"
+const NEW_GAME_PLUS := "Veyr.NewGamePlus"
 const CHEST_REWARDS: Dictionary[String, String] = {
 	"T01": "Veyr.VesperForgeShard",
 	"T02": "Veyr.CrackedBell",
@@ -354,7 +355,9 @@ func load_save() -> Error:
 	return OK
 
 ## Replay begins a clean attempt ledger while retaining unique collection rights.
-func start_new() -> bool:
+func start_new(new_game_plus: bool = false) -> bool:
+	if new_game_plus and not has_entitlement(SEAL_I):
+		return false
 	var before: Dictionary = _snapshot()
 	run_id = _new_run_id()
 	current_map = 1
@@ -366,7 +369,9 @@ func start_new() -> bool:
 	cleared_groups.clear()
 	opened_chests.clear()
 	_soul_credits.clear()
-	if not _commit(before):
+	if new_game_plus:
+		_entitlements[NEW_GAME_PLUS] = true
+	if not _commit(before, new_game_plus):
 		return false
 	_end_attempt()
 	return true
@@ -392,8 +397,8 @@ func _restore(state: Dictionary) -> void:
 	opened_chests.assign(state["opened_chests"])
 	_entitlements.assign(state["entitlements"])
 
-func _commit(before: Dictionary) -> bool:
-	save_error = _store.write(_snapshot())
+func _commit(before: Dictionary, require_publication: bool = false) -> bool:
+	save_error = _store.write(_snapshot(), require_publication)
 	if save_error != OK:
 		_restore(before)
 	return save_error == OK
@@ -425,7 +430,9 @@ func _valid_snapshot(state: Dictionary) -> bool:
 		return false
 	if not _valid_keys(cleared, DATA.groups.keys()) or not _valid_keys(state["soul_credits"], all_actor_ids):
 		return false
-	if not _valid_keys(chests, CHEST_REWARDS.keys()) or not _valid_keys(entitlements, CHEST_REWARDS.values() + [SEAL_I]):
+	if not _valid_keys(chests, CHEST_REWARDS.keys()) or not _valid_keys(entitlements, CHEST_REWARDS.values() + [SEAL_I, NEW_GAME_PLUS]):
+		return false
+	if entitlements.has(NEW_GAME_PLUS) and not entitlements.has(SEAL_I):
 		return false
 	for id: String in chests:
 		if not entitlements.has(CHEST_REWARDS[id]):

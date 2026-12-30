@@ -68,7 +68,7 @@ func _read_file(source: String) -> Dictionary:
 		return {"error": ERR_FILE_CORRUPT}
 	return {"error": OK, "state": state}
 
-func write(state: Dictionary) -> Error:
+func write(state: Dictionary, require_publication: bool = false) -> Error:
 	if _path.is_empty():
 		return OK
 	var cfg: ConfigFile = ConfigFile.new()
@@ -79,6 +79,8 @@ func write(state: Dictionary) -> Error:
 	var older: PackedStringArray = _staged_files()
 	var newest: String = _newest(older)
 	var target: String = _spare_path if newest == _staging_path else _staging_path
+	if require_publication:
+		target = _staging_path.trim_suffix(".pending") + ".unpublished"
 	var file: FileAccess = FileAccess.open(target, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -89,6 +91,11 @@ func write(state: Dictionary) -> Error:
 	# Read back: a failed flush is not always reported, and older copies are removed on this word.
 	if error == OK and (not stored or FileAccess.get_file_as_string(target) != text):
 		error = ERR_FILE_CANT_WRITE
+	if require_publication:
+		if error == OK:
+			return _publish_strict(target, older)
+		DirAccess.remove_absolute(target)
+		return error
 	var staged: bool = error == OK
 	var published: bool = FileAccess.file_exists(_path)
 	if staged:
@@ -101,6 +108,33 @@ func write(state: Dictionary) -> Error:
 				DirAccess.remove_absolute(old)
 	else:
 		DirAccess.remove_absolute(target)
+	return error
+
+## A failed New Game+ selection can recover only the old save. On Windows a
+## failed replace can delete the destination, so retain a verified rollback copy.
+func _publish_strict(target: String, older: PackedStringArray) -> Error:
+	var rollback: String = _staging_path.trim_suffix(".pending") + ".rollback.pending"
+	if FileAccess.file_exists(_path):
+		var error: Error = DirAccess.copy_absolute(_path, rollback)
+		if error == OK and FileAccess.get_file_as_string(rollback) != FileAccess.get_file_as_string(_path):
+			error = ERR_FILE_CANT_WRITE
+		if error != OK:
+			if FileAccess.file_exists(rollback):
+				DirAccess.remove_absolute(rollback)
+			DirAccess.remove_absolute(target)
+			return error
+		for old: String in older:
+			if old != rollback:
+				DirAccess.remove_absolute(old)
+		older = PackedStringArray([rollback])
+	var error: Error = _publish(target)
+	if error == OK:
+		for old: String in older:
+			DirAccess.remove_absolute(old)
+	else:
+		DirAccess.remove_absolute(target)
+		if FileAccess.file_exists(_path) and FileAccess.file_exists(rollback):
+			DirAccess.remove_absolute(rollback)
 	return error
 
 ## Separate so a smoke can fail it: Godot's rename can remove the old save and then fail.
