@@ -158,6 +158,10 @@ func _update_objective(foot: Vector3) -> void:
 		if run.rooms == 0:
 			var keys: Array[String] = AshTutorialKeys.shown(&"character_ability")
 			_objective.text = "Bait the hammer onto brass; step out, or %s tug the chain" % (keys[0] + keys[1])
+		elif _active == 1 and not _living.values().has("winder"):
+			_objective.text = "Read the hammer · Strike the opened seam"
+		elif _active == 1 and not _living.values().has("shield"):
+			_objective.text = "Defeat the riveter"
 		else:
 			_objective.text = "Stop the riveter before he closes the seam"
 	elif _witness_offered(foot):
