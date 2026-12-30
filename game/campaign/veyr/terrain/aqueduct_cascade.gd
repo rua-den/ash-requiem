@@ -14,12 +14,12 @@ var _plume: SurfaceTool = _surface()
 var _spray_bounds: AABB
 
 
-func add(mouth: Vector3, reach: Vector2, width: float, phase: float) -> void:
+func add(mouth: Vector3, reach: Vector2, width: float, phase: float, shade: float = 0.0) -> void:
 	var drop := Vector3(reach.x, POOL_Y - mouth.y, reach.y)
 	var impact: Vector3 = mouth + drop
 	var offshore := Vector3(signf(reach.x), 0, 0)
 	var tall: float = smoothstep(2.0, 7.0, -drop.y)
-	_ribbon(mouth, drop, width, phase, tall)
+	_ribbon(mouth, drop, width, phase, tall, shade)
 	_impact(impact, offshore, width, phase, tall)
 	if _spray_bounds == AABB():
 		_spray_bounds = AABB(impact, Vector3.ONE * 0.01)
@@ -39,7 +39,7 @@ func finish(parent: Node3D, label: String) -> void:
 	plume.custom_aabb = _spray_bounds.grow(4.0)
 
 
-func _ribbon(mouth: Vector3, drop: Vector3, width: float, phase: float, tall: float) -> void:
+func _ribbon(mouth: Vector3, drop: Vector3, width: float, phase: float, tall: float, shade: float) -> void:
 	for row: int in 14:
 		for column: int in 6:
 			for corner: Vector2 in QUAD:
@@ -51,7 +51,7 @@ func _ribbon(mouth: Vector3, drop: Vector3, width: float, phase: float, tall: fl
 				var drift := Vector3(drop.x * t + bend, drop.y * t * t, drop.z * t)
 				drift.z += across * width * spread + sin(t * 7.4 + phase * TAU) * t * 0.15
 				_flow.set_uv(uv)
-				_flow.set_color(Color(phase, tall, 0))
+				_flow.set_color(Color(phase, tall, shade))
 				_flow.add_vertex(mouth + drift)
 
 

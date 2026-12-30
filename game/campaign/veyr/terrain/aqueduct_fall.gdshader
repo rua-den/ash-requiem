@@ -22,5 +22,8 @@ void fragment() {
 	float aerated = smoothstep(0.18, 0.85, folds * 0.17 + streak * 0.47 + breaking * 0.36 + apron * 0.16);
 	float gleam = smoothstep(0.69, 0.89, streak * 0.63 + breaking * 0.37);
 	vec3 body = mix(vec3(0.085, 0.245, 0.257), vec3(0.75, 0.84, 0.83), aerated);
+	// Recessed weir spills keep the cool shadow under the apron while narrow foaming strands still catch light.
+	float shadow = COLOR.b * (1.0 - smoothstep(0.14, 0.94, UV.y));
+	body = mix(body, body * vec3(0.30, 0.47, 0.52), shadow * (1.0 - 0.48 * gleam));
 	ALBEDO = body + vec3(0.20, 0.16, 0.15) * gleam;
 }
