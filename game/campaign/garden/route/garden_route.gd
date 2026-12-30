@@ -23,8 +23,8 @@ const BRANCH_EXITS := {"U_exit": ["U3", "D3"], "D_exit": ["D3", "U3"]}
 const REACH_M := 2.45
 ## Kane this close to the hanging arrow speaks of it.
 const ARROW_NOTE_M := 9.0
-## Over Kane's head: lower, Kane stood in front of the winch's words.
-const LABEL_HEIGHT_M := 2.6
+## Keep the words above Kane's walking line when he approaches across the terrace.
+const LABEL_HEIGHT_M := 5.6
 ## Above the HUD, pause menu and Results; below the loading screen.
 const REBIRTH_LAYER := 90
 const OBJECTIVES := {
@@ -98,7 +98,6 @@ func build_art() -> void:
 	for id: String in NAMES:
 		if layout.points.has(id):
 			_labels[id] = Passage.label_at(layout, NAMES[id], layout.point(id) + Vector3.UP * LABEL_HEIGHT_M)
-			_labels[id].hide()
 			if Run.DATA.chests.has(id):
 				_build_chest(id)
 
@@ -140,9 +139,11 @@ func advance(delta: float) -> void:
 		return
 	var pressed: bool = _interaction.pressed()
 	if not field.error.is_empty():
+		Passage.show_only(_labels)
 		_hint.text = field.error
 		return
 	if _end_left >= 0.0:
+		Passage.show_only(_labels)
 		if _end_left > 0.0:
 			_end_left -= AshGardenClock.ticks(delta)
 			if _end_left <= 0.0:
@@ -154,8 +155,6 @@ func advance(delta: float) -> void:
 	_tell_story()
 	_note_arrow(foot)
 	var nearest := _nearby(foot)
-	for id: String in _labels:
-		_labels[id].text = SHORT_NAMES[id] if id == nearest and run.active_group.is_empty() and _pending.is_empty() else NAMES[id]
 	if not _pending.is_empty():
 		_hint.text = "SAVE FAILED   /   trying again   (%s to retry now)" % AshCampaignInteract.label()
 		_retry_left -= AshGardenClock.ticks(delta)
@@ -262,6 +261,7 @@ func interact(id: String) -> bool:
 				_arena.hud.flash(("ALREADY CLAIMED" if reward.is_empty() else "CLAIMED") + "  /  " + NAMES[id], 1.5)
 	_log_interaction(id, "ok" if changed else ("save_failed" if run.save_error != OK else "refused"))
 	if changed:
+		_labels[id].hide()
 		_refresh()
 	elif run.save_error != OK:
 		_arena.hud.flash("SAVE FAILED  /  TRY AGAIN", 2.0)
@@ -278,14 +278,18 @@ func _offered(id: String) -> bool:
 
 func _nearby(foot: Vector3) -> String:
 	var nearest := ""
-	var best := REACH_M * REACH_M
+	var best := Passage.APPROACH_M_SQUARED
 	for id: String in _labels:
 		var distance := foot.distance_squared_to(layout.point(id))
-		_labels[id].visible = distance < 64.0 and _offered(id)
-		if _labels[id].visible and distance <= best:
+		if distance <= best and _offered(id):
 			best = distance
 			nearest = id
-	return nearest
+	var in_reach := best <= REACH_M * REACH_M
+	var note := _labels.get(nearest) as Label3D
+	if note != null:
+		note.text = SHORT_NAMES[nearest] if in_reach and run.active_group.is_empty() and _pending.is_empty() else NAMES[nearest]
+	Passage.show_only(_labels, note)
+	return nearest if in_reach else ""
 
 func _log_interaction(id: String, outcome: String) -> void:
 	if _arena.logger != null:
@@ -434,6 +438,7 @@ func _stick_arrow() -> void:
 
 func _cross() -> void:
 	_crossing = true
+	Passage.show_only(_labels)
 	field.clear()
 	_earlier = {"run_id": run.run_id, "summary": _arena.stats.summary(_arena.elapsed, "VICTORY")}
 	GardenChapter.arrival = "map_entry"
