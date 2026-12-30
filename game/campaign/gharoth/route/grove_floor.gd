@@ -10,6 +10,12 @@ const CP := [Vector3(0,0,0),Vector3(0,0,-13),Vector3(0,0,-29),Vector3(0,0,-46)]
 const STATION := Vector3(-3.9,0,-34)
 const REPAIR := Vector3(-5,0,-28.2)
 const DEMOS := {&"demo_a":Vector3(-1.4,0.8,-7.4),&"demo_b":Vector3(1.5,0.8,-8)}
+const TOW_HITCH := Vector3(0.42, 0.53, 0.0)
+const TOW_WIDTH := 0.13
+const TOW_MAX_SAG := 0.38
+const TOW_SAG_PER_METRE := 0.20
+const TOW_CURVE_STEPS := 12
+const TOW_CORNERS := [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]
 signal struck(source: StringName)
 var stage_gates: Array[StaticBody3D] = []
 var repair_gate: StaticBody3D
@@ -22,6 +28,9 @@ var tracks: Dictionary = {}
 var pulses: Dictionary = {}
 var _t := 0.0
 var _repair_art: Node3D
+var _straight_tow: Mesh
+var _slack_tow := ArrayMesh.new()
+var _tow_bend := Vector3.ZERO
 
 func build() -> void:
 	_block("Loam",Vector3(0,-0.28,-25.5),Vector3(16,0.56,61))
@@ -58,7 +67,8 @@ func build() -> void:
 	family = CartFamily.new()
 	cart.add_child(family)
 	family.dress()
-	tow = _link(self,Vector3.ZERO,Vector3.FORWARD,0.13,Color("bb9671"))
+	tow = _link(self,Vector3.ZERO,Vector3.FORWARD,TOW_WIDTH,Color("bb9671"))
+	_straight_tow = tow.mesh
 	tow.hide()
 	for i in 4: _orb(self,S.COMMAND_LEDGE+Vector3(-0.42+0.28*i,0.06,0),Vector3(0.19,0.09,0.55),Color("d1c39e"))
 	Terrain.dress(self)
@@ -131,13 +141,57 @@ func tick(delta: float) -> void:
 			var row: Array = tracks[key]
 			pulses[key].position = (row[1] as Vector3).lerp(row[2],flow_phase())
 
-func show_cart(at: Vector3, attached: Variant = null, bowl_returned := false) -> void:
+func show_cart(at: Vector3, attached: Variant = null, bowl_returned := false, tow_slack := false) -> void:
 	cart.show()
 	cart.position = at
 	family.present(attached is Vector3,bowl_returned)
 	tow.visible = attached is Vector3
-	if attached is Vector3:
-		_stretch(tow,at+Vector3(0.42,0.53,0),attached,0.13)
+	if not tow.visible:
+		tow.mesh = _straight_tow
+		return
+	var hitch := at + TOW_HITCH
+	_stretch(tow, hitch, attached, TOW_WIDTH)
+	if tow_slack:
+		_curve_tow(hitch, attached)
+	else:
+		tow.mesh = _straight_tow
+
+func _curve_tow(start: Vector3, end: Vector3) -> void:
+	var span := Vector2(end.x - start.x, end.z - start.z).length()
+	# Reserve a full tow width above the flat loam even at the lower endpoint.
+	var clearance := maxf(0.0, minf(start.y, end.y) - TOW_WIDTH)
+	var depth := minf(TOW_MAX_SAG, minf(TOW_SAG_PER_METRE * span, clearance))
+	if is_zero_approx(depth):
+		tow.mesh = _straight_tow
+		return
+	# Keep the straight tow's transform and both end faces. Bend the
+	# connected rings vertically between them, in the tow's local space.
+	var bend := tow.basis.inverse() * (Vector3.DOWN * depth)
+	if not bend.is_equal_approx(_tow_bend):
+		_tow_bend = bend
+		var vertices := PackedVector3Array()
+		var indices := PackedInt32Array([0, 2, 1, 0, 3, 2])
+		for ring: int in TOW_CURVE_STEPS + 1:
+			var along := float(ring) / TOW_CURVE_STEPS
+			var center := Vector3(0, 0, 0.5 - along) + bend * (4.0 * along * (1.0 - along))
+			for corner: Vector2 in TOW_CORNERS:
+				vertices.append(center + Vector3(corner.x, corner.y, 0))
+		for ring: int in TOW_CURVE_STEPS:
+			for side: int in TOW_CORNERS.size():
+				var a := ring * TOW_CORNERS.size() + side
+				var b := ring * TOW_CORNERS.size() + (side + 1) % TOW_CORNERS.size()
+				var c := a + TOW_CORNERS.size()
+				var d := b + TOW_CORNERS.size()
+				indices.append_array([a, b, c, b, d, c])
+		var last := vertices.size() - TOW_CORNERS.size()
+		indices.append_array([last, last + 1, last + 2, last, last + 2, last + 3])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_INDEX] = indices
+		_slack_tow.clear_surfaces()
+		_slack_tow.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	tow.mesh = _slack_tow
 
 func _orb(parent: Node3D, at: Vector3, size: Vector3, tint: Color) -> MeshInstance3D:
 	var orb := SphereMesh.new()

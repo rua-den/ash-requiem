@@ -323,7 +323,7 @@ func _tick_meadow(ticks: float,at: Vector3) -> void:
 		rescued = _escape >= 68
 	else:
 		if _cart_pause <= 0: cart_age += ticks
-		layout.show_cart(S.cart_point(cart_age/S.CART_TICKS),S.ROOTS[S.WHEEL])
+		layout.show_cart(S.cart_point(cart_age/S.CART_TICKS),S.ROOTS[S.WHEEL],false,_cart_pause > 0)
 		if cart_age >= S.CART_TICKS:
 			_local_retry(true)
 			return
