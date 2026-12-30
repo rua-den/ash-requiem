@@ -20,3 +20,5 @@ In the control the soldier's feet continued stepping in place. Kane still called
 - Independent QA SHIP and delegated Designer GO. Human playtime, comprehension, physical gamepad and Windows execution remain unverified. Windows export succeeded on Linux.
 
 OC and Advisor gave delegated GO after inspecting both mirrored crossings and comparing the controls. The owner has no recorded personal image review. Existing art and the palm cutaway are unchanged.
+
+The clean Linux canonical suite passed 264/264 in 947 seconds with two workers. All 3,667 tracked inputs matched before import. Only generated import sidecars differed afterward.
