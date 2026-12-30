@@ -1,7 +1,7 @@
 # ASH REQUIEM — Paper pilot VII · Nocthar / Vĩnh Dạ
 
-**Status 2026-12-30 ICT: PROPOSED / CHỜ OWNER DUYỆT.** Owner chọn rollout IV→VII lúc 17:03, yêu cầu làm song song lúc 17:09. Soạn VII trong lúc IV chờ owner; không tự cho phép build VII hoặc đổi thứ tự tích hợp. Chi tiết cả 2 packet vẫn OPEN; đây là thiết kế giấy, không code, không gen asset.  
-**Source:** exact `main=441f37e6ffe4b99370f31cce9e35295d33b3a992` (docs-only on R09C source), design branch rechecked same SHA. No new runtime/user tests performed.  
+**Status 2026-12-30 ICT: OWNER CHOICES LOCKED / CHUẨN BỊ PLAN; VII RUNTIME HOLD.** Owner chọn IV→VII 17:03, yêu cầu song song 17:09, trả lời VII `1A/2B/3B+C/4A/5A/6A` 17:41. Duyệt các lựa chọn bounded và chuẩn bị plan, chưa dispatch Dev VII: IV release/visual và học được từ pilot phải được review trước khi reconcile scope VII. [Implementation plan](../../superpowers/plans/2026-12-30-nocthar-vii-pilot.md). Không đổi thứ tự, không code/gen asset trong docs này.  
+**Source:** original paper main `441f37e6ffe4b99370f31cce9e35295d33b3a992`; upon owner answers main/design `9e6d59a94c1c394833fce3884d054130369cd3f8` still docs-only R09C, IV work branch `6b6eec717e2d28fa91aa6f84d7ab622fcf9b153a` in QA (not merged). No VII runtime/user tests performed. Re-pin after IV acceptance.  
 **Sources:** [Stage A](../PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md), [Content Depth](../PART_I_CONTENT_DEPTH_PLAN.md), [IV packet](BRAGOR_IV_PILOT_PACKET.md), [Design Lock](../../ASH_REQUIEM_DESIGN_LOCK.md), [Nocthar design/canon](../endgame-r01/NOCTHAR.md), [Story & Encounters](../endgame-r01/STORY_AND_ENCOUNTERS.md), [Gameplay Contract](../../GAMEPLAY_CONTRACT.md) §9, [UX pacing optional docket](../endgame-r01/UX_PACING_R02.md).
 
 ## 1. Identity / lý do pilot
@@ -47,9 +47,9 @@ z −54      └── fresh G case → VII → CP4/open → ending → VIII ─
 
 **Critical:** lamp→gallery 2 forms→lift→boss 3 forms→case. **Optional:** sau/ngoài gallery, có thể ghé cuff Đông và/hoặc docket Tây trên cùng sàn phẳng, trở về direct aisle. Cả hai optional thực tế có sẵn, không sao chép thêm cái thứ ba; không đổi gate, case, CP hoặc trigger. Tọa độ dưới đây là hypothesized test anchors, không được coi là geometry đã nghiệm thu.
 
-## 4. Hai biến thể thiết kế (owner chọn một, chưa chọn)
+## 4. Hai biến thể đã xem xét — owner chọn A
 
-### A · Đối chiếu bằng điểm nhìn, giữ Ma Nhãn hiện tại
+### A · Đối chiếu bằng điểm nhìn, giữ Ma Nhãn hiện tại — LOCKED
 
 Trong bài học **non-attacking 2-form gallery**, chuyển duy nhất một pier Tây hiện có từ (−5.8,−18) tới gần (−0.8,−18). Giữ hình/collider khớp, các pier khác, sàn, gauge/lighting cycle, trigger và mọi heel không đổi. Người chơi ở (0,−16.5) nhìn hai silhouette; ray eye→heel Tây (−2,−20.6) theo lý thuyết gặp pier, phải nhích sang vai trái gần (−3.4,−16.8) để thấy dấu; heel Đông có thể đọc từ giữa. Xác nhận bằng thực tế theo seed, không hard-code “bên Tây = thật”; thực tế reveal thay đổi mỗi cycle/seed.
 
@@ -57,7 +57,7 @@ Trong bài học **non-attacking 2-form gallery**, chuyển duy nhất một pie
 - Cả người chơi và Kagari phải có hai đường vòng và không kẹt, cả form có thể tiếp cận bằng Vesper; clear trigger z<−15 không thể né qua ngoài. Không gọi pier là cover khỏi đòn (hit resolver không có cam kết occlusion). Không chuyển thành câu đố bắt bấm ghi chú.
 - Paper ray math không phải PASS. Một pier cao có thể che cả người/heel ở yaw45°, camera nghiêng và khuất Kagari; existing dressing/arch có thể vẫn đặt theo tọa độ cũ. Giữ matching mesh/collider, test actual camera/Low/grayscale và ray mask1. Nếu làm cue không đọc được hoặc path fail trong bounded lease, HOLD và trả owner điều chỉnh; không tự sinh thêm hệ pathfinding, navmesh hoặc đổi camera. Không áp thay đổi đến trạm boss.
 
-### B · Đối chiếu chủ động bằng G, giữ geometry
+### B · Đối chiếu chủ động bằng G, giữ geometry — NOT SELECTED (không code)
 
 Không di chuyển pier. Chỉ ở gallery non-attacking, đề xuất thay **tùy chọn đọc** của G: trong tầm ngắn thử nghiệm khoảng 2.5m, dựa khoảng cách XZ tìm **candidate gần nhất** không phụ thuộc slot thật. Nếu không có candidate trong tầm, gần ngang nhau không thể phân biệt, hoặc ray tới candidate đã chọn bị cản thì từ chối; không tự chuyển sang một slot khác (ngưỡng ambiguity cần chốt/test khi owner duyệt). Hai hình vẫn có dấu vật lý như hiện tại; player tự tới vị trí muốn kiểm chứng.
 
@@ -70,75 +70,75 @@ Không di chuyển pier. Chỉ ở gallery non-attacking, đề xuất thay **t�
 | Beat | Hành động / lựa chọn | Hệ quả & mục tiêu |
 |---|---|---|
 | Arrival / Hầm đèn | Từ CP0, nhìn ngọn đèn và ba bóng tĩnh, bước gần (0,−6) thực hiện fresh grounded Inspect đủ reach. | Hình đi qua bụi, heel mark hiện trong bài học dựa trên vết chạm, không cần hiểu lore/học skill từ menu. Gate0/CP1 chỉ sau inspect. Không bắt ngắm màn hình chờ hoạt cảnh. |
-| Teach / Gallery non-attacking | Chọn A đổi điểm nhìn qua pier hoặc B tới candidate và dùng G kiểm chứng. So sánh dấu gót/khung nền, có thể bỏ G nếu mắt tự đọc. Thử chém sai một lần, sau đó chém đúng; cycle tiếp theo không reset cả vùng. | Không HP/credit từ bóng giả. True hit hợp lệ trong gallery clear bài học, không boss damage/XP. Người chơi hiểu tiêu chí xác thật là vật lý, không phải thứ tự trái→phải; gate1 mở, CP2. |
+| Teach / Gallery non-attacking | Theo A đã chọn, đổi điểm nhìn quanh một pier; G hiện tại tùy chọn, không áp B proximity. So sánh dấu gót/khung nền, có thể bỏ G nếu mắt tự đọc. Thử chém sai một lần, sau đó chém đúng; cycle tiếp theo không reset cả vùng. | Không HP/credit từ bóng giả. True hit hợp lệ trong gallery clear bài học, không boss damage/XP. Người chơi hiểu tiêu chí xác thật là vật lý, không phải thứ tự trái→phải; gate1 mở, CP2. |
 | Quiet / Điều tra hồ sơ | Direct aisle → CP Lift, hoặc rẽ Đông đọc cuff date, Tây xem docket hai đường cùng nơi, hoặc cả hai theo ý. Tăng sightline/affordance bằng props hiện có, nếu cần bố trí vật chứng rõ trên chính note/docket; không thêm letter, marker, checklist hay lời lặp. | Người chơi tự ghép “có ngày xin đình chiến” và “có hai tuyến đến một nơi”; chỉ dự kiến tăng chiều sâu nhận thức. Cuff ghi flag đã có, docket là read local, không làm thay đổi mục tiêu hoặc chỉ số. Cả hai bỏ qua vẫn hiểu câu hỏi qua pinned case. |
 | Test / Station | Từ CP2 đi z<−35, thấy ba forms và dấu gót live. Lựa đường tiếp cận theo dấu hiện tại, nếu dark thì đổi vị trí/đọc lại khi relight (sẵn có, không kéo dài). Đánh thật bằng Kane/Vesper, U guide optional chỉ sau read hợp lệ. Mỗi lần relight xem lại dấu, không lặp theo slot học thuộc. | Real current hit mới giảm pool145; wrong/dark no credit/HP, multi-form query một hit tới receiver thật. Các hình tắt/bật theo cycle, không teleport trong active. Không thay attack timing, no compulsory G/U/Perfect Guard, ordinary clear vẫn có. |
 | Revelation / Case | Nocthar khuất phục, các bóng tắt; CP3 trước chính pinned case. Người chơi tự tiếp cận, fresh G grounded trong reach. | Chỉ đây trao Seal VII. Hộp mở thấy các thư còn sáp nguyên; note có thể thay dòng đáp hợp lý, không biến thành ba seal hoặc conclude ai đã chặn thư. Tur chỉ xác nhận biết nơi phía dưới. 4 ending beats → Results VIII; cold giữa subdue/case không bắt đánh boss lại. |
 
-**Visual proposal:** dùng mái vòm/cột/lamps/bronze/vellum/ink sẵn có, bớt cạnh tranh nền xám với dấu gót. Đọc cả Low, grayscale, mute: silhouette giống nhau, chỉ dấu thật chạm nền/dust bị xô. Không thêm giả dấu chân lên tile nền, marker persistent hay warning icon/flashes/attack-area graphic; cue theo pose/vũ khí, đèn/dust vật lý không báo slot đáp án từ xa. Chỗ note/docket là loại vật chứng giấy riêng, không cùng “màu thật” với enemy. Không sửa lighting dim để thiên vị hit, không dùng hình concept thay bằng chứng Godot.
+**Visual locked 2B/3B/4A:** dùng mái vòm/cột/lamps/bronze/vellum/ink sẵn có; làm rõ nhịp đèn/điểm nhìn như hiện tại, ink hai tuyến và sáp nguyên của đúng docket/case. Không kéo dài timing, không thêm hint, giữ phản hồi vật lý. Exact contextual line 3C OPEN, không chỉnh Story/line count; proposal riêng (chưa duyệt) KANE ở optional docket: “A road marked on paper doesn't mean the letters arrived.” Không chặn work đã duyệt. Chỉ làm rõ bằng chứng hiện tại, bớt cạnh tranh nền xám với dấu gót. Đọc cả Low, grayscale, mute: silhouette giống nhau, chỉ dấu thật chạm nền/dust bị xô. Không thêm giả dấu chân lên tile nền, marker persistent hay warning icon/flashes/attack-area graphic; cue theo pose/vũ khí, đèn/dust vật lý không báo slot đáp án từ xa. Chỗ note/docket là loại vật chứng giấy riêng, không cùng “màu thật” với enemy. Không sửa lighting dim để thiên vị hit, không dùng hình concept thay bằng chứng Godot.
 
 ## 6. Ràng buộc / lease / parallel delivery
 
 - Giữ chính xác room counter 0…4, 5 CP, `balcony` flag hiện tại, note priority & route reach, docket local eligibility, two grates, gallery/boss z triggers, case transaction, seal VII once, predecessor VI unlock, acknowledged handoff, replay. Không schema migration. Tuyệt đối không dùng note/docket hoặc G/U làm key bắt buộc. No new target, loot, mastery income, stats, minboss, XP, ending, collectible or new district. No Part II; R06 deferred. Main first-clear Kane, Kagari chỉ hỗ trợ hiện tại. 
-- Nếu chọn **A**, lease tối đa `game/campaign/nocthar/route/vault_floor.gd` và local existing dressing `art/vault_look.gd`/narrow art; không đổi `Watch.observe()` hay case/run/combat. Nếu **B** chỉ local nonattacking gallery route/observe in `nocthar/route/vault_route.gd` / `boss/watch.gd` and associated hint as specifically approved; không edit `_contact()`, boss observe semantics hoặc real-slot authority. Optional visual detail lease local existing `art/petition_counter.gd`, `art/archive_kit.gd`, `story/nocthar_story.gd` only after owner chooses, no new item/flag/payout. Tests regional `tests/playtest/nocthar_*.gd`. Exact files, interfaces and test-first plan after owner approval. 
-- **Parallel** paper: Designer Astra6.2 Max, OC/Advisor Astra6.2 Ultra; IV choices still pending. After scope-specific approvals, if owner explicitly wants simultaneous build, clean disjoint leases `bragor/**` vs `nocthar/**` on separate worktrees; no shared saves/combat/API/registry. OC serializes shared tests registration and integration, IV first, review pilot learnings before refreshing VII. Review independently exact SHA via QA Astra6.2 Ultra, maximum four lanes, two Godot-heavy jobs. Dev Astra6.2 High only after approval. No Dev/QA-runtime dispatch now.
+- Approved plan scope A: geometry lease `game/campaign/nocthar/route/vault_floor.gd` only (one existing pier), visual lease `game/campaign/nocthar/art/vault_look.gd`, `game/campaign/nocthar/art/archive_kit.gd` và `petition_counter.gd` existing palette/geometry. No route/Watch/shade_form/run/story/hint changes, B not selected, no new item/flag/payout. Focused regional tests `nocthar_pilot_gallery_smoke.gd` and `nocthar_pilot_art_smoke.gd`. See [test-first plan](../../superpowers/plans/2026-12-30-nocthar-vii-pilot.md). All future runtime blocked pending IV gate/reconciliation. 
+- **Parallel** plan preparation: Designer Astra6.2 Max, OC/Advisor Astra6.2 Ultra; IV candidate QA/visual pending, VII code gated. After scope-specific approvals, if owner explicitly wants simultaneous build, clean disjoint leases `bragor/**` vs `nocthar/**` on separate worktrees; no shared saves/combat/API/registry. OC serializes shared tests registration and integration, IV first, review pilot learnings before refreshing VII. Review independently exact SHA via QA Astra6.2 Ultra, maximum four lanes, two Godot-heavy jobs. Dev Astra6.2 High only after IV release/visual acceptance and scope review, then disjoint test lanes. No VII Dev/QA-runtime dispatch now.
 - Estimate for future approved bounded pilot: design + review ~0.5 agent-person-day; A ~1.5–2.5 developer+QA days (collision/camera/ray/companion), B ~1.5–2 days (semantics/input/negative tests). Rough effort, not schedule, hardware FPS or player duration. No new art/audio generation planned; reuse original archive props and palette. If pilot doesn't show genuine new decisions, stop instead of adding empty rooms or forcing wait.
-- Time target R01-07 unchanged. Use IV timing convention choices if owner locks them, otherwise log both direct/optional reading/retries separately. Explore small first-time sample 3–5 players + experienced replay, not representative; record predictions/why they picked true body, wrong reads and routes, not just minutes. No claim 3–5 h until first-time full campaign timing.
+- Time target R01-07 unchanged. IV 5B chosen: natural first-clear with reasonable optional exploration, main-only separately, exclude menu/idle. Log direct/optional/story/retry categories; exact reasonable amount/difficulty still measurement detail, no forced duration. Explore small first-time sample 3–5 players + experienced replay, not representative; record predictions/why they picked true body, wrong reads and routes, not just minutes. No claim 3–5 h until first-time full campaign timing.
 
 ## 7. Validation if approved (NOT_RUN)
 
 1. Baseline exact SHA/current main, before capture; preserve actual earned Gharoth VI handoff to VII and title Continue; no original owner save. Existing `tests/playtest/nocthar_rules_smoke.gd`, `nocthar_art_smoke.gd`, `nocthar_story_smoke.gd`, `nocthar_petition_counter_smoke.gd` + focused new red→green regional test if accepted. No fixture-generated damage/award/teleport in native journey; fixture scope labelled separately.
-2. For **A**, use seed covering west and east truth (and repeated relights), record actual eye→sole ray blocked center/clear side, distance, player/companion path and physical body reach around pier, both sides clear without hidden camera or crossing closed gate; no false cover. Validate pier visual hull equals solid, correct dressing moved, no duplication. For **B**, nearest by XZ independent real; ambiguous ties rejected, selected LOS blocked refused (no redirect); wrong/dark/out-of-range/blocked/held/airborne denied, valid fresh G changes read only on true, existing valid same-cycle read retained, relight resets, no automatic target or damage. Test balcony priority and no direct room2 boss read change. Neither option touches true/false hit authority.
+2. For selected **A**, use seed covering west and east truth (and repeated relights), record actual eye→sole ray blocked center/clear side, distance, player/companion path and physical body reach around pier, both sides clear without hidden camera or crossing closed gate; no false cover. Validate pier visual hull equals solid, correct dressing moved, no duplication. B proximity semantics is NOT SELECTED; do not implement or test a new interaction. Keep original Ma Nhãn ray/eligibility and balcony priority; test actual blocked vs clear ray, wrong/dark state and per-cycle reset under unchanged rule, no new read requirement or target. Neither option touches true/false hit authority.
 3. Actual native route combinations: first-time-style direct path **no G after mandatory lamp, no U/Perfect Guard**, still clear by physical marks and ordinary Vesper. Additional routes deliberately miss/choose false and then correct, change position when blocked, observe real within same cycle, hit across multiple forms, dark contact rejected, shared HP stable across relight and correct receipt once. Seed set spanning all three boss slots; no forced memorization. Log actual chosen route, slot/cycle/HP, wrong count, camera, deaths/retries. Gallery correct hit clears without combat credit; true boss subdual does not award VII.
 4. Optional: direct no cuff/docket, docket-only, cuff-only, both. Test quiet reach/fresh G, held/airborne/early/outside, old note priority within 2m and rooms1/2/3 preserved. Docket never writes save, comparison at **same balcony flag** byte-identical; cuff vs no cuff expected flag+dialogue difference, all other committed entitlements same, precursor six bytes unchanged. Cold retry/Continue before lift, after subdual closed case (no VII), postcase pending/skip/watch, replay retains one seal. No false shadow kill/loot in Results, genuine Results→VIII.
 5. Actual Godot captures baseline/candidate at same camera yaw45°, pitch−52°, zoom16.5, 720/1080/min-max zoom/resize, Low FX + grayscale + mute: lamp true dust, gallery blocked→clear (or wrong-to-right candidate), optional docket/note (read and decline), live station false and real/next cycle, closed case after subdual, fresh open, ending/Results. Do not count concept art. Test pointer, keyboard, simulated gamepad, focus/back/modal/input leak. Human leading cues probe: ask which body and why, what the two optional records imply, what unopened wax can and can't prove. If they cannot distinguish cues without labels, visual/depth HOLD even if technical green.
 6. Independent QA exact SHA: `python scripts/validate_project.py`, `python scripts/run_smokes.py`, actual VI→VII→VIII and authored negative cases. Linux qualification only, no Windows/controller/FPS/visual taste claim; owner approves taste separately. Preserve fixed-seed Lab if shared code unexpectedly touched, stop before scope creep. Capture actual elapsed human pilot data separately from simulation. Only exact approved scope may merge/push main, VII rollout after IV.
 
-## 8. Câu hỏi owner (không tự tick; mỗi câu có note)
+## 8. Owner decision record (30/12, 17:41 ICT)
 
-**1. Pilot điều tra phòng cột** (chọn một/ghi khác)
-- [ ] A. Dịch một cột hiện có để người chơi đổi góc nhìn rồi tự đối chiếu dấu gót; giữ Ma Nhãn.
+**1. Pilot điều tra phòng cột** (A đã chốt; B chỉ lịch sử)
+- [x] A. Dịch một cột hiện có để người chơi đổi góc nhìn rồi tự đối chiếu dấu gót; giữ Ma Nhãn.
 - [ ] B. Giữ layout, cho kiểm chứng candidate gần nhất bằng một lần G ở gallery an toàn; live boss giữ quy tắc Ma Nhãn hiện tại.
 - [ ] E. Khác hoặc kết hợp (mô tả; cần review lại scope).
 
-Ghi chú 1: ____________________
+Ghi chú 1: A; một pier hiện có, safe gallery; giữ Ma Nhãn/live boss, no B.
 
 **2. Trọng tâm nhìn bằng mắt** (có thể kết hợp)
 - [ ] A. Phân biệt bụi bị gạt và đế gót thật, ưu tiên contrast hình dạng cả Low/grayscale.
-- [ ] B. Nêu rõ ngọn đèn đổi nhịp/điểm nhìn, giúp phát hiện bằng chứng bị che; không tăng thời gian chu kỳ.
+- [x] B. Nêu rõ ngọn đèn đổi nhịp/điểm nhìn, giúp phát hiện bằng chứng bị che; không tăng thời gian chu kỳ.
 - [ ] C. Giữ visual hiện trạng ngoài thay đổi tối thiểu cần cho pilot.
 - [ ] E. Khác.
 
-Ghi chú 2: ____________________
+Ghi chú 2: B; nhịp đèn và góc nhìn current, không đổi duration/true cue.
 
 **3. Nhánh hồ sơ sứ giả** (có thể kết hợp; luôn optional)
 - [ ] A. Giữ cả cuff/docket như cũ, cải thiện đường tiếp cận và khả năng đọc bảng.
-- [ ] B. Tăng rõ hai tuyến mực/cùng nơi trên chính docket và hình sáp thật ở case; không thêm giấy tờ hoặc lượt tương tác.
-- [ ] C. Nghiên cứu tối đa một câu ngữ cảnh từ bằng chứng hiện có (duyệt lời trước), không xác định phe chặn thư/không flag mới.
+- [x] B. Tăng rõ hai tuyến mực/cùng nơi trên chính docket và hình sáp thật ở case; không thêm giấy tờ hoặc lượt tương tác.
+- [x] C. Nghiên cứu tối đa một câu ngữ cảnh từ bằng chứng hiện có (duyệt lời trước), không xác định phe chặn thư/không flag mới.
 - [ ] E. Khác.
 
-Ghi chú 3: ____________________
+Ghi chú 3: B+C; existing ink/wax on docket/case, exact optional câu chữ chưa duyệt.
 
 **4. Hỗ trợ khi người chơi đọc sai**
-- [ ] A. Chỉ dùng dấu gót và phản hồi vật lý đang có; thử lại tự nhiên ở góc khác.
+- [x] A. Chỉ dùng dấu gót và phản hồi vật lý đang có; thử lại tự nhiên ở góc khác.
 - [ ] B. Nghiên cứu một gợi ý ngắn theo ngữ cảnh khi read bị cản/ngoài tầm, không nêu slot thật hoặc tự chọn target. Rà giao diện sau resize.
 - [ ] C. Giữ hoàn toàn gợi ý hiện hành, đo xem pilot đã đủ rõ chưa.
 - [ ] E. Khác.
 
-Ghi chú 4: ____________________
+Ghi chú 4: A; chỉ feedback vật lý hiện có, không new hint.
 
 **5. Đánh giá kết quả pilot**
-- [ ] A. Ưu tiên người mới tự nhận ra dấu thật qua nhiều cycle/seed, bỏ G/U vẫn vượt được.
+- [x] A. Ưu tiên người mới tự nhận ra dấu thật qua nhiều cycle/seed, bỏ G/U vẫn vượt được.
 - [ ] B. Ngoài A, thu phản hồi người chơi tự diễn giải quan hệ cuff/docket/case và kiểm lời không suy luận sai.
 - [ ] E. Khác.
 
-Ghi chú 5: ____________________
+Ghi chú 5: A; multi-seed/cycle nhận biết, no G/U clear; human separate.
 
 **6. Duyệt bước kế tiếp**
-- [ ] A. Chốt các lựa chọn đã tick; OC cập nhật packet và đối chiếu IV pilot trước rollout VII; cần scope duyệt trước Dev.
+- [x] A. Chốt các lựa chọn đã tick; OC cập nhật packet và đối chiếu IV pilot trước rollout VII; cần scope duyệt trước Dev.
 - [ ] B. Xem revised paper packet trước, chưa triển khai.
 - [ ] C. Tạm giữ, sửa theo ghi chú.
 
-Ghi chú 6: ____________________
+Ghi chú 6: A; lock/prepare after IV, review learnings before VII rollout.
 
-**Disposition:** Design VII prepared concurrently, no implementation. IV owner choices and VII choices are separate; detailed design remains OPEN. Keep all owner locks/ADR, no new save, runtime, asset or campaign acceptance today.
+**Disposition:** owner VII choices recorded/plan preparation authorized. VII runtime HOLD until IV release/visual and post-IV scope review; exact dialogue wording OPEN. No new save, runtime, asset or campaign acceptance today.
