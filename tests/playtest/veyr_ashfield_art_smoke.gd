@@ -40,6 +40,15 @@ func _run() -> void:
 	_check(not bare.has_node("Geometry/AshFieldRuins"), "bare geometry skips visual dressing")
 	_check_setpiece(dressed, bare, "Geometry/AshFieldRuins/BrokenRoadShoulders", 4)
 	var road := ruins.get_node("BrokenRoadShoulders") as Node3D
+	var has_wood := false
+	var has_iron := false
+	for mesh: MeshInstance3D in road.find_children("*", "MeshInstance3D", true, false):
+		var finish := mesh.material_override as ShaderMaterial
+		var timber: Variant = finish.get_shader_parameter("timber")
+		var oxide: Variant = finish.get_shader_parameter("oxide")
+		has_wood = has_wood or (timber is float and timber > 0.5)
+		has_iron = has_iron or (oxide is float and oxide > 0.7)
+	_check(has_wood and has_iron, "the broken cart and wheels batch worn timber and cast fittings separately")
 	var replay := Node3D.new()
 	LandEdges.ashfield(replay)
 	_check(_vertices(road) == _vertices(replay.get_node("BrokenRoadShoulders")),

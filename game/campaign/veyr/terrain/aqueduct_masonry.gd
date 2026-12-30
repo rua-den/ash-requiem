@@ -202,35 +202,82 @@ static func _finish(bank: Node3D, batch: Batch, label: String, at: Vector3) -> v
 static func cover(parent: Node3D, label: String, at: Vector3, height_scale := 1.0) -> Node3D:
 	var body: StaticBody3D = parent.get_node(label)
 	(body.get_child(0) as MeshInstance3D).hide()
+	return pier(parent, label + "Basalt", at, Vector3(1, height_scale, 1), label == "A4Cover")
+
+
+static func pier(parent: Node3D, label: String, at: Vector3, size: Vector3, ghostable: bool = false) -> Node3D:
 	var remnant := Node3D.new()
-	remnant.name = label + "Basalt"
+	remnant.name = label
 	remnant.position = at
-	remnant.scale.y = height_scale
+	remnant.scale = size
 	parent.add_child(remnant)
 	var batch := Batch.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2319 + label.hash()
-	var bed := Color("3b4244")
-	var stone := Color("505353")
-	var oxides := Color("68564c")
-	_block(batch, rng, Vector3(0, 0.13, 0), Vector3(1.34, 0.30, 1.31), bed, -0.06)
-	for row: int in 5:
-		var y: float = 0.46 + row * 0.37
-		var side: float = -1.0 if row % 2 == 0 else 1.0
-		var chip: float = 0.039 * row
-		var tint: Color = stone.lerp(oxides, rng.randf_range(0.03, 0.51))
-		_block(batch, rng, Vector3(side * 0.09, y, 0.03 * side),
-			Vector3(1.16 - chip, 0.38, 1.12 - chip), tint, side * 0.11)
-		_block(batch, rng, Vector3(-side * 0.38, y - 0.051, 0.24),
-			Vector3(0.43, 0.30, 0.61 - chip), bed, side * 0.38)
-		batch.clump(&"stone", Vector3(side * 0.32, y + 0.07, -0.39),
-			Vector3(0.25, 0.18, 0.23), tint.lightened(0.07), rng)
-	batch.clump(&"stone", Vector3(-0.15, 2.07, 0.08), Vector3(0.49, 0.24, 0.59), stone.darkened(0.06), rng)
-	batch.clump(&"stone", Vector3(0.35, 2.06, -0.19), Vector3(0.25, 0.18, 0.33), oxides.darkened(0.12), rng)
-	var material := StandardMaterial3D.new()
-	# ViewCover can ghost StandardMaterial3D without changing the physics shape.
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.94
+	var bed := Color("30383e")
+	var stone := Color("49565d")
+	var oxides := Color("806347")
+	_cover_stratum(batch, rng, Vector3(0, 0.18, 0), Vector3(1.40, 0.44, 1.38), bed, -0.10)
+	# Broad broken courses and a slumped warm cap mark the cover against the wet road.
+	_cover_stratum(batch, rng, Vector3(-0.11, 0.54, 0.02), Vector3(1.33, 0.44, 1.24), stone, 0.12)
+	_cover_stratum(batch, rng, Vector3(0.04, 0.93, 0.01), Vector3(1.36, 0.39, 1.18), stone.darkened(0.24), 0.24)
+	_cover_stratum(batch, rng, Vector3(0.04, 1.26, -0.02), Vector3(1.13, 0.44, 1.08), stone, 0.10)
+	_cover_stratum(batch, rng, Vector3(-0.16, 1.63, 0.03), Vector3(0.86, 0.43, 1.03), stone.lerp(oxides, 0.33), 0.41)
+	_cover_stratum(batch, rng, Vector3(-0.10, 1.96, -0.11), Vector3(0.77, 0.46, 0.74), stone.lerp(oxides, 0.47), 0.37)
+	_cover_stratum(batch, rng, Vector3(0.24, 1.60, 0.29), Vector3(0.57, 0.27, 0.49), oxides, -0.14)
+	for i: int in 9:
+		var angle: float = TAU * i / 9.0
+		var skid := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.57, 0.79)
+		batch.clump(&"stone", skid + Vector3.UP * 0.02, Vector3(0.21, 0.09, 0.18), stone, rng)
+	# A4 needs a ghostable material when it passes in front of the player.
+	var material: Material
+	if ghostable:
+		var fade_stone := StandardMaterial3D.new()
+		fade_stone.vertex_color_use_as_albedo = true
+		fade_stone.vertex_color_is_srgb = true
+		fade_stone.roughness = 0.94
+		material = fade_stone
+	else:
+		var damp_stone := ShaderMaterial.new()
+		damp_stone.shader = MATERIAL
+		damp_stone.set_shader_parameter("damp", 0.53)
+		material = damp_stone
 	batch.commit(remnant, {&"stone": material})
 	return remnant
+
+
+static func _cover_stratum(batch: Batch, rng: RandomNumberGenerator, at: Vector3, size: Vector3,
+		tint: Color, yaw: float) -> void:
+	var upper := PackedVector3Array()
+	var lower := PackedVector3Array()
+	var centre := PackedVector3Array()
+	for index: int in 8:
+		var angle: float = TAU * (index + 0.5) / 8.0
+		var point := Vector3(cos(angle), 0, sin(angle)) * size * rng.randf_range(0.44, 0.66)
+		point = point.rotated(Vector3.UP, yaw)
+		point.y = (point.x * 0.12 + point.z * -0.08) + rng.randf_range(-0.045, 0.045)
+		upper.append(at + point * 0.74 + Vector3.UP * size.y * 0.53)
+		centre.append(at + point + Vector3.UP * size.y * 0.22)
+		lower.append(at + point * 0.88 - Vector3.UP * size.y * 0.48)
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var top: Vector3 = at + Vector3.UP * size.y * 0.49
+	for index: int in 8:
+		var next: int = (index + 1) % 8
+		_cover_face(vertices, normals, top, upper[index], upper[next])
+		_cover_face(vertices, normals, upper[index], centre[index], centre[next])
+		_cover_face(vertices, normals, upper[index], centre[next], upper[next])
+		_cover_face(vertices, normals, centre[index], lower[index], lower[next])
+		_cover_face(vertices, normals, centre[index], lower[next], centre[next])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	batch.add(&"stone", arrays, Transform3D.IDENTITY, tint)
+
+
+static func _cover_face(vertices: PackedVector3Array, normals: PackedVector3Array,
+		a: Vector3, b: Vector3, c: Vector3) -> void:
+	var normal: Vector3 = (c - a).cross(b - a).normalized()
+	vertices.append_array(PackedVector3Array([a, b, c]))
+	normals.append_array(PackedVector3Array([normal, normal, normal]))

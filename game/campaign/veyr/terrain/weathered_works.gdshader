@@ -5,6 +5,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform float oxide = 0.0;
 uniform float damp = 0.0;
+uniform float timber = 0.0;
 varying vec3 at;
 varying vec3 normal_world;
 
@@ -38,10 +39,18 @@ void fragment() {
 	ROUGHNESS = 0.88 - damp * 0.17 * drip;
 	SPECULAR = 0.22 + oxide * 0.09 + damp * 0.15 * drip;
 
-	float height = pits * 0.0014 + pores * 0.0031;
-	vec3 u = cross(dFdy(VERTEX), NORMAL);
-	vec3 v = cross(NORMAL, dFdx(VERTEX));
-	float det = dot(dFdx(VERTEX), u);
-	NORMAL = normalize(max(abs(det), 0.000001) * NORMAL - sign(det) *
-		(dFdx(height) * u + dFdy(height) * v));
+	// Long fibres remain on the worn slat faces and interrupt exposed growth rings.
+	float wood_height = 0.0;
+	if (timber > 0.0) {
+		vec2 timber_axis = face.y > 0.61 ? metres : metres.yx;
+		float breakgrain = basalt_weather(timber_axis * vec2(2.6, 1.3));
+		float fibre = basalt_weather(timber_axis * vec2(24.0, 2.55) + vec2(breakgrain * 0.91, 0.0));
+		float grain = smoothstep(0.20, 0.64, fibre * 0.76 + breakgrain * 0.24);
+		float silver = smoothstep(0.44, 0.81, breakgrain * 0.48 + fibre * 0.46);
+		vec3 wood = mix(pigment, vec3(0.31, 0.21, 0.15), silver * 0.48);
+		ALBEDO = mix(ALBEDO, wood * (0.67 + 0.42 * grain), timber);
+		wood_height = (fibre - 0.5) * timber * 0.0023;
+	}
+	float height = pits * 0.0009 + pores * 0.0021 + wood_height;
+	NORMAL = basalt_relief(VERTEX, NORMAL, height);
 }

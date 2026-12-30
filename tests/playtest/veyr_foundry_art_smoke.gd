@@ -22,6 +22,19 @@ func _run() -> void:
 	var cover := dressed.get_node("Geometry/ForgeCover") as StaticBody3D
 	_check(cover.position == dressed.point("pillar_forge") + Vector3.UP * 1.15,
 		"first cover keeps its original position and height")
+	for label: String in ["ForgeCover", "ForgeSidePier"]:
+		var original := dressed.get_node("Geometry/" + label).get_child(0) as MeshInstance3D
+		var shell_path: String = "Geometry/" + label + "CastingMould"
+		_check(not original.visible, "%s hides the plain box" % label)
+		_check_setpiece(dressed, bare, shell_path, 2)
+		var shell := dressed.get_node(shell_path) as Node3D
+		var vertices: PackedVector3Array = _vertices(shell)
+		var height: float = 0.0
+		for at: Vector3 in vertices:
+			height = maxf(at.y, height)
+		_check(vertices.size() >= 650 and height > 2.1, "%s shows a full-height cast housing and fasteners" % label)
+	for label: String in ["WestCourtPier", "EastCourtPier"]:
+		_check_setpiece(dressed, bare, "Geometry/" + label, 2)
 	if works != null:
 		_check(works.find_children("*", "CollisionObject3D", true, false).is_empty(),
 			"foundry dressing is presentation only")

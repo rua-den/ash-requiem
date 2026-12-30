@@ -55,32 +55,34 @@ void fragment() {
 		float drift_field = basalt_weather(bands * vec2(0.46, 0.74));
 		float edge = UV.y > 1.0 ? UV.y - abs(UV.x) : 3.0;
 		float shore = 1.0 - smoothstep(0.20, 2.10, edge + (drift_field - 0.5) * 1.28);
-		float deposit_field = basalt_weather(metres * 0.43 + vec2(8.8, 17.2));
-		float split = basalt_weather(bands * vec2(1.58, 1.91) + vec2(1.19, 10.3));
-		float ash = smoothstep(0.42, 0.72, deposit_field * 0.62 + drift_field * 0.38);
-
-		// Corroded crust supplies the clay grain. Fractured slate appears through
-		// irregular breaks in the crust and through the scoured coping shoulder.
-		float outcrop = smoothstep(0.50, 0.71, 0.45 * shore + 0.53 * deposit_field + 0.31 * split);
-		vec2 fault = basalt_fracture(bands * vec2(1.01, 1.23) + (split - 0.5) * vec2(0.41, 0.66));
+		float split = basalt_weather(bands * vec2(2.25, 2.91) + vec2(1.19, 10.3));
+		float wind = basalt_weather(vec2(UV.x * 2.0, metres.y * 0.56));
+		float ash = smoothstep(0.32, 0.75, wind * 0.49 + drift_field * 0.29 + split * 0.22);
+		float outcrop = smoothstep(0.51, 0.79, 0.46 * shore + 0.38 * ash + 0.29 * split);
+		vec2 fault = basalt_fracture(bands * vec2(1.43, 1.06) + (split - 0.5) * vec2(0.18, 0.22));
 		vec2 bevel = basalt_chips(fault);
-		vec3 rust = ground_detail(bands / 2.15, vec2(2.0, 0.0), vec3(0.355, 0.260, 0.222));
-		vec3 slate = ground_detail(metres / 2.72 + vec2(7.2, 8.4), vec2(1.0, 2.0), vec3(0.343, 0.341, 0.340));
-		vec3 grain = mix(rust, slate, 0.12 + 0.80 * outcrop);
-		float relief = dot(grain, vec3(0.2126, 0.7152, 0.0722));
-		vec3 grit = basalt_gravel(metres * 12.4);
+		vec3 mineral = ground_detail(bands / 1.39, vec2(0.0, 0.0), vec3(0.383, 0.314, 0.262));
+		float relief = dot(mineral, vec3(0.2126, 0.7152, 0.0722));
+		float packed = basalt_grit(metres);
+		vec3 grit = basalt_gravel(metres * 8.3);
 
-		vec3 clay = mix(vec3(0.374, 0.269, 0.225), vec3(0.203, 0.171, 0.156), 0.61 * shore + 0.30 * ash);
-		vec3 rock = mix(vec3(0.195, 0.184, 0.166), vec3(0.302, 0.279, 0.242), fault.y);
-		rock *= 1.0 - bevel.x * 0.28 + bevel.y * 0.16;
-		vec3 color = mix(clay, rock, outcrop * 0.81);
-		color *= 1.0 + grit.x * mix(-0.18, 0.28, grit.y) * (0.48 + split * 0.44);
-		vec3 pigment = min(mix(vec3(relief), grain, 0.13), vec3(1.49));
-		ALBEDO = color * mix(vec3(1.0), pigment, 0.61);
-		ROUGHNESS = mix(0.97, 0.87, outcrop * smoothstep(0.70, 1.22, relief));
+		// Axles turning in the yard left broken, curved scores in the packed clay.
+		float sweep = UV.x + 2.0 - 1.5 * sin((metres.y + 94.0) * 0.33);
+		float track = max(basalt_wheel_score(metres, sweep, -0.67, 0.29),
+			basalt_wheel_score(metres, sweep, 0.92, 0.24));
+		float scuff = basalt_wheel_score(metres, sweep, -0.94, 0.17);
+		vec3 clay = mix(vec3(0.352, 0.248, 0.192), vec3(0.179, 0.157, 0.140), 0.73 * shore + 0.24 * ash);
+		vec3 rock = mix(vec3(0.173, 0.161, 0.151), vec3(0.286, 0.270, 0.241), fault.y);
+		float crust = mix(0.27, 0.88, outcrop) * smoothstep(0.35, 0.72, split * 0.46 + fault.y * 0.56);
+		float old_joint = smoothstep(0.56, 0.81, shore * 0.26 + ash * 0.32 + fault.y * 0.31 + split * 0.23);
+		vec3 color = mix(clay, rock, clamp(outcrop * 0.68 + old_joint * 0.44, 0.0, 1.0));
+		color *= 1.0 - track * 0.24 + scuff * 0.10 + packed * 0.29 - bevel.x * crust * 0.44 + bevel.y * crust * 0.25;
+		color *= 1.0 + grit.x * mix(-0.25, 0.40, grit.y) * (0.53 + split * 0.45);
+		ALBEDO = color * mix(vec3(1.0), clamp(mineral, vec3(0.64), vec3(1.40)), 0.26);
+		ROUGHNESS = mix(0.97, 0.85, outcrop * smoothstep(0.70, 1.22, relief));
 		SPECULAR = 0.16;
-		float height = (relief - 1.0) * 0.0026 + grit.x * 0.0013
-			+ outcrop * (bevel.y * 0.005 - bevel.x * 0.004);
+		float height = packed * 0.0008 + (relief - 1.0) * 0.0018 + grit.x * 0.0007
+			- track * 0.0015 + crust * (bevel.y * 0.003 - bevel.x * 0.004);
 		NORMAL = basalt_relief(VERTEX, NORMAL, height);
 	} else if (weathered_deck && face.y > 0.62) {
 		vec2 bands = basalt_strata(metres);
@@ -100,16 +102,19 @@ void fragment() {
 			tile = vec2(0.0, 1.0);
 			mean_rgb = vec3(0.585, 0.546, 0.496);
 			vec2 erosion = vec2(basalt_weather(bands * 3.6), basalt_weather(bands * 3.1 + vec2(8.2, 11.1)));
-			vec2 fracture = basalt_fracture(bands * vec2(0.77, 0.88) + (erosion - 0.5) * 0.24);
-			chips = basalt_chips(fracture) * smoothstep(0.27, 0.71, erosion.x + apron * 0.19);
-			vec3 flags = mix(vec3(0.293, 0.261, 0.229), vec3(0.348, 0.311, 0.269), fracture.y);
-			vec3 rust = vec3(0.263, 0.147, 0.094);
-			color = mix(flags, rust, iron * 0.64) * (1.0 - 0.22 * chips.x + 0.14 * chips.y);
+			vec2 fracture = basalt_fracture(bands * vec2(0.99, 0.72) + (erosion - 0.5) * 0.14);
+			chips = basalt_chips(fracture) * (0.65 + 0.35 * erosion.x);
+			float weathered = smoothstep(0.19, 0.84, streak * 0.53 + erosion.y * 0.47);
+			vec3 flags = mix(vec3(0.224, 0.199, 0.176), vec3(0.341, 0.313, 0.272), fracture.y);
+			vec3 rust = vec3(0.273, 0.149, 0.087);
+			float scoring = smoothstep(0.38, 0.83, basalt_weather(bands * vec2(1.9, 9.1)));
+			color = mix(flags, rust, iron * 0.77) * (0.83 + 0.24 * weathered + 0.07 * scoring);
+			color *= 1.0 - 0.32 * chips.x + 0.19 * chips.y + 0.24 * basalt_grit(metres);
 		}
-		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
+		vec3 detail = ground_detail(metres / (weir_deck ? 2.59 : 3.5), tile, mean_rgb);
 		float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 		vec3 pigment = mix(vec3(relief), detail, 0.45);
-		ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.73);
+		ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.68 : 0.73);
 		ROUGHNESS = mix(0.94, 0.69, smoothstep(0.79, 1.28, relief) * 0.78);
 		SPECULAR = 0.24;
 		float height = (relief - 1.0) * 0.008 + chips.y * 0.004 - chips.x * 0.006;

@@ -126,7 +126,7 @@ static func _repaired_bridge(batch: Batch) -> void:
 			var plate := Vector3(x, y, z)
 			batch.box(WEIR_IRON_BIN, plate, Vector3(0.43, 0.058, 0.98), WEIR_RUST, rng.randf_range(-0.18, 0.13))
 			for rivet: float in [-0.32, 0.32]:
-				batch.box(WEIR_IRON_BIN, plate + Vector3(0, 0.048, rivet), Vector3(0.14, 0.058, 0.14), LIP, 0.31)
+				batch.box(WEIR_IRON_BIN, plate + Vector3(0, 0.048, rivet), Vector3(0.12, 0.059, 0.14), LIP.lightened(0.12), 0.31)
 		# A few broken shoulder planks hang past the working deck, below the actor plane.
 		for z: float in [-70.88, -71.20, -73.81, -74.16]:
 			var edge: float = 16.0 + side * 2.18
@@ -305,6 +305,8 @@ static func _wheel(batch: Batch, frame: Transform3D, radius: float, depth: float
 	_ring(batch, frame, radius * 0.78, radius, depth, 16, color, bin)
 	_ring(batch, frame.translated_local(Vector3(0, 0, depth * 0.55)), radius * 0.91, radius, 0.085, 16, LIP, bin)
 	_ring(batch, frame.translated_local(Vector3(0, 0, -depth * 0.55)), radius * 0.91, radius, 0.085, 16, RUST, bin)
+	_ring(batch, frame.translated_local(Vector3(0, 0, depth * 0.52)), radius * 0.79, radius * 0.84,
+		0.064, 16, color.lightened(0.26), bin)
 	batch.limb(bin, frame * Vector3(0, 0, -depth), frame * Vector3(0, 0, depth), radius * 0.22, radius * 0.18, BRONZE, 12)
 	for tooth: int in range(16):
 		var angle: float = TAU * tooth / 16.0
@@ -312,6 +314,10 @@ static func _wheel(batch: Batch, frame: Transform3D, radius: float, depth: float
 		var tip: float = 1.14 if gear else 1.02
 		_segment(batch, frame, radius * 0.93, radius * tip, angle - 0.084, angle + 0.084, depth * 1.28, BRONZE, bin)
 		if tooth % 2 == 0:
+			var crown: Vector3 = radial * radius * 0.886
+			var fastener: Vector3 = frame * (crown + Vector3.BACK * depth * 0.54)
+			batch.limb(bin, fastener, fastener + frame.basis.z * depth * 0.15,
+				radius * 0.032, radius * 0.025, LIP.lightened(0.22), 7)
 			batch.limb(bin, frame * (radial * radius * 0.14), frame * (radial * radius * 0.81),
 				radius * 0.071, radius * 0.035, color.lightened(0.10), 4)
 

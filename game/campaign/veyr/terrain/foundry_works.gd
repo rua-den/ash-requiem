@@ -4,6 +4,7 @@ const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MASONRY := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
+const WEATHERED := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const FLOOR := preload("res://game/campaign/veyr/terrain/foundry_floor.gdshader")
 const BASALT := Color("423a43")
 const SLATE := Color("615761")
@@ -35,6 +36,64 @@ static func dress(geometry: Node3D) -> void:
 	_chasm(scenery, stone)
 	_workshop(scenery, stone, iron, bronze)
 	_channels(scenery, stone, iron)
+
+
+static func cover(geometry: Node3D, label: String, at: Vector3, size: Vector3 = Vector3.ONE) -> void:
+	var body: StaticBody3D = geometry.get_node(label)
+	(body.get_child(0) as MeshInstance3D).hide()
+	var casing := Node3D.new()
+	casing.name = label + "CastingMould"
+	casing.position = at
+	casing.scale = size
+	geometry.add_child(casing)
+	var batch := Batch.new()
+	var soot := Color("463a36")
+	var iron := Color("755540")
+	var worn := Color("ad845a")
+	# Refractory foot, cast coat and a small plugged upper opening.
+	_mould_band(batch, Vector2(0.07, 0.37), Vector2(0.76, 0.80), soot)
+	_mould_band(batch, Vector2(0.37, 0.49), Vector2(0.80, 0.78), worn)
+	_mould_band(batch, Vector2(0.49, 1.54), Vector2(0.75, 0.61), iron)
+	_mould_band(batch, Vector2(1.54, 1.98), Vector2(0.61, 0.36), iron.lightened(0.13))
+	_mould_band(batch, Vector2(1.98, 2.08), Vector2(0.38, 0.32), worn)
+	_mould_band(batch, Vector2(2.08, 2.20), Vector2(0.22, 0.19), soot)
+	for index: int in 6:
+		var angle: float = TAU * index / 6.0 + 0.28
+		var radial := Vector3(cos(angle), 0, sin(angle))
+		batch.limb(&"winch", radial * 0.76 + Vector3.UP * 0.43,
+			radial * 0.61 + Vector3.UP * 1.56, 0.075, 0.048, iron.darkened(0.32), 6)
+		for y: float in [0.50, 1.46]:
+			var rivet: Vector3 = radial * (0.82 - y * 0.13) + Vector3.UP * y
+			batch.box(&"winch", rivet, Vector3(0.13, 0.10, 0.13), worn, -angle)
+	var material := ShaderMaterial.new()
+	material.shader = WEATHERED
+	material.set_shader_parameter("oxide", 0.55)
+	batch.commit(casing, {&"winch": material})
+
+
+static func _mould_band(batch: Batch, height: Vector2, radii: Vector2, tint: Color) -> void:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var cap := Vector3.UP * height.y
+	for index: int in 16:
+		var angle: float = TAU * index / 16.0
+		var next: float = TAU * (index + 1) / 16.0
+		var a := Vector3(cos(angle), 0, sin(angle))
+		var b := Vector3(cos(next), 0, sin(next))
+		var low_a: Vector3 = a * radii.x + Vector3.UP * height.x
+		var low_b: Vector3 = b * radii.x + Vector3.UP * height.x
+		var high_a: Vector3 = a * radii.y + cap
+		var high_b: Vector3 = b * radii.y + cap
+		var radial: Vector3 = (a + b).normalized()
+		var normal: Vector3 = (radial + Vector3.UP * (radii.x - radii.y) / (height.y - height.x)).normalized()
+		vertices.append_array(PackedVector3Array([high_a, low_a, low_b, high_a, low_b, high_b, cap, high_a, high_b]))
+		normals.append_array(PackedVector3Array([normal, normal, normal, normal, normal, normal,
+			Vector3.UP, Vector3.UP, Vector3.UP]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	batch.add(&"winch", arrays, Transform3D.IDENTITY, tint)
 
 
 static func _deck(parent: Node3D) -> void:

@@ -280,6 +280,9 @@ static func _wagon(batch: Batch, frame: Transform3D, rng: RandomNumberGenerator)
 		var tint: Color = TIMBER.lightened(rng.randf_range(0.05, 0.31))
 		batch.limb(HARDWARE, frame * Vector3(x, 0.35, -0.97), frame * Vector3(x, 0.40, back),
 			0.145, 0.11, tint, 4)
+	# The iron banding picks up edge wear at the joints and beneath the hung wheel.
+	batch.limb(CAST_IRON, frame * Vector3(-1.21, 0.49, 0.26), frame * Vector3(1.16, 0.49, 0.26),
+		0.092, 0.086, IRON.darkened(0.20), 8)
 	for side: float in [-1.0, 1.0]:
 		var reach: float = 0.34 if side < 0.0 else 0.87
 		for height: float in [0.49, 0.76, 1.01]:
@@ -289,6 +292,10 @@ static func _wagon(batch: Batch, frame: Transform3D, rng: RandomNumberGenerator)
 		for z: float in [-0.91, 0.31]:
 			batch.limb(HARDWARE, frame * Vector3(side * 1.01, 0.30, z),
 				frame * Vector3(side * 0.99, 1.10, z + 0.11), 0.087, 0.072, TIMBER, 4)
+			for y: float in [0.53, 0.88]:
+				var joint: Vector3 = frame * Vector3(side * 1.05, y, z + 0.07)
+				var stud: Vector3 = joint + frame.basis.x * side * 0.11
+				batch.limb(CAST_IRON, joint, stud, 0.045, 0.036, IRON.lightened(0.26), 6)
 		var brace: Vector3 = frame * Vector3(side * 0.65, 0.31, -0.91)
 		var shaft: Vector3 = frame * Vector3(side * 0.54, 0.13, -1.71)
 		batch.limb(HARDWARE, brace, shaft, 0.110, 0.065, TIMBER, 4)
@@ -308,7 +315,8 @@ static func _wheel(batch: Batch, frame: Transform3D, radius: float, throat: floa
 		var a: Vector3 = frame * Vector3(cos(angle) * radius, sin(angle) * radius, 0)
 		var b: Vector3 = frame * Vector3(cos(finish) * radius, sin(finish) * radius, 0)
 		batch.limb(HARDWARE, a, b, throat, throat * 0.92, TIMBER.lightened(rng.randf_range(0.0, 0.23)), 4)
-		batch.limb(HARDWARE, a + frame.basis.z * 0.09, b + frame.basis.z * 0.09, 0.043, 0.039, IRON, 4)
+		batch.limb(CAST_IRON, a + frame.basis.z * 0.09, b + frame.basis.z * 0.09,
+			0.043, 0.039, IRON.lightened(0.18), 4)
 		if i % 2 == 0:
 			batch.limb(HARDWARE, hub, a, 0.045, 0.062, TIMBER, 4)
 
@@ -322,7 +330,8 @@ static func _commit(parent: Node3D, label: String, batch: Batch) -> void:
 	mineral.set_shader_parameter("oxide", 0.19)
 	var timber := ShaderMaterial.new()
 	timber.shader = WORKS
-	timber.set_shader_parameter("oxide", 0.42)
+	timber.set_shader_parameter("oxide", 0.26)
+	timber.set_shader_parameter("timber", 0.67)
 	var iron := ShaderMaterial.new()
 	iron.shader = WORKS
 	iron.set_shader_parameter("oxide", 0.78)

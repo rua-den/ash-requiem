@@ -19,22 +19,30 @@ void fragment() {
 	bool deck = face.y > 0.62;
 	vec2 p = deck ? world_at.xz : vec2(face.x > face.z ? world_at.z : world_at.x, world_at.y);
 	vec2 bands = basalt_strata(p);
-	float slide = basalt_weather(bands * vec2(0.46, 0.75));
+	float slide = basalt_weather(bands * vec2(0.75, 0.36));
+	float stria = basalt_weather(bands * vec2(11.3, 1.6) + vec2(slide * 0.94, 0.0));
 	float edge = UV.y > 1.0 ? UV.y - abs(UV.x) : 1.5;
-	float wash = 1.0 - smoothstep(0.12, 1.22, edge + (slide - 0.5) * 0.77);
+	float wash = 1.0 - smoothstep(0.11, 1.32, edge + (slide - 0.5) * 1.05);
+	float pool = smoothstep(0.31, 0.70, slide * 0.43 + wash * 0.37 + stria * 0.22);
 
-	vec3 detail = ground_detail(p / 3.5, vec2(1.0, 0.0), vec3(0.188, 0.201, 0.209));
-	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
-	float wet = smoothstep(0.61, 0.92, slide * 0.44 + (1.0 - relief) * 0.46 + wash * 0.42 + 0.35);
-	vec3 color = mix(vec3(0.137, 0.147, 0.155), vec3(0.096, 0.145, 0.134), wash * 0.65);
-	color = mix(color, vec3(0.044, 0.076, 0.086), wet * 0.38);
+	vec3 riven = ground_detail(bands / 1.74, vec2(1.0, 2.0), vec3(0.343, 0.341, 0.340));
+	vec3 detail = ground_detail(p / 3.21, vec2(1.0, 0.0), vec3(0.188, 0.201, 0.209));
+	float relief = dot(mix(riven, detail, 0.67), vec3(0.2126, 0.7152, 0.0722));
+	float grit = basalt_grit(p);
+	vec2 fracture = basalt_fracture(bands * vec2(0.80, 1.18) + stria * 0.105);
+	vec2 cleavage = basalt_chips(fracture);
+	float split = smoothstep(0.25, 0.83, slide * 0.39 + stria * 0.28 + fracture.y * 0.38);
+	float slick = pool * (0.63 + 0.37 * stria);
+	vec3 color = mix(vec3(0.135, 0.145, 0.161), vec3(0.067, 0.126, 0.120), wash * 0.66);
+	color = mix(color, vec3(0.066, 0.091, 0.111), slick * 0.49);
+	color *= 0.84 + 0.14 * stria + 0.23 * grit - cleavage.x * split * 0.41 + cleavage.y * split * 0.23;
 	if (!deck) {
 		color = mix(color, mix(stone_color.rgb, deposit_color.rgb, 0.47) * 0.38, 0.42);
 	}
-	vec3 pigment = mix(vec3(relief), detail, 0.31);
-	ALBEDO = color * mix(vec3(1.0), pigment, 0.75);
-	EMISSION = vec3(0.013, 0.021, 0.029) * (0.63 + 0.66 * wet) * (deck ? 1.0 : 0.33);
-	ROUGHNESS = mix(0.89, 0.56, wet);
-	SPECULAR = mix(0.19, 0.34, wet);
-	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.009);
+	ALBEDO = color * mix(vec3(1.0), min(vec3(1.48), mix(vec3(relief), detail, 0.26)), 0.67);
+	EMISSION = vec3(0.009, 0.014, 0.020) * (0.76 + 0.59 * slick) * (deck ? 1.0 : 0.33);
+	ROUGHNESS = mix(0.88, 0.41, slick);
+	SPECULAR = mix(0.17, 0.36, slick);
+	float height = (relief - 1.0) * 0.005 + (stria - 0.5) * 0.0015 + grit * 0.0006;
+	NORMAL = basalt_relief(VERTEX, NORMAL, height + split * (cleavage.y * 0.007 - cleavage.x * 0.005));
 }
