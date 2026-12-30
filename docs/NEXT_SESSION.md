@@ -1,5 +1,11 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R06 · Cảnh quan Veyr, Garden và Morthis
+
+Đã gộp và push bản game `7c493eae` lên `main` theo yêu cầu chủ dự án. Các worktree R06 đã dọn. [Báo cáo, phép đo và cách chụp lại](campaign/endgame-r01/r06/README.md). Validator, 253/253 smoke, bot và QA độc lập đạt trên Linux. Camera và vị trí nhân vật trùng bản trước ở cả 15 góc. Giữ nguyên va chạm và luật ẩn cảnh báo đòn quái. Ảnh, HTML, ZIP và clip V2/M4 nằm ở `.agent-work/previews/r06/` trên máy chụp.
+
+Chưa khớp hoàn toàn tranh R02. Nếu tiếp tục, ưu tiên kết cấu cầu V3 và máy móc ở mép V4, bờ đá G3/G5, chi tiết giữa hồ G4 và tỷ lệ tượng M1. Chưa đo lại FPS trên GPU.
+
 ## R05 · Đã tích hợp chất liệu sàn ba khu
 
 Bản game `743a9871` đã push trực tiếp lên `main` theo yêu cầu chủ dự án. Các worktree R05 đã dọn. [Báo cáo Linux và cách tạo lại ảnh](campaign/endgame-r01/r05/README.md). Validator, 253/253 smoke, bot và QA độc lập đạt. Cả 15 góc giữ nguyên camera và vị trí nhân vật. Giữ luật ẩn cảnh báo đòn quái. Ảnh đối chiếu, HTML và ZIP ở `.agent-work/previews/r05/` trên máy chụp. Chưa khớp 100% tranh R02. Nếu tiếp tục, ưu tiên giảm lặp ở V4, chỉnh bóng nước G4 và giảm tương phản vết nứt M2.
