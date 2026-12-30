@@ -103,6 +103,7 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 	var shallows := 0
 	var mineral := 0
 	var lower_shelf := 0
+	var pool_shelves := 0
 	var meshes: Array[Node] = art.find_children("*", "MeshInstance3D", false, false)
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Floor"):
@@ -122,15 +123,22 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 			relief += int(kind == 8)
 			root += int(kind == 7)
 			shallows += int(kind == 5)
-			mineral += int(kind == 8 and color.r > 0.73 and color.g > 0.69 and color.r - color.b > 0.12)
+			mineral += int(kind == 8 and color.r > 0.70 and color.g > 0.68 and color.r - color.b > 0.065)
 			if kind == 8 and at.x > 21.55 and at.z < -52.1 and at.z > -59.0 and at.y < -2.10 and at.y > -2.7:
 				lower_shelf += 1
+			if kind == 8 and at.x > 8.8 and at.z < -94.0 and at.z > -102.5 and at.y > 1.7 and at.y < 3.2:
+				pool_shelves += 1
 	_check((shallows > 0) == (label != "map 3"), label + ": shallow water is confined to the reservoir and fountain")
 	_check((mineral > 100) == (label == "map 4"), label + ": scalloped mineral coping is batched along the channel and reservoir")
 	_check((lower_shelf > 16) == (label == "map 4"), label + ": mineral terraces extend below the channel lip")
+	_check((pool_shelves > 32) == (label == "map 4"), label + ": reservoir mineral shelves extend below the walkable bank")
 	_check(relief > 500 and root > 200, "%s: sculpted forms are merged with the floor batches" % label)
 	var falls := 0
 	var bridge_curtain := 0
+	var channel_trickles := 0
+	var first_trickle := INF
+	var last_trickle := -INF
+	var channel_catchpools := 0
 	for mesh: MeshInstance3D in meshes:
 		if not mesh.name.begins_with("Glass"):
 			continue
@@ -140,13 +148,25 @@ func _check_sculpted_surfaces(label: String, art: Node3D) -> void:
 		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
 		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 		for index: int in normals.size():
+			var at: Vector3 = vertices[index]
+			var channel_bank: bool = at.x > 21.65 and at.z < -52.1 and at.z > -60.0
+			if channel_bank and absf(normals[index].y) > 0.85 and at.y < -3.15:
+				channel_catchpools += 1
 			if absf(normals[index].y) >= 0.64:
 				continue
 			falls += 1
-			var at: Vector3 = vertices[index]
+			if channel_bank and at.y < -1.5 and at.y > -3.17:
+				channel_trickles += 1
+				first_trickle = minf(first_trickle, at.z)
+				last_trickle = maxf(last_trickle, at.z)
 			if at.x < -24.0 and at.z < -46.0 and at.z > -57.5 and at.y < 3.5 and at.y > -1.6:
 				bridge_curtain += 1
 	_check((bridge_curtain > 80) == (label == "map 4"), label + ": layered falls extend into the ravine west of the bridge")
+	# A single ribbon is narrower than one metre along the bank.
+	var separate_trickles: bool = channel_trickles > 10 and last_trickle - first_trickle > 1.10
+	_check((separate_trickles and channel_catchpools > 25) == (label == "map 4"),
+		"%s: frozen trickles at least a metre apart lead to low catchpools (%d steep, %d near waterline, %.2f m span)" % [
+			label, channel_trickles, channel_catchpools, last_trickle - first_trickle])
 	_check(falls > 24, "%s: frozen waterfall strips have steep faces (%d)" % [label, falls])
 	_check(meshes.size() <= 48, "%s: dressing stays in its batched mesh budget (%d)" % [label, meshes.size()])
 

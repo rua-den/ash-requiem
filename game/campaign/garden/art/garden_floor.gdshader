@@ -133,22 +133,72 @@ float bank_canopy(vec2 p, vec2 root, float side, float extent) {
 	return max(foliage * 0.92, branch);
 }
 
+// A filtered crest stays readable in the orthographic camera as the ice recedes.
+float frost_crest(float phase, float width) {
+	float crest = abs(fract(phase) - 0.5);
+	float pixel = min(fwidth(phase) * 0.72, 0.25);
+	return 1.0 - smoothstep(width, width + pixel + 0.045, crest);
+}
+
+float ice_riffles(vec2 p, float silt) {
+	vec2 flow = vec2(p.x * 0.67 + p.y, p.x - p.y * 0.28);
+	float bend = fbm(flow * vec2(0.32, 0.19));
+	float trace = flow.x * 2.17 + bend * 3.2 + sin(flow.y * 0.77 + bend * 4.3) * 0.79;
+	float fracture = flow.x * 4.27 + flow.y * 0.73 + 1.25 * noise(flow * vec2(0.52, 0.28) + 29.0);
+	float grain = noise(flow * vec2(1.16, 0.68) + 4.6);
+	float patches = smoothstep(0.41, 0.73, grain);
+	return frost_crest(trace, 0.022) * patches * 0.60
+		+ frost_crest(fracture, 0.016) * smoothstep(0.37, 0.72, silt) * (1.0 - patches) * 0.37;
+}
+
+vec3 margin_light(vec2 p, int kind) {
+	float centre = -0.25;
+	float width = 6.9;
+	if (kind == 7) {
+		centre = -14.4 - 1.04 * cos((p.y + 55.0) * 0.19);
+		width = 5.35;
+	} else if (kind == 3) {
+		centre = 10.2 + 5.1 * (1.0 - smoothstep(5.2, 9.0, abs(p.y + 56.5)));
+		width = 5.25;
+	} else if (kind == 5) {
+		centre = -1.5;
+		width = 7.6;
+	}
+	float distance_to_middle = abs(p.x - centre);
+	float edge = smoothstep(width * 0.53, width * 1.16, distance_to_middle);
+	float curtain = noise(p * vec2(0.40, 0.73) + vec2(19.0, 8.0));
+	float speckle = noise(p * vec2(1.45, 2.4) - 15.0);
+	float dapple = smoothstep(0.37, 0.76, curtain * 0.79 + speckle * 0.21);
+	float shade = edge * mix(0.31, 0.93, dapple);
+	return mix(vec3(1.0), vec3(0.42, 0.52, 0.58), shade * 0.78);
+}
+
 vec3 fountain_shallows(vec2 p, vec3 base) {
 	float depth = smoothstep(2.3, 11.0, abs(p.x + 0.9) + noise(p * 0.24) * 1.7);
 	float sky = fbm(p * 0.26 + vec2(23.0, 8.0));
 	float silt = fbm(p * 1.9 + vec2(6.0, 37.0));
-	float bank = abs(p.x + 0.6 + 1.7 * sin(p.y * 0.37)) + 0.7 * sin(p.y * 1.93);
-	float shelf = smoothstep(5.45, 5.92, bank) * (1.0 - smoothstep(6.15, 6.54, bank));
-	float submerged = smoothstep(0.31, 0.69, fbm(p * 0.47 + vec2(34.0, 23.0)));
+	float bank = abs(p.x + 0.6 + 1.73 * sin(p.y * 0.37)) + 0.58 * sin(p.y * 1.67);
+	float shelf = smoothstep(5.39, 5.92, bank) * (1.0 - smoothstep(6.25, 6.70, bank));
+	vec2 shoal = (p - vec2(0.1, -133.1)) * vec2(0.27, 0.53);
+	float lip = length(shoal) - 1.0 - 0.15 * sin(atan(shoal.y, shoal.x + 0.001) * 7.0);
+	float shoal_rim = (1.0 - smoothstep(0.019, 0.12, abs(lip))) * smoothstep(-0.41, 0.49, shoal.y);
+	float shallows = smoothstep(4.45, 8.7, bank);
+	float bed = fbm(p * 0.68 + vec2(34.0, 23.0));
+	float submerged = smoothstep(0.34, 0.68, bed);
+	float silt_edge = 1.0 - smoothstep(0.012, 0.089, abs(bed - 0.48));
 	vec3 water = mix(base * vec3(0.92, 1.02, 1.09), base * vec3(0.57, 0.70, 0.79), depth);
 	water *= mix(0.87, 1.10, sky) * mix(0.93, 1.065, silt);
-	water += base * (submerged * 0.050 + shelf * mix(0.012, 0.145, silt)) * vec3(1.06, 0.99, 0.71);
+	water += base * (submerged * 0.085 + shelf * mix(0.055, 0.26, silt)
+		+ silt_edge * shallows * 0.12 + shoal_rim * mix(0.04, 0.15, silt)) * vec3(1.04, 1.05, 0.85);
+	water *= mix(1.0, 0.88 + 0.17 * silt, shallows * submerged);
 	float west = max(bank_canopy(p, vec2(-11.0, -135.1), 1.0, 8.9),
 		bank_canopy(p, vec2(-11.9, -143.0), 1.0, 8.5));
 	float east = max(bank_canopy(p, vec2(11.8, -139.6), -1.0, 8.4),
 		bank_canopy(p, vec2(10.1, -145.9), -1.0, 8.8));
 	float canopy = max(west, east);
-	water *= mix(vec3(1.0), vec3(0.36, 0.44, 0.53), canopy);
+	water *= mix(vec3(1.0), vec3(0.53, 0.61, 0.67), canopy);
+	float haze = (1.0 - smoothstep(-149.6, -134.2, p.y)) * smoothstep(0.33, 0.80, sky);
+	water = mix(water, base * vec3(0.81, 1.03, 1.15), haze * 0.21);
 
 	// A warm, broken outline under the stone petals and only in their lee.
 	vec2 petal_at = p - vec2(0.84, -147.82);
@@ -158,11 +208,10 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	float arc = length(petal) - (0.76 + 0.20 * sin(angle * 5.0 + 0.82));
 	float petal_rim = (1.0 - smoothstep(0.024, 0.11, abs(arc))) * smoothstep(-0.52, 0.11, petal.y);
 	float wave = water_wave(p);
-	float grain = noise(p * vec2(6.8, 3.1) + 19.0);
-	float fine = smoothstep(0.37, 0.71, noise(p * 1.78 + 9.3));
-	float riffle = sin(p.x * 9.2 + p.y * 17.2 + grain * 4.8) * fine;
-	water *= 1.0 + wave * mix(0.027, 0.063, canopy) + riffle * 0.025;
-	return water * vec3(1.0, 0.960, 0.929) + base * petal_rim * vec3(0.26, 0.22, 0.15);
+	float riffle = ice_riffles(p, silt);
+	water *= 1.0 + wave * mix(0.065, 0.11, canopy);
+	water += base * vec3(0.47, 0.61, 0.68) * riffle * mix(0.50, 0.33, canopy);
+	return water * vec3(1.0, 0.976, 0.96) + base * petal_rim * vec3(0.30, 0.24, 0.17);
 }
 
 void vertex() {
@@ -183,11 +232,13 @@ void fragment() {
 	float specular = 0.27;
 	if (kind == 7) {
 		vec2 bark = bark_metres(p, at.y);
-		detail = ground_detail(bark / 4.0, vec2(1.0, 1.0), BARK);
+		detail = ground_detail(bark / 3.7, vec2(1.0, 1.0), BARK);
+		float ridges = noise(bark * vec2(4.5, 0.43) + vec2(29.0, 7.0));
+		detail *= mix(0.83, 1.12, smoothstep(0.28, 0.74, ridges));
 		color = root_colour(bark, base, max(normal_local.y, 0.0), dot(detail, LUMA));
 		color *= vec3(0.98, 0.94, 0.91);
 		strength = mix(0.74, 0.88, smoothstep(0.02, 0.09, base.g - base.b));
-		displacement = 0.032;
+		displacement = 0.035;
 	} else if (kind == 8) {
 		// The coping wraps the raised edges. Project from the side on steep faces.
 		vec3 face = abs(normal_local);
@@ -198,7 +249,10 @@ void fragment() {
 		detail = ground_detail(metres / 3.4, vec2(2.0, 1.0), MINERAL);
 		float earth = smoothstep(0.41, 0.74, fbm(p * 1.14 + vec2(3.0, 47.0)));
 		float sod = smoothstep(0.012, 0.13, base.g - base.b);
-		color = mix(color, moss * vec3(0.75, 0.71, 0.60), earth * sod * 0.57);
+		float seam = sin(at.y * 21.0 + noise(metres * 1.63) * 3.2 + sin(p.y * 1.15) * 1.3);
+		float exposed = smoothstep(0.15, 0.72, 1.0 - face.y) * smoothstep(0.015, 0.16, base.r - base.b);
+		color *= 1.0 - smoothstep(0.12, 0.91, seam) * exposed * 0.24;
+		color = mix(color, moss * vec3(0.75, 0.76, 0.64), earth * sod * 0.66);
 		rough = 0.74;
 	} else {
 		float garden = smoothstep(0.0, 1.0, clamp((at.z - garden_from) / (garden_to - garden_from), 0.0, 1.0));
@@ -269,9 +323,17 @@ void fragment() {
 				float west = bank_canopy(p, vec2(-10.7, -99.3), 1.0, 8.8);
 				float east = bank_canopy(p, vec2(7.2, -101.6), -1.0, 7.0);
 				float overhang = max(west, east);
-				color *= mix(vec3(1.15, 1.16, 1.12), vec3(0.63, 0.75, 0.75), overhang);
+				color *= mix(vec3(1.12, 1.13, 1.10), vec3(0.69, 0.77, 0.79), overhang);
+				// The raised rectangular pool has a worn flagstone apron.
+				vec2 pool = abs(p - vec2(-7.6, -98.0));
+				float margin = max(pool.x - 1.85, pool.y - 4.0);
+				float apron = 1.0 - smoothstep(0.42, 1.19, margin + fbm(p * 1.34) * 0.37);
+				vec2 flag = slabs(p + vec2(0.03, 0.16) * noise(p * 0.74), vec2(0.62, 1.07));
+				float seams = joint(flag.x, 0.009);
+				vec3 stones = base * vec3(0.82, 0.88, 0.81) * (0.82 + flag.y * 0.27 - seams * 0.16);
+				color = mix(color, stones, apron * 0.83);
 			} else {
-				color = fountain_shallows(p, base) * vec3(1.08, 1.10, 1.05);
+				color = fountain_shallows(p, base) * vec3(1.035, 1.028, 0.982);
 				// The reflected crowns carry the low-frequency detail of the court.
 				// Limestone chips and fibre swatches would read as white scratches here.
 				strength = 0.0;
@@ -317,6 +379,9 @@ void fragment() {
 		sign(det) * (dFdx(height) * u + dFdy(height) * v));
 	// The lit texture supplies the chips and fissures, with highlights staying
 	// softer on mineral shelves or still water than on dry rock.
+	if (normal_local.y > 0.35 && (kind == 1 || kind == 3 || kind == 5 || kind == 7)) {
+		color *= margin_light(p, kind);
+	}
 	ALBEDO = color * detail;
 	EMISSION = ALBEDO * 0.05;
 	ROUGHNESS = clamp(mix(rough + (1.0 - relief) * 0.16, 1.0, line), 0.16, 1.0);
