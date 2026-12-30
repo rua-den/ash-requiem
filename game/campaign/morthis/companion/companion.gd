@@ -48,6 +48,7 @@ var _body: AshGardenKagariBody
 var _fx: Node3D
 var _pose := &"idle"
 var _pose_age := 0.0
+var _jog_rate := 1.0
 var _trail: Array[Vector3] = []
 var _detour := Vector3.INF
 var _trail_scan := -1
@@ -410,7 +411,8 @@ func _wall_between(from: Vector3, to: Vector3) -> bool:
 ## Kane's own path is the way that is certainly walkable; a free spot beside him is taken when she can see it.
 func _follow(motor: Node3D, delta: float) -> void:
 	var feet := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
-	if (motor as CharacterBody3D).is_on_floor() and (_trail.is_empty() or _trail[-1].distance_to(feet) > 0.6):
+	var kane := motor as CharacterBody3D
+	if kane.is_on_floor() and (_trail.is_empty() or _trail[-1].distance_to(feet) > 0.6):
 		_trail.append(feet)
 		if _trail.size() > 24:
 			_trail.pop_front()
@@ -428,8 +430,14 @@ func _follow(motor: Node3D, delta: float) -> void:
 			_set_pose(&"idle")
 		_face_at(motor.global_position, delta * 6.0)
 		return
-	var fast := distance > 1.8
+	var fast := distance > (TUNING.jog_stop_m if _pose == &"run" else TUNING.jog_start_m)
 	var speed: float = TUNING.run_speed_mps if fast else TUNING.walk_speed_mps
+	if fast:
+		# Match a moving Kane near the usual catch-up gap so we do not alternate gaits to average his speed.
+		var kane_pace := kane.get_real_velocity().dot(AshGardenShape.flat_dir(to))
+		if kane_pace > TUNING.walk_speed_mps:
+			var catchup: float = (distance - TUNING.jog_start_m) / TUNING.jog_catchup_seconds
+			speed = clampf(kane_pace + catchup, TUNING.walk_speed_mps, TUNING.run_speed_mps)
 	var step := speed * delta
 	if _detour.is_finite() and _flat(_detour - global_position) < 0.18:
 		_detour = Vector3.INF
@@ -459,8 +467,13 @@ func _follow(motor: Node3D, delta: float) -> void:
 	if not next.is_finite():
 		_set_pose(&"idle")
 		return
-	_face_at(next, delta * 14.0)
+	var traveled := next - global_position
 	global_position = next
+	if AshGardenShape.flat(traveled).is_zero_approx():
+		_set_pose(&"idle")
+		return
+	_turn_toward(traveled, delta * 14.0)
+	_jog_rate = speed / TUNING.run_speed_mps
 	_set_pose(&"run" if fast else &"walk")
 
 ## Probe from above the 0.9 m parapets/well; starting inside one can hit the
@@ -538,7 +551,10 @@ func _return_to_kane() -> void:
 func _face_at(at: Vector3, weight: float) -> void:
 	var to := at - global_position
 	if _flat(to) > 0.05:
-		rotation.y = lerp_angle(rotation.y, AshGardenShape.yaw_of(to), clampf(weight, 0.0, 1.0))
+		_turn_toward(to, weight)
+
+func _turn_toward(direction: Vector3, weight: float) -> void:
+	rotation.y = lerp_angle(rotation.y, AshGardenShape.yaw_of(direction), clampf(weight, 0.0, 1.0))
 
 # ---- poses -------------------------------------------------------------------
 
@@ -572,12 +588,8 @@ func _present_body() -> void:
 			if _pose_age >= LOOSE_TICKS:
 				_set_pose(&"idle")
 		&"run":
-			_body.present(&"walk", 0.0)
-			if _body.animation_player.current_animation != "Jog_Fwd":
-				_body.animation_player.play("Jog_Fwd", 0.15)
+			_body.present(&"run", 0.0, _jog_rate)
 		&"walk":
-			if _body.animation_player.current_animation == "Jog_Fwd":
-				_body.animation_player.play("Walk", 0.15)
 			_body.present(&"walk", 0.0)
 		_:
 			_body.present(&"idle", 0.0)

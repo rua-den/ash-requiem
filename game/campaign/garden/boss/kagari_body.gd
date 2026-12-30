@@ -165,16 +165,18 @@ static func _horn_mesh(side: float) -> ArrayMesh:
 
 # ---- poses -------------------------------------------------------------------
 
-## pose: &"idle", &"walk", &"arc_windup", &"arc_swing", &"arc_windup_back", &"arc_swing_back", &"draw", &"loose",
-## &"cast", &"recover", &"burst", &"hop" or &"kneel" (subdued).
-## `progress` is 0..1 through that pose. Call once per physics tick.
-func present(pose: StringName, progress: float) -> void:
+## `progress` is 0..1 through a scrubbed pose. `jog_rate` sets the companion's jog playback speed.
+## Call once per physics tick.
+func present(pose: StringName, progress: float, jog_rate: float = 1.0) -> void:
 	var changed := pose != _pose or _clip == ""
 	_pose = pose
 	_progress = clampf(progress, 0.0, 1.0)
 	match pose:
 		&"walk":
 			_loop("Walk", changed)
+		&"run":
+			_loop("Jog_Fwd", changed)
+			animation_player.speed_scale = jog_rate
 		&"arc_windup":
 			_scrub("KGR_Slash_Diag_LR_V1", lerpf(0.0, 0.4, _progress), changed)
 		&"arc_swing":
