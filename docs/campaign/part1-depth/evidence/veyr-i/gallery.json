@@ -1,0 +1,211 @@
+[
+  {
+    "file": "early-base2-winch.jpg",
+    "revision": "afc28a804fa891ba704812db295c42f5fd2e99a4",
+    "source": "winch.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "245ba5a3304cbfccb554aa104ad12b596204070b2e19734276d0114d9cc79479",
+    "jpg_sha256": "77359f4f582df2fb1e07e08237e11d11b6f8a5c724e425b779268f25b92f97d0"
+  },
+  {
+    "file": "i-a-CPR.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "CPR.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "553293a4ef076b40e77c95a9bc5bbba6cca1c4bb9a3be0fb58f785bdd29098fc",
+    "jpg_sha256": "62353a8740a649cfbd5b9eb8ca2550156a3a11c064c84988cc5e4438c2e801de"
+  },
+  {
+    "file": "i-a-approach.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "approach.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "fd17524f3b03fb39e1cf8f168f5f11820c732c41aa4e5eeeef48d49d5d239b97",
+    "jpg_sha256": "e620b4ede88a811f6f9551f24a53e32ef713a62fe7cb3c3bb4b01c3fcf8a1e89"
+  },
+  {
+    "file": "i-a-court-gate.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "court-gate.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "7f191d10b292fa8bf654cc950b01d0381e4b6133556d0880fed94b31bbc4b5bf",
+    "jpg_sha256": "1d3b5593d91fca00f874c7c818dd62b65939d9eab7100bfc4d1c44e256fe63fd"
+  },
+  {
+    "file": "i-a-fork-gate.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "fork-gate.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "c5d1c62ed34d34d7b83c690ca08bbc34945ef7d4ff744a3c5e3e01e214458afe",
+    "jpg_sha256": "294cb57b750f4e27ff4a8802632ac42d03f51552ffb3cf73faf14288a71c1898"
+  },
+  {
+    "file": "i-a-pulled.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "pulled.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "045c97de09024e7f3175da01d2ad3a42bb4b9b1dfb36024e10784d6c05c45fe5",
+    "jpg_sha256": "29a1393aa960ecf7e81c4403ebe13171b2afcd3c553c79be650d4d6d7a258112"
+  },
+  {
+    "file": "i-a-winch.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "winch.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "5fdc31edc731aeae0cb91a66ba58d228c52d3917f399edbc819ae6b27c57a3a5",
+    "jpg_sha256": "9642f19abe5163c0287d36288b203bd4046ad0855d5a938ede6f6feef9ecf362"
+  },
+  {
+    "file": "i-b-CPR.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "CPR.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "3efee920ac63bc2db3042cc20a816ffb5b2ae4986cf0030a524b04597597d7af",
+    "jpg_sha256": "c0baf8e39e8ba0face9c9f26fc753c2af304ffea5811717b9e6fccebed107441"
+  },
+  {
+    "file": "i-b-approach.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "approach.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "15dafc9b2678fe16e4e6a9ea29b12385755a31a93be85a2811273f0502c3c426",
+    "jpg_sha256": "c4aa90ce1791250c38a10f46f53311544f8b9353a54c0c91b3e212546969e246"
+  },
+  {
+    "file": "i-b-court-gate.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "court-gate.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "b5abd40d308311a8bd12d644fc264271688fe6ae0cb93f041ef596f9997f6195",
+    "jpg_sha256": "c16254486ed53f9f7433e98c3d39055896794ce2bbc3266e322728e169da899c"
+  },
+  {
+    "file": "i-b-fork-gate.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "fork-gate.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "5bb3afff5e6331d151396a08c5330f0909f43753c3c13f80a7c3ca06f38b18ad",
+    "jpg_sha256": "f778ed56c6bc841adbbfed16b3863920e683eb2c9ed0cdc785fb7cdc62c0dd28"
+  },
+  {
+    "file": "i-b-pulled.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "pulled.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "b7421afd8a417f9a2a8d9efc4830aff5667b422643eab5b102a274185de81f36",
+    "jpg_sha256": "39faee4ad189a496f96eb77337111765b7f2280ff9ea5d02c15ec41bb1a3ff72"
+  },
+  {
+    "file": "i-b-winch.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "winch.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "efbabe3a752b2e6b7bbf59ff5aa217b4c17788d016477519d72d7249bf11dbc6",
+    "jpg_sha256": "c05986638e3da74201a067ccc24bda267bcdd4b44136b0372ed3a154ee42c526"
+  },
+  {
+    "file": "i-cpr-winch.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "winch.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "5fdc31edc731aeae0cb91a66ba58d228c52d3917f399edbc819ae6b27c57a3a5",
+    "jpg_sha256": "9642f19abe5163c0287d36288b203bd4046ad0855d5a938ede6f6feef9ecf362"
+  },
+  {
+    "file": "i-resume-cold.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "cold.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "7ca997ebdf65b16e76009f7590ef7fc3b4b67ed19a9b324e4057e8c0213ce203",
+    "jpg_sha256": "7c2959e91ff08635f877ca876aecd295d008ac87cf2a23e745b29fcfcc4d6a52"
+  },
+  {
+    "file": "i-ux2-active.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "active.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "d8522947c781be6d7f82c94506c357d5393dcea39bd0b046966ac67fc662412e",
+    "jpg_sha256": "4af43eb72bf0778bf4301bc701f5b30074d32778c0327846c66c132d0fa81107"
+  },
+  {
+    "file": "i-ux2-guide-1280.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "guide-1280.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "cb8cc9a6235c7cd874c2548124da8f43974a56074a2aa464777f36c88743b2b8",
+    "jpg_sha256": "21b8fe81b80ddfe0ca7a238fd407a666a7053b80ce0ccefb3b77feb3cabf2569"
+  },
+  {
+    "file": "i-ux2-guide-1920.jpg",
+    "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+    "source": "guide-1920.png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "png_sha256": "5c292b6943a78fd4d612f0698039fff74b2dfc1203de3c7be1a7e6c9e5467d76",
+    "jpg_sha256": "90cadea44d02432635a0690733803656741298fcae5473a50a2dda6a893bd8c5"
+  },
+  {
+    "file": "weir-retry-b2-049.jpg",
+    "revision": "afc28a804fa891ba704812db295c42f5fd2e99a4",
+    "source": "b2-049.png",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "png_sha256": "4767e1f1e71177a01e082275f4fe4e1db4bfc6f2519b2d14c43404337d7c893d",
+    "jpg_sha256": "ce6786bf9da8366b6c7cb494b3bfd4fa0227ac78906d4f043959a4f38d689c14"
+  }
+]

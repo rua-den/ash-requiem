@@ -260,8 +260,13 @@ func local_checkpoint() -> String:
 func open_bridge(from_court: bool) -> bool:
 	return _operate_gate("bridge", 1, "04c" if from_court else "B3")
 
+func can_operate_court_shortcut() -> bool:
+	return current_map == 1 and active_group.is_empty() and (court_open() or cleared_groups.has("04c"))
+
 func open_court_shortcut() -> bool:
-	return _operate_gate("shortcut", 1, "04c")
+	if not can_operate_court_shortcut():
+		return false
+	return _operate_gate("shortcut", 1, "04c" if cleared_groups.has("04c") else "02b")
 
 func operate_court_winch() -> bool:
 	return _operate_gate("court_winch", 1, "04b")
