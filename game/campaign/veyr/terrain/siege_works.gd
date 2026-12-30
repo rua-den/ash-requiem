@@ -104,6 +104,8 @@ static func weir(parent: Node3D) -> void:
 static func _repaired_bridge(batch: Batch) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 922
+	var pale_plank := Color("9c7f6d")
+	var damp_plank := Color("66584e")
 	# Split planks span the fracture. Tapered approach boards run into the stone abutments.
 	for index: int in 17:
 		var z: float = -69.96 - index * 0.313
@@ -111,7 +113,7 @@ static func _repaired_bridge(batch: Batch) -> void:
 		var span: float = minf(section.w * 0.5 - 0.16, 2.30)
 		var approach: float = smoothstep(1.4, 2.65, absf(z + 72.5))
 		var cut: float = rng.randf_range(-0.72, 0.72)
-		var board: Color = SPLIT_WOOD.lerp(WET_WOOD, rng.randf_range(0.07, 0.60))
+		var board: Color = pale_plank.lerp(damp_plank, rng.randf_range(0.07, 0.60))
 		var y: float = section.y + 0.016
 		var half_width: float = rng.randf_range(0.124, 0.144)
 		var left: float = section.x - span + approach * rng.randf_range(0.36, 0.96)
@@ -130,7 +132,7 @@ static func _repaired_bridge(batch: Batch) -> void:
 		# A few broken shoulder planks hang past the working deck, below the actor plane.
 		for z: float in [-70.88, -71.20, -73.81, -74.16]:
 			var edge: float = 16.0 + side * 2.18
-			_split_plank(batch, rng, 7.91, z, edge - 0.15, edge + 0.15, 0.14, SPLIT_WOOD)
+			_split_plank(batch, rng, 7.91, z, edge - 0.15, edge + 0.15, 0.14, pale_plank)
 			var stub := Vector3(edge, 7.93, z)
 			_timber_beam(batch, stub, stub + Vector3(side * rng.randf_range(0.58, 0.87), -0.21, 0.08),
 				Vector2(0.21, 0.28), SPLIT_WOOD.darkened(0.08))

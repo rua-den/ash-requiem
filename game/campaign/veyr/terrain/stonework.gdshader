@@ -71,8 +71,8 @@ void fragment() {
 		float track = max(basalt_wheel_score(metres, sweep, -0.67, 0.29),
 			basalt_wheel_score(metres, sweep, 0.92, 0.24));
 		float scuff = basalt_wheel_score(metres, sweep, -0.94, 0.17);
-		vec3 clay = mix(vec3(0.352, 0.248, 0.192), vec3(0.179, 0.157, 0.140), 0.73 * shore + 0.24 * ash);
-		vec3 rock = mix(vec3(0.173, 0.161, 0.151), vec3(0.286, 0.270, 0.241), fault.y);
+		vec3 clay = mix(vec3(0.394, 0.297, 0.245), vec3(0.201, 0.187, 0.178), 0.73 * shore + 0.24 * ash);
+		vec3 rock = mix(vec3(0.194, 0.192, 0.193), vec3(0.320, 0.323, 0.308), fault.y);
 		float crust = mix(0.27, 0.88, outcrop) * smoothstep(0.35, 0.72, split * 0.46 + fault.y * 0.56);
 		float old_joint = smoothstep(0.56, 0.81, shore * 0.26 + ash * 0.32 + fault.y * 0.31 + split * 0.23);
 		vec3 color = mix(clay, rock, clamp(outcrop * 0.68 + old_joint * 0.44, 0.0, 1.0));
@@ -105,8 +105,8 @@ void fragment() {
 			vec2 fracture = basalt_fracture(bands * vec2(0.99, 0.72) + (erosion - 0.5) * 0.14);
 			chips = basalt_chips(fracture) * (0.65 + 0.35 * erosion.x);
 			float weathered = smoothstep(0.19, 0.84, streak * 0.53 + erosion.y * 0.47);
-			vec3 flags = mix(vec3(0.224, 0.199, 0.176), vec3(0.341, 0.313, 0.272), fracture.y);
-			vec3 rust = vec3(0.273, 0.149, 0.087);
+			vec3 flags = mix(vec3(0.305, 0.264, 0.247), vec3(0.448, 0.410, 0.385), fracture.y);
+			vec3 rust = vec3(0.351, 0.196, 0.132);
 			float scoring = smoothstep(0.38, 0.83, basalt_weather(bands * vec2(1.9, 9.1)));
 			color = mix(flags, rust, iron * 0.77) * (0.83 + 0.24 * weathered + 0.07 * scoring);
 			color *= 1.0 - 0.32 * chips.x + 0.19 * chips.y + 0.24 * basalt_grit(metres);

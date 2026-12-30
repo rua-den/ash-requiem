@@ -262,7 +262,7 @@ void fragment() {
 		float checks = smoothstep(0.58, 0.73, ridges) * smoothstep(0.28, 0.65, fibres);
 		detail = mix(vec3(1.0), detail, 0.73) * (mix(0.90, 1.13, fibres) - 0.27 * checks);
 		color = root_colour(bark, base, max(normal_local.y, 0.0), dot(detail, LUMA));
-		color *= vec3(0.98, 0.94, 0.91);
+		color *= vec3(1.02, 0.98, 0.93);
 		strength = mix(0.74, 0.88, smoothstep(0.02, 0.09, base.g - base.b));
 		displacement = 0.033;
 	} else if (kind == 8) {
@@ -324,7 +324,7 @@ void fragment() {
 				line *= 1.0 - max(scrape, smear) * 0.58;
 			}
 		} else if (kind == 1) {
-			color *= vec3(1.13, 1.10, 1.03);
+			color *= vec3(1.12, 1.12, 1.06);
 			float gate = 1.0 - smoothstep(-111.5, -100.0, p.y);
 			float calm = 1.0 - smoothstep(2.6, 6.3, abs(p.x + 0.3));
 			strength = mix(strength, mix(0.73, 0.62, calm), gate);
@@ -332,10 +332,10 @@ void fragment() {
 			color *= mix(vec3(1.0), stone_tint, gate);
 		} else if (kind == 2) {
 			mineral = true;
-			color *= vec3(1.10, 1.09, 1.07);
+			color *= vec3(1.05, 1.03, 1.02);
 		} else if (kind == 3) {
 			// Blue limestone forms the broad channel floor beneath its mineral lips.
-			color *= vec3(1.16, 1.18, 1.16);
+			color *= vec3(1.19, 1.19, 1.13);
 			rough = 0.78;
 		} else if (kind == 4) {
 			// Narrow setts: the shortcut and the fountain steps.
@@ -349,7 +349,7 @@ void fragment() {
 				float west = bank_canopy(p, vec2(-10.7, -99.3), 1.0, 8.8);
 				float east = bank_canopy(p, vec2(7.2, -101.6), -1.0, 7.0);
 				float overhang = max(west, east);
-				color *= mix(vec3(1.12, 1.13, 1.10), vec3(0.69, 0.77, 0.79), overhang);
+				color *= mix(vec3(1.04, 1.04, 1.04), vec3(0.65, 0.72, 0.75), overhang);
 				// The raised rectangular pool has a worn flagstone apron.
 				vec2 pool = abs(p - vec2(-7.6, -98.0));
 				float margin = max(pool.x - 1.85, pool.y - 4.0);
@@ -359,7 +359,7 @@ void fragment() {
 				vec3 stones = base * vec3(0.82, 0.88, 0.81) * (0.82 + flag.y * 0.27 - seams * 0.16);
 				color = mix(color, stones, apron * 0.83);
 			} else {
-				color = fountain_shallows(p, base) * vec3(1.035, 1.028, 0.982);
+				color = fountain_shallows(p, base) * vec3(1.13, 1.11, 1.01);
 				// The reflected crowns carry the low-frequency detail of the court.
 				// Limestone chips and fibre swatches would read as white scratches here.
 				strength = 0.0;

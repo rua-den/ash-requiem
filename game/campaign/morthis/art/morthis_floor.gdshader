@@ -84,17 +84,17 @@ void fragment() {
 			detail = mix(detail, vec3(luminance(powder)) * (0.87 + 0.26 * grit), sand);
 			float deposit = mix(0.97, 1.08, sand);
 			if (kind == 2) {
-				color *= vec3(1.29, 1.26, 1.29);
+				color *= vec3(1.21, 1.19, 1.22);
 			} else if (kind == 6) {
 				// A slanted pool of light under the hand monument.
 				vec2 ray = p - vec2(-5.2, -35.0);
 				float fall = dot(ray, vec2(0.85, 0.53)) + 0.29 * sin(ray.y * 0.4);
 				float beam = exp(-fall * fall * 0.43) * exp(-dot(ray, ray) * 0.014);
 				wet = (1.0 - smoothstep(0.72, 1.12, luminance(detail))) * (1.0 - sand) * 0.45;
-				color *= vec3(0.79, 0.78, 0.80);
+				color *= vec3(0.72, 0.71, 0.74);
 				color += base * vec3(0.20, 0.18, 0.15) * beam;
 			} else {
-				color *= vec3(0.97, 0.96, 0.94);
+				color *= vec3(1.023, 1.00, 0.966);
 				deposit = mix(1.0, deposit, 0.65);
 			}
 			color *= deposit;
@@ -108,12 +108,12 @@ void fragment() {
 			float puddled = smoothstep(0.36, 0.77, seep * 0.74 + (1.25 - luminance(wet_slate)) * 0.26);
 			detail = mix(detail, clamp(wet_slate, vec3(0.58), vec3(1.20)), 0.64);
 			wet = puddled;
-			color *= vec3(1.40, 1.32, 1.27) * (1.0 - 0.15 * wet);
+			color *= vec3(1.48, 1.39, 1.30) * (1.0 - 0.15 * wet);
 			stain_amount = 0.33;
 			relief_height = 0.0014;
 		} else if (kind == 4) {
 			// Slate polished by foot traffic still carries the eroded bronze.
-			color *= vec3(1.13, 1.17, 1.18);
+			color *= vec3(1.10, 1.13, 1.14);
 			stain_amount = 0.36;
 			relief_height = 0.0019;
 			mark = court_inlay(p, smoothstep(0.44, 1.18, luminance(detail)));

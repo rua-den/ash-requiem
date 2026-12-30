@@ -23,8 +23,8 @@ void fragment() {
 	float packed = basalt_grit(metres);
 	float wind = basalt_weather(vec2(UV.x * 2.4, metres.y * 0.41));
 	float soot = smoothstep(0.39, 0.81, wind * 0.43 + tumble * 0.35 + shoulder * 0.42);
-	vec3 earth = vec3(0.277, 0.229, 0.203);
-	vec3 clinker = vec3(0.152, 0.133, 0.123);
+	vec3 earth = vec3(0.314, 0.279, 0.260);
+	vec3 clinker = vec3(0.172, 0.162, 0.158);
 	vec3 color = mix(earth, clinker, soot * 0.64);
 
 	// The casting truck swung away from the waterwheel towards the cold runnels.
@@ -37,11 +37,11 @@ void fragment() {
 	vec2 split = basalt_chips(fracture);
 	float scale_edge = smoothstep(0.43, 0.78, shoulder * 0.34 + tumble * 0.45 + fracture.y * 0.36);
 	float spall = smoothstep(0.57, 0.77, tumble * 0.43 + shoulder * 0.31 + fracture.y * 0.32 + cinder * 0.13);
-	vec3 clinker_scale = mix(clinker, vec3(0.327, 0.291, 0.244), fracture.y);
+	vec3 clinker_scale = mix(clinker, vec3(0.370, 0.355, 0.312), fracture.y);
 	color = mix(color, clinker_scale, spall * 0.67);
 	color *= 1.0 - drag * 0.23 + scuff * 0.092 + packed * 0.51;
 	color *= 1.0 - scale_edge * split.x * 0.32 + scale_edge * split.y * 0.19;
-	color = mix(color, vec3(0.292, 0.268, 0.231) * (0.63 + chips.y * 0.56), chips.x * (0.23 + 0.48 * shoulder));
+	color = mix(color, vec3(0.331, 0.327, 0.296) * (0.63 + chips.y * 0.56), chips.x * (0.23 + 0.48 * shoulder));
 
 	// Heat follows the chasm, with a matte apron under the hammer warning.
 	float hot_span = smoothstep(-29.0, -23.0, metres.y) * (1.0 - smoothstep(-9.4, -6.6, metres.y));

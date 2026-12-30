@@ -36,7 +36,9 @@ void fragment() {
 	vec3 color = mix(vec3(0.135, 0.145, 0.161), vec3(0.067, 0.126, 0.120), wash * 0.66);
 	color = mix(color, vec3(0.066, 0.091, 0.111), slick * 0.49);
 	color *= 0.84 + 0.14 * stria + 0.23 * grit - cleavage.x * split * 0.41 + cleavage.y * split * 0.23;
-	if (!deck) {
+	if (deck) {
+		color *= vec3(1.37, 1.25, 1.23);
+	} else {
 		color = mix(color, mix(stone_color.rgb, deposit_color.rgb, 0.47) * 0.38, 0.42);
 	}
 	ALBEDO = color * mix(vec3(1.0), min(vec3(1.48), mix(vec3(relief), detail, 0.26)), 0.67);
