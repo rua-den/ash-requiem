@@ -1,0 +1,323 @@
+{
+  "source_baseline": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+  "source_candidate": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+  "method": "Game framebuffer → RGB JPEG Q92 4:4:4, unchanged dimensions, no crop/recolor; raw PNGs retained privately. Only actual sampled events.",
+  "frames": [
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "cp1-fork",
+      "physics_frame": 483,
+      "camera_record": "QA_CAMERA cp1-fork-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE cp1-fork-720 engine_frame=483 dims=(1280, 720) pos=(0.143606, 0.901, -16.78601) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(659.0465, 365.046) legal=true",
+      "original_file": "cp1-fork-720.png",
+      "original_png_sha256": "7b50c1cc864e3724278f55cfc65ec1f0a9c331a79a9e756b410c2f8671ce2dd1",
+      "jpeg_file": "frames/baseline-e-cp1-fork-720.jpg",
+      "jpeg_sha256": "188dbed4edc3f07c1147e24033431eb43c75dce5b868cfafcdc361b4b1db2403",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "cp1-fork",
+      "physics_frame": 483,
+      "camera_record": "QA_CAMERA cp1-fork-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE cp1-fork-720 engine_frame=483 dims=(1280, 720) pos=(0.143606, 0.901, -16.78601) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(659.0465, 365.046) legal=true",
+      "original_file": "cp1-fork-720.png",
+      "original_png_sha256": "017c70cb6aa39d2b79b40520fcc54e5dddd4190f3dbb29839090263707ed0548",
+      "jpeg_file": "frames/final-e-cp1-fork-720.jpg",
+      "jpeg_sha256": "cb94a3c8d08e206cc20a5c5518fec5342330b5225db7d2a0adcb879e0c36d153",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "east-live",
+      "physics_frame": 578,
+      "camera_record": "QA_CAMERA east-live-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE east-live-720 engine_frame=578 dims=(1280, 720) pos=(2.850907, 0.901, -20.11773) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(652.4424, 356.2906) legal=true",
+      "original_file": "east-live-720.png",
+      "original_png_sha256": "bc8fea43f98f001e7d1443f1123139de57b3dc237eefa3eaea52ecf9a322ea7e",
+      "jpeg_file": "frames/baseline-e-east-live-720.jpg",
+      "jpeg_sha256": "11105a104c3c1b577c9f3ee4fff3dbfe58d0940d58b9b9d76f31707e00b12e83",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "east-live",
+      "physics_frame": 578,
+      "camera_record": "QA_CAMERA east-live-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE east-live-720 engine_frame=578 dims=(1280, 720) pos=(2.850907, 0.901, -20.11773) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(652.4424, 356.2906) legal=true",
+      "original_file": "east-live-720.png",
+      "original_png_sha256": "4083c1146779808f84c87f93c6e955b6549d4b3563584616f1eb37071cd979a0",
+      "jpeg_file": "frames/final-e-east-live-720.jpg",
+      "jpeg_sha256": "98270b6a0a27304fee46b174635ab35b7a00eaa5e92ac308d64b1191f16c9f8a",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "W",
+      "event": "west-live",
+      "physics_frame": 581,
+      "camera_record": "QA_CAMERA west-live-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE west-live-720 engine_frame=581 dims=(1280, 720) pos=(-2.85096, 0.901, -20.14685) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(654.4783, 356.615) legal=true",
+      "original_file": "west-live-720.png",
+      "original_png_sha256": "6a132ee65fa5e468c8a9f1e34900cff9e91a8cbd3792a30c0254d171f451a53c",
+      "jpeg_file": "frames/baseline-w-west-live-720.jpg",
+      "jpeg_sha256": "3fb1daa9a492654da331cad4a97690258aa119f0016281b510bd5299a522bc5c",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "W",
+      "event": "west-live",
+      "physics_frame": 966,
+      "camera_record": "QA_CAMERA west-live-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE west-live-720 engine_frame=966 dims=(1280, 720) pos=(-2.854505, 0.901, -20.1428) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(654.4772, 356.6154) legal=true",
+      "original_file": "west-live-720.png",
+      "original_png_sha256": "c69fb2fee6bce6d6ef194e9fe5acd317e6603588281749b89942793c68907908",
+      "jpeg_file": "frames/final-w-west-live-720.jpg",
+      "jpeg_sha256": "c1ea47b7241a91c72bf90b665b5f39a666c4ffd662caaffe1bc4dfdd5fcb1e7a",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "east-interrupted-body",
+      "physics_frame": 913,
+      "camera_record": "QA_CAMERA east-interrupted-body-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE east-interrupted-body-720 engine_frame=913 dims=(1280, 720) pos=(-0.408824, 0.911987, -24.79923) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(640.0759, 368.0298) legal=true",
+      "original_file": "east-interrupted-body-720.png",
+      "original_png_sha256": "86cc6066f522a2c000e6d1ef45c074530d18c643bf67f924e42672b39be53057",
+      "jpeg_file": "frames/final-e-east-interrupted-body-720.jpg",
+      "jpeg_sha256": "9404eb11b792ab0181b8b9a0c9c52d8dd358945f584ada4a9eac53cbf574913e",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "W",
+      "event": "west-real-smith-pin",
+      "physics_frame": 1114,
+      "camera_record": "QA_CAMERA west-real-smith-pin-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE west-real-smith-pin-720 engine_frame=1114 dims=(1280, 720) pos=(0.187116, 0.916, -24.08053) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(647.504, 369.8774) legal=true",
+      "original_file": "west-real-smith-pin-720.png",
+      "original_png_sha256": "0c5213bb3e9246700099ea6226f108b4f1cd508ce5b2aaf5d8ebda3a1827c4db",
+      "jpeg_file": "frames/final-w-west-real-smith-pin-720.jpg",
+      "jpeg_sha256": "ea6415c526ef7c1b38d7170640b1ee365c106ea6d038f2abd12456eaf8760553",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "tray-prompt",
+      "physics_frame": 1144,
+      "camera_record": "QA_CAMERA tray-prompt-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE tray-prompt-720 engine_frame=1144 dims=(1280, 720) pos=(-5.989967, 0.901, -31.28228) line= objective=G   ·   Inspect the quench tray phase= boss_screen=(-1.0, -1.0) kane_screen=(631.3729, 361.2702) legal=true",
+      "original_file": "tray-prompt-720.png",
+      "original_png_sha256": "694b47a7fc1fcf767c676524d8d340ec83a70664516f8da66a79c32ffd823ea7",
+      "jpeg_file": "frames/baseline-e-tray-prompt-720.jpg",
+      "jpeg_sha256": "0f766f44a1fc1f156b5d6c89a05d24d9c2936ba30230e30e7fe9880761177a99",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "tray-prompt",
+      "physics_frame": 1260,
+      "camera_record": "QA_CAMERA tray-prompt-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE tray-prompt-720 engine_frame=1260 dims=(1280, 720) pos=(-6.069949, 0.901, -31.32062) line= objective=G   ·   Inspect the quench tray phase= boss_screen=(-1.0, -1.0) kane_screen=(631.3564, 361.254) legal=true",
+      "original_file": "tray-prompt-720.png",
+      "original_png_sha256": "51248aad4a7e8a3f2ec26fb2e331b9365b463ffe83ce460b0424485d3eca0437",
+      "jpeg_file": "frames/final-e-tray-prompt-720.jpg",
+      "jpeg_sha256": "1d27830ed2bf60bf7b3a8258910c8c905290bbd9777ef6c74acfa913f09ff0d8",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "mandatory-anvil",
+      "physics_frame": 1591,
+      "camera_record": "QA_CAMERA mandatory-anvil-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE mandatory-anvil-720 engine_frame=1591 dims=(1280, 720) pos=(-0.299805, 0.901, -31.74673) line= objective=G   ·   Inspect the mark phase= boss_screen=(-1.0, -1.0) kane_screen=(649.66, 372.8487) legal=true",
+      "original_file": "mandatory-anvil-720.png",
+      "original_png_sha256": "a99e237586ae1b07f95bc3db58453c38e52a33b3666276a8dda6587571fad9bd",
+      "jpeg_file": "frames/baseline-e-mandatory-anvil-720.jpg",
+      "jpeg_sha256": "e06b15360f07361e6b624d2f95fe9c5b05c01f0322e5de32c00d9500f9b043fb",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "two-plates-open-seam",
+      "physics_frame": 2545,
+      "camera_record": "QA_CAMERA two-plates-open-seam-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE two-plates-open-seam-720 engine_frame=2545 dims=(1280, 720) pos=(0.0, 0.901, -43.1326) line= objective=OPEN SEAM   ·   Heavy, or three quick hits phase=recovery boss_screen=(675.7632, 323.7856) kane_screen=(631.7217, 374.583) legal=true",
+      "original_file": "two-plates-open-seam-720.png",
+      "original_png_sha256": "a41b69a662fa4f177784f5c8ef38f3c467b5d7eab1820691a48e98e188610b79",
+      "jpeg_file": "frames/baseline-e-two-plates-open-seam-720.jpg",
+      "jpeg_sha256": "ba2918f18d58c9b5c4e54e4640bed476ae60f35ff6ea0e6bf9524492db3d2911",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "earned-results",
+      "physics_frame": 4303,
+      "camera_record": "QA_CAMERA earned-results-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE earned-results-720 engine_frame=4303 dims=(1280, 720) pos=(0.0, 0.901, -44.89087) line= objective= phase=dead boss_screen=(652.004, 342.5081) kane_screen=(640.0005, 368.0593) legal=true",
+      "original_file": "earned-results-720.png",
+      "original_png_sha256": "8d670105a5809a86ddb4dbb48ea75ca938227567b27babd7cdce3d161d85dd3d",
+      "jpeg_file": "frames/baseline-e-earned-results-720.jpg",
+      "jpeg_sha256": "bd310682d3dda2a096155a4a6c4868eaca9199f8fc7833823db625a6f0ecb353",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "cp1-fork",
+      "physics_frame": 486,
+      "camera_record": "QA_CAMERA cp1-fork-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE cp1-fork-1080 engine_frame=486 dims=(1920, 1080) pos=(0.150677, 0.901, -16.79308) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(653.1014, 366.0396) legal=true",
+      "original_file": "cp1-fork-1080.png",
+      "original_png_sha256": "5c7b752e908e5cadcbdefb1366a3dd8d8a1092ee0043de87716e9b0c0a6d3a9f",
+      "jpeg_file": "frames/baseline-e-cp1-fork-1080.jpg",
+      "jpeg_sha256": "f7fed61f3f085e1d6c0aa30f325968955e5b12841aacd29f71b2089574bb9001",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "cp1-fork",
+      "physics_frame": 486,
+      "camera_record": "QA_CAMERA cp1-fork-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE cp1-fork-1080 engine_frame=486 dims=(1920, 1080) pos=(0.150677, 0.901, -16.79308) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(653.1014, 366.0396) legal=true",
+      "original_file": "cp1-fork-1080.png",
+      "original_png_sha256": "8e9564049080bc6746fce30dd4a76f50f0ad917e83d4f2b6332b027181bd9c63",
+      "jpeg_file": "frames/final-e-cp1-fork-1080.jpg",
+      "jpeg_sha256": "de1e09d7171212da29094785976062bbf74ca100759b137e5bf31d9fcbb804d8",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "9ccb46b48646e0e007daab5f3df659ab7c595056",
+      "lane": "E",
+      "event": "tray-prompt",
+      "physics_frame": 1147,
+      "camera_record": "QA_CAMERA tray-prompt-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE tray-prompt-1080 engine_frame=1147 dims=(1920, 1080) pos=(-5.989967, 0.901, -31.28228) line= objective=G   ·   Inspect the quench tray phase= boss_screen=(-1.0, -1.0) kane_screen=(634.217, 363.5086) legal=true",
+      "original_file": "tray-prompt-1080.png",
+      "original_png_sha256": "13339a9b18278885fb60ae030a9bce309d190d76ea130b3a714ef16888e13e37",
+      "jpeg_file": "frames/baseline-e-tray-prompt-1080.jpg",
+      "jpeg_sha256": "42d1bdd830c65edc5718a1f81b0f21d18c0a1de28bdfe94c6d460879acc235ef",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "cb789b08f7fa69d34921c545eeef84629ebc7389",
+      "lane": "E",
+      "event": "tray-prompt",
+      "physics_frame": 1263,
+      "camera_record": "QA_CAMERA tray-prompt-1080 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE tray-prompt-1080 engine_frame=1263 dims=(1920, 1080) pos=(-6.069949, 0.901, -31.32062) line= objective=G   ·   Inspect the quench tray phase= boss_screen=(-1.0, -1.0) kane_screen=(634.2061, 363.4977) legal=true",
+      "original_file": "tray-prompt-1080.png",
+      "original_png_sha256": "b224070ad4b92b102fb419acf6d5a3710d44cad306118453626364015cff2fb4",
+      "jpeg_file": "frames/final-e-tray-prompt-1080.jpg",
+      "jpeg_sha256": "e886891503426dd5d909eb8c8b504d406eaa7a49a656bb7b7f04f129ecbb91bd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "jpeg_quality": 92
+    },
+    {
+      "source_commit": "6b6eec717e2d28fa91aa6f84d7ab622fcf9b153a",
+      "lane": "E",
+      "event": "cp1-fork",
+      "physics_frame": 483,
+      "camera_record": "QA_CAMERA cp1-fork-720 camera=(-51.99999, 45.0, 0.0) ortho=16.5 projection=1 render=llvmpipe (LLVM 19.1.7, 256 bits)",
+      "capture_record": "WITNESS_CAPTURE cp1-fork-720 engine_frame=483 dims=(1280, 720) pos=(0.143606, 0.901, -16.78601) line= objective=Stop the riveter before he closes the seam phase= boss_screen=(-1.0, -1.0) kane_screen=(659.0465, 365.046) legal=true",
+      "original_file": "cp1-fork-720.png",
+      "original_png_sha256": "3f45aef8dbada180384998eb0bd0676224fc12b6c504720cac86e58366d276fb",
+      "jpeg_file": "frames/history-e-cp1-fork-720.jpg",
+      "jpeg_sha256": "de4e2910132c0c6323d7f381b9f3e268c22f02ff3eaad8887bc504fbbf1a3ce9",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "jpeg_quality": 92
+    }
+  ],
+  "publication_status": "EARLY ACTUAL GALLERY — candidate full QA, remaining boss/Results captures and owner visual acceptance pending",
+  "oc_render_scale_disclosure": {
+    "baseline": "Internal render scale not recorded in historical baseline capture logs; no equal-quality FPS or pixel comparison claimed.",
+    "final_720_internal_scale_0_85": [
+      "frames/final-e-east-interrupted-body-720.jpg",
+      "frames/final-e-tray-prompt-720.jpg"
+    ],
+    "final_other_referenced_frames_actual_scale": 1,
+    "source": "QA_RENDER lines and independent Advisor verification; output framebuffer dimensions unchanged."
+  }
+}
