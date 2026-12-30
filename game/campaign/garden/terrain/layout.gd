@@ -187,7 +187,7 @@ func _map_four() -> void:
 	_group("U2", "ColonnadeU2", Vector2(-15, -52), [Vector2(-17, -59), Vector2(-13, -59.5), Vector2(-15, -56)])
 	_group("U3", "ColonnadeU3", Vector2(-11, -64.8), [Vector2(-14.5, -73), Vector2(-8, -66), Vector2(-11, -71)])
 	_group("D1", "ChannelD1", Vector2(10, -37.5), [Vector2(11.5, -43), Vector2(9, -48)])
-	_group("D2", "ChannelD2", Vector2(15, -53), [Vector2(15, -58), Vector2(13, -56.5), Vector2(17, -59)])
+	_group("D2", "ChannelD2", Vector2(15, -53), [Vector2(15, -58), Vector2(13, -56.5), Vector2(19.39, -59)])
 	_group("D3", "ChannelD3", Vector2(10, -64.8), [Vector2(10, -71), Vector2(7.5, -72), Vector2(12, -69)])
 	_group("08c", "Pool08c", Vector2(0, -91.5), [Vector2(0, -99), Vector2(4, -101), Vector2(-3, -100)])
 	_group("08d", "Approach08d", Vector2(0, -107.5), [Vector2(-3, -115), Vector2(3, -115), Vector2(0, -117.5),
