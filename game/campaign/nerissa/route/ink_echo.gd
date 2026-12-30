@@ -47,8 +47,8 @@ func setup(player: Node) -> void:
 	_reflection.hide()
 	_pool.add_sibling(_reflection)
 	var body := soldier.find_child("Body", true, false) as MeshInstance3D
-	for shard: Vector4 in [Vector4(-0.39, -0.12, 0.17, 0.06), Vector4(0.10, 0.10, 0.14, 0.04),
-			Vector4(0.37, -0.16, 0.10, 0.05)]:
+	for shard: Vector4 in [Vector4(-1.38, -0.42, 0.17, 0.06), Vector4(0.10, 0.10, 0.14, 0.04),
+			Vector4(1.20, 0.19, 0.10, 0.05)]:
 		var fragment := AshGardenShape.instance(pool, body.material_override)
 		fragment.position = Vector3(shard.x, 0.0, shard.y)
 		fragment.scale = Vector3(shard.z, 0.08, shard.w)
