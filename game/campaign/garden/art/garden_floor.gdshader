@@ -163,6 +163,29 @@ float bank_canopy(vec2 p, vec2 root, float side, float extent) {
 	return max(foliage * 0.92, branch);
 }
 
+// The shallow court reflects bare limbs behind a broken front layer of blossom.
+vec2 reflected_crown(vec2 p, vec2 root, float side, float extent) {
+	vec2 q = (p - root) * vec2(side, 1.0);
+	float reach = q.x / extent;
+	float axis = -0.34 * q.x - 0.65 * sin(q.x * 0.69);
+	float stem = branch_shadow(q, axis, 0.55, -0.95, extent * 0.84);
+	float limb = branch_shadow(q, axis + (q.x - 1.4) * 1.13, 0.30, 1.25, extent * 0.75);
+	float fork = branch_shadow(q, axis - (q.x - 2.1) * 1.06, 0.24, 1.95, extent * 0.91);
+	float twig = branch_shadow(q, axis + (q.x - 3.3) * 1.7, 0.16, 3.15, extent * 0.79);
+	float wood = max(max(stem, limb), max(fork, twig));
+
+	vec2 leaf = vec2(q.x * 0.96 + q.y * 0.21, q.y * 1.29);
+	float mass = noise(leaf * 0.70 + vec2(13.0, 25.0));
+	float gaps = noise(leaf * 2.95 + 31.0);
+	float tips = noise(leaf * 5.7 - 32.0);
+	float clusters = mass * 0.62 + gaps * 0.26 + tips * 0.12;
+	float crown = 1.0 - smoothstep(1.2, 4.6, abs(q.y - axis * 0.76));
+	crown *= smoothstep(-2.1, 0.30, q.x) * (1.0 - smoothstep(0.65, 1.03, reach));
+	float leaves = smoothstep(0.39, 0.67, clusters) * crown;
+	float blossoms = smoothstep(0.51, 0.73, clusters + 0.10 * gaps) * crown;
+	return vec2(max(wood * 0.78, leaves), blossoms);
+}
+
 // A few shelves remain frozen across the shallows. Offset pockets of silt
 // interrupt the curved edges and leave the reflected crowns visible between them.
 vec3 ice_shelves(vec2 p) {
@@ -211,23 +234,41 @@ vec3 fountain_shallows(vec2 p, vec3 base) {
 	water *= mix(0.84, 1.17, sky) * mix(0.88, 1.12, silt);
 	water += base * smoothstep(0.52, 0.94, specks) * 0.10;
 
-	float west = max(bank_canopy(p, vec2(-11.0, -135.1), 1.0, 11.5),
-		bank_canopy(p, vec2(-11.9, -143.0), 1.0, 10.8));
-	float east = max(bank_canopy(p, vec2(11.8, -139.6), -1.0, 10.1),
-		bank_canopy(p, vec2(10.1, -145.9), -1.0, 9.8));
-	float canopy = max(west, east);
-	float crown = smoothstep(0.47, 0.68, canopy);
-	float blossoms = smoothstep(0.55, 0.77, fbm(p * vec2(0.84, 1.32) + 17.4));
-	water *= mix(vec3(1.0), vec3(0.40, 0.47, 0.55), canopy * (1.0 - shelves.x * 0.44));
-	water += base * vec3(0.23, 0.09, 0.22) * crown * blossoms;
-	water = mix(water, base * vec3(1.06, 1.12, 1.13) * mix(0.66, 1.08, silt), shelves.x * 0.36);
-	water += base * vec3(0.39, 0.36, 0.26) * (shelves.y * mix(0.25, 0.86, silt) + shelves.z * 0.37);
+	// A wide, scalloped shelf keeps the centre quiet. Water takes on the colour
+	// of the sky in the gaps and breaks the tree silhouettes at the shelf lip.
+	float side = sign(p.x + 0.35);
+	vec2 along_bank = vec2(p.y * 0.58, side * 2.4);
+	float cut = noise(along_bank + 29.0);
+	float grain = noise(p * vec2(2.37, 3.24) + 54.0);
+	float bank = abs(p.x + 0.35) - (6.45 + (cut - 0.5) * 4.2 + (sky - 0.5) * 2.7);
+	bank += (grain - 0.5) * 0.54;
+	float open_water = smoothstep(-0.58, 0.31, bank);
+	float shelf_lip = (1.0 - smoothstep(0.045, 0.22, abs(bank + 0.24)))
+		* smoothstep(0.37, 0.69, grain * 0.48 + silt * 0.52);
+	water = mix(water, base * vec3(0.83, 0.87, 1.09) * mix(0.72, 1.05, sky), open_water * 0.80);
+	water += base * vec3(0.31, 0.31, 0.23) * shelf_lip;
+
+	float wave = water_wave(p);
+	vec2 reflected_at = p + vec2(wave * 0.65, wave * 0.42);
+	reflected_at += vec2(silt - 0.5, sky - 0.5) * 0.72;
+	vec2 west = max(reflected_crown(reflected_at, vec2(-10.6, -134.8), 1.0, 8.1),
+		reflected_crown(reflected_at, vec2(-10.8, -142.4), 1.0, 7.2));
+	vec2 east = max(reflected_crown(reflected_at, vec2(10.2, -138.5), -1.0, 8.3),
+		reflected_crown(reflected_at, vec2(9.9, -145.9), -1.0, 7.6));
+	vec2 canopy = max(west, east);
+	float clear_lane = smoothstep(2.1, 5.6, abs(p.x + 0.30));
+	float clarity = clear_lane * mix(0.35, 0.96, open_water) * (1.0 - shelves.x * 0.31);
+	water *= mix(vec3(1.0), vec3(0.29, 0.33, 0.42), canopy.x * clarity);
+	water += base * vec3(0.47, 0.19, 0.37) * canopy.y * clarity;
+	water = mix(water, base * vec3(1.06, 1.12, 1.13) * mix(0.66, 1.08, silt),
+		shelves.x * mix(0.38, 0.14, open_water));
+	water += base * vec3(0.36, 0.34, 0.24) * (shelves.y * mix(0.21, 0.72, silt) + shelves.z * 0.29);
 
 	// Tarnished gold caught directly below the lotus. A single displaced
 	// silhouette ties the bright sculpture to the still plane beneath it.
 	vec2 petal_at = p - vec2(0.84, -146.85);
 	vec2 petal = vec2(petal_at.x - petal_at.y, petal_at.x + petal_at.y) * vec2(0.36, 0.43);
-	petal.x += water_wave(p) * 0.12;
+	petal.x += wave * 0.12;
 	float angle = atan(petal.y, petal.x + 0.00001);
 	float arc = length(petal) - (0.84 + 0.24 * sin(angle * 5.0 + 0.82));
 	float reflected = smoothstep(-0.027, 0.23, -arc) * smoothstep(-0.52, 0.11, petal.y);
