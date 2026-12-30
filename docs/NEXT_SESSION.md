@@ -1,5 +1,11 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R09C · Chốt đợt chỉnh sàn
+
+Game `f80a9a86` trên main cục bộ, kế thừa [R09B](campaign/endgame-r01/r09b/README.md). Ván cầu V3 sáng hơn, G4 có phản chiếu cành và hoa sát hai bờ. Tro M1 và M5 mịn hơn, M3 cũng thay đổi nhẹ do dùng chung vật liệu. Vùng đo V3 vẫn tối hơn tranh, giữa hồ G4 sáng hơn tranh. Giữ nguyên camera, nhãn tương tác và luật ẩn cảnh báo đòn quái. Kết thúc đợt chỉnh sàn tại đây, chuyển sang hạng mục tiếp theo theo yêu cầu chủ dự án. Chưa tối ưu FPS.
+
+Linux đạt validator, 253/253 smoke, Veyr A/B với giao tranh dựng sẵn, bot Garden U/D và Morthis qua giếng nhận Seal III. QA độc lập duyệt mã và ảnh. 15/15 góc trùng camera và vị trí nhân vật R09B, sáu góc sau resize 720p/1080p và 9/9 kiểm tra menu với chuột, bàn phím, tay cầm mô phỏng. Chưa thử tay cầm thật, bỏ qua Windows. Ảnh và thư viện so sánh R02, R09B, R09C ở `.agent-work/previews/close/` trên máy dựng.
+
 ## R09B · Sàn, vật thể và chữ trên map
 
 Game `cd65a904` trên `main`. [Báo cáo, số đo màu và cách kiểm tra](campaign/endgame-r01/r09b/README.md). Validator, 253/253 smoke, bot, kiểm tra UI và QA độc lập đạt trên Linux. Camera trùng R09 ở 15/15 góc, giữ tắt báo đòn và vùng đánh của quái. Nhãn hiện trong 4 m, tương tác vẫn ở 2,45 m. Ảnh và thư viện so sánh nằm trong `.agent-work/previews/art2/` trên máy dựng.
