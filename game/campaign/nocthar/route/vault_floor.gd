@@ -5,6 +5,9 @@ const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Look := preload("res://game/campaign/nocthar/art/vault_look.gd")
 const Archive := preload("res://game/campaign/nocthar/art/archive_kit.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+# The one relocated west gallery pier creates an optional change of eye-line;
+# the original ten hulls, two approaches, and station remain unchanged.
+const GALLERY_WEST_PIER := Vector3(-0.8,1.4,-18.0)
 const CP := [Vector3(0,0,0),Vector3(0,0,-12.8),Plan.LAST_LIFT,Plan.CASE_POINT+Vector3(0,0,2.6),Plan.CASE_POINT]
 var gates: Array[StaticBody3D] = []
 var case_node: Node3D
@@ -22,7 +25,8 @@ func build() -> void:
 	_solid("Apse",Vector3(0,1,-54),Vector3(16,2,0.3))
 	for x: int in [-1,1]:
 		for z: float in [-11.8,-18.0,-25.5,-34.0,-46.8]:
-			_solid("Pier",Vector3(x*5.8,1.4,z),Vector3(0.7,2.8,0.85))
+			var at := GALLERY_WEST_PIER if x < 0 and z == -18.0 else Vector3(x*5.8,1.4,z)
+			_solid("Pier",at,Vector3(0.7,2.8,0.85))
 	var amber := Archive.amber()
 	for spot: Vector3 in [Plan.LAMP_HALL+Vector3(-1.2,0,0),Plan.COLUMNS+Vector3(-4.6,0,1),Plan.LAST_LIFT+Vector3(4.5,0,-1),Plan.STATION_CENTER+Vector3(-4.9,0,-3),Plan.STATION_CENTER+Vector3(4.9,0,-3)]:
 		shutters.append(Archive.moving_glass(self,spot,amber))
