@@ -45,7 +45,7 @@ Owner approval, 2026-12-30: “Làm tới đâu merge push main tới đó nhé.
 - [x] First: **IV — Bragor**; spatial combat, forge machinery and teaching/application/test. [Packet](part1-depth/BRAGOR_IV_PILOT_PACKET.md) LOCKED options 1A/2B/3B+C/4B/5B/6A. IV execution approval after scope verification, not visual/time acceptance; additional dialogue wording remains OPEN.
 - [x] Second rollout: **VII — Nocthar**, investigation, navigation, consequences and noncombat depth. [Draft packet](part1-depth/NOCTHAR_VII_PILOT_PACKET.md) is prepared concurrently while IV awaits approval. Reassess it using IV results before integration; no automatic second runtime lane or owner approval by drafting.
 
-The owner decided rollout sequence and parallel working request, not detailed layouts/mechanics. Both pilots retain their actual existing optional witness/docket, earned checkpoint/entitlement conditions and separate review gates.
+The owner approved IV's bounded choices and task scope; VII detailed layouts/mechanics remain OPEN. Rollout and parallel working request remain as recorded. Both pilots retain their actual existing optional witness/docket, earned checkpoint/entitlement conditions and separate review gates.
 
 Separate pending owner decisions: exact 3–5h measurement convention (mandatory route vs reasonable optional discovery; difficulty, loadout, dialogue, learning/retries); optional density and shortcut persistence; mini-boss purpose/rewards; route/visual density; progression assignments. R06 remains unanswered. No need to answer all before a pilot packet if the packet preserves the existing rules and states unresolved assumptions.
 
