@@ -13,6 +13,8 @@ const BRONZE := Color("785638")
 const VERDIGRIS := Color("4e5957")
 const CLOTH := Color("782b34")
 const LIP := Color("6e5442")
+const Banks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
+const Cascade := preload("res://game/campaign/veyr/terrain/aqueduct_cascade.gd")
 const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const STONE_BIN := &"stone"
 const LOW_BIN := &"base"
@@ -45,11 +47,12 @@ static func ashfield(parent: Node3D) -> void:
 
 
 static func sluice_falls(parent: Node3D) -> void:
-	var spill := _surface()
-	# Mouth centres match the intake and gallery fixtures. Each sheet bends before it drops.
-	for mouth: Vector3 in [Vector3(-23.55, -1.74, -46.17), Vector3(-24.95, -1.52, -53.62), Vector3(-26.25, -2.03, -75.64)]:
-		_sheet(spill, mouth, Vector3(1.08, -1.32, 0.12), Vector3.BACK, 1.08, 0.0)
-	_finish_spill(parent, "AqueductSluiceFalls", spill)
+	var falls := Cascade.new()
+	# Mouth centres match the intake and gallery fixtures.
+	falls.add(Vector3(-23.74, -1.29, -46.17), Vector2(1.22, 0.16), 1.17, 0.27)
+	falls.add(Vector3(-25.13, -1.15, -53.62), Vector2(1.33, 0.10), 1.32, 0.49)
+	falls.add(Vector3(-26.44, -1.52, -75.64), Vector2(1.18, 0.20), 1.13, 0.75)
+	falls.finish(parent, "AqueductSluiceFalls")
 
 
 static func weir(parent: Node3D) -> void:
@@ -81,17 +84,21 @@ static func weir(parent: Node3D) -> void:
 	_banner(batch, Vector3(20.8, 9.43, -76.14), 0.68, 1.73)
 	_banner(batch, Vector3(12.03, 9.18, -69.17), 0.56, 1.35)
 	_commit(batch, group)
-	var spill := _surface()
-	for start: Vector3 in [Vector3(20.50, 7.18, -64.19), Vector3(20.51, 7.08, -65.47), Vector3(18.94, 6.75, -70.10)]:
-		_sheet(spill, Sections.locate(1, start), Vector3(1.21, -11.33, -0.23), Vector3.BACK, 1.37, 0.0)
-	for z: float in [-76.35, -78.10]:
+	var ravine: Node3D = _group(parent, "NorthWeirWaterworks")
+	Banks.weir_ravine(ravine)
+	var falls := Cascade.new()
+	for z: float in [-64.07, -65.42, -70.40, -75.92, -77.96]:
 		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
-		var at := Vector3(lip.x - 0.5 * lip.w - 0.20, lip.y - 0.62, z)
-		_sheet(spill, at, Vector3(-0.92, -11.6, -0.15), Vector3.BACK, 1.75, 0.0)
-	# Water escapes through the transverse break directly beneath the timber repair.
-	_sheet(spill, Vector3(18.64, 7.16, -72.68), Vector3(1.36, -10.7, -0.38), Vector3.BACK, 1.63, 0.0)
-	_sheet(spill, Vector3(18.70, 7.03, -71.63), Vector3(1.82, -10.8, 0.08), Vector3.BACK, 0.89, 0.0)
-	_finish_spill(group, "BrokenDamOverflow", spill)
+		var at := Vector3(lip.x + lip.w * 0.5 + 0.54, lip.y - 0.98, z)
+		falls.add(at, Vector2(1.22, sin(z) * 0.42), lerpf(1.25, 2.12, absf(cos(z))), absf(sin(z)))
+	for z: float in [-74.64, -76.56, -78.30]:
+		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
+		var at := Vector3(lip.x - lip.w * 0.5 - 0.30, lip.y - 0.62, z)
+		falls.add(at, Vector2(-3.26, -0.15), 1.78, absf(sin(z)))
+	# A broad, broken sheet leaves the transverse fracture directly below the repair.
+	falls.add(Vector3(18.76, 7.16, -72.79), Vector2(2.05, -0.45), 2.03, 0.29)
+	falls.add(Vector3(18.82, 7.03, -71.51), Vector2(1.82, 0.18), 0.94, 0.53)
+	falls.finish(ravine, "BrokenDamOverflow")
 
 
 static func _repaired_bridge(batch: Batch) -> void:

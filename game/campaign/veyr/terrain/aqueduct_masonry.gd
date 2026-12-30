@@ -3,7 +3,7 @@ extends RefCounted
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MATERIAL := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const STONE := Color("414b48")
-const DRESSED := Color("565f55")
+const DRESSED := Color("595751")
 const FOOTING := Color("363f3d")
 const RECESS := Color("303b3b")
 const OXIDE := Color("765540")
@@ -31,7 +31,7 @@ static func _intake(bank: Node3D) -> void:
 	_buttress(batch, rng, 4.05, 3)
 	_spandrel(batch, rng, -2.21, 1.53, 2.08)
 	_header(batch, rng, -2.2, 3.8, 4.34)
-	_drain(batch, -2.17, 2.64)
+	_drain(batch, -2.17, 3.01)
 	_rubble(batch, rng, 3.2)
 	_finish(bank, batch, "IntakeArcade", Vector3(-24.8, -4.38, -44.0))
 
@@ -45,7 +45,7 @@ static func _retaining_gallery(bank: Node3D) -> void:
 	_buttress(batch, rng, 2.05, 5)
 	_spandrel(batch, rng, -0.49, 1.74, 2.16)
 	_header(batch, rng, -0.77, 4.50, 4.52)
-	_drain(batch, -0.62, 2.76)
+	_drain(batch, -0.62, 3.08)
 	for i: int in 4:
 		_block(batch, rng, Vector3(-0.32 + i * 0.13, 1.66 + i * 0.32, 3.12 - i * 0.09),
 			Vector3(1.80 - i * 0.26, 0.31, 2.20 - i * 0.48), FOOTING, -0.12)
@@ -62,7 +62,7 @@ static func _tailrace(bank: Node3D) -> void:
 	_buttress(batch, rng, -3.28, 3)
 	_buttress(batch, rng, -0.17, 4)
 	_buttress(batch, rng, 3.12, 2)
-	_drain(batch, 1.36, 2.42)
+	_drain(batch, 1.36, 2.84)
 	_rubble(batch, rng, -2.74)
 	_finish(bank, batch, "SluiceTailrace", Vector3(-27.5, -4.45, -77.0))
 
@@ -139,7 +139,7 @@ static func _header(batch: Batch, rng: RandomNumberGenerator, z: float, span: fl
 			Vector3(1.85, 0.27, length - 0.04), DRESSED, rng.randf_range(-0.05, 0.05))
 
 static func _drain(batch: Batch, z: float, y: float) -> void:
-	var center := Vector3(0, y, z)
+	var center := Vector3(-0.20, y, z)
 	var brass := Color("ac8155")
 	batch.limb(&"winch", center + Vector3.LEFT * 0.93, center + Vector3.RIGHT * 1.19, 0.73, 0.69, OXIDE, 14)
 	batch.limb(&"winch", center + Vector3.RIGHT * 0.59, center + Vector3.RIGHT * 1.25, 0.57, 0.56, RECESS, 14)
@@ -189,3 +189,40 @@ static func _finish(bank: Node3D, batch: Batch, label: String, at: Vector3) -> v
 	var metal := stone.duplicate() as ShaderMaterial
 	metal.set_shader_parameter("oxide", 0.47)
 	batch.commit(group, {&"stone": stone, &"winch": metal})
+
+
+static func cover(parent: Node3D, label: String, at: Vector3, height_scale := 1.0) -> Node3D:
+	var body: StaticBody3D = parent.get_node(label)
+	(body.get_child(0) as MeshInstance3D).hide()
+	var remnant := Node3D.new()
+	remnant.name = label + "Basalt"
+	remnant.position = at
+	remnant.scale.y = height_scale
+	parent.add_child(remnant)
+	var batch := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2319 + label.hash()
+	var bed := Color("3b4244")
+	var stone := Color("505353")
+	var oxides := Color("68564c")
+	_block(batch, rng, Vector3(0, 0.13, 0), Vector3(1.34, 0.30, 1.31), bed, -0.06)
+	for row: int in 5:
+		var y: float = 0.46 + row * 0.37
+		var side: float = -1.0 if row % 2 == 0 else 1.0
+		var chip: float = 0.039 * row
+		var tint: Color = stone.lerp(oxides, rng.randf_range(0.03, 0.51))
+		_block(batch, rng, Vector3(side * 0.09, y, 0.03 * side),
+			Vector3(1.16 - chip, 0.38, 1.12 - chip), tint, side * 0.11)
+		_block(batch, rng, Vector3(-side * 0.38, y - 0.051, 0.24),
+			Vector3(0.43, 0.30, 0.61 - chip), bed, side * 0.38)
+		batch.clump(&"stone", Vector3(side * 0.32, y + 0.07, -0.39),
+			Vector3(0.25, 0.18, 0.23), tint.lightened(0.07), rng)
+	batch.clump(&"stone", Vector3(-0.15, 2.07, 0.08), Vector3(0.49, 0.24, 0.59), stone.darkened(0.06), rng)
+	batch.clump(&"stone", Vector3(0.35, 2.06, -0.19), Vector3(0.25, 0.18, 0.33), oxides.darkened(0.12), rng)
+	var material := StandardMaterial3D.new()
+	# ViewCover can ghost StandardMaterial3D without changing the physics shape.
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.roughness = 0.94
+	batch.commit(remnant, {&"stone": material})
+	return remnant
