@@ -11,6 +11,7 @@ extends Node3D
 
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Dressing := preload("res://game/campaign/morthis/art/morthis_dressing.gd")
+const Relics := preload("res://game/campaign/morthis/art/morthis_relics.gd")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 const GROUND_SHEET := preload("res://game/campaign/surfaces/ground_sheet.png")
@@ -196,6 +197,8 @@ func _materials() -> Dictionary:
 	var stone := ShaderMaterial.new()
 	stone.shader = STONE
 	stone.set_shader_parameter("grain_map", grain)
+	stone.set_shader_parameter("mourner_origin", Dressing.MOURNER_AT)
+	stone.set_shader_parameter("mourner_inverse", Relics.mourner_pose(Dressing.MOURNER_AT).basis.inverse())
 	var foliage := StandardMaterial3D.new()
 	foliage.vertex_color_use_as_albedo = true
 	foliage.vertex_color_is_srgb = true

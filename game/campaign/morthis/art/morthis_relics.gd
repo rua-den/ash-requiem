@@ -3,6 +3,8 @@ extends RefCounted
 ## Zero vertex alpha selects uncut stone in morthis_masonry.
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MARBLE := Color("9e9c9c")
+const MOURNER_SURFACE := Color("9e9c9c08")
+const VEIL := Color("827e7f")
 const RIND := Color("666364")
 const IRON := Color("4b3d35")
 const BRASS := Color("7b6043")
@@ -49,38 +51,27 @@ func _rod(a: Vector3, b: Vector3, width: float, tint: Color, bin: StringName = &
 	_batch.add(bin, _tube, Transform3D(basis * Basis.from_scale(Vector3(width, axis.length() / 2.0, width)), (a + b) * 0.5), Color(tint, 0.0))
 
 
+static func mourner_pose(at: Vector3) -> Transform3D:
+	var turn := Basis(Vector3.UP, 0.78) * Basis(Vector3.RIGHT, -0.70) * Basis(Vector3.BACK, 0.66)
+	return Transform3D(turn * Basis.from_scale(Vector3(1.53, 1.58, 1.36)), at)
+
+
 ## Carved in a tilted head, the facial planes share one surface with the eyelids and lips.
 func mourner(at: Vector3) -> void:
-	var pose := Basis(Vector3.UP, 0.76) * Basis(Vector3.RIGHT, -0.65) * Basis(Vector3.BACK, 0.84)
+	var pose: Transform3D = mourner_pose(at)
 	var face := SurfaceTool.new()
 	face.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const ROWS := 40
-	const LANES := 38
+	const ROWS := 54
+	const LANES := 52
 	var points := PackedVector3Array()
 	for row: int in ROWS + 1:
 		var latitude: float = lerpf(-1.49, 1.49, float(row) / ROWS)
 		var y: float = sin(latitude) * 2.87
-		var radius: float = cos(latitude)
-		var width: float = 2.28 * radius * (0.91 + y * 0.034)
+		var width: float = _mourner_width(y)
 		for lane: int in LANES + 1:
 			var longitude: float = lerpf(-PI * 0.5, PI * 0.5, float(lane) / LANES)
 			var x: float = width * sin(longitude)
-			var z: float = cos(longitude) * radius * 1.80
-			var d: float = absf(x)
-			var eye: float = y - (0.26 - (d - 0.82) * 0.10 - (d - 0.82) * (d - 0.82) * 0.22)
-			z += 0.23 * _plane(d - 0.84, y - 0.71, 0.59, 0.24)
-			z -= 0.21 * _plane(d - 0.84, y - 0.31, 0.66, 0.28)
-			z -= 0.23 * _plane(d - 0.88, eye, 0.43, 0.075)
-			z += 0.24 * _plane(d - 1.08, y + 0.29, 0.62, 0.39)
-			z += 0.36 * _plane(x, y - 0.10, 0.23, 0.84)
-			z += 0.54 * _plane(x, y + 0.44, 0.30, 0.26)
-			z += 0.20 * _plane(d - 0.29, y + 0.51, 0.12, 0.15)
-			z -= 0.14 * _plane(d - 0.23, y + 0.64, 0.095, 0.075)
-			var lip: float = y + 1.16 - 0.23 * x * x
-			z += 0.18 * _plane(x, lip - 0.12, 0.57, 0.11) + 0.20 * _plane(x, lip + 0.16, 0.55, 0.13)
-			z -= 0.17 * _plane(x, lip, 0.59, 0.073)
-			z += 0.27 * _plane(x, y + 1.84, 0.77, 0.34)
-			points.append(Vector3(x, y, z))
+			points.append(Vector3(x, y, _mourner_depth(x, y)))
 	for row: int in ROWS:
 		for lane: int in LANES:
 			var a: int = row * (LANES + 1) + lane
@@ -89,40 +80,70 @@ func mourner(at: Vector3) -> void:
 				face.add_vertex(points[index])
 	face.index()
 	face.generate_normals()
-	_batch.add(&"stone", face.commit_to_arrays(), Transform3D(pose, at), Color(MARBLE, 0.0))
-	_stone(at - pose.z * 0.97, Vector3(4.5, 5.86, 2.98), RIND, pose)
-	_mourner_veil(Transform3D(pose, at))
+	_batch.add(&"stone", face.commit_to_arrays(), pose, MOURNER_SURFACE)
+	_stone(pose * Vector3(0, 0, -1.02), Vector3(4.45, 5.78, 2.66), RIND, pose.basis)
+	_mourner_veil(pose)
+
+
+func _mourner_width(y: float) -> float:
+	return 2.28 * sqrt(maxf(0.0, 1.0 - pow(y / 2.87, 2))) * (0.91 + y * 0.034)
+
+
+func _mourner_depth(x: float, y: float) -> float:
+	var radius: float = sqrt(maxf(0.0, 1.0 - pow(y / 2.87, 2)))
+	var z: float = sqrt(maxf(0.0, 1.0 - pow(x / _mourner_width(y), 2))) * radius * 1.80
+	var d: float = absf(x)
+	var eye: float = y - (0.23 - (d - 0.82) * 0.18 - pow(d - 0.82, 2) * 0.44)
+	z += 0.29 * _plane(d - 0.89, y - 0.69, 0.68, 0.24)
+	z -= 0.30 * _plane(d - 0.86, y - 0.32, 0.68, 0.29)
+	z += 0.12 * _plane(d - 0.83, eye - 0.03, 0.48, 0.13)
+	z -= 0.27 * _plane(d - 0.89, eye + 0.037, 0.48, 0.059)
+	z += 0.34 * _plane(d - 1.05, y + 0.32, 0.66, 0.37)
+	z += 0.39 * _plane(x, y - 0.04, 0.25, 0.89)
+	z += 0.55 * _plane(x, y + 0.45, 0.30, 0.25)
+	z += 0.22 * _plane(d - 0.29, y + 0.52, 0.15, 0.15)
+	z -= 0.20 * _plane(d - 0.24, y + 0.64, 0.13, 0.082)
+	var lip: float = y + 1.20 + 0.12 * x * x
+	z += 0.23 * _plane(x, lip - 0.12, 0.62, 0.13) + 0.18 * _plane(x, lip + 0.17, 0.58, 0.13)
+	z -= 0.19 * _plane(x, lip, 0.63, 0.075)
+	z += 0.29 * _plane(x, y + 1.91, 0.79, 0.36)
+	return z
 
 
 func _plane(x: float, y: float, width: float, height: float) -> float:
 	return exp(-pow(x / width, 2) - pow(y / height, 2))
 
 
-## Swept folds taper towards the broken hem, with a chipped ridge over the brow.
+## One vaulted drapery with a carved, double lip above the face and deep folds sweeping to the torn hem.
 func _mourner_veil(pose: Transform3D) -> void:
 	var veil := SurfaceTool.new()
 	veil.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const PANELS := 24
-	var hem := PackedVector3Array()
-	var crown := PackedVector3Array()
-	for i: int in PANELS + 1:
-		var t: float = lerpf(-1.0, 1.0, float(i) / PANELS)
-		var theta: float = t * 2.48
-		var ripple: float = sin(theta * 10.0) * 0.08 + sin(theta * 23.0) * 0.05
-		var lip := Vector3(sin(theta) * (2.06 + ripple), cos(theta) * 2.58 + 0.20,
-			0.96 - absf(t) * 0.10 + ripple)
-		var fall := Vector3(lip.x * 1.30 + 0.08 * sin(theta * 5.0), lip.y * 1.24 - absf(t) * 0.55,
-			-1.44 - absf(t) * 0.38 + 0.24 * sin(theta * 10.0))
-		hem.append(fall)
-		crown.append(lip)
-	for i: int in PANELS:
-		var inner: Vector3 = crown[i].lerp(hem[i], 0.13) + Vector3(0, 0.12, 0.11)
-		var outer: Vector3 = crown[i + 1].lerp(hem[i + 1], 0.13) + Vector3(0, 0.12, 0.11)
-		for point: Vector3 in [inner, outer, crown[i + 1], inner, crown[i + 1], crown[i],
-				hem[i], hem[i + 1], outer, hem[i], outer, inner]:
-			veil.add_vertex(point)
+	const PANELS := 78
+	const FOLDS := 10
+	var points := PackedVector3Array()
+	for row: int in FOLDS + 1:
+		var u: float = row / float(FOLDS)
+		for i: int in PANELS + 1:
+			var t: float = lerpf(-1.0, 1.0, float(i) / PANELS)
+			var theta: float = t * 2.46 + sin(t * 4.7) * u * 0.16
+			var ripple: float = sin(theta * 10.5 + u * 2.4) * (0.075 + 0.12 * u)
+			ripple += sin(theta * 23.0 + u * 4.0) * (0.026 + 0.04 * u)
+			var cuff: float = exp(-pow((u - 0.08) / 0.075, 2)) * 0.20 + exp(-pow((u - 0.29) / 0.07, 2)) * 0.12
+			var splay: float = pow(u, 0.84) * (0.34 + 0.18 * absf(t))
+			var x: float = sin(theta) * (1.94 + splay + ripple + cuff)
+			var y: float = cos(theta) * (2.50 + splay + ripple + cuff) + 0.19 - u * absf(t) * 0.56
+			var z: float = 1.01 - 2.62 * u - absf(t) * (0.10 + 0.37 * u)
+			z += ripple * 0.23 + cuff * 0.36 + pow(u, 4.0) * 0.23 * sin(theta * 17.0)
+			points.append(Vector3(x, y, z))
+	for row: int in FOLDS:
+		for lane: int in PANELS:
+			var a: int = row * (PANELS + 1) + lane
+			var b: int = a + PANELS + 1
+			for index: int in [b, b + 1, a + 1, b, a + 1, a]:
+				veil.add_vertex(points[index])
+	veil.index()
 	veil.generate_normals()
-	_batch.add(&"stone", veil.commit_to_arrays(), pose, Color(RIND.lightened(0.21), 0.0))
+	_batch.add(&"stone", veil.commit_to_arrays(), pose, Color(VEIL, 0.0))
 
 
 ## Slabs and wax at the feet of the relics join them to the exposed bank.
