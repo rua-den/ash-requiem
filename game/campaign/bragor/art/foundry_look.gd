@@ -19,6 +19,13 @@ const HEAT := Color("dc7542")
 const FLOOR := preload("res://game/campaign/bragor/art/forged_floor.gdshader")
 const CLAMP := Color("292832")
 const ASH := Color("ccc3a9")
+# Muted production-stage palettes: raw stock, heated press/die, cooled stock.
+# Neither the stock nor the bank faces are a combat telegraph.
+const RAW_STOCK := Color("67777f")
+const PRESS_FACE := Color("73564a")
+const PRESS_STOCK := Color("a28265")
+const QUENCH_FACE := Color("435b69")
+const FINISHED_STOCK := Color("a6b9c0")
 
 static func dress(layout: Node3D) -> void:
 	if layout.has_node("FoundryDressing"):
@@ -35,6 +42,7 @@ static func dress(layout: Node3D) -> void:
 				paving.shader = FLOOR
 				paving.set_shader_parameter("grain_map", Surface.grain())
 				(child as MeshInstance3D).material_override = paving
+	_bank_faces(layout)
 	var batch := Batch.new()
 	batch.box(&"stone", Vector3(0, -1.49, -24.5), Vector3(53, 0.65, 86), SLAG)
 	# Three sightlines, not a uniform row of repeated ovens.
@@ -58,10 +66,14 @@ static func dress(layout: Node3D) -> void:
 		for x: float in [-8.36, 8.37]:
 			batch.box(&"stone", Vector3(x, 0.04, z), Vector3(0.20, 0.09, 7.36), BANDING)
 			batch.box(&"stone", Vector3(x, 0.12, z - 2.8), Vector3(0.34, 0.17, 0.23), COLD)
-	# Forging blanks left in paired runners outside the route; a cold desaturated counterpoint to enemy warnings.
-	for z: float in [-4.6, -16.6, -29.4, -41.5]:
+	# The original low stock runners stay beyond the rail. Dark raw iron,
+	# warmer press stock and brighter cooled steel mark the production stages.
+	var stock: Array[Color] = [RAW_STOCK, PRESS_STOCK, FINISHED_STOCK, COLD]
+	var positions: Array[float] = [-4.6, -16.6, -29.4, -41.5]
+	for index: int in positions.size():
 		for offset: float in [-0.34, 0.34]:
-			batch.box(&"stone", Vector3(9.17 + offset, -0.08, z), Vector3(0.31, 0.19, 2.45), COLD, 0.06)
+			batch.box(&"stone", Vector3(9.17 + offset, -0.08, positions[index]),
+				Vector3(0.31, 0.19, 2.45), stock[index], 0.06)
 	# Only the two outer planks carry forge gauges. No ambient strip looks like the red sweep/attack footprints.
 	for z: float in [-4.5, -9.5, -18.0, -23.2, -28.4, -38.1, -45.6, -50.7]:
 		for x: float in [-7.75, 7.75]:
@@ -75,6 +87,19 @@ static func dress(layout: Node3D) -> void:
 	coals.vertex_color_is_srgb = true
 	coals.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	batch.commit(art, {&"stone": surface, &"glow": coals})
+
+## Tint the existing visible bank box, without changing its mesh or collision.
+static func _bank_faces(layout: Node3D) -> void:
+	for bank_name: String in ["StampBank", "QuenchBank"]:
+		var bank := layout.get_node_or_null(bank_name) as Node3D
+		if bank == null:
+			continue
+		for child: Node in bank.get_children():
+			if child is MeshInstance3D:
+				var material := (child as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+				if material != null:
+					material.albedo_color = PRESS_FACE if bank_name == "StampBank" else QUENCH_FACE
+
 
 static func _module(batch: Batch, scene: PackedScene, foot: Vector3, size: float, yaw := 0.0) -> void:
 	batch.module(&"stone", scene, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), foot), _tint)
@@ -154,9 +179,12 @@ static func _light(art: Node3D) -> void:
 static func _workbenches(batch: Batch) -> void:
 	for spec: Vector3 in [Vector3(5.3, 1.30, -13.8), Vector3(-5.3, 1.30, -28.5)]:
 		var quench := spec.x < 0.0
-		batch.box(&"stone", spec + Vector3.UP * 0.022, Vector3(5.39, 0.045, 3.39), IRON)
+		var face: Color = QUENCH_FACE if quench else PRESS_FACE
+		var edge: Color = FINISHED_STOCK.darkened(0.30) if quench else BANDING
+		var stock: Color = FINISHED_STOCK if quench else PRESS_STOCK
+		batch.box(&"stone", spec + Vector3.UP * 0.022, Vector3(5.39, 0.045, 3.39), face.darkened(0.25))
 		for z: float in [-1.62, 1.62]:
-			batch.box(&"stone", spec + Vector3(0, 0.03, z), Vector3(5.39, 0.13, 0.15), BANDING)
+			batch.box(&"stone", spec + Vector3(0, 0.03, z), Vector3(5.39, 0.13, 0.15), edge)
 			batch.box(&"stone", spec + Vector3(0, -0.62, z * 1.05), Vector3(5.39, 0.11, 0.10), IRON)
 		for x: float in [-2.58, 2.58]:
 			batch.box(&"stone", spec + Vector3(x, 0.045, 0), Vector3(0.19, 0.13, 3.36), STONE)
@@ -164,9 +192,9 @@ static func _workbenches(batch: Batch) -> void:
 				batch.limb(&"stone", spec + Vector3(x,0.10,z), spec + Vector3(x,0.14,z), 0.085, 0.074, COLD, 6)
 		for i: int in 8:
 			batch.box(&"stone", spec + Vector3(-2.05 + i * 0.57, 0.065, 0), Vector3(0.15,0.09,2.68),
-				BANDING.darkened(0.28) if quench else COLD.darkened(0.34))
+				face.lightened(0.09))
 		if quench:
-			batch.box(&"stone", spec + Vector3(0.22, 0.137, 0.46), Vector3(3.2,0.08,0.30), COLD, -0.12)
+			batch.box(&"stone", spec + Vector3(0.22, 0.137, 0.46), Vector3(3.2,0.08,0.30), stock, -0.12)
 		else:
 			for z: float in [-0.60, 0.60]:
-				batch.box(&"stone", spec + Vector3(-0.20, 0.18, z), Vector3(3.12,0.21,0.49), BANDING.darkened(0.22), -0.06)
+				batch.box(&"stone", spec + Vector3(-0.20, 0.18, z), Vector3(3.12,0.21,0.49), stock.darkened(0.12), -0.06)
