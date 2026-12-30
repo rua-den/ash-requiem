@@ -181,3 +181,73 @@ Roster hiện tại đã có Grunt, Caster, Elite, Lancer, Burster, Assassin, Ch
 
 Tham chiếu code: `game/enemy/grunt.gd`, `game/enemy/caster/caster.gd`, `game/enemy/elite.gd`, `game/enemy/lancer/lancer.gd`, `game/enemy/burster/burster.gd`, `game/enemy/chainbearer/chainbearer.gd`, và các thư mục `game/campaign/<region>/boss/`.
 
+
+
+## 10. Part I scope and playtime audit
+
+### 10.1 Story scope currently represented in the repository
+
+Part I is no longer only Veyr → Garden → Morthis. The current campaign/story structure on `main` is:
+
+1. I — Veyr
+2. II — Garden (Kagari)
+3. III — Morthis
+4. IV — Foundry / Bragor
+5. V — Nerissa
+6. VI — Gharoth
+7. VII — Nocthar
+8. VIII — Azrakar
+9. Finale — Throne / Malachar, the ninth fight but **no ninth seal**
+
+The ending continues after Malachar's defeat: the player must separately issue the withdrawal order, the Cradle opens from the inside, both sides evacuate their wounded, Tur takes leave, and the two-apple epilogue completes Part I. Part II / Heaven's retaliation is not part of the current Part I deliverable and must not be silently added to this scope.
+
+Canonical story order: [STORY_AND_ENCOUNTERS.md](campaign/endgame-r01/STORY_AND_ENCOUNTERS.md) and [THRONE.md](campaign/endgame-r01/THRONE.md).
+
+### 10.2 Playtime target and evidence
+
+**Existing owner Design Lock R01-07:** Main Story Part I target duration is **3–5 hours**. This remains the target; it has not been superseded.
+
+The current repository does **not** contain a complete human end-to-end timing study proving that target. The best current timing evidence is deterministic bot traversal at 60 simulation ticks per second. The measurements below are not human playtime:
+
+| Chapter | Observed bot evidence | Approx. simulation time |
+|---|---:|---:|
+| I — Veyr | 12,134 ticks on primary A route; alternate B route 13,083 ticks | 202.2 s (3m 22s) |
+| II — Garden | 259.8 s primary U path; alternate D path 228.5 s | 259.8 s (4m 20s) |
+| III — Morthis | 176.6 s | 176.6 s (2m 57s) |
+| IV — Bragor | 2,904 ticks; two attempts | 48.4 s |
+| V — Nerissa | 1,811 ticks | 30.2 s |
+| VI — Gharoth | 2,224 ticks | 37.1 s |
+| VII — Nocthar | 1,685 ticks | 28.1 s |
+| VIII — Azrakar | Surrender at 1,268 ticks, then checkpoint resume/rescue at 1,160 ticks | 40.5 s across two separate processes |
+
+The arithmetic sum of those chapter observations is approximately **822.8 seconds / 13m 43s through Seal VIII**, before the Throne finale. This is a diagnostic sum across authored bot/test segments, not a continuous stopwatch measurement and not a human completion time. It includes the observed Azrakar surrender/checkpoint-rescue sequence; the chapters were not all timed in one uninterrupted process. The Throne has separately measured boss/ward/order/epilogue events (including a 4.5-second quiet apple beat), but no authoritative aggregate player-duration measurement. The bot's full direct route is therefore on the order of **14–15 minutes**, not a validated player estimate.
+
+Do not mistake either of these process durations for gameplay length:
+- The frozen Linux acceptance's 15 processes summed to 242.945 seconds of wall time, excluding a 32.639-second editor import.
+- A separate OC native run recorded 735.54 seconds of wall time for its 15 processes and native frame capture.
+
+Both are test-run wall time under automation, not the amount of time a person spends playing.
+
+### 10.3 Provisional planning estimate, not a measured result
+
+Until fresh-player timing exists, **20–40 minutes** is only a low-confidence planning estimate for a first-time player following the current mandatory route, allowing extra time for reading, learning, navigating and occasional retries. It is not a user-test result and should not be presented as a verified completion time. Optional exploration and replay are not fully represented in the bot route and may add time.
+
+The gap between this provisional current-content estimate and the locked **3–5 hour** target is substantial. Do not solve it by merely inflating enemy HP, repeating packs or adding simultaneous attacks. The existing OC-15 review explicitly flags that I–III are about 203/260/177 simulated seconds, while many later rooms are only 30–49 seconds and their ending cards can be static. It calls for meaningful traversal, optional memorable story stakes and route connections, while preserving readability and not forcing optional content.
+
+Before changing the target, obtain first-time human play data from clean profiles. Record active play time separately from menu time, paused time, reading time, cutscene time, retries and optional exploration. Include route/seed, deaths, retries, difficulty, optional branches/chests, and whether dialogue/cutscenes were watched or skipped. At least several first-time players and one experienced replay are needed to form a useful range. Do not use bot fixed-FPS seconds, CI wall time or process sums as a substitute.
+
+Evidence:
+- [OC Critical Playtest — OC-15 pacing/level variation](campaign/endgame-r01/OC_CRITICAL_PLAYTEST.md)
+- [Part I frozen Linux journey](../tests/tools/part1_journey/evidence/FROZEN_LINUX.md)
+- [Part I journey method and limits](../tests/tools/part1_journey/README.md)
+- [Sprint 17–20](campaign/endgame-r01/SPRINT_17_20.md), [Sprint 21–24](campaign/endgame-r01/SPRINT_21_24.md), [Sprint 25–28](campaign/endgame-r01/SPRINT_25_28.md)
+
+### 10.4 Separate modes and stale planning material
+
+- Combat Lab and Endless are replayable non-story modes, so the overall game has no single finite total runtime. A story playtime estimate must be reported separately from those modes.
+- [NEXT_FEATURES_VI.md](NEXT_FEATURES_VI.md) proposes an M2b roguelite-style run of **15–20 minutes**. That is one proposed run in a separate mode, not the length of Part I, and it must not be reported as an approved/implemented Part I runtime.
+- [LONG_TERM_ROADMAP.md](LONG_TERM_ROADMAP.md) is explicitly a draft pending owner review/ADR. Its agent-assisted working-day estimates are production estimates, not player playtime.
+- [PROJECT_CHARTER.md](PROJECT_CHARTER.md) and [PROJECT_STATUS.json](PROJECT_STATUS.json) still describe the protected Combat Lab v1 / P7 gate. They do not by themselves certify the full story campaign or release readiness.
+- The root [README.md](../README.md) still says version 0.8.6 and describes the early Veyr/Garden/Morthis state. The later `NEXT_SESSION.md`, Sprint 25–28 and integrated campaign evidence are newer. Treat the README and the 26 Dec `DOT_HANDOFF.md` starting-state counts as historical/stale where they conflict with later commits.
+
+**Current status:** the story architecture reaches the Part I ending and has a bot-verified progression path, but campaign length remains an open quality/design issue. Keep R01-07's 3–5 hour target visible until the owner explicitly revises it.
