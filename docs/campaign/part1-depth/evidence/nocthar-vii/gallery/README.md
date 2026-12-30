@@ -1,6 +1,6 @@
 # Nocthar VII · Gallery đối chiếu gameplay thật (owner review)
 
-**Candidate runtime** `a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc` · tree `edb0ae16a3d622e21aa5bd2a25747495b9e06d13` · **baseline** `d1fe12c89091fe64c0073d658bf593a8076bda28`. **Visual review ready; owner taste + full canonical + remaining isolated controls HOLD.** E/W native candidate đã qua giao chiến thật đến Results→VIII; không thay cho release. Designer/OC đã xem ảnh thật, không có thêm polish ngoài scope. Các ảnh là actual native Godot 4.8 từ I–VI earned, **Low FX, mute, internal render scale100%**, camera yaw45°/pitch−52°/ortho16.5, 720p/1080p; Linux llvmpipe, không claim hardware/FPS. Cặp theo sự kiện thực, không ép pose/tick trùng nếu đường chơi khác. 26 ảnh JPEG từ native PNG, nguyên kích thước, Q92 lossy không crop/recolor; [capture receipt source PNG/JPEG SHA + camera/positions](source-receipt.json), [HTML gallery](index.html).
+**Candidate runtime** `a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc` · tree `edb0ae16a3d622e21aa5bd2a25747495b9e06d13` · **baseline** `d1fe12c89091fe64c0073d658bf593a8076bda28`. **Technical PASS: exact native controls and hosted canonical 258/258; owner taste HOLD.** [Technical execution receipt](../VII_PILOT_EXECUTION.md). E/W native candidate đã qua giao chiến thật đến Results→VIII; không thay cho release. Designer/OC đã xem ảnh thật, không có thêm polish ngoài scope. Các ảnh là actual native Godot 4.8 từ I–VI earned, **Low FX, mute, internal render scale100%**, camera yaw45°/pitch−52°/ortho16.5, 720p/1080p; Linux llvmpipe, không claim hardware/FPS. Cặp theo sự kiện thực, không ép pose/tick trùng nếu đường chơi khác. 26 ảnh JPEG từ native PNG, nguyên kích thước, Q92 lossy không crop/recolor; [capture receipt source PNG/JPEG SHA + camera/positions](source-receipt.json), [HTML gallery](index.html).
 
 ## 1. Đèn hiện hữu và cột dạy đổi điểm nhìn
 
@@ -36,7 +36,7 @@ Existing aperture casing tối hơn, amber và thời gian/cycle/light energy ng
 
 Ink hai tuyến cũ đậm rõ hơn, vẫn gặp cùng dấu niêm, ba thư/ba sáp còn nguyên, không thêm clue/quest/dialogue. Actual boss subdual chưa có Seal VII; only fresh grounded G gần case sau subdual mới mở case, phát VII một lần. [Case mở 720 trước](frames/baseline-direct-case-open-720.jpg) · [Case mở 720 sau](frames/candidate-direct-case-open-720.jpg). [Results trước](frames/baseline-direct-earned-results-720.jpg) · [Results sau](frames/candidate-direct-earned-results-720.jpg), actual VIII.
 
-**Pending:** Explicit owner visual/taste review exact candidate; independent complete canonical/controls and final technical receipt. No new Part II, R06, dialogue 3C, wider chapter or human 3–5h claims.
+**Pending:** Explicit owner visual/taste review exact candidate. Independent complete canonical/controls PASS; see technical receipt. No new Part II, R06, dialogue 3C, wider chapter or human 3–5h claims.
 
 ## 4. Bổ sung Normal thực tế
 

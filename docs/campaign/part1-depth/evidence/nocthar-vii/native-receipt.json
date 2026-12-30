@@ -1,0 +1,1275 @@
+{
+  "native_exact": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+  "native_tree": "edb0ae16a3d622e21aa5bd2a25747495b9e06d13",
+  "baseline_exact": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "validator_candidate": "OK",
+  "validator_baseline": "OK",
+  "baseline_smokes": "4/4 passed  (jobs=1, wall 34s)",
+  "changed_product_or_tests": [
+    {
+      "path": "game/campaign/nocthar/art/archive_kit.gd",
+      "old_blob": "9ffd0c97409ed533f3f4c041d6a232ecaa0c835c",
+      "new_blob": "d38d0812187fa3d376cef75c4905103ffd18a255"
+    },
+    {
+      "path": "game/campaign/nocthar/art/petition_counter.gd",
+      "old_blob": "461fd44cb47be0296652c459789e93610cf26f3b",
+      "new_blob": "0fa0803cfb77dd33c4144be160ba0c5691c596d8"
+    },
+    {
+      "path": "game/campaign/nocthar/route/vault_floor.gd",
+      "old_blob": "22730162bb6d019c90949ee17b6401d7cabec3df",
+      "new_blob": "6c6fbaa5d1140cb8aefc8c3734623e93decdf723"
+    },
+    {
+      "path": "tests/playtest/nocthar_pilot_art_smoke.gd",
+      "old_blob": null,
+      "new_blob": "7e67cd5d07b3bd74384d71defe13691b9e78aeb5"
+    },
+    {
+      "path": "tests/playtest/nocthar_pilot_art_smoke.gd.uid",
+      "old_blob": null,
+      "new_blob": "b210ef175f5ef79565300a09d367fc1397cd1f87"
+    },
+    {
+      "path": "tests/playtest/nocthar_pilot_gallery_smoke.gd",
+      "old_blob": null,
+      "new_blob": "e7bcd460bd7c6b14f8e8d8c71277a79638e4b595"
+    },
+    {
+      "path": "tests/playtest/nocthar_pilot_gallery_smoke.gd.uid",
+      "old_blob": null,
+      "new_blob": "a25ac5363336c85e4933b31d292f2890cc7bfded"
+    }
+  ],
+  "earned_predecessors": {
+    "original": {
+      "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+      "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+      "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+    },
+    "steps": {
+      "V": {
+        "before": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+        },
+        "after": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5eedb6ecc6c64dde845392f335cc078368154d4a7a5b119b13d11ec9b96881b1"
+        },
+        "log": {
+          "log": "V.log",
+          "sha256": "4c48fa38beb7ab224d30fed01caec3942d7b96de437b8f86fd6fd45b2a79ee11",
+          "required": [
+            "NERISSA_DONE",
+            "actual Nerissa Results enters VI",
+            "beats=[0, 1, 2, 3, 4, 5, 6] errors=0",
+            "V_VI_HANDOFF"
+          ],
+          "wall_s": 34.374,
+          "argv": [
+            "godot",
+            "--headless",
+            "--audio-driver",
+            "Dummy",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--path",
+            "<RUN>/ash-vii-qa-baseline",
+            "--script",
+            "res://.agent-work/independent/v_vi_handoff.gd",
+            "--",
+            "mode=play",
+            "seed=3"
+          ],
+          "cwd": "<RUN>/project"
+        }
+      },
+      "VI": {
+        "before": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5eedb6ecc6c64dde845392f335cc078368154d4a7a5b119b13d11ec9b96881b1"
+        },
+        "after": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "log": {
+          "log": "VI.log",
+          "sha256": "94d9900343df73c872c0dbe8c753d658a21b30f87214fca3027c4caed88da043",
+          "required": [
+            "VI_LANDING",
+            "high root cut only on real arrow landing",
+            "VI_DONE",
+            "actual Gharoth Results enters VII",
+            "VI_VII_HANDOFF",
+            "beats=[0, 1, 2, 3, 4, 5] errors=0"
+          ],
+          "wall_s": 33.509,
+          "argv": [
+            "godot",
+            "--headless",
+            "--audio-driver",
+            "Dummy",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--path",
+            "<RUN>/ash-vii-qa-baseline",
+            "--script",
+            "res://.agent-work/independent/vi_vii_handoff.gd",
+            "--",
+            "mode=play",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project"
+        }
+      }
+    }
+  },
+  "native_cases": {
+    "baseline": {
+      "DIRECT": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 32,
+        "driver_log_sha256": "1d858749f9c62b09ef95b1d2468d35f324bbe1077407b414bb325e5faa33f8f9",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=0 from=(0.0, 1.451, -16.57724) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_EYE_RAY slot=0 from=(-3.463449, 1.451, -16.73067) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=1 truth=0 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=0 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_RELIGHT cycle=0 real=2 hp=145.0 read=-1",
+          "QA_WRONG room=2 cycle=0 slot=0 truth=2 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=2 true=2 loss=20.0 remaining=125.0 serial=4 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=125.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=113.0 serial=8 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=113.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=85.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=57.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=29.0 serial=15 receiver=92900",
+          "QA_RELIGHT cycle=3 real=0 hp=29.0 read=-1",
+          "QA_WRONG room=2 cycle=3 slot=1 truth=0 hp=29.0 correct=6 kills=0",
+          "QA_PAID cycle=3 slot=0 true=0 loss=12.0 remaining=17.0 serial=18 receiver=92900",
+          "QA_PAID cycle=3 slot=0 true=0 loss=14.0 remaining=3.0 serial=19 receiver=92900",
+          "QA_PAID cycle=3 slot=0 true=0 loss=20.0 remaining=0.0 serial=20 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[2, 1, 2, 0] accepted_cycles={ 0: 1, 1: 1, 2: 3, 3: 3 } wrongs={ 1: 1, 2: 2 } dark_attempts=9 optional_G=3 U=0",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=7 totalU=0 aid=false cuff=false docket=false gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=79.0350595875643"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "a5250ffaa59783f8b8a7cbca42de4d46987acaa0115bc1f66ce8da4271d66fa1",
+            "actions": [
+              "attack",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 37.42,
+                "tick": 3059,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              46,
+              52,
+              99,
+              1794,
+              1800,
+              1845,
+              1916
+            ]
+          }
+        ]
+      },
+      "DOCKET": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 40,
+        "driver_log_sha256": "d54ee82da48da75330c1fc6f1926455c7e8c290720d8688ebe95538caf2d346f",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=1 from=(0.0, 1.451, -16.57724) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_EYE_RAY slot=1 from=(3.463449, 1.451, -16.73067) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=0 truth=1 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=1 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cuff=false docket=true",
+          "QA_RELIGHT cycle=0 real=0 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_WRONG room=2 cycle=0 slot=1 truth=0 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=0 true=0 loss=28.0 remaining=117.0 serial=5 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=117.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=105.0 serial=9 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=105.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=93.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=79.0 serial=14 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=59.0 serial=15 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=47.0 serial=16 receiver=92900",
+          "QA_WRONG room=2 cycle=2 slot=1 truth=2 hp=47.0 correct=7 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=35.0 serial=20 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=21.0 serial=21 receiver=92900",
+          "QA_RELIGHT cycle=3 real=1 hp=21.0 read=-1",
+          "QA_PAID cycle=3 slot=1 true=1 loss=28.0 remaining=0.0 serial=25 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[0, 1, 2, 1] accepted_cycles={ 0: 1, 1: 1, 2: 6, 3: 1 } wrongs={ 1: 1, 2: 2 } dark_attempts=9 optional_G=12 U=1",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=16 totalU=1 aid=true cuff=false docket=true gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=85.4523030039854"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "8121d96a3fed75b9119502d18cb9ae3c80aa7f11ee53b7d302e9ba33e0874b47",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 41.55,
+                "tick": 3307,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              46,
+              52,
+              99,
+              268,
+              329,
+              607,
+              678,
+              690,
+              971,
+              1280,
+              1591,
+              1903,
+              2041,
+              2047,
+              2093,
+              2164
+            ]
+          }
+        ]
+      },
+      "DECLINE": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 0,
+        "driver_log_sha256": "f5b9f834113bfdb764fa269c60656573c7879465d6d87a18cec930d57c9a2f43",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=1 from=(0.0, 1.451, -16.57169) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_EYE_RAY slot=1 from=(3.448546, 1.451, -16.75989) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=0 truth=1 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=1 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cuff=false docket=false",
+          "QA_RELIGHT cycle=0 real=0 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_PAID cycle=0 slot=0 true=0 loss=28.0 remaining=117.0 serial=3 receiver=92900",
+          "QA_WRONG room=2 cycle=0 slot=1 truth=0 hp=117.0 correct=2 kills=0",
+          "QA_RELIGHT cycle=1 real=1 hp=117.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=105.0 serial=7 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=105.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=93.0 serial=11 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=79.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=59.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=47.0 serial=14 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=27.0 serial=17 receiver=92900",
+          "QA_WRONG room=2 cycle=2 slot=1 truth=2 hp=27.0 correct=8 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=15.0 serial=18 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=1.0 serial=19 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=0.0 serial=20 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[0, 1, 2] accepted_cycles={ 0: 1, 1: 1, 2: 8 } wrongs={ 1: 1, 2: 2 } dark_attempts=6 optional_G=8 U=1",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=12 totalU=1 aid=true cuff=false docket=false gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=79.37422657758"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "7a1a43d43af3b4b8820ff6d53ffe63ac228811e5187d4cae8deaa5ade8dcf72e",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 36.38,
+                "tick": 2997,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              49,
+              55,
+              96,
+              254,
+              310,
+              772,
+              1078,
+              1384,
+              1737,
+              1743,
+              1783,
+              1854
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "DIRECT": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 32,
+        "driver_log_sha256": "cb26029ded073695ab5e77bd753f82a07ac387bc4e04ff7a7560576ae7f2f121",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=0 from=(0.0, 1.451, -16.57724) to=(-2.0, 0.16, -20.6) hit=Pier2:<StaticBody3D#294624693784> clear=false",
+          "QA_EYE_RAY slot=0 from=(-3.463449, 1.451, -16.73067) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=1 truth=0 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=0 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_RELIGHT cycle=0 real=2 hp=145.0 read=-1",
+          "QA_WRONG room=2 cycle=0 slot=0 truth=2 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=2 true=2 loss=20.0 remaining=125.0 serial=4 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=125.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=113.0 serial=8 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=113.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=85.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=57.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=29.0 serial=15 receiver=92900",
+          "QA_RELIGHT cycle=3 real=0 hp=29.0 read=-1",
+          "QA_WRONG room=2 cycle=3 slot=1 truth=0 hp=29.0 correct=6 kills=0",
+          "QA_PAID cycle=3 slot=0 true=0 loss=12.0 remaining=17.0 serial=18 receiver=92900",
+          "QA_PAID cycle=3 slot=0 true=0 loss=14.0 remaining=3.0 serial=19 receiver=92900",
+          "QA_PAID cycle=3 slot=0 true=0 loss=20.0 remaining=0.0 serial=20 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[2, 1, 2, 0] accepted_cycles={ 0: 1, 1: 1, 2: 3, 3: 3 } wrongs={ 1: 1, 2: 2 } dark_attempts=9 total prior G edges=3 U=0",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=7 totalU=0 aid=false cuff=false docket=false gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=79.0350595875643"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "14e82c84783462c7ea4fbb86350c88c43d082ab121a4e34c6cf83587f6abb367",
+            "actions": [
+              "attack",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 37.42,
+                "tick": 3059,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              46,
+              52,
+              99,
+              1794,
+              1800,
+              1845,
+              1916
+            ]
+          }
+        ]
+      },
+      "WEST": {
+        "exit": 0,
+        "actual_viii": false,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+        },
+        "frame_count": 16,
+        "driver_log_sha256": "727e3422747d4c9978138c5ece44c460fbf02045c9e40011f4eb2f74c7ba9e99",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=0 from=(0.0, 1.451, -16.57724) to=(-2.0, 0.16, -20.6) hit=Pier2:<StaticBody3D#294624693585> clear=false",
+          "QA_EYE_RAY slot=0 from=(-3.463449, 1.451, -16.73067) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=1 truth=0 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=0 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "b664cc4db942a0f00651bc861b93a07e9b9a944acef38bdfc7a0fd193ddd9710",
+            "actions": [
+              "attack",
+              "heavy_attack",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "unfinished",
+                "seconds": 8.35,
+                "tick": 501,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              46,
+              52,
+              99,
+              268,
+              335
+            ]
+          }
+        ]
+      },
+      "DOCKET": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 40,
+        "driver_log_sha256": "c0e739148ad7d8b08d63e15030bccc435c2186c135c7d56fe6b9ce25eded185b",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=1 from=(0.0, 1.451, -16.57724) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_EYE_RAY slot=1 from=(3.463449, 1.451, -16.73067) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=0 truth=1 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=1 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cuff=false docket=true",
+          "QA_RELIGHT cycle=0 real=0 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_WRONG room=2 cycle=0 slot=1 truth=0 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=0 true=0 loss=28.0 remaining=117.0 serial=5 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=117.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=105.0 serial=9 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=105.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=93.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=79.0 serial=14 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=59.0 serial=15 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=47.0 serial=16 receiver=92900",
+          "QA_WRONG room=2 cycle=2 slot=1 truth=2 hp=47.0 correct=7 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=35.0 serial=20 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=21.0 serial=21 receiver=92900",
+          "QA_RELIGHT cycle=3 real=1 hp=21.0 read=-1",
+          "QA_PAID cycle=3 slot=1 true=1 loss=28.0 remaining=0.0 serial=25 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[0, 1, 2, 1] accepted_cycles={ 0: 1, 1: 1, 2: 6, 3: 1 } wrongs={ 1: 1, 2: 2 } dark_attempts=9 total prior G edges=12 U=1",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=16 totalU=1 aid=true cuff=false docket=true gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=85.4523030039854"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "37519a26feebce88bc77d04e18a775a6efe11f6dc6b8f3403a2f5b344e2e0f7e",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 41.55,
+                "tick": 3307,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              46,
+              52,
+              99,
+              268,
+              329,
+              607,
+              678,
+              690,
+              971,
+              1280,
+              1591,
+              1903,
+              2041,
+              2047,
+              2093,
+              2164
+            ]
+          }
+        ]
+      },
+      "DECLINE": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 0,
+        "driver_log_sha256": "86255f0ba5c5d5816a2802c079b42ac46d90ea4acfdb19f1e1fad3afa3126e94",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=1 from=(0.0, 1.451, -16.57169) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_EYE_RAY slot=1 from=(3.448546, 1.451, -16.75989) to=(2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=0 truth=1 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=1 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cuff=false docket=false",
+          "QA_RELIGHT cycle=0 real=0 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_PAID cycle=0 slot=0 true=0 loss=28.0 remaining=117.0 serial=3 receiver=92900",
+          "QA_WRONG room=2 cycle=0 slot=1 truth=0 hp=117.0 correct=2 kills=0",
+          "QA_RELIGHT cycle=1 real=1 hp=117.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=12.0 remaining=105.0 serial=7 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=105.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=93.0 serial=11 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=79.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=59.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=47.0 serial=14 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=27.0 serial=17 receiver=92900",
+          "QA_WRONG room=2 cycle=2 slot=1 truth=2 hp=27.0 correct=8 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=12.0 remaining=15.0 serial=18 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=14.0 remaining=1.0 serial=19 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=0.0 serial=20 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[0, 1, 2] accepted_cycles={ 0: 1, 1: 1, 2: 8 } wrongs={ 1: 1, 2: 2 } dark_attempts=6 total prior G edges=8 U=1",
+          "QA_EARNED_CP earned-case-closed sha=3229bb676b794d1a62624f5878fca1fe938e0c47347fe4e5c2da8fb82e98e883 cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=db2bc7bfc36e57cfab9e59b7392fc0f03601cff4dfc4bffc0eac8fd763746cc7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=12 totalU=1 aid=true cuff=false docket=false gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=79.37422657758"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "fcb9fee7c548226e353b68295138091953bf8fe1f4121c5bbc8efb02b8d97ee7",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 36.38,
+                "tick": 2997,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              49,
+              55,
+              96,
+              254,
+              310,
+              772,
+              1078,
+              1384,
+              1737,
+              1743,
+              1783,
+              1854
+            ]
+          }
+        ]
+      },
+      "CUFF": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "2355718d165f843267f2ad597cf69b8b99c179a4bdeab4c9fe8334787c4f23b1",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 0,
+        "driver_log_sha256": "8a742f43d1678684a7c73dbcfdb032cf900e739c4c7c4248af1e314fb6e926ac",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=0 from=(0.0, 1.451, -16.57169) to=(-2.0, 0.16, -20.6) hit=Pier2:<StaticBody3D#252111227512> clear=false",
+          "QA_EYE_RAY slot=0 from=(-3.448546, 1.451, -16.75989) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=1 truth=0 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=0 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e cuff=true docket=false",
+          "QA_RELIGHT cycle=0 real=2 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_WRONG room=2 cycle=0 slot=0 truth=2 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=2 true=2 loss=20.0 remaining=125.0 serial=4 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=125.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=28.0 remaining=97.0 serial=8 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=97.0 read=-1",
+          "QA_WRONG room=2 cycle=2 slot=0 truth=2 hp=97.0 correct=3 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=69.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=41.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=13.0 serial=14 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=0.0 serial=15 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[2, 1, 2] accepted_cycles={ 0: 1, 1: 1, 2: 4 } wrongs={ 1: 1, 2: 2 } dark_attempts=6 total prior G edges=9 U=1",
+          "QA_EARNED_CP earned-case-closed sha=603c20319f2ee87c87c010532fd226ee4a11f55a3ae54685b0593892d0101a4c cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=dc77355261e8e589d18afeeb2d8376f96ee8d95666a11378e1ccd8194014b9f7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=13 totalU=1 aid=true cuff=true docket=false gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=76.0719065223821"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "b26aaca1ad7837692da0890e8eff83b27932b2c970d14714dfb7bede106e2d70",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 37.7,
+                "tick": 3076,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              49,
+              55,
+              96,
+              254,
+              310,
+              526,
+              890,
+              1179,
+              1485,
+              1815,
+              1821,
+              1862,
+              1933
+            ]
+          }
+        ]
+      },
+      "BOTH": {
+        "exit": 0,
+        "actual_viii": true,
+        "stable_6": true,
+        "before_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+        },
+        "after_hashes": {
+          "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+          "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+          "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+          "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+          "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+          "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+          "nocthar_r01.cfg": "2355718d165f843267f2ad597cf69b8b99c179a4bdeab4c9fe8334787c4f23b1",
+          "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+        },
+        "frame_count": 0,
+        "driver_log_sha256": "667f53f95768985b4a35331dbe9cde9d24f1d104c6df5d3eb7662ed741fb64c9",
+        "script_errors": 0,
+        "mechanical_proofs": [
+          "QA_EARNED_CP earned-columns sha=cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60 cp=M9_COLUMNS",
+          "QA_EYE_RAY slot=0 from=(0.0, 1.451, -16.57169) to=(-2.0, 0.16, -20.6) hit=Pier2:<StaticBody3D#252111227515> clear=false",
+          "QA_EYE_RAY slot=0 from=(-3.448546, 1.451, -16.75989) to=(-2.0, 0.16, -20.6) hit=<null> clear=true",
+          "QA_WRONG room=1 cycle=0 slot=1 truth=0 hp=145.0 correct=0 kills=0",
+          "QA_GALLERY true=0 hp=145.0 credits=0 seal=false",
+          "QA_EARNED_CP earned-lift sha=aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d cp=M9_LIFT",
+          "QA_QUIET persisted=aedcb705e30bb92c20430033e58ad1c07872513477659f9acf7ed101a5a7b90e cuff=true docket=true",
+          "QA_RELIGHT cycle=0 real=2 hp=145.0 read=-1",
+          "QA_GUIDE cycle=0 health=145.0",
+          "QA_WRONG room=2 cycle=0 slot=0 truth=2 hp=145.0 correct=1 kills=0",
+          "QA_PAID cycle=0 slot=2 true=2 loss=28.0 remaining=117.0 serial=4 receiver=92900",
+          "QA_RELIGHT cycle=1 real=1 hp=117.0 read=-1",
+          "QA_PAID cycle=1 slot=1 true=1 loss=28.0 remaining=89.0 serial=8 receiver=92900",
+          "QA_RELIGHT cycle=2 real=2 hp=89.0 read=-1",
+          "QA_PAID cycle=2 slot=2 true=2 loss=20.0 remaining=69.0 serial=11 receiver=92900",
+          "QA_WRONG room=2 cycle=2 slot=1 truth=2 hp=69.0 correct=4 kills=0",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=41.0 serial=12 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=13.0 serial=13 receiver=92900",
+          "QA_PAID cycle=2 slot=2 true=2 loss=28.0 remaining=0.0 serial=15 receiver=92900",
+          "QA_BOSS_DONE previous_hp=0.0 slots=[2, 1, 2] accepted_cycles={ 0: 1, 1: 1, 2: 4 } wrongs={ 1: 1, 2: 2 } dark_attempts=6 total prior G edges=12 U=1",
+          "QA_EARNED_CP earned-case-closed sha=603c20319f2ee87c87c010532fd226ee4a11f55a3ae54685b0593892d0101a4c cp=M9_CASE",
+          "QA_EARNED_CP earned-case-pending sha=dc77355261e8e589d18afeeb2d8376f96ee8d95666a11378e1ccd8194014b9f7 cp=M9_CASE_OPEN",
+          "QA_BEFORE_END totalG=16 totalU=1 aid=true cuff=true docket=true gallery_hits=1",
+          "QA_VIII_DONE errors=0 beats=[0, 1, 2, 3] stride=71.6474040877074"
+        ],
+        "gameplay_events": [
+          {
+            "log_sha256": "ee9c6db849e18591155bb6342a46b7ce8587f362f4b611ebe8de75115f41422a",
+            "actions": [
+              "attack",
+              "character_ability",
+              "dodge",
+              "heavy_attack",
+              "jump",
+              "move_down",
+              "move_left",
+              "move_right",
+              "move_up",
+              "ui_campaign_interact"
+            ],
+            "run_end": [
+              {
+                "result": "VICTORY",
+                "seconds": 40.25,
+                "tick": 3229,
+                "kills": 0
+              }
+            ],
+            "key_g_ticks": [
+              49,
+              55,
+              96,
+              254,
+              310,
+              526,
+              689,
+              760,
+              766,
+              1073,
+              1362,
+              1668,
+              1968,
+              1974,
+              2015,
+              2086
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "baseline_native_probes": {
+    "COLD": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "0dd436a4a5b9decc8d8d46c717e96f1650f499e8a5fac8533a5d10d1d0aad8c1",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+      },
+      "failures": []
+    },
+    "FRESH": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "bab718782c1f78df38021b073caa53fee1fb257850b31647419bb75575ba36b6",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+      },
+      "failures": []
+    },
+    "CASE": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "d7c2c59dc5380d10912613eded27f6bced68c6cc2a98f201432ba74e62e268ef",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+      },
+      "failures": []
+    },
+    "REPLAY": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "88ff50615cfe41c7d59c909895325ad558918b20713daa97544a209d3f0d7865",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "d8bcd1e12573ab4899f8f02fd56920c601acb748aec8aadfa5083cbe6c01fe91",
+        "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+      },
+      "failures": []
+    },
+    "UX": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "bf9343f68715f65ac1c912923816f35285809dd228027d68123b4f0f78caa8c7",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60"
+      },
+      "failures": []
+    }
+  },
+  "candidate_native_probes": {
+    "COLD": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "ad676e94382fdce407fd38bab020ab8d9d60ef57c44e6de7ae96140e5e7b24f0",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+      },
+      "failures": []
+    },
+    "FRESH": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "62d1ba503d7362e482795af02be90b54b67e49b49fdbec7c251f2b6ad2347519",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+      },
+      "failures": []
+    },
+    "CASE": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "4a6d38eb3346ac0fc6db4c2ae6e388f222eac535f49e0c81c8f76556b660add5",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+      },
+      "failures": []
+    },
+    "REPLAY": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "d3807598a14fa4cbde1197ee6d17024df6b54da32d01222b3fe26d23c3132bf4",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "d8bcd1e12573ab4899f8f02fd56920c601acb748aec8aadfa5083cbe6c01fe91",
+        "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+      },
+      "failures": []
+    },
+    "UX": {
+      "rc": 0,
+      "pred_stable": true,
+      "sha256_log": "e9b647096ee056546e56be17bd77e24d683c7a017324a10a6a44e17b9cf80b3c",
+      "end": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "cb1ab6295a33c3f6ea67ea53e3073d680df668ea55be87d8554f5bd82ebb3e60"
+      },
+      "failures": []
+    }
+  },
+  "extra": {
+    "PENDING": {
+      "rc": 1,
+      "pred_stable": true,
+      "log_sha256": "b6020a09610d1ce8a7ecf0825ade353a92e05a4a0b4a9001e97391b9685fc3ab",
+      "before": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+      },
+      "after": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2"
+      },
+      "lines": [
+        "FAIL real Continue from pending case"
+      ]
+    },
+    "MULTI": {
+      "rc": 0,
+      "pred_stable": true,
+      "log_sha256": "19d00e7002f9d3fdb17c94087467fa692e3867c841cebef0749e995cdc3eae6b",
+      "before": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+      },
+      "after": {
+        "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+        "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+        "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "aa54b027628b4c7ad95a0037045c2831ff72211f182a7af1469db69289eb196d"
+      },
+      "lines": [
+        "QA_WALK frame=209 pos=(-1.727853, 0.901, -42.58477) target=(-1.7, 0.0, -42.6)",
+        "QA_MULTI_WRONG slot=0 cycle=1 serial=1 hp=145.0",
+        "QA_MULTI_ACCEPT slot=1 cycle=1 serial=1 loss=30.0 hp=115.0 receiver=92900",
+        "QA_MULTI_LAND { \"hits\": 1, \"position\": (-1.294313, 0.900792, -42.86079), \"pitch\": 0.0 }",
+        "QA_MULTI_ATTEMPT 0 before=145.0 after=115.0 land={ \"hits\": 1, \"position\": (-1.294313, 0.900792, -42.86079), \"pitch\": 0.0 } sockets=[1, 1, -1] accepted={ 1: 1 } wrong={ 1: 1 }",
+        "QA_MULTI_RESULT actual_same_serial=1 true_accepted=1 wrong_contacts=1 held_hp=115.0 errors=0"
+      ]
+    }
+  },
+  "pending_cold_corrected": {
+    "rc": 0,
+    "pred_stable": true,
+    "before": {
+      "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+      "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+      "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+    },
+    "after": {
+      "veyr_r03.cfg": "ebf8c74c6a9901ae7e36bd01f9e5d26a68548142df7e560054802e0d3aa9f13f",
+      "garden_r01.cfg": "544c83d965144c28d47c072836f5f02b24e26913427f851959c157c20a22cde7",
+      "morthis_r01.cfg": "b271bf7fb9e5a478c8ee8a28e93861310e0ff42bab0896266819fbb679b02dd9",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+    },
+    "log_sha256": "f9438c815ef772b261303cd5ec1fc3e91fa9f02c64565df6e3940729217987d1",
+    "lines": [
+      "Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org",
+      "",
+      "OK focusable CAMPAIGN",
+      "OK pending ACK cannot be bypassed with Replay",
+      "OK focusable CONTINUE",
+      "OK actual cold pending launches original standalone ending",
+      "OK one earned seal remains pending; no new case",
+      "OK focusable Skip",
+      "OK cold valid Skip ACK once, standalone ending returns to title",
+      "OK focusable CAMPAIGN",
+      "OK completed row with replay",
+      "OK actual cold ACK unlocks genuine VIII Continue",
+      "OK focusable CONTINUE",
+      "PLAYTEST_LOG user://playtest_logs/session_2026-12-30_19-09-35.jsonl",
+      "OK actual VIII enters from title after pending cold ACK (not Results)",
+      "QA_PENDING_DONE errors=0 beats=[0]"
+    ]
+  },
+  "normal_quality_comparator": {
+    "baseline": {
+      "rev": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+      "rc": 0,
+      "pred_stable": true,
+      "log_sha256": "e3370308b64bc68f27586f0577d150cda58772a439a16e39dea5b8e5b199b1ce",
+      "issues": []
+    },
+    "candidate": {
+      "rev": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+      "rc": 0,
+      "pred_stable": true,
+      "log_sha256": "80369d007c36eb68311e779f4ee34141d7f5a1bea51035a5ce40d20e3b383e82",
+      "issues": []
+    }
+  },
+  "source_gallery_sha256": "70d5cb030e1c881550de83e4427822759df11b04d259e082d19c4d8b5ae42805",
+  "scope": "Actual native Linux Godot Compatibility, Mesa llvmpipe; fixed seed/input observer, read actual visible physical mark and position/state; no owner saves, damage or position setter. Native timings not human recognition or FPS. Canonical/owner visual review tracked independently. Grayscale is diagnostic RGB→L, not runtime accessibility mode.",
+  "canonical": {
+    "status": "PASS_HOSTED_EXACT",
+    "source": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "synthetic": "db64a8321c500d4bdfa9fb3b3b05daa2c9e3803e",
+    "tree": "edb0ae16a3d622e21aa5bd2a25747495b9e06d13",
+    "run": 52745463160,
+    "job": 163248989890,
+    "pass_count": 258,
+    "fail_count": 0,
+    "script_errors": 0,
+    "validator": "OK",
+    "wall_seconds": 1176,
+    "diff_paths": 0,
+    "compare_base": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "compare_ahead": 1,
+    "compare_behind": 0,
+    "proof_sha256": "d08fada1c42e7058e7da6539e0ec9a0281ad5ff8796522f756b8efa4ffd27fed",
+    "verification": "All 258 unique actual output rows match entire local auto-discovered canonical job set, all exit0/script_errors0; direct compare zero paths; no duplicate local full suite.",
+    "local_full": "NOT_RUN by design; hosted exact once"
+  },
+  "owner_visual": "PENDING",
+  "human_first_clear_and_blind_recognition": "NOT_RUN",
+  "hardware": "NOT_RUN"
+}

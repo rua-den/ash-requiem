@@ -1,0 +1,20 @@
+{
+  "status": "PASS_HOSTED_EXACT",
+  "source": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+  "synthetic": "db64a8321c500d4bdfa9fb3b3b05daa2c9e3803e",
+  "tree": "edb0ae16a3d622e21aa5bd2a25747495b9e06d13",
+  "run": 52745463160,
+  "job": 163248989890,
+  "pass_count": 258,
+  "fail_count": 0,
+  "script_errors": 0,
+  "validator": "OK",
+  "wall_seconds": 1176,
+  "diff_paths": 0,
+  "compare_base": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+  "compare_ahead": 1,
+  "compare_behind": 0,
+  "proof_sha256": "d08fada1c42e7058e7da6539e0ec9a0281ad5ff8796522f756b8efa4ffd27fed",
+  "verification": "All 258 unique actual output rows match entire local auto-discovered canonical job set, all exit0/script_errors0; direct compare zero paths; no duplicate local full suite.",
+  "local_full": "NOT_RUN by design; hosted exact once"
+}
