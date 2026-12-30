@@ -89,6 +89,13 @@ def manifest(rev, through):
                         data = data.replace(b"tap(KEY_ENTER)", b"tap(KEY_G)").replace(
                             b"input_edge(KEY_ENTER,", b"input_edge(KEY_G,")
                         need(sha(data) == spec["world_interact_sha256"][name], "input adapter drift: "+name)
+                    if name == "iv_v_handoff.gd":
+                        # Steer around the billet cradle after the smith, then walk the west lane.
+                        old = b"\t\t\tvar goal:=Vector3(0,0,-9 if rz==0 else -22 if rz==1 else -32 if not rr.run.mark_seen else -44)\n"
+                        new = old + b"\t\t\tif rz == 1: goal = Vector3(-3,0,-16) if pos.x > -2.3 else Vector3(-3,0,-23)\n"
+                        need(data.count(old) == 1, "billet-cradle waypoint source drift")
+                        data = data.replace(old, new)
+                        need(sha(data) == spec["billet_cradle_route_sha256"], "billet-cradle input adapter drift")
                     # The newer native guard poses change the player's approach to the old trunk corner.
                     # After authenticating the original capsule AND G adapter, correct only the QA bot's
                     # physical west-gap route. No collider, entitlement, input dispatch or save changes.
