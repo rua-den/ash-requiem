@@ -1,5 +1,7 @@
 # Nocthar VII · Gallery đối chiếu gameplay thật (owner review)
 
+**Delegated GO · 2026-12-30 21:14 ICT** — OC and Advisor accepted the bounded VII pilot with Designer GO and independent QA SHIP on `2eb57180`. The owner delegated this decision and has no recorded personal image review. Earlier pending notices below describe the handoff snapshot. [Release receipt](../VII_PILOT_EXECUTION.md).
+
 **Candidate runtime** `a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc` · tree `edb0ae16a3d622e21aa5bd2a25747495b9e06d13` · **baseline** `d1fe12c89091fe64c0073d658bf593a8076bda28`. **Technical PASS: exact native controls and hosted canonical 258/258; owner taste HOLD.** [Technical execution receipt](../VII_PILOT_EXECUTION.md). E/W native candidate đã qua giao chiến thật đến Results→VIII; không thay cho release. Designer/OC đã xem ảnh thật, không có thêm polish ngoài scope. Các ảnh là actual native Godot 4.8 từ I–VI earned, **Low FX, mute, internal render scale100%**, camera yaw45°/pitch−52°/ortho16.5, 720p/1080p; Linux llvmpipe, không claim hardware/FPS. Cặp theo sự kiện thực, không ép pose/tick trùng nếu đường chơi khác. 26 ảnh JPEG từ native PNG, nguyên kích thước, Q92 lossy không crop/recolor; [capture receipt source PNG/JPEG SHA + camera/positions](source-receipt.json), [HTML gallery](index.html).
 
 ## 1. Đèn hiện hữu và cột dạy đổi điểm nhìn

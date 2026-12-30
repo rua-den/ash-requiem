@@ -1,5 +1,18 @@
 # Chapter VII Nocthar · bounded pilot execution / technical review
 
+**Delegated GO · 2026-12-30 21:14 ICT** — OC and Advisor accepted the bounded VII pilot with Designer GO and independent QA SHIP on `2eb57180`. The owner delegated this decision and has no recorded personal image review. Earlier pending notices below describe the handoff snapshot.
+
+## Codex delegated review · 2026-12-30
+
+The owner delegated the release decision to OC and Advisor with a separate visual reviewer and independent QA. This is **delegated review**. No personal owner viewing or approval of these images is recorded.
+
+- Reviewed head `2eb57180241b9c673f22ab0e9018b145e1111cb3` descends from `afd72847` and exact tested product `a1bbbceb`. All 43 paths since the latter are documentation and evidence. The seven product/test paths are unchanged. Advisor verified ancestry and scope. [Hosted run](https://github.com/rua-den/ash-requiem/actions/runs/52745463160) and [evidence run](https://github.com/rua-den/ash-requiem/actions/runs/52749563656) both report success. Exact product canonical 258/258 remains applicable.
+- Designer GO after Low and Normal comparisons at 720p/1080p. Both flanks, figures and lamp states remain distinct. The seals, prompt, subtitle and focused Results item fit. Small heel and identical Kagari subtitle when obstructed and when read remain discovery risks. Successful read adds the pale mark and enables U. No claim of human recognition.
+- OC checked the gallery and captured real VII again on Linux Godot 4.8, llvmpipe, earned I–VI, title to Results to VIII, fixed physics, sampled viewport draws. Seed 2 direct 1640 ticks and seed 3 with right sidestep 1662 ticks, four ending beats, errors=0. A straight-line bot on seed 3 pushed into the pier before the sidestep. No production change. Validator OK, both pilot smokes passed. Windows zip exported on Linux, Windows execution untested.
+- Separate harness issue at IV. Frozen legacy bot aims through the billet after the smith. Scratch west waypoints passed IV to V in 2018 ticks and the follow-on probes reached cold completion with eight owners. Track a separately pinned driver fix and rerun before claiming a fresh frozen clear. Human timing and physical devices remain untested.
+
+## Original technical receipt
+
 **Technical gate:** exact VII product `a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc`, independent actual native controls and exact hosted canonical PASS 258/258. **Owner visual/taste HOLD (gallery submitted, not yet accepted).** No VII runtime on main until separate owner visual GO and final exact scope/ref review. This is the scoped pilot, not a whole chapter/campaign or 3–5h claim. Human first-time recognition/comprehension and timing, physical controller, Windows/phone/GPU FPS, and export **NOT_RUN**.
 
 ## Identity and owner scope

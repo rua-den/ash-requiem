@@ -1,5 +1,7 @@
 # ASH REQUIEM · Codex handoff — Part I Depth, 30/12/2026 20:16 ICT
 
+**Delegated GO · 2026-12-30 21:14 ICT** — OC and Advisor accepted the bounded VII pilot with Designer GO and independent QA SHIP on `2eb57180`. The owner delegated this decision and has no recorded personal image review. Earlier pending notices below describe the handoff snapshot. [Release receipt](evidence/nocthar-vii/VII_PILOT_EXECUTION.md).
+
 **Stop state:** Dot OC/Advisor/Dev/Designer/QA hoàn thành, mọi lane và Godot job đã dừng; report định kỳ tạm dừng. Không cần khởi động lại Dot. Owner yêu cầu chuyển Codex; **không đồng nghĩa với duyệt visual VII hoặc cho phép merge VII ngay**.
 
 ## 1. Checkout đúng trước khi làm
