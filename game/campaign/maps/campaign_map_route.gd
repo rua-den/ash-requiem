@@ -250,7 +250,7 @@ func _show(id: String) -> bool:
 		"bridge_winch_forward": return not run.bridge_open and run.cleared_groups.has("B3")
 		"bridge_winch": return not run.bridge_open and run.cleared_groups.has("04c")
 		"court_winch": return not run.court_winch_operated and run.cleared_groups.has("04b")
-		"shortcut_winch": return not run.court_shortcut_open and run.cleared_groups.has("04c")
+		"shortcut_winch": return not run.court_shortcut_open and run.can_operate_court_shortcut()
 		"wheel": return not run.wheel_latched and run.cleared_groups.has("A3")
 		"machine_stop": return not run.machine_stopped and run.cleared_groups.has("05b")
 		"vault_winch": return not run.vault_open and run.cleared_groups.has("05d")
@@ -333,6 +333,8 @@ func _objective() -> String:
 			return "Operate the winch on the east side of the court"
 		if not clear.has("04c"):
 			return "Approach the hammer lift"
+		if run.court_shortcut_open:
+			return "Enter the Bellfoundry through the north arch"
 		return "Open the shortcut or enter the Bellfoundry through the north arch"
 	if clear.has("05e"):
 		return "Confront Varkhan" if run.red_door_open else "Open the red door"
