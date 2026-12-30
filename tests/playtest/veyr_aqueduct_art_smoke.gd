@@ -3,6 +3,7 @@ const CanalStone := preload("res://game/campaign/veyr/terrain/aqueduct_stone.gds
 const SharedStone := preload("res://game/campaign/veyr/terrain/stonework.gdshader")
 const SCREE_STONE := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const BANK_STONE := preload("res://game/campaign/veyr/terrain/aqueduct_bank.gdshader")
+const BRIDGE_WOOD := preload("res://game/campaign/veyr/terrain/aqueduct_timber.gdshader")
 const FALL := preload("res://game/campaign/veyr/terrain/aqueduct_fall.gdshader")
 const FOAM := preload("res://game/campaign/veyr/terrain/aqueduct_foam.gdshader")
 const SPRAY := preload("res://game/campaign/veyr/terrain/aqueduct_spray.gdshader")
@@ -48,6 +49,7 @@ func _run() -> void:
 			and cliffs.find_children("*", "Light3D", true, false).is_empty(), "shore introduces no collider or light")
 	_check(bare.get_node_or_null("Geometry/AqueductFarBanks") == null
 		and foundry.get_node_or_null("Geometry/AqueductFarBanks") == null, "shore stays in the dressed reservoir")
+	_check_bridge(dressed, bare, foundry)
 	_check_crag(dressed, "AqueductFarBanks/BrokenBasaltShelves", 3.0)
 	_check_crag(dressed, "NorthWeirWaterworks/WeirFracturedCliffs", 7.5)
 	_check_cascade(dressed, "AqueductSluiceFalls", 3)
@@ -72,6 +74,41 @@ func _run() -> void:
 	_check_surface_material(foundry, "Foundry", SharedStone)
 	_check_authored_scree(dressed, bare)
 	_finish("VEYR_AQUEDUCT_ART")
+
+func _check_bridge(dressed: Node3D, bare: Node3D, foundry: Node3D) -> void:
+	const PATH := "Geometry/NorthWeirRepairs"
+	var repairs := dressed.get_node_or_null(PATH) as Node3D
+	_check(repairs != null and bare.get_node_or_null(PATH) == null and foundry.get_node_or_null(PATH) == null,
+		"bridge repairs only belong to the dressed North Weir")
+	if repairs == null:
+		return
+	_check(repairs.find_children("*", "CollisionObject3D", true, false).is_empty()
+		and repairs.find_children("*", "Light3D", true, false).is_empty(), "bridge repairs only add scenery")
+	var meshes: Array[Node] = repairs.find_children("*", "MeshInstance3D", true, false)
+	_check(meshes.size() <= 6, "bridge boards, masonry and iron hardware stay batched")
+	var timber := AABB()
+	var iron := AABB()
+	var top := AABB()
+	for node: Node in meshes:
+		var mesh := node as MeshInstance3D
+		var material := mesh.material_override as ShaderMaterial
+		var bounds: AABB = mesh.global_transform * mesh.get_aabb()
+		var oxide: Variant = material.get_shader_parameter("oxide")
+		if material.shader == BRIDGE_WOOD:
+			timber = bounds if timber == AABB() else timber.merge(bounds)
+			var vertices: PackedVector3Array = mesh.global_transform * \
+				(mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			for point: Vector3 in vertices:
+				if point.y >= 7.98 and point.x >= 13.7 and point.x <= 18.3:
+					top = AABB(point, Vector3.ZERO) if top == AABB() else top.expand(point)
+		elif oxide is float and oxide > 0.4:
+			iron = bounds if iron == AABB() else iron.merge(bounds)
+	_check(top.size.x > 4.10 and top.position.z < -74.8 and top.end.z > -70.1,
+		"planks cover the bridge and reach both stone approaches")
+	_check(timber.position.y < 4.0 and timber.size.x > 5.5, "the timber truss drops below and braces both sides of the deck")
+	_check(iron.end.x > 22.8 and iron.position.z < -76.7 and iron.position.y < 5.2,
+		"iron fittings reach the truss and the off-lane geared drum")
+
 
 func _check_crag(layout: Node3D, path: String, height: float) -> void:
 	var mesh := layout.get_node_or_null("Geometry/" + path) as MeshInstance3D

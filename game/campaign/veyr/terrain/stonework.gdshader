@@ -92,13 +92,19 @@ void fragment() {
 		vec3 color = worn_color * vec3(0.79, 0.74, 0.72);
 		float worn = smoothstep(0.28, 0.73, streak) * exposed_rock;
 		color = mix(color, vec3(0.137, 0.064, 0.035), worn * iron_oxide);
+		vec2 chips = vec2(0.0);
 		if (weir_deck) {
-			// Pale bedding stones give way to iron repairs at the eroded shoulders.
+			// Broken bedding stones and rusty runoff on either side of the repair.
 			float apron = 1.0 - smoothstep(0.19, 1.08, bank);
 			float iron = smoothstep(0.34, 0.77, apron * 0.78 + streak * 0.29);
 			tile = vec2(0.0, 1.0);
 			mean_rgb = vec3(0.585, 0.546, 0.496);
-			color = mix(vec3(0.384, 0.344, 0.309), vec3(0.259, 0.179, 0.138), iron * 0.74);
+			vec2 erosion = vec2(basalt_weather(bands * 3.6), basalt_weather(bands * 3.1 + vec2(8.2, 11.1)));
+			vec2 fracture = basalt_fracture(bands * vec2(0.77, 0.88) + (erosion - 0.5) * 0.24);
+			chips = basalt_chips(fracture) * smoothstep(0.27, 0.71, erosion.x + apron * 0.19);
+			vec3 flags = mix(vec3(0.293, 0.261, 0.229), vec3(0.348, 0.311, 0.269), fracture.y);
+			vec3 rust = vec3(0.263, 0.147, 0.094);
+			color = mix(flags, rust, iron * 0.64) * (1.0 - 0.22 * chips.x + 0.14 * chips.y);
 		}
 		vec3 detail = ground_detail(metres / 3.5, tile, mean_rgb);
 		float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
@@ -106,7 +112,7 @@ void fragment() {
 		ALBEDO = color * mix(vec3(1.0), pigment, weir_deck ? 0.98 : 0.73);
 		ROUGHNESS = mix(0.94, 0.69, smoothstep(0.79, 1.28, relief) * 0.78);
 		SPECULAR = 0.24;
-		float height = (relief - 1.0) * (weir_deck ? 0.015 : 0.008);
+		float height = (relief - 1.0) * 0.008 + chips.y * 0.004 - chips.x * 0.006;
 		NORMAL = basalt_relief(VERTEX, NORMAL, height);
 	}
 }

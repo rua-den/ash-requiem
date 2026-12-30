@@ -140,22 +140,30 @@ static func _header(batch: Batch, rng: RandomNumberGenerator, z: float, span: fl
 
 static func _drain(batch: Batch, z: float, y: float) -> void:
 	var center := Vector3(-0.20, y, z)
-	var brass := Color("ac8155")
-	batch.limb(&"winch", center + Vector3.LEFT * 0.93, center + Vector3.RIGHT * 1.19, 0.73, 0.69, OXIDE, 14)
-	batch.limb(&"winch", center + Vector3.RIGHT * 0.59, center + Vector3.RIGHT * 1.25, 0.57, 0.56, RECESS, 14)
-	batch.box(&"stone", center + Vector3(0.37, -0.79, 0), Vector3(1.74, 0.18, 1.17), FOOTING)
-	for flange: float in [-0.52, 0.29, 1.16]:
-		for i: int in 14:
-			var a: float = TAU * i / 14.0
-			var b: float = TAU * (i + 1) / 14.0
-			var corners := PackedVector3Array()
-			for depth: float in [0.09, -0.09]:
-				for rim: Vector2 in [Vector2(0.79, a), Vector2(0.79, b), Vector2(0.55, b), Vector2(0.55, a)]:
-					corners.append(center + Vector3(flange + depth, cos(rim.y) * rim.x, sin(rim.y) * rim.x))
-			batch.prism(&"winch", corners, brass.lerp(OXIDE, 0.23 + 0.2 * sin(a * 4.0)))
-			if i % 2 == 0:
-				batch.box(&"winch", center + Vector3(flange + 0.12, sin(a) * 0.69, cos(a) * 0.69),
-					Vector3(0.11, 0.11, 0.11), brass)
+	var brass := Color("aa7950")
+	# The end of the culvert is hollow. The backplate closes the throat behind the spill.
+	batch.limb(&"winch", center + Vector3.LEFT * 0.95, center + Vector3.RIGHT * 0.40, 0.78, 0.73, OXIDE, 14)
+	batch.box(&"stone", center + Vector3(0.41, -0.83, 0), Vector3(2.16, 0.22, 1.39), FOOTING)
+	_pipe_ring(batch, center, 0.36, 1.84, 0.60, 0.75, OXIDE)
+	_pipe_ring(batch, center, 1.66, 1.90, 0.58, 0.86, brass)
+	_pipe_ring(batch, center, 1.88, 1.96, 0.57, 0.77, OXIDE.darkened(0.21))
+	for collar: float in [0.34, 0.99]:
+		_pipe_ring(batch, center, collar - 0.08, collar + 0.08, 0.72, 0.82, OXIDE.lerp(brass, 0.31))
+	for i: int in 7:
+		var angle: float = TAU * i / 7.0
+		var bolt := center + Vector3(1.961, cos(angle) * 0.715, sin(angle) * 0.715)
+		batch.box(&"winch", bolt, Vector3(0.073, 0.113, 0.113), brass.lightened(0.14))
+
+static func _pipe_ring(batch: Batch, center: Vector3, back: float, front: float,
+		inner: float, outer: float, color: Color) -> void:
+	for i: int in 14:
+		var a: float = TAU * i / 14.0
+		var b: float = TAU * (i + 1) / 14.0
+		var corners := PackedVector3Array()
+		for depth: float in [front, back]:
+			for rim: Vector2 in [Vector2(outer, a), Vector2(outer, b), Vector2(inner, b), Vector2(inner, a)]:
+				corners.append(center + Vector3(depth, cos(rim.y) * rim.x, sin(rim.y) * rim.x))
+		batch.prism(&"winch", corners, color.darkened(0.18 + 0.13 * sin(a * 4.0)))
 
 static func _rubble(batch: Batch, rng: RandomNumberGenerator, z: float) -> void:
 	for i: int in 7:

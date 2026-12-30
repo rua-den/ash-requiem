@@ -4,6 +4,7 @@ extends RefCounted
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const MATERIAL := preload("res://game/campaign/veyr/terrain/weathered_works.gdshader")
 const SPILL := preload("res://game/campaign/veyr/terrain/works_spill.gdshader")
+const WEIR_WOOD := preload("res://game/campaign/veyr/terrain/aqueduct_timber.gdshader")
 const STONE := Color("71645a")
 const SHALE := Color("464045")
 const TIMBER := Color("584235")
@@ -18,6 +19,12 @@ const Cascade := preload("res://game/campaign/veyr/terrain/aqueduct_cascade.gd")
 const Sections := preload("res://game/campaign/veyr/terrain/section_paths.gd")
 const STONE_BIN := &"stone"
 const LOW_BIN := &"base"
+const WOOD_BIN := &"hedge"
+const WEIR_IRON_BIN := &"winch"
+const SPLIT_WOOD := Color("765644")
+const WET_WOOD := Color("45352e")
+const WEIR_RUST := Color("89523c")
+const WEIR_METAL := Color("444348")
 
 
 static func ashfield(parent: Node3D) -> void:
@@ -49,9 +56,9 @@ static func ashfield(parent: Node3D) -> void:
 static func sluice_falls(parent: Node3D) -> void:
 	var falls := Cascade.new()
 	# Mouth centres match the intake and gallery fixtures.
-	falls.add(Vector3(-23.74, -1.29, -46.17), Vector2(1.22, 0.16), 1.17, 0.27)
-	falls.add(Vector3(-25.13, -1.15, -53.62), Vector2(1.33, 0.10), 1.32, 0.49)
-	falls.add(Vector3(-26.44, -1.52, -75.64), Vector2(1.18, 0.20), 1.13, 0.75)
+	falls.add(Vector3(-23.06, -1.23, -46.17), Vector2(1.30, 0.16), 1.27, 0.27)
+	falls.add(Vector3(-24.46, -1.07, -53.62), Vector2(1.39, 0.10), 1.40, 0.49)
+	falls.add(Vector3(-25.77, -1.46, -75.64), Vector2(1.24, 0.20), 1.23, 0.75)
 	falls.finish(parent, "AqueductSluiceFalls")
 
 
@@ -59,23 +66,8 @@ static func weir(parent: Node3D) -> void:
 	var group: Node3D = _group(parent, "NorthWeirRepairs")
 	var batch := Batch.new()
 	_repaired_bridge(batch)
-	# Crosswise fishplates and cut-off stays pick out the join between stone and timber.
-	for z: float in [-70.87, -71.32, -73.72, -74.16]:
-		batch.box(LOW_BIN, Vector3(16, 8.027, z), Vector3(4.54, 0.035, 0.22), RUST, 0.038 * sin(z))
-		for x: float in [13.91, 14.36, 17.64, 18.09]:
-			batch.box(LOW_BIN, Vector3(x, 8.058, z), Vector3(0.11, 0.031, 0.105), LIP.darkened(0.21), 0.38)
-	for side: float in [-1.0, 1.0]:
-		var lip: float = 16.0 + side * 2.49
-		for z: float in [-70.8, -74.4]:
-			batch.box(STONE_BIN, Vector3(lip, 6.8, z), Vector3(0.34, 2.44, 0.40), RUST)
-			batch.limb(STONE_BIN, Vector3(lip, 6.02, z), Vector3(lip + side * 1.42, 7.80, z + 0.91), 0.19, 0.19, IRON, 4)
-			batch.box(STONE_BIN, Vector3(lip, 5.62, z), Vector3(0.70, 0.28, 0.72), STONE, 0.15)
-		batch.box(STONE_BIN, Vector3(lip, 7.52, -72.5), Vector3(0.28, 0.36, 3.55), IRON)
-	for z: float in [-67.1, -69.0, -76.9, -79.0]:
-		var station: Vector4 = Sections.sample(Sections.WEIR, z)
-		var x: float = station.x + station.w * 0.5 + 0.38
-		batch.box(STONE_BIN, Vector3(x, 5.11, z), Vector3(0.72, 4.92, 0.69), SHALE, 0.19)
-		batch.box(STONE_BIN, Vector3(x + 0.23, 3.11, z), Vector3(1.48, 0.38, 1.19), STONE, 0.12)
+	_weir_truss(batch)
+	_weir_hoist(batch)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 893
 	_spalled_edge(batch, rng, Vector3(20.75, 7.42, -64.6), 1.0, 4)
@@ -83,49 +75,148 @@ static func weir(parent: Node3D) -> void:
 	_spalled_edge(batch, rng, Vector3(11.19, 7.43, -75.91), -1.0, 7)
 	_banner(batch, Vector3(20.8, 9.43, -76.14), 0.68, 1.73)
 	_banner(batch, Vector3(12.03, 9.18, -69.17), 0.56, 1.35)
-	_commit(batch, group)
+	var wood := ShaderMaterial.new()
+	wood.shader = WEIR_WOOD
+	var stone := ShaderMaterial.new()
+	stone.shader = MATERIAL
+	stone.set_shader_parameter("damp", 0.43)
+	var iron := ShaderMaterial.new()
+	iron.shader = MATERIAL
+	iron.set_shader_parameter("oxide", 0.54)
+	batch.commit(group, {WOOD_BIN: wood, STONE_BIN: stone, WEIR_IRON_BIN: iron})
 	var ravine: Node3D = _group(parent, "NorthWeirWaterworks")
 	Banks.weir_ravine(ravine)
 	var falls := Cascade.new()
-	for z: float in [-64.07, -65.42, -70.40, -75.92, -77.96]:
+	for z: float in [-64.25, -65.60, -69.86, -76.55, -78.20]:
 		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
 		var at := Vector3(lip.x + lip.w * 0.5 + 0.54, lip.y - 0.98, z)
-		falls.add(at, Vector2(1.22, sin(z) * 0.42), lerpf(1.25, 2.12, absf(cos(z))), absf(sin(z)))
+		falls.add(at, Vector2(1.22, sin(z) * 0.42), lerpf(0.98, 1.83, absf(cos(z))), absf(sin(z)), 0.69)
 	for z: float in [-74.64, -76.56, -78.30]:
 		var lip: Vector4 = Sections.sample(Sections.WEIR, z)
 		var at := Vector3(lip.x - lip.w * 0.5 - 0.30, lip.y - 0.62, z)
-		falls.add(at, Vector2(-3.26, -0.15), 1.78, absf(sin(z)))
+		falls.add(at, Vector2(-3.26, -0.15), 1.78, absf(sin(z)), 0.82)
 	# A broad, broken sheet leaves the transverse fracture directly below the repair.
-	falls.add(Vector3(18.76, 7.16, -72.79), Vector2(2.05, -0.45), 2.03, 0.29)
-	falls.add(Vector3(18.82, 7.03, -71.51), Vector2(1.82, 0.18), 0.94, 0.53)
+	falls.add(Vector3(18.21, 6.47, -72.99), Vector2(2.02, -0.35), 1.72, 0.29, 0.57)
+	falls.add(Vector3(18.06, 5.84, -71.74), Vector2(1.55, 0.03), 0.86, 0.53, 0.91)
 	falls.finish(ravine, "BrokenDamOverflow")
 
 
 static func _repaired_bridge(batch: Batch) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 922
-	batch.box(LOW_BIN, Vector3(16, 7.68, -72.5), Vector3(4.55, 0.59, 3.0), SHALE)
-	# Narrow charcoal boards bridge the centre. Slabs and iron are still exposed at the edges.
-	for i: int in 12:
-		var z: float = -71.12 - i * 0.25
-		var split: float = rng.randf_range(-0.52, 0.44)
-		var tint: Color = TIMBER.lerp(IRON, rng.randf_range(0.26, 0.72))
-		batch.box(LOW_BIN, Vector3(15.16 + split * 0.5, 7.98, z), Vector3(1.67 + split, 0.06, 0.23), tint, rng.randf_range(-0.017, 0.025))
-		batch.box(LOW_BIN, Vector3(16.85 + split * 0.5, 7.98, z), Vector3(1.68 - split, 0.06, 0.23), tint.darkened(rng.randf_range(0.02, 0.23)))
-		for side: float in [-1.0, 1.0]:
-			var x: float = 16.0 + side * rng.randf_range(1.89, 2.05)
-			var color: Color = SHALE.lerp(STONE, rng.randf_range(0.18, 0.60))
-			batch.box(LOW_BIN, Vector3(x, 7.97, z), Vector3(rng.randf_range(0.33, 0.62), 0.08, 0.237), color, rng.randf_range(-0.16, 0.16))
+	# Split planks span the fracture. Tapered approach boards run into the stone abutments.
+	for index: int in 17:
+		var z: float = -69.96 - index * 0.313
+		var section: Vector4 = Sections.sample(Sections.WEIR, z)
+		var span: float = minf(section.w * 0.5 - 0.16, 2.30)
+		var approach: float = smoothstep(1.4, 2.65, absf(z + 72.5))
+		var cut: float = rng.randf_range(-0.72, 0.72)
+		var board: Color = SPLIT_WOOD.lerp(WET_WOOD, rng.randf_range(0.07, 0.60))
+		var y: float = section.y + 0.016
+		var half_width: float = rng.randf_range(0.124, 0.144)
+		var left: float = section.x - span + approach * rng.randf_range(0.36, 0.96)
+		var right: float = section.x + span - approach * rng.randf_range(0.20, 0.73)
+		_split_plank(batch, rng, y, z, left, section.x + cut, half_width, board)
+		_split_plank(batch, rng, y, z, section.x + cut + 0.054, right, half_width, board.darkened(0.10))
 	for side: float in [-1.0, 1.0]:
-		var x: float = 16.0 + side * 1.72
-		for z: float in [-71.53, -72.40, -73.54]:
-			var plate := Vector3(x, 8.037, z)
-			batch.box(LOW_BIN, plate, Vector3(0.26, 0.047, 0.78), RUST, rng.randf_range(-0.16, 0.11))
-			for rivet: float in [-0.28, 0.28]:
-				batch.box(LOW_BIN, plate + Vector3(0, 0.027, rivet), Vector3(0.081, 0.039, 0.084), IRON, 0.39)
-		var brace := Vector3(16.0 + side * 2.27, 7.56, -72.42)
-		batch.limb(STONE_BIN, brace + Vector3(0, 0.22, 0.76), brace + Vector3(side * 0.15, -1.25, -0.53),
-			0.118, 0.126, RUST.darkened(0.29), 4)
+		var x: float = 16.0 + 1.86 * side
+		# Long iron straps register in silhouette as they curl over the end grain.
+		for z: float in [-70.38, -71.45, -72.66, -73.85, -74.86]:
+			var y: float = Sections.sample(Sections.WEIR, z).y + 0.042
+			var plate := Vector3(x, y, z)
+			batch.box(WEIR_IRON_BIN, plate, Vector3(0.43, 0.058, 0.98), WEIR_RUST, rng.randf_range(-0.18, 0.13))
+			for rivet: float in [-0.32, 0.32]:
+				batch.box(WEIR_IRON_BIN, plate + Vector3(0, 0.048, rivet), Vector3(0.14, 0.058, 0.14), LIP, 0.31)
+		# A few broken shoulder planks hang past the working deck, below the actor plane.
+		for z: float in [-70.88, -71.20, -73.81, -74.16]:
+			var edge: float = 16.0 + side * 2.18
+			_split_plank(batch, rng, 7.91, z, edge - 0.15, edge + 0.15, 0.14, SPLIT_WOOD)
+			var stub := Vector3(edge, 7.93, z)
+			_timber_beam(batch, stub, stub + Vector3(side * rng.randf_range(0.58, 0.87), -0.21, 0.08),
+				Vector2(0.21, 0.28), SPLIT_WOOD.darkened(0.08))
+
+
+static func _split_plank(batch: Batch, rng: RandomNumberGenerator, y: float, z: float,
+		left: float, right: float, half_width: float, color: Color) -> void:
+	var corners := PackedVector3Array()
+	var near := Vector2(left + rng.randf_range(0.01, 0.16), right - rng.randf_range(0.01, 0.12))
+	var far := Vector2(left + rng.randf_range(0.01, 0.12), right - rng.randf_range(0.01, 0.17))
+	for height: float in [0.014, -0.15]:
+		corners.append(Vector3(near.x, y + height, z + half_width))
+		corners.append(Vector3(near.y, y + height, z + half_width * 0.92))
+		corners.append(Vector3(far.y, y + height, z - half_width))
+		corners.append(Vector3(far.x, y + height, z - half_width * 0.94))
+	batch.prism(WOOD_BIN, corners, color)
+
+
+static func _weir_truss(batch: Batch) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9152
+	for side: float in [-1.0, 1.0]:
+		var x: float = 16.0 + side * 2.47
+		var head := Vector3(x, 7.72, -70.65)
+		var tail := Vector3(x, 7.72, -74.48)
+		var low := Vector3(side * 0.24, -3.38, 0)
+		_timber_beam(batch, head, tail, Vector2(0.45, 0.52), SPLIT_WOOD.darkened(0.19))
+		_timber_beam(batch, head + low, tail + low, Vector2(0.31, 0.34), WET_WOOD)
+		_timber_beam(batch, head + low * 0.92, tail, Vector2(0.32, 0.40), SPLIT_WOOD.darkened(0.22))
+		_timber_beam(batch, tail + low, head, Vector2(0.25, 0.31), SPLIT_WOOD.darkened(0.38))
+		for upper: Vector3 in [head, tail]:
+			var y: float = Sections.sample(Sections.WEIR, upper.z).y
+			var cap := Vector3(x - side * 0.22, y - 0.12, upper.z)
+			var foot := upper + low + Vector3(side * 0.25, -0.70, 0)
+			_timber_beam(batch, foot, cap, Vector2(0.52, 0.60), SPLIT_WOOD.darkened(0.30))
+			for tier: int in 7:
+				var center: Vector3 = foot + Vector3(side * 0.30, -0.28 - tier * 0.94, 0)
+				var spread: float = 0.12 * tier
+				batch.box(STONE_BIN, center, Vector3(0.91 + spread, 0.91, 1.07 + spread * 0.8),
+					SHALE.lerp(STONE, rng.randf_range(0.15, 0.55)), rng.randf_range(-0.13, 0.13))
+				if tier % 2 == 0:
+					batch.clump(STONE_BIN, center + Vector3(side * 0.48, 0.34, rng.randf_range(-0.33, 0.33)),
+						Vector3(0.49, 0.22, 0.52), SHALE, rng)
+			for depth: float in [0.36, 1.21, 2.76]:
+				var strap: Vector3 = upper + Vector3(side * depth * 0.054, -depth, 0)
+				batch.box(WEIR_IRON_BIN, strap, Vector3(0.62, 0.26, 0.68), WEIR_RUST, 0.04)
+				for bolt: float in [-0.20, 0.20]:
+					batch.box(WEIR_IRON_BIN, strap + Vector3(side * 0.33, 0, bolt),
+						Vector3(0.07, 0.12, 0.12), WEIR_METAL, 0.12)
+		var gusset := head.lerp(tail, 0.5) + low * 0.49 + Vector3(side * 0.25, 0, 0)
+		batch.box(WEIR_IRON_BIN, gusset, Vector3(0.18, 0.58, 0.81), WEIR_RUST, 0.12)
+	for z: float in [-70.65, -71.89, -73.12, -74.48]:
+		_timber_beam(batch, Vector3(13.19, 7.68, z), Vector3(18.81, 7.68, z),
+			Vector2(0.31, 0.44), WET_WOOD)
+
+
+static func _timber_beam(batch: Batch, from: Vector3, to: Vector3, section: Vector2, color: Color) -> void:
+	var along: Vector3 = (to - from).normalized()
+	var frame := Basis.looking_at(along, Vector3.BACK if absf(along.y) > 0.98 else Vector3.UP)
+	var corners := PackedVector3Array()
+	for center: Vector3 in [from, to]:
+		for rim: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			corners.append(center + frame * Vector3(rim.x * section.x * 0.5, rim.y * section.y * 0.5, 0))
+	batch.prism(WOOD_BIN, corners, color)
+
+
+static func _weir_hoist(batch: Batch) -> void:
+	# The larger winding drum hangs off the north shoulder; its cable returns to the bridge stay.
+	var axle := Vector3(22.15, 9.19, -76.04)
+	for offset: float in [-0.77, 0.77]:
+		var housing: Vector3 = axle + Vector3.BACK * offset
+		batch.box(STONE_BIN, housing + Vector3(-0.61, -1.50, 0), Vector3(1.85, 0.68, 0.82), SHALE)
+		_timber_beam(batch, housing + Vector3(0.61, -1.43, 0), housing + Vector3(0.25, 0.26, 0),
+			Vector2(0.39, 0.40), SPLIT_WOOD)
+		_timber_beam(batch, housing + Vector3(-0.64, -1.42, 0), housing + Vector3(-0.21, 0.25, 0),
+			Vector2(0.39, 0.40), WET_WOOD)
+		batch.box(WEIR_IRON_BIN, housing + Vector3(0, 0.23, 0), Vector3(0.75, 0.23, 0.38), WEIR_RUST)
+	batch.limb(WEIR_IRON_BIN, axle + Vector3.BACK * 1.03, axle + Vector3.FORWARD * 1.03, 0.20, 0.19, WEIR_METAL, 12)
+	batch.limb(WEIR_IRON_BIN, axle + Vector3.BACK * 0.66, axle + Vector3.FORWARD * 0.66, 0.46, 0.46, WEIR_METAL, 14)
+	for coil: int in 10:
+		var hub := Transform3D(Basis.IDENTITY, axle + Vector3.BACK * (0.104 * (coil - 4.5)))
+		_ring(batch, hub, 0.45, 0.52, 0.085, 12, LIP.darkened(0.08 * (coil % 3)), WEIR_IRON_BIN)
+	for z: float in [-0.66, 0.66]:
+		_wheel(batch, Transform3D(Basis.IDENTITY, axle + Vector3.BACK * z), 0.81, 0.19, WEIR_RUST, true, WEIR_IRON_BIN)
+	var stay := Vector3(18.60, 7.74, -74.50)
+	batch.limb(WEIR_IRON_BIN, stay, axle + Vector3(0.24, -0.43, 0.22), 0.058, 0.058, WEIR_RUST, 6)
 
 
 static func courtyard(parent: Node3D) -> void:
@@ -209,34 +300,36 @@ static func foundry(parent: Node3D) -> void:
 	_finish_spill(group, "FurnaceSlag", slag)
 
 
-static func _wheel(batch: Batch, frame: Transform3D, radius: float, depth: float, color: Color, gear: bool) -> void:
-	_ring(batch, frame, radius * 0.78, radius, depth, 16, color)
-	_ring(batch, frame.translated_local(Vector3(0, 0, depth * 0.55)), radius * 0.91, radius, 0.085, 16, LIP)
-	_ring(batch, frame.translated_local(Vector3(0, 0, -depth * 0.55)), radius * 0.91, radius, 0.085, 16, RUST)
-	batch.limb(STONE_BIN, frame * Vector3(0, 0, -depth), frame * Vector3(0, 0, depth), radius * 0.22, radius * 0.18, BRONZE, 12)
+static func _wheel(batch: Batch, frame: Transform3D, radius: float, depth: float, color: Color,
+		gear: bool, bin: StringName = STONE_BIN) -> void:
+	_ring(batch, frame, radius * 0.78, radius, depth, 16, color, bin)
+	_ring(batch, frame.translated_local(Vector3(0, 0, depth * 0.55)), radius * 0.91, radius, 0.085, 16, LIP, bin)
+	_ring(batch, frame.translated_local(Vector3(0, 0, -depth * 0.55)), radius * 0.91, radius, 0.085, 16, RUST, bin)
+	batch.limb(bin, frame * Vector3(0, 0, -depth), frame * Vector3(0, 0, depth), radius * 0.22, radius * 0.18, BRONZE, 12)
 	for tooth: int in range(16):
 		var angle: float = TAU * tooth / 16.0
 		var radial := Vector3(cos(angle), sin(angle), 0)
 		var tip: float = 1.14 if gear else 1.02
-		_segment(batch, frame, radius * 0.93, radius * tip, angle - 0.084, angle + 0.084, depth * 1.28, BRONZE)
+		_segment(batch, frame, radius * 0.93, radius * tip, angle - 0.084, angle + 0.084, depth * 1.28, BRONZE, bin)
 		if tooth % 2 == 0:
-			batch.limb(STONE_BIN, frame * (radial * radius * 0.14), frame * (radial * radius * 0.81),
+			batch.limb(bin, frame * (radial * radius * 0.14), frame * (radial * radius * 0.81),
 				radius * 0.071, radius * 0.035, color.lightened(0.10), 4)
 
 
-static func _ring(batch: Batch, frame: Transform3D, inner: float, outer: float, depth: float, sides: int, color: Color) -> void:
+static func _ring(batch: Batch, frame: Transform3D, inner: float, outer: float, depth: float, sides: int,
+		color: Color, bin: StringName = STONE_BIN) -> void:
 	for i: int in sides:
 		var angle: float = TAU * i / sides
-		_segment(batch, frame, inner, outer, angle, angle + TAU / sides, depth, color.lightened(0.07 * sin(angle * 3.0)))
+		_segment(batch, frame, inner, outer, angle, angle + TAU / sides, depth, color.lightened(0.07 * sin(angle * 3.0)), bin)
 
 
 static func _segment(batch: Batch, frame: Transform3D, inner: float, outer: float,
-		start: float, finish: float, depth: float, color: Color) -> void:
+		start: float, finish: float, depth: float, color: Color, bin: StringName = STONE_BIN) -> void:
 	var corners := PackedVector3Array()
 	for z: float in [depth * 0.5, -depth * 0.5]:
 		for rim: Vector2 in [Vector2(outer, start), Vector2(outer, finish), Vector2(inner, finish), Vector2(inner, start)]:
 			corners.append(frame * Vector3(cos(rim.y) * rim.x, sin(rim.y) * rim.x, z))
-	batch.prism(STONE_BIN, corners, color)
+	batch.prism(bin, corners, color)
 
 
 static func _banner(batch: Batch, top: Vector3, width: float, height: float) -> void:
