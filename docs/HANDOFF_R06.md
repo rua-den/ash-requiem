@@ -1,5 +1,7 @@
 # ASH REQUIEM · Bàn giao R06 cho thread mới
 
+> R07–R09 đã hoàn tất sau lần bàn giao này. Đọc [mốc mới nhất](NEXT_SESSION.md) và [báo cáo R09](campaign/endgame-r01/r09/README.md) trước khi tiếp tục.
+
 ## Đọc trước khi làm
 
 - Repo `rua-den/ash-requiem`. Lúc bàn giao, `main` và `origin/main` cùng ở `696fb00e`, sạch, một worktree. Game R06 là `7c493eae`, sau đó chỉ thêm tài liệu.

@@ -1,5 +1,11 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## R07–R09 · Đã tích hợp cả ba khu
+
+Game `1633fe6a` trên `main`. [Báo cáo và cách chụp lại](campaign/endgame-r01/r09/README.md). Linux đạt validator, 253/253 smoke, bot, kiểm tra UI và QA độc lập. Giữ nguyên camera ở 15/15 góc, va chạm và luật ẩn cảnh báo đòn quái. Đã dọn worktree. Ảnh và thư viện nằm trong `.agent-work/previews/r09/` trên máy dựng.
+
+Chưa khớp hoàn toàn R02. V3 còn tối, giữa hồ G4 còn đơn giản, tượng M1 còn bị cắt một phần. Sai lệch màu cục bộ tăng nhẹ ở cả ba khu. R10 dự kiến đo 10d–10f khi chủ dự án chốt hình. Tách FPS GPU khỏi kết quả llvmpipe, giữ nguyên chất lượng khi đo.
+
 ## R06 · Cảnh quan Veyr, Garden và Morthis
 
 Đã gộp và push bản game `7c493eae` lên `main` theo yêu cầu chủ dự án. Các worktree R06 đã dọn. [Báo cáo, phép đo và cách chụp lại](campaign/endgame-r01/r06/README.md). Validator, 253/253 smoke, bot và QA độc lập đạt trên Linux. Camera và vị trí nhân vật trùng bản trước ở cả 15 góc. Giữ nguyên va chạm và luật ẩn cảnh báo đòn quái. Ảnh, HTML, ZIP và clip V2/M4 nằm ở `.agent-work/previews/r06/` trên máy chụp.
