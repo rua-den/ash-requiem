@@ -1,0 +1,607 @@
+{
+  "revision": "be56ef3385476dbd163347ca7f31acfcc2e76246",
+  "runs": [
+    {
+      "route": "vi-new-ledge",
+      "log_sha256": "1aa32c422c7f8a1fa05d3902b408bfb7cd7be0b47b04cb457e572233b2d89517",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-new-ledge-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "8c9dc5001c4d20bd0f7d896c6c2798d9bdc611c635161d5f50f6a67d2406c019",
+          "png_sha256": "4ea2dace8a38000388c7da05392709d4576c89cca6124c637d380b193492fcc9"
+        },
+        {
+          "file": "vi-new-ledge-paused.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "10e53ccb88243812ca977af32086689ae623d5317b0b461e3ea761d8ca92ced5",
+          "png_sha256": "0513909e431a03803f207b6270e3445ec1430a6ba4393dcaa57c113a47f0f38b"
+        },
+        {
+          "file": "vi-new-ledge-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "d3efba721cbfabdba8ede831ce227816e2c6857456fb275f42b27954a45c6a08",
+          "png_sha256": "c0ad317811675e5c15d60435beea1914b83e45912ad17e931c2f12a27e962b67"
+        },
+        {
+          "file": "vi-new-ledge-resumed.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "1ffa143aba2ad109caaae8746a01d269b0aa63e9396dfa62291973eb05ef9e7b",
+          "png_sha256": "aa6bfde403d932c7da07de88d42ff34ac709d23db0e1796fd5a9764c498d1bf9"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.315375, 0.901, -43.77348)",
+        "CART_SHOT late tick=1069 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=9.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(-1.822101, 0.901, -43.019)",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1073 count=1 pos=(-2.052231, 0.901, -42.83422)",
+        "CART_SHOT resumed tick=1078 size=(1280, 720) cuts=[&\"flank\"] age=201.0 pause=0.0 wheel=(-2.0, 0.0, -36.87143) tow=true pos=(-2.403674, 0.901, -42.75724)",
+        "VI_CUTS 1097 [&\"flank\", &\"high\"] pos=(-3.335544, 0.901, -42.28412) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1097 landed=1",
+        "VI_CUTS 1128 [&\"flank\", &\"high\", &\"wheel\"] pos=(-1.935631, 0.901, -40.88421) guards=3",
+        "CART_SHOT released tick=1141 size=(1280, 720) cuts=[&\"flank\", &\"high\", &\"wheel\"] age=219.0 pause=67.0 wheel=(-1.120588, 0.0, -36.82269) tow=false pos=(-1.935631, 0.901, -40.88421)",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "VI_DONE ticks=1555 travel_m=75.38658452034 attempts=2 misses=0 flights=[1073] landings=[1097] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1555 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-new-checkpoint-branch",
+      "log_sha256": "5254da256a8f47199e39e7b23e9eb5c4801aae13343db0fda7215532a29a32ed",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 334 [&\"first\"] pos=(-0.135662, 0.901, -18.24049) guards=0",
+        "VI_CUTS 389 [] pos=(-1.242597, 0.901, -19.21785) guards=0",
+        "OK optional road not required to get ordinary branch checkpoint",
+        "VI_BRANCH_CP 599 pos=(-0.330005, 0.901, -20.75168) distance=25.7350458106957"
+      ]
+    },
+    {
+      "route": "vi-new-skip-road",
+      "log_sha256": "fbe40d273bed1573bd1ddd94b7c3a630a77f6bba6ee7b3daf33d1c6f79cf6c8c",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-new-skip-road-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "39d3a1648af093d36ed312c54ea61b935d9f684cb9a3312cc4d697a7c7063a68",
+          "png_sha256": "0cb1a988d18264a4d672c0209d4dc76596ddca394e853a74ea36129a094cd0c8"
+        },
+        {
+          "file": "vi-new-skip-road-paused.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "411a42c869a9f44dbbe9c95c11741834ee773008019be27f8a1f98dc8a9effe0",
+          "png_sha256": "591d51bceac11e3dda60fba17087e70eb41c7a51f33e011592f2b122eb2da234"
+        },
+        {
+          "file": "vi-new-skip-road-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "942a746179ac8930cfdd246ff8c6fb68aa90d9132de61d8184e63e2c23327c16",
+          "png_sha256": "82b7a036b5dc48c1b25da330bd09699f57509e3877658040691d3c1b68da52e7"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "OK cold rescue station has no partial cuts",
+        "CART_SHOT attached tick=160 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(1.085802, 0.901005, -37.70903)",
+        "CART_SHOT cut tick=248 size=(1280, 720) cuts=[&\"flank\"] age=163.0 pause=80.0 wheel=(-2.0, 0.0, -36.32857) tow=true pos=(2.609056, 0.901005, -43.74295)",
+        "VI_CUTS 248 [&\"flank\"] pos=(2.609056, 0.901005, -43.74295) guards=3",
+        "CART_SHOT paused tick=274 size=(1280, 720) cuts=[&\"flank\"] age=163.0 pause=54.0 wheel=(-2.0, 0.0, -36.32857) tow=true pos=(1.693353, 0.901005, -42.82726)",
+        "VI_CUTS 309 [&\"flank\", &\"wheel\"] pos=(-0.146144, 0.901005, -40.98777) guards=3",
+        "CART_SHOT released tick=322 size=(1280, 720) cuts=[&\"flank\", &\"wheel\"] age=163.0 pause=67.0 wheel=(-1.120588, 0.0, -36.02269) tow=false pos=(-0.446144, 0.901005, -40.98777)",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 346 count=1 pos=(-2.085306, 0.901005, -41.46861)",
+        "VI_CUTS 370 [&\"flank\", &\"wheel\", &\"high\"] pos=(-3.329749, 0.901005, -42.11272) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 370 landed=1",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "OK east bypass without repair, flank first, physical arrow and safe cart",
+        "VI_DONE ticks=712 travel_m=36.5460798153654 attempts=1 misses=0 flights=[346] landings=[370] guards=3 road=false errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=712 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-altnew-ledge",
+      "log_sha256": "8db6eed65e81c0b8747d12cf0492faaaf7a152f307ca47ceafe45f9a0b1f09bd",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-altnew-ledge-attached.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "4e60aabf5e4385791b0062cad9baf86bc865363f17578d5ef12704204ab91373",
+          "png_sha256": "0944bfed2ce767e8de62755cb63f55e048cb673c8ba88b9453d32484f7fa1cfd"
+        },
+        {
+          "file": "vi-altnew-ledge-paused.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "1eb1c860ca702be7eda94b44090eba07682df0a7de7e397c5495be4f9ddc9fa7",
+          "png_sha256": "df9ea81600982d2620e7d2ded15d6648d22a72b295bc76bc290dfe4c9f82ad6e"
+        },
+        {
+          "file": "vi-altnew-ledge-released.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "2df6c470e8ca55033b23ca6a20af2a6a2a972ec96f18d0f5d5fc43d8fd9e2250",
+          "png_sha256": "a2294ad83407f7b4b938b3727f91f8384aa1922c2b629ffea753e8bbcfd01ebb"
+        },
+        {
+          "file": "vi-altnew-ledge-resumed.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "ef5c71ea9e3bce7d8aa1b7a7fd83aad9bd644c6b74af41ac4f78b6ec4c9e049b",
+          "png_sha256": "3146a8212bf6bc838c60cc6bf0dd821a248e2019de69a19681f3aed67aec16be"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1920, 1080) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.315375, 0.901, -43.77348)",
+        "CART_SHOT late tick=1069 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=9.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(-1.822101, 0.901, -43.019)",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1073 count=1 pos=(-2.052231, 0.901, -42.83422)",
+        "CART_SHOT resumed tick=1078 size=(1920, 1080) cuts=[&\"flank\"] age=201.0 pause=0.0 wheel=(-2.0, 0.0, -36.87143) tow=true pos=(-2.403674, 0.901, -42.75724)",
+        "VI_CUTS 1097 [&\"flank\", &\"high\"] pos=(-3.335544, 0.901, -42.28412) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1097 landed=1",
+        "VI_CUTS 1128 [&\"flank\", &\"high\", &\"wheel\"] pos=(-1.935631, 0.901, -40.88421) guards=3",
+        "CART_SHOT released tick=1141 size=(1920, 1080) cuts=[&\"flank\", &\"high\", &\"wheel\"] age=219.0 pause=67.0 wheel=(-1.120588, 0.0, -36.82269) tow=false pos=(-1.935631, 0.901, -40.88421)",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "VI_DONE ticks=1555 travel_m=75.38658452034 attempts=2 misses=0 flights=[1073] landings=[1097] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1555 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-altnew-flank",
+      "log_sha256": "4eca2681015b5ea885fa92a08197a304089bbb03af036be4563270130b111b79",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-altnew-flank-attached.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "4e60aabf5e4385791b0062cad9baf86bc865363f17578d5ef12704204ab91373",
+          "png_sha256": "0944bfed2ce767e8de62755cb63f55e048cb673c8ba88b9453d32484f7fa1cfd"
+        },
+        {
+          "file": "vi-altnew-flank-paused.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "2f0a27277fd0c6bd5f869db64736c92411b514d15f22d1f440efb2001349e8c9",
+          "png_sha256": "40c4198dff1695a441614c563f4c04d14e283808c56381c0d0a469bc40f1ee73"
+        },
+        {
+          "file": "vi-altnew-flank-released.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "58644c58c202e3ed565280a9e69626d1a89354ecbc33e3d7bae60c8b1f723888",
+          "png_sha256": "9581ef4315c65619c5f5eb98aecc3f39e069d87482c0ed935accb9630b41726d"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1920, 1080) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1920, 1080) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.694671, 0.901, -42.85779)",
+        "VI_CUTS 1060 [&\"flank\", &\"wheel\"] pos=(-0.199037, 0.901, -40.96409) guards=3",
+        "CART_SHOT released tick=1073 size=(1920, 1080) cuts=[&\"flank\", &\"wheel\"] age=200.0 pause=67.0 wheel=(-1.120588, 0.0, -36.55126) tow=false pos=(-0.499037, 0.901, -40.96409)",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1096 count=1 pos=(-2.061532, 0.901, -41.44493)",
+        "VI_CUTS 1120 [&\"flank\", &\"wheel\", &\"high\"] pos=(-3.375852, 0.901, -42.12946) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1120 landed=1",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "VI_DONE ticks=1489 travel_m=74.3457339052111 attempts=2 misses=0 flights=[1096] landings=[1120] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1489 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-altnew-play",
+      "log_sha256": "a783929c577590d449455614139fb4caa8a8cacfa109a7350b4e3709a2b90782",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-altnew-play-attached.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "9bc19ab2e5372f8d66d77061a920c60c8cba4f48c9ed28ef8cf153d33f7ed91b",
+          "png_sha256": "b485d35870cc775cf80db7725f3baa38ee9b6cdeef7fb7d6f70906078c639bc1"
+        },
+        {
+          "file": "vi-altnew-play-released.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "b240bef39ce74fbc9d5fad4816d97df625a7720c1cad47888be2ef81d7aa0423",
+          "png_sha256": "8cad44ff0cfaec671397e93b45fa8effa0138abd7fd2ab2afb6dccf32361a274"
+        },
+        {
+          "file": "vi-altnew-play-returned.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "da15427e503d3e8b8f520ce43e7ef0c6fbc6c99dba78b9e94f3207efc1003972",
+          "png_sha256": "921083791cb16a87e48fbd1460d1151cf1a545bbc0f28eceb700769fb027a7be"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1920, 1080) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-5.064528, 0.901, -37.29079)",
+        "OK local cart timeout resets attempt, not HP/guards/boss",
+        "VI_CUTS 1721 [&\"wheel\"] pos=(-0.592965, 0.901, -38.75999) guards=3",
+        "CART_SHOT released tick=1734 size=(1920, 1080) cuts=[&\"wheel\"] age=83.0 pause=67.0 wheel=(-1.120588, 0.0, -34.87983) tow=false pos=(-0.380833, 0.901, -38.97212)",
+        "CART_SHOT returned tick=1789 size=(1920, 1080) cuts=[&\"wheel\"] age=83.0 pause=12.0 wheel=(2.6, 0.0, -33.58572) tow=false pos=(1.837421, 0.901, -42.26825)",
+        "VI_CUTS 1813 [&\"wheel\", &\"flank\"] pos=(2.475872, 0.901, -43.81177) guards=3",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1886 count=1 pos=(-2.067029, 0.901, -42.95369)",
+        "VI_CUTS 1910 [&\"wheel\", &\"flank\", &\"high\"] pos=(-3.381349, 0.901, -42.26915) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1910 landed=1",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "VI_DONE ticks=2367 travel_m=109.695519130823 attempts=3 misses=1 flights=[1886] landings=[1910] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=2367 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-new-checkpoint-road",
+      "log_sha256": "fa588956c717a93a25925e7c88b9bae2b8c0a8c7ed9fa245255dff89d43c1110",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 334 [&\"first\"] pos=(-0.135662, 0.901, -18.24049) guards=0",
+        "VI_CUTS 389 [] pos=(-1.242597, 0.901, -19.21785) guards=0",
+        "OK two guards, optional road repaired, independent checkpoint",
+        "VI_ROAD_CP 716 pos=(-4.483907, 0.901, -26.996) distance=33.4737041392364"
+      ]
+    },
+    {
+      "route": "vi-new-resume-meadow",
+      "log_sha256": "a24ca2d5ffcf2c960490711cabe24b77797ce7b9ed1276145eb66cb170d2af87",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-new-resume-meadow-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "b05ecb92eb352e6a2d71fa2aba87970f435884d929a0ed4b7bb9552582ccc493",
+          "png_sha256": "c31e710f1f317627d19e505fa6495e7935d5e208eeeecffe5a4b1452066b2a6f"
+        },
+        {
+          "file": "vi-new-resume-meadow-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "027c400f9de6b6d55386081370b7353e272e924933b5ca87e0401cbbbc5b31ae",
+          "png_sha256": "d8fdc836a736f7c6de3d373c056632d1f47cf904d2999c25708513aaeccbc60c"
+        },
+        {
+          "file": "vi-new-resume-meadow-returned.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "8c2fde48b31556b28dac6176b59ec89c63c7d6c0a6b66e4bdc739d4919147a7a",
+          "png_sha256": "41433509360e6430777d762c45b94bb8fad7830d4d8cde4711b4ab794d3846b1"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "OK cold rescue station has no partial cuts",
+        "OK real repaired checkpoint",
+        "CART_SHOT attached tick=75 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-3.9, 0.901, -39.2873)",
+        "OK local cart timeout resets attempt, not HP/guards/boss",
+        "VI_CUTS 923 [&\"wheel\"] pos=(-0.592965, 0.901, -38.75999) guards=3",
+        "CART_SHOT released tick=936 size=(1280, 720) cuts=[&\"wheel\"] age=83.0 pause=67.0 wheel=(-1.120588, 0.0, -34.87983) tow=false pos=(-0.380833, 0.901, -38.97212)",
+        "CART_SHOT returned tick=991 size=(1280, 720) cuts=[&\"wheel\"] age=83.0 pause=12.0 wheel=(2.6, 0.0, -33.58572) tow=false pos=(1.837421, 0.901, -42.26825)",
+        "VI_CUTS 1015 [&\"wheel\", &\"flank\"] pos=(2.475872, 0.901, -43.81177) guards=3",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1088 count=1 pos=(-2.067029, 0.901, -42.95369)",
+        "VI_CUTS 1112 [&\"wheel\", &\"flank\", &\"high\"] pos=(-3.381349, 0.901, -42.26915) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1112 landed=1",
+        "OK real local failure then three feeders + safe cart opens shell, no Seal",
+        "VI_SHELL_CP 1112 distance=49.9789615594782"
+      ]
+    },
+    {
+      "route": "vi-new-retry-boss",
+      "log_sha256": "ab432817128225de765eee143765d940c3825a2141edd1717256ed7467545147",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "OK cold shell checkpoint before subdual",
+        "VI_DEFEAT 1524 pos=(0.0, 0.901, -43.33337) room=3",
+        "OK focusable RETRY",
+        "OK VI ordinary Retry retains earned guards and split-shell checkpoint",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "OK actual boss defeat & Results Retry",
+        "VI_DONE ticks=1900 travel_m=17.6246934626251 attempts=0 misses=0 flights=[] landings=[] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1900 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    },
+    {
+      "route": "vi-new-guide",
+      "log_sha256": "f1222242a0b47657a4eb9a558fb6e94d8d43f9ee0fd8bedc9e5ebd1915074dfc",
+      "unchanged": {
+        "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+        "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+        "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "frames": [
+        {
+          "file": "vi-new-guide-attached.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "8c9dc5001c4d20bd0f7d896c6c2798d9bdc611c635161d5f50f6a67d2406c019",
+          "png_sha256": "4ea2dace8a38000388c7da05392709d4576c89cca6124c637d380b193492fcc9"
+        },
+        {
+          "file": "vi-new-guide-guide-1280.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "a763de999f36def5932467529958ee28fff0dc11ea2d16f41d2bb3c729e69030",
+          "png_sha256": "8adcfcfcf59a5c4fde1e19c1642828ddb1013f3ac5fadf981f2e325c44a61df6"
+        },
+        {
+          "file": "vi-new-guide-guide-1920.jpg",
+          "dimensions": [
+            1920,
+            1080
+          ],
+          "sha256": "b986216cd3cb5bac87ee60beafe044c61b941bb9d2574deb659ab06e37da4290",
+          "png_sha256": "0c06359da9cfe94318db16c0b4058309d13425092a14ce9e572faff51d2b38af"
+        },
+        {
+          "file": "vi-new-guide-paused.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "10e53ccb88243812ca977af32086689ae623d5317b0b461e3ea761d8ca92ced5",
+          "png_sha256": "0513909e431a03803f207b6270e3445ec1430a6ba4393dcaa57c113a47f0f38b"
+        },
+        {
+          "file": "vi-new-guide-released.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "35d13c32485ed45c478b2af6891e55ea14a5ecafb81d26c054eba272b5b90455",
+          "png_sha256": "2ac15aa85011fbc3a8d2a059964def74eb5d4dc499de4351f8cd78b2b16f3469"
+        },
+        {
+          "file": "vi-new-guide-resumed.jpg",
+          "dimensions": [
+            1280,
+            720
+          ],
+          "sha256": "b496780b9f59a39cfa5013791350fbd5bb59d0148323098f17d3593a5c057c1c",
+          "png_sha256": "d3cd604db8e5369ed395fd4c75465ac6bc6604e3f2b21921e66a30a7bd067b2f"
+        }
+      ],
+      "trace": [
+        "OK focusable CAMPAIGN",
+        "OK genuine ack V opens F5 VI chooser",
+        "OK focusable CONTINUE",
+        "OK normal VI route",
+        "VI_CUTS 338 [&\"first\"] pos=(-0.136097, 0.901, -18.24553) guards=0",
+        "VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0",
+        "CART_SHOT attached tick=873 size=(1280, 720) cuts=[] age=75.0 pause=0.0 wheel=(-2.0, 0.0, -35.07143) tow=true pos=(-1.399401, 0.901, -35.89394)",
+        "CART_SHOT cut tick=998 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=80.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(2.610375, 0.901, -43.77348)",
+        "VI_CUTS 998 [&\"flank\"] pos=(2.610375, 0.901, -43.77348) guards=3",
+        "CART_SHOT paused tick=1024 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=54.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(1.315375, 0.901, -43.77348)",
+        "OK real F1 opens focused guide",
+        "OK guide freezes movement/time/save",
+        "OK resize and focus (1280, 720)",
+        "OK resize and focus (1920, 1080)",
+        "OK resize and focus (1280, 720)",
+        "OK tow and pause unchanged",
+        "OK actual pointer Resume exits",
+        "OK actual simulated pad Start pause focus",
+        "UX pre-back delta=0.16333329677582 action=<null> v=(-2.6, 0.0, 0.0)",
+        "UX back false open=false delta=0.22666668891907 current=<null>",
+        "UX back movement=0.06333339214325 velocity=(0.0, 0.0, 0.0)",
+        "OK no action triggered by Back",
+        "OK pad Back closes and releases",
+        "CART_SHOT late tick=1061 size=(1280, 720) cuts=[&\"flank\"] age=200.0 pause=9.0 wheel=(-2.0, 0.0, -36.85714) tow=true pos=(-1.180895, 0.901, -43.35005)",
+        "CART_SHOT resumed tick=1070 size=(1280, 720) cuts=[&\"flank\"] age=201.0 pause=0.0 wheel=(-2.0, 0.0, -36.87143) tow=true pos=(-1.720351, 0.901, -42.98661)",
+        "OK physical U starts arrow flight, no instant cut",
+        "VI_FLIGHT 1075 count=1 pos=(-2.083891, 0.901, -42.93882)",
+        "VI_CUTS 1099 [&\"flank\", &\"high\"] pos=(-3.357035, 0.901, -42.36399) guards=3",
+        "OK high root cut only on real arrow landing",
+        "VI_LANDING 1099 landed=1",
+        "VI_CUTS 1131 [&\"flank\", &\"high\", &\"wheel\"] pos=(-1.90291, 0.901, -40.90987) guards=3",
+        "CART_SHOT released tick=1144 size=(1280, 720) cuts=[&\"flank\", &\"high\", &\"wheel\"] age=229.0 pause=67.0 wheel=(-1.120588, 0.0, -36.96555) tow=false pos=(-1.90291, 0.901, -40.90987)",
+        "OK durable Seal VI after physical subdual",
+        "OK only two actual credited guards",
+        "VI_DONE ticks=1558 travel_m=75.4411807158031 attempts=2 misses=0 flights=[1075] landings=[1099] guards=3 road=true errors=0",
+        "OK actual VI 6 ending beats watched before Results",
+        "OK real VI Results offers VII",
+        "OK focusable CONTINUE TO THE NIGHT KINGDOM",
+        "OK actual Gharoth Results enters VII",
+        "VI_VII_HANDOFF ticks=1558 beats=[0, 1, 2, 3, 4, 5] errors=0"
+      ]
+    }
+  ]
+}

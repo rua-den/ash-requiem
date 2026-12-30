@@ -1,0 +1,8 @@
+FAIL  gharoth_pilot_tow_smoke    exit=1    script_errors=0     6.4s
+      FAIL attached tow has a short visible vertical sag during the flank pause
+      FAIL at the shortest span, the connected sag shrinks and the whole mesh clears the loam
+
+0/1 passed  (jobs=1, wall 6s)
+PASS  gharoth_pilot_tow_smoke    exit=0    script_errors=0     6.5s
+
+1/1 passed  (jobs=1, wall 7s)
