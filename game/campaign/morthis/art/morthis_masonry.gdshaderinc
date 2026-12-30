@@ -47,25 +47,29 @@ void fragment() {
 	g.x += 0.5 * mod(floor(g.y), 2.0);
 	vec2 f = fract(g);
 	vec2 border = min(f, 1.0 - f) * unit;
-	// Alpha zero identifies uncut memorial stone. Both variants remain opaque.
-	float seam = mix(1.0, smoothstep(0.01, 0.035, min(border.x, border.y)), COLOR.a);
+	// Low alpha selects uncut stone. Both variants remain opaque.
+	float seam = mix(1.0, smoothstep(0.006, 0.025, min(border.x, border.y)), COLOR.a);
 	float mottling = noise(metres * 2.6) * 0.6 + noise(metres * 8.0) * 0.4;
-	vec3 color = pow(COLOR.rgb, vec3(2.2)) * (0.76 + 0.34 * mix(0.5, hash(floor(g)), COLOR.a) + 0.2 * mottling) * mix(0.5, 1.0, seam);
+	vec3 color = pow(COLOR.rgb, vec3(2.2)) * (0.76 + 0.34 * mix(0.5, hash(floor(g)), COLOR.a) + 0.2 * mottling) * mix(0.65, 1.0, seam);
 	// Rain streaks down the walls.
 	float streak = noise(vec2(metres.x * 3.0, metres.y * 0.25));
 	color *= 1.0 - 0.3 * smoothstep(0.55, 0.8, streak) * step(face.y, 0.62);
 	// Uncut stone shares shifts of mineral tone and hairline faults across
 	// the joins between the fragments of the effigies and the broken rims.
-	if (COLOR.a < 0.01) {
+	if (COLOR.a < 0.24) {
 		vec3 weighted = max(face - 0.14, vec3(0.0));
 		weighted /= max(weighted.x + weighted.y + weighted.z, 0.001);
 		float veins = noise(at.zy * 0.92) * weighted.x + noise(at.xz * 0.92) * weighted.y
 			+ noise(at.xy * 0.92) * weighted.z;
 		float fleck = noise(metres * 16.0);
 		float cleave = abs(fract(at.y * 0.37 + at.z * 0.11 - at.x * 0.23 + veins * 0.76) - 0.5);
-		float weathering = smoothstep(0.44, 0.76, veins);
+		float weathering = smoothstep(0.30, 0.76, veins);
+		float bedding = at.y * 3.8 + at.x * 0.23 - at.z * 0.32 + veins * 0.68;
+		float seam_depth = 1.0 - smoothstep(0.021, 0.15, abs(fract(bedding) - 0.5));
+		float cliff = smoothstep(0.014, 0.05, COLOR.a) * (1.0 - smoothstep(0.63, 0.95, face.y));
 		color *= (0.86 + 0.32 * veins + fleck * 0.10)
-			* (1.0 - (1.0 - smoothstep(0.002, 0.031, cleave)) * weathering * 0.42);
+			* (1.0 - (1.0 - smoothstep(0.014, 0.053, cleave)) * weathering * 0.47)
+			* (1.0 - cliff * seam_depth * (0.13 + veins * 0.23));
 	}
 	ALBEDO = color;
 	ROUGHNESS = 0.9;

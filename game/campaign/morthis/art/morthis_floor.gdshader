@@ -28,12 +28,14 @@ float court_inlay(vec2 p, float wear) {
 	vec2 ring = p - court_center.xz;
 	float r = length(ring);
 	float angle = atan(ring.y, ring.x + 0.00001);
-	float wheel = max(joint(abs(r - 9.3), 0.023), 0.67 * joint(abs(r - 4.7), 0.019));
+	float wheel = max(joint(abs(r - 9.3), 0.019), 0.58 * joint(abs(r - 4.7), 0.013));
 	float outer_wire = 0.53 * joint(abs(r - 9.52), 0.006);
-	float spoke = joint(abs(sin(angle * 7.0)) * r, 0.010);
+	float spoke = joint(abs(sin(angle * 7.0)) * r, 0.016);
 	spoke *= smoothstep(1.3, 3.6, r) * (1.0 - smoothstep(8.8, 9.4, r));
-	float hatch = joint(abs(sin(angle * 28.0)) * r, 0.023) * (1.0 - smoothstep(0.18, 0.46, abs(r - 9.28)));
-	return max(max(wheel, outer_wire), max(spoke * 0.68, hatch * 0.70)) * wear;
+	float hatch = joint(abs(sin(angle * 28.0)) * r, 0.014) * (1.0 - smoothstep(0.13, 0.42, abs(r - 9.28)));
+	float dotwork = joint(length(vec2(abs(sin(angle * 14.0)) * r, r - 6.4)), 0.040);
+	float erosion = smoothstep(0.27, 0.61, noise(p * 1.7) * 0.65 + noise(p * 7.2) * 0.35);
+	return max(max(wheel, outer_wire), max(spoke * 0.69, max(hatch * 0.73, dotwork * 0.71))) * (0.25 + 0.75 * erosion) * wear;
 }
 
 void vertex() {
@@ -50,6 +52,7 @@ void fragment() {
 	float stair = 0.0;
 	float relief = 1.0;
 	float mark = 0.0;
+	float ash = 0.0;
 	EMISSION = vec3(0.0);
 
 	if (normal_local.y < 0.6) {
@@ -67,48 +70,67 @@ void fragment() {
 			tile = vec2(1.0, 0.0);
 			mean_rgb = vec3(0.188, 0.201, 0.209);
 		}
-		vec3 detail = ground_detail(p / (kind == 2 || kind == 6 ? 3.65 : 3.1), tile, mean_rgb);
+		vec2 strata = vec2(dot(p, vec2(0.93, -0.15)), dot(p, vec2(0.12, 1.03)));
+		vec3 detail = ground_detail(strata / (kind == 2 || kind == 6 ? 4.8 : 3.8), tile, mean_rgb);
+		if (kind == 5) {
+			detail = vec3(1.0) + clamp(detail - vec3(1.0), vec3(-0.55), vec3(0.31)) * 0.73;
+		}
 		relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 		float stain_amount = 0.67;
-		float relief_height = 0.008;
+		float relief_height = 0.005;
 
 		if (kind == 2) {
 			// Pale ash settles in drifts along the streets.
-			color *= vec3(1.41, 1.35, 1.34);
+			color *= vec3(1.29, 1.25, 1.35);
+			stain_amount = 0.30;
+			relief_height = 0.0024;
 		} else if (kind == 5) {
 			// Damp recesses carry water away from the well.
 			float seep = noise(p * 0.54 + 19.2);
-			wet = smoothstep(0.31, 0.83, seep * 0.57 + (1.35 - relief) * 0.46);
-			color *= vec3(1.53, 1.42, 1.36) * (1.0 - 0.18 * wet);
-			stain_amount = 0.28;
-			relief_height = 0.0028;
+			wet = smoothstep(0.45, 0.82, seep * 0.78 + (1.25 - relief) * 0.34);
+			color *= vec3(1.52, 1.41, 1.33) * (1.0 - 0.23 * wet);
+			stain_amount = 0.29;
+			relief_height = 0.0022;
 		} else if (kind == 7) {
-			color *= vec3(1.03, 1.01, 0.99);
-			stain_amount = 0.51;
-			relief_height = 0.0045;
+			color *= vec3(0.86, 0.84, 0.80);
+			stain_amount = 0.42;
+			relief_height = 0.0035;
 		} else if (kind == 4) {
 			// The worn bell court still carries traces of the bronze inlay.
-			color *= vec3(1.10, 1.09, 1.12);
-			stain_amount = 0.46;
-			relief_height = 0.004;
-			mark = court_inlay(p, smoothstep(0.50, 1.20, relief));
+			color *= vec3(1.13, 1.17, 1.18);
+			stain_amount = 0.33;
+			relief_height = 0.0019;
+			mark = court_inlay(p, smoothstep(0.44, 1.18, relief));
 		} else if (kind == 6) {
 			// A slanted pool of light under the hand monument.
 			vec2 ray = p - vec2(-5.2, -35.0);
 			float fall = dot(ray, vec2(0.85, 0.53)) + 0.29 * sin(ray.y * 0.4);
 			float beam = exp(-fall * fall * 0.43) * exp(-dot(ray, ray) * 0.014);
 			wet = (1.0 - smoothstep(0.72, 1.12, relief)) * 0.45;
-			color *= vec3(0.72, 0.73, 0.78);
-			color += base * vec3(0.44, 0.39, 0.32) * beam;
+			color *= vec3(0.66, 0.64, 0.66);
+			color += base * vec3(0.20, 0.18, 0.15) * beam;
+			stain_amount = 0.34;
+			relief_height = 0.0025;
 		} else if (kind == 1) {
 			float t = fract(at.z / 0.55 + (noise(vec2(p.x * 2.7, p.y * 1.2)) - 0.5) * 0.22);
 			stair = (1.0 - smoothstep(0.025, 0.13, t)) * 0.42;
 			color *= 0.94 + 0.15 * smoothstep(0.68, 0.93, t);
 		}
 
+		if (kind == 2 || kind == 6 || kind == 7) {
+			// Shallow drifts cross the shelf diagonally, with thin trails peeling downwind.
+			vec2 drift = vec2(dot(p, vec2(0.13, 0.25)), dot(p, vec2(-0.81, 0.44)));
+			float bed = noise(drift * 0.92);
+			float edge = noise(drift * vec2(3.0, 1.7) + vec2(16.0, 5.0));
+			float wind = noise(drift * vec2(2.1, 3.9) - vec2(TIME * 0.11, TIME * 0.035));
+			ash = smoothstep(0.36, 0.82, bed * 0.76 + edge * 0.24);
+			color *= 1.0 + (kind == 2 ? 0.21 : 0.17) * ash;
+			color += base * vec3(0.07, 0.065, 0.054) * ash * smoothstep(0.48, 0.94, wind);
+			stain_amount *= 1.0 - ash * 0.64;
+		}
 		vec3 pigment = mix(vec3(relief), detail, kind == 5 ? 0.22 : 0.42);
 		color *= mix(vec3(1.0), pigment, stain_amount);
-		color += vec3(0.119, 0.078, 0.038) * mark;
+		color += vec3(0.186, 0.122, 0.061) * mark;
 
 		// A small, soft patch under Kane makes the armor readable in the darker rooms.
 		float near = (1.0 - smoothstep(0.65, 3.25, distance(p, hero_foot.xz))) *

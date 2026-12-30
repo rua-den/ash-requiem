@@ -2,10 +2,10 @@ extends RefCounted
 ## Broken effigy along the west bank. All pieces join the same opaque scenery chunks.
 ## Zero vertex alpha selects uncut stone in morthis_masonry.
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
-const MARBLE := Color("aca7a5")
-const RIND := Color("827b7e")
-const IRON := Color("554641")
-const BRASS := Color("8e7155")
+const MARBLE := Color("9e9c9c")
+const RIND := Color("666364")
+const IRON := Color("4b3d35")
+const BRASS := Color("7b6043")
 const SHALE := Color("615961")
 var _batch: Batch
 var _orb: Array
@@ -49,20 +49,80 @@ func _rod(a: Vector3, b: Vector3, width: float, tint: Color, bin: StringName = &
 	_batch.add(bin, _tube, Transform3D(basis * Basis.from_scale(Vector3(width, axis.length() / 2.0, width)), (a + b) * 0.5), Color(tint, 0.0))
 
 
-## The tilted face is half sunk in the bank. Local +Z faces the camera.
+## Carved in a tilted head, the facial planes share one surface with the eyelids and lips.
 func mourner(at: Vector3) -> void:
-	var pose := Basis(Vector3.UP, 0.86) * Basis(Vector3.RIGHT, -0.65) * Basis(Vector3.BACK, 1.0)
-	_stone(at - pose.z * 1.06, Vector3(5.8, 7.2, 4.1), RIND, pose)
-	_stone(at, Vector3(4.6, 6.0, 4.0), MARBLE, pose)
-	_stone(at + pose * Vector3(0, -0.24, 2.0), Vector3(0.52, 1.32, 0.69), MARBLE, pose)
-	for side: float in [-1.0, 1.0]:
-		var tilt := pose * Basis(Vector3.BACK, side * -0.12)
-		_stone(at + pose * Vector3(side * 0.88, 0.3, 1.78), Vector3(1.08, 0.34, 0.23), RIND.darkened(0.28), tilt)
-		_stone(at + pose * Vector3(side * 0.88, 0.43, 1.82), Vector3(1.15, 0.44, 0.29), MARBLE, tilt)
-		_stone(at + pose * Vector3(side * 0.26, -1.16, 1.78), Vector3(0.67, 0.15, 0.20), MARBLE.darkened(0.25), tilt)
-		for i: int in 3:
-			var base: Vector3 = Vector3(side * (2.03 + i * 0.29), 0.52 - i * 0.4, 0.51 - i * 0.2)
-			_stone(at + pose * base, Vector3(0.81, 5.5, 1.32), RIND.lightened(0.13 - i * 0.05), tilt)
+	var pose := Basis(Vector3.UP, 0.76) * Basis(Vector3.RIGHT, -0.65) * Basis(Vector3.BACK, 0.84)
+	var face := SurfaceTool.new()
+	face.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const ROWS := 40
+	const LANES := 38
+	var points := PackedVector3Array()
+	for row: int in ROWS + 1:
+		var latitude: float = lerpf(-1.49, 1.49, float(row) / ROWS)
+		var y: float = sin(latitude) * 2.87
+		var radius: float = cos(latitude)
+		var width: float = 2.28 * radius * (0.91 + y * 0.034)
+		for lane: int in LANES + 1:
+			var longitude: float = lerpf(-PI * 0.5, PI * 0.5, float(lane) / LANES)
+			var x: float = width * sin(longitude)
+			var z: float = cos(longitude) * radius * 1.80
+			var d: float = absf(x)
+			var eye: float = y - (0.26 - (d - 0.82) * 0.10 - (d - 0.82) * (d - 0.82) * 0.22)
+			z += 0.23 * _plane(d - 0.84, y - 0.71, 0.59, 0.24)
+			z -= 0.21 * _plane(d - 0.84, y - 0.31, 0.66, 0.28)
+			z -= 0.23 * _plane(d - 0.88, eye, 0.43, 0.075)
+			z += 0.24 * _plane(d - 1.08, y + 0.29, 0.62, 0.39)
+			z += 0.36 * _plane(x, y - 0.10, 0.23, 0.84)
+			z += 0.54 * _plane(x, y + 0.44, 0.30, 0.26)
+			z += 0.20 * _plane(d - 0.29, y + 0.51, 0.12, 0.15)
+			z -= 0.14 * _plane(d - 0.23, y + 0.64, 0.095, 0.075)
+			var lip: float = y + 1.16 - 0.23 * x * x
+			z += 0.18 * _plane(x, lip - 0.12, 0.57, 0.11) + 0.20 * _plane(x, lip + 0.16, 0.55, 0.13)
+			z -= 0.17 * _plane(x, lip, 0.59, 0.073)
+			z += 0.27 * _plane(x, y + 1.84, 0.77, 0.34)
+			points.append(Vector3(x, y, z))
+	for row: int in ROWS:
+		for lane: int in LANES:
+			var a: int = row * (LANES + 1) + lane
+			var b: int = a + LANES + 1
+			for index: int in [a, b, b + 1, a, b + 1, a + 1]:
+				face.add_vertex(points[index])
+	face.index()
+	face.generate_normals()
+	_batch.add(&"stone", face.commit_to_arrays(), Transform3D(pose, at), Color(MARBLE, 0.0))
+	_stone(at - pose.z * 0.97, Vector3(4.5, 5.86, 2.98), RIND, pose)
+	_mourner_veil(Transform3D(pose, at))
+
+
+func _plane(x: float, y: float, width: float, height: float) -> float:
+	return exp(-pow(x / width, 2) - pow(y / height, 2))
+
+
+## Swept folds taper towards the broken hem, with a chipped ridge over the brow.
+func _mourner_veil(pose: Transform3D) -> void:
+	var veil := SurfaceTool.new()
+	veil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const PANELS := 24
+	var hem := PackedVector3Array()
+	var crown := PackedVector3Array()
+	for i: int in PANELS + 1:
+		var t: float = lerpf(-1.0, 1.0, float(i) / PANELS)
+		var theta: float = t * 2.48
+		var ripple: float = sin(theta * 10.0) * 0.08 + sin(theta * 23.0) * 0.05
+		var lip := Vector3(sin(theta) * (2.06 + ripple), cos(theta) * 2.58 + 0.20,
+			0.96 - absf(t) * 0.10 + ripple)
+		var fall := Vector3(lip.x * 1.30 + 0.08 * sin(theta * 5.0), lip.y * 1.24 - absf(t) * 0.55,
+			-1.44 - absf(t) * 0.38 + 0.24 * sin(theta * 10.0))
+		hem.append(fall)
+		crown.append(lip)
+	for i: int in PANELS:
+		var inner: Vector3 = crown[i].lerp(hem[i], 0.13) + Vector3(0, 0.12, 0.11)
+		var outer: Vector3 = crown[i + 1].lerp(hem[i + 1], 0.13) + Vector3(0, 0.12, 0.11)
+		for point: Vector3 in [inner, outer, crown[i + 1], inner, crown[i + 1], crown[i],
+				hem[i], hem[i + 1], outer, hem[i], outer, inner]:
+			veil.add_vertex(point)
+	veil.generate_normals()
+	_batch.add(&"stone", veil.commit_to_arrays(), pose, Color(RIND.lightened(0.21), 0.0))
 
 
 ## Slabs and wax at the feet of the relics join them to the exposed bank.
@@ -105,35 +165,55 @@ func sentinel(at: Vector3) -> void:
 
 
 func hand(at: Vector3) -> void:
-	_stone(at + Vector3(-0.44, -3.0, 0), Vector3(3.8, 8.2, 4.9), RIND)
-	_stone(at, Vector3(3.6, 3.7, 6.0), MARBLE.darkened(0.18))
+	var pose := Transform3D(Basis(Vector3.UP, 0.17), at)
+	_stone(pose * Vector3(-0.44, -3.0, -0.13), Vector3(3.4, 8.2, 4.55), RIND, pose.basis)
+	_stone(pose * Vector3(0.02, 0.04, 0.0), Vector3(2.8, 3.39, 5.12), MARBLE.darkened(0.18), pose.basis)
 	for i: int in 4:
-		var root: Vector3 = at + Vector3(0, 0.87, (i - 1.5) * 1.25)
-		var height: float = [3.8, 4.65, 4.15, 3.05][i]
-		var joint: Vector3 = root + Vector3(-0.6, height * 0.53, (i - 1.5) * 0.44)
-		var bend: Vector3 = joint + Vector3(0.6, height * 0.31, 0.0)
-		var tip: Vector3 = bend + Vector3(0.79, height * 0.16, 0.0)
-		_finger(root, joint, bend, tip, 1.03 - 0.05 * i)
-	_finger(at + Vector3(0.6, 0.0, 2.0), at + Vector3(1.15, 0.9, 3.0),
-		at + Vector3(1.55, 1.95, 3.2), at + Vector3(1.9, 2.3, 2.8), 1.25)
+		var finger_height: float = [3.3, 4.5, 4.07, 3.38][i]
+		var row: float = (i - 1.5) * 1.06
+		var root: Vector3 = pose * Vector3(0.18, 0.52, row)
+		var joint: Vector3 = pose * Vector3(-0.21, finger_height * 0.53, row * 1.12)
+		var bend: Vector3 = pose * Vector3(0.21, finger_height * 0.88, row * 1.23)
+		var tip: Vector3 = pose * Vector3(0.92, finger_height * 1.02, row * 1.33)
+		_finger(root, joint, bend, tip, 1.16 - 0.085 * i)
+	_finger(pose * Vector3(0.56, -0.10, 1.13), pose * Vector3(1.08, 0.37, 2.08),
+		pose * Vector3(1.58, 1.35, 2.52), pose * Vector3(1.79, 1.83, 2.28), 1.28)
 
 
 func _finger(root: Vector3, joint: Vector3, bend: Vector3, tip: Vector3, width: float) -> void:
-	_rod(root, joint, width, MARBLE.darkened(0.07))
-	_stone(joint, Vector3.ONE * width * 1.08, MARBLE)
-	_rod(joint, bend, width * 0.92, MARBLE)
-	_stone(bend, Vector3.ONE * width * 0.96, MARBLE)
-	_rod(bend, tip, width * 0.78, MARBLE)
-	_stone(tip, Vector3.ONE * width * 0.78, MARBLE)
+	var sweep := SurfaceTool.new()
+	sweep.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centers: Array[Vector3] = [root, root.lerp(joint, 0.65), joint, joint.lerp(bend, 0.55),
+		bend, bend.lerp(tip, 0.65), tip, tip + bend.direction_to(tip) * width * 0.10]
+	var radii: Array[float] = [0.45, 0.36, 0.40, 0.31, 0.34, 0.29, 0.26, 0.045]
+	const FACETS := 8
+	var rings := PackedVector3Array()
+	for i: int in centers.size():
+		var along: Vector3 = centers[maxi(i - 1, 0)].direction_to(centers[mini(i + 1, centers.size() - 1)])
+		var across: Vector3 = along.cross(Vector3.BACK).normalized()
+		var dorsal: Vector3 = across.cross(along).normalized()
+		for facet: int in FACETS:
+			var angle: float = facet * TAU / FACETS
+			var radius: float = radii[i] * width * _rng.randf_range(0.94, 1.06)
+			rings.append(centers[i] + (across * cos(angle) * 0.83 + dorsal * sin(angle)) * radius)
+	for i: int in centers.size() - 1:
+		for facet: int in FACETS:
+			var a: int = i * FACETS + facet
+			var b: int = i * FACETS + (facet + 1) % FACETS
+			for index: int in [a, b, b + FACETS, a, b + FACETS, a + FACETS]:
+				sweep.add_vertex(rings[index])
+	sweep.index()
+	sweep.generate_normals()
+	_batch.add(&"stone", sweep.commit_to_arrays(), Transform3D.IDENTITY, Color(MARBLE, 0.0))
 
 
 func chain(start: Vector3, end: Vector3, width: float) -> void:
 	var turn := Basis(Quaternion(Vector3.UP, start.direction_to(end)))
-	var count: int = maxi(2, roundi(start.distance_to(end) / (width * 1.05)))
+	var count: int = maxi(2, roundi(start.distance_to(end) / (width * 1.12)))
 	for i: int in count:
 		var twist := Basis(Vector3.UP, 0.25 + PI * 0.5 * (i % 2))
 		var axes := turn * twist * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(1, 1, 1.6) * width)
-		_batch.add(&"winch", _link, Transform3D(axes, start.lerp(end, float(i) / count)), IRON.lightened(0.11))
+		_batch.add(&"winch", _link, Transform3D(axes, start.lerp(end, float(i) / count)), Color(IRON.lightened(0.04 + 0.12 * absf(sin(i * 1.7))), 0.0))
 
 
 ## The belfry is slipping into the street. Its torn ribs bracket the mouth of the bell.
@@ -149,14 +229,26 @@ func belfry(at: Vector3) -> void:
 		_rod(end, end + Vector3(0.08, 0.45, -side * 1.2), 0.43, RIND)
 		_stone(foot + Vector3(0.69, -0.17, 0), Vector3(2.3, 2.4, 1.7), SHALE)
 	_rod(at + Vector3(-1.9, -4.0, 0), at + Vector3(-1.1, -0.1, 0), 2.9, SHALE)
-	bell(at, Vector3(0.8, 0.44, 0.58), 1.29)
+	for side: float in [-1.0, 1.0]:
+		var root := at + Vector3(-1.32, 0.14, side * 2.01)
+		var knee := at + Vector3(-0.78, 1.97, side * 1.64)
+		var shoulder := at + Vector3(-0.26, 3.03, side * 0.83)
+		var tip := at + Vector3(0.04, 3.48, side * 0.35)
+		_rod(root, knee, 0.33, RIND.lightened(0.17))
+		_rod(knee, shoulder, 0.28, RIND.lightened(0.35))
+		_rod(shoulder, tip, 0.24, RIND.lightened(0.23))
+		for j: int in 3:
+			var sill: Vector3 = root.lerp(knee, float(j) / 3.0)
+			_batch.add(&"base", _blocks, Transform3D(lean * Basis.from_scale(Vector3(0.72, 0.13, 0.48)),
+				sill + Vector3(0.16, -0.25, 0.11)), Color(RIND, 0.0))
+	bell(at + Vector3(0.06, -0.15, 0), Vector3(0.76, -0.64, 0.11), 1.24)
 
 
 ## A hollow casting with a flared lip. Lathe sections run along the fallen bell's axis.
 func bell(at: Vector3, axis: Vector3, scale: float) -> void:
 	var orient := Basis(Quaternion(Vector3.UP, axis.normalized()))
 	var profile: Array[Vector2] = [Vector2(0.04, -1.8), Vector2(0.82, -1.6), Vector2(1.04, -1.3),
-		Vector2(1.1, -0.5), Vector2(1.24, 0.52), Vector2(1.48, 1.1), Vector2(1.86, 1.42),
+		Vector2(1.10, -0.5), Vector2(1.24, 0.52), Vector2(1.48, 1.1), Vector2(1.86, 1.42),
 		Vector2(1.86, 1.59), Vector2(1.63, 1.59), Vector2(1.13, 0.64), Vector2(0.9, -1.1), Vector2(0.01, -1.24)]
 	for i: int in profile.size() - 1:
 		var shell := CylinderMesh.new()
@@ -171,19 +263,7 @@ func bell(at: Vector3, axis: Vector3, scale: float) -> void:
 		shell.bottom_radius = (a.x if i < 8 else b.x) * scale
 		shell.height = maxf(absf(b.y - a.y), 0.01) * scale
 		var color: Color = BRASS if i in [1, 5, 7] else (Color("241d21") if i >= 8 else Color("655449"))
-		_batch.add(&"winch", shell.get_mesh_arrays(), Transform3D(orient, at + orient.y * (a.y + b.y) * 0.5 * scale), color)
+		_batch.add(&"winch", shell.get_mesh_arrays(), Transform3D(orient, at + orient.y * (a.y + b.y) * 0.5 * scale), Color(color, 0.0))
 	var clapper: Vector3 = at + orient.y * 1.1 * scale + Vector3.DOWN * 0.35 * scale
 	_rod(at - orient.y * scale, clapper, scale * 0.21, IRON, &"winch")
-	_batch.add(&"winch", _orb, Transform3D(Basis.from_scale(Vector3.ONE * 0.67 * scale), clapper), BRASS)
-
-
-## Break up the straight parapet silhouette without extending the walkable plane.
-func rubble(a: Vector3, b: Vector3, outside: Vector3) -> void:
-	var n: int = ceili(a.distance_to(b) / 0.8)
-	for i: int in n:
-		var t: float = (i + 0.5) / n
-		var depth: float = 0.22 + 0.87 * pow(sin(t * 5.0 + a.z), 2.0)
-		var at: Vector3 = a.lerp(b, t) + outside * depth * 0.48 - Vector3.UP * _rng.randf_range(0.30, 0.63)
-		var span: float = _rng.randf_range(0.23, 0.68)
-		var radius := Vector3(span, _rng.randf_range(0.16, 0.46), span) + outside.abs() * depth * 0.47
-		_batch.clump(&"base", at, radius, Color(SHALE.lightened(_rng.randf_range(0.02, 0.17)), 0), _rng)
+	_batch.add(&"winch", _orb, Transform3D(Basis.from_scale(Vector3.ONE * 0.67 * scale), clapper), Color(BRASS.darkened(0.20), 0.0))
