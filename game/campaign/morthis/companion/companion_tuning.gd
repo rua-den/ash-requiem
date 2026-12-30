@@ -31,6 +31,11 @@ extends Resource
 @export var follow_distance_m := 2.6
 @export var run_speed_mps := 6.6
 @export var walk_speed_mps := 2.2
+## Start jogging when outside this gap to her destination. Slow to a walk once clearly inside it.
+@export var jog_start_m := 1.8
+@export var jog_stop_m := 1.5
+## Time constant for correcting the gap when jogging at Kane's pace.
+@export_range(0.01, 2.0) var jog_catchup_seconds := 0.35
 ## Least gap to a living enemy where she chooses to stand.
 @export var enemy_clearance_m := 1.4
 ## Further behind than this she is simply set beside him again.

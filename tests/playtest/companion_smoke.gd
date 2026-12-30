@@ -30,6 +30,7 @@ func _run() -> void:
 	await _shots_and_elite()
 	await _pause_death_reuse()
 	await _true_issen()
+	await _follow_motion()
 	await _follow_and_arrow()
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("COMPANION")
@@ -307,6 +308,48 @@ func _true_issen() -> void:
 	_check(seen.has("true") and slowed, "True Issen answers the slowed elite (%s)" % str(seen))
 	_check(absf(logical - 180.0) <= 3.0 and frames > 190, "the zone lasts 180 logical ticks through the slow motion (%.1f in %d frames)" % [logical, frames])
 	await _frames(90)
+
+func _follow_motion() -> void:
+	var floor_at := Vector3(-2.0, 0.0, 3.0)
+	var motor: CharacterBody3D = _player.motor
+	var anim := _she._body.animation_player
+	for scale: float in [1.0, 0.25]:
+		Engine.time_scale = scale
+		for clip: String in ["Walk", "Jog_Fwd"]:
+			await _reset(floor_at)
+			var feet := motor.global_position + Vector3.DOWN * AshPlayerAerial.STAND_HEIGHT
+			var goal := _she._stand_spot(motor, feet)
+			var outward := AshGardenShape.flat_dir(goal - feet)
+			var start := goal + outward * (1.2 if clip == "Walk" else 3.5)
+			var heading := AshGardenShape.yaw_of(-outward)
+			_she.global_position = start
+			_she.rotation.y = heading + PI / 2.0
+			await _frames(1)
+			var forward_error := absf(wrapf(_she.rotation.y - heading, -PI, PI))
+			var step := _she.global_position.distance_to(start)
+			var tuning := AshCompanionKagari.TUNING
+			var pace: float = tuning.walk_speed_mps if clip == "Walk" else tuning.run_speed_mps
+			_check(absf(step - pace * scale / AshGardenClock.PER_SECOND) < 0.001 and forward_error < PI / 2.0 - 0.01,
+				"%s turns at %.2fx after a %.4f m step (heading error %.2f degrees)" % [clip, scale, step, rad_to_deg(forward_error)])
+			_check(anim.current_animation == clip and _she._body._clip == clip,
+				"%s uses the body transition path at %.2fx" % [clip, scale])
+	Engine.time_scale = 1.0
+	await _reset(Vector3(-6.0, 0.0, 6.0))
+	_key(KEY_W, true)
+	var switches := 0
+	var last_gait := &""
+	var measured := 0
+	for i in 100:
+		await physics_frame
+		if i < 25 or _she._pose not in [&"walk", &"run"]:
+			continue
+		if last_gait != &"" and _she._pose != last_gait:
+			switches += 1
+		last_gait = _she._pose
+		measured += 1
+	_key(KEY_W, false)
+	_check(measured >= 65 and switches <= 2,
+		"steady Kane travel holds Kagari's gait (%d switches over %d moving frames)" % [switches, measured])
 
 func _follow_and_arrow() -> void:
 	await _reset(Vector3(-6.0, 0.0, 6.0))
