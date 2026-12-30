@@ -1,0 +1,392 @@
+[
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "lamp-before",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER lamp-before-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE lamp-before-720 frame=151 pos=(0.0, 0.901, -5.272224) dims=(1280, 720) state={ \"room\": 0, \"cycle\": -1, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Inspect the shadows beneath the first lamp",
+    "original_png_sha256": "334c56633c09b7d77261239c64ee8187d389049da8c861f076ef55600d9cca0c",
+    "jpeg": "frames/candidate-direct-lamp-before-720.jpg",
+    "jpeg_sha256": "cd52acd1c81cb23bc86784b7150c325279177163d584e0cad232920a7825469b",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "lamp-before",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER lamp-before-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE lamp-before-720 frame=151 pos=(0.0, 0.901, -5.272224) dims=(1280, 720) state={ \"room\": 0, \"cycle\": -1, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Inspect the shadows beneath the first lamp",
+    "original_png_sha256": "209fe2e6dfd2e8318f4f68f151888b05e6f88719bfee8be75e264c4599b33d52",
+    "jpeg": "frames/baseline-direct-lamp-before-720.jpg",
+    "jpeg_sha256": "4946f4b2e74d05a225a2c7a843efbf39273f10a212d0317dbbf8242c99867245",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "gallery-center-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-center-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-0-720 frame=320 pos=(0.0, 0.901, -16.67391) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "dab2dd6d4d62bde9a2045d5233a9b7625e9ed366b5674a6893e023a981319fe9",
+    "jpeg": "frames/candidate-direct-gallery-center-0-720.jpg",
+    "jpeg_sha256": "e7df50755175a3f883bb4cd19b1afb27cfaa66406b0436bd2e9f471857eb5e21",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "gallery-center-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-center-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-0-720 frame=320 pos=(0.0, 0.901, -16.67391) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "972c6f59c0c3a70743f4ab31f06ce5a71a1c9d28e6acbe6ba7a08883dd28454b",
+    "jpeg": "frames/baseline-direct-gallery-center-0-720.jpg",
+    "jpeg_sha256": "7f40e9bffdc52ea757c5ce515393c930a55d7adc862109be69f57bdbf8a3a8ef",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "gallery-side-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-side-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-side-0-720 frame=376 pos=(-3.54407, 0.901, -16.74833) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "be10010436a7337b839e8b977e41bdc9234e6770d9d38f1d988a1b83d1b347de",
+    "jpeg": "frames/candidate-direct-gallery-side-0-720.jpg",
+    "jpeg_sha256": "d2f26243af3b4218b599e5bccf784160b268b0b557a479853eab4d4984c3f583",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "gallery-side-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-side-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-side-0-720 frame=376 pos=(-3.54407, 0.901, -16.74833) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "279ff0e293e4e25ae4fcae7ac013d6ec8e191e54e5d5361ea66b3f87f1591c42",
+    "jpeg": "frames/baseline-direct-gallery-side-0-720.jpg",
+    "jpeg_sha256": "83a70202eca7cd5f9a4c2e9fd5f48544abc338abc14d20b31a2e319d6f46859f",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DOCKET",
+    "event": "gallery-center-1",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-center-1-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-1-720 frame=320 pos=(0.0, 0.901, -16.67391) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 1, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "edd99619d70ecf8779320eaeaaffa374e460252af2268eab910221b03e20d339",
+    "jpeg": "frames/candidate-docket-gallery-center-1-720.jpg",
+    "jpeg_sha256": "4e80e43fbf10af16527810455f5f22a09b5915155f9b7dc1efbb8788d7cfae74",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DOCKET",
+    "event": "gallery-center-1",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-center-1-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-1-720 frame=320 pos=(0.0, 0.901, -16.67391) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 1, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "2849f6392941fee55065e632b8ddaf706fffa9252d5f721bae61839ca591a065",
+    "jpeg": "frames/baseline-docket-gallery-center-1-720.jpg",
+    "jpeg_sha256": "def57e628c88eca241c7cfb5af4ce3063c171ae8395e97b976e55cd4120a322f",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DOCKET",
+    "event": "docket-before",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER docket-before-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE docket-before-720 frame=653 pos=(-6.477084, 0.901, -23.70681) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 0, \"dark\": false, \"truth\": -1, \"read\": 0, \"hp\": 145.0 } hint=G   ·   Read the courier's route docket",
+    "original_png_sha256": "881610114895d723fa8b6e1d0606a015913dfe0dad5bbe1107f12b10b1a47850",
+    "jpeg": "frames/candidate-docket-docket-before-720.jpg",
+    "jpeg_sha256": "3fcffa62e3adce2b98fdcae5e4d80ad8193acc1a9c7c46e289d744567260977f",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DOCKET",
+    "event": "docket-before",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER docket-before-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE docket-before-720 frame=653 pos=(-6.477084, 0.901, -23.70681) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 0, \"dark\": false, \"truth\": -1, \"read\": 0, \"hp\": 145.0 } hint=G   ·   Read the courier's route docket",
+    "original_png_sha256": "a6080ce202c36ac7f58c75c1831292c10423a4f0fa15f3ecadbb2d918e0c6717",
+    "jpeg": "frames/baseline-docket-docket-before-720.jpg",
+    "jpeg_sha256": "eaef49e4f48ebd6422fe4ea3a247b248c61b4054d7d08630114c43d325523542",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "station-dark",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER station-dark-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE station-dark-720 frame=1010 pos=(2.580844, 0.901, -41.6151) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 0, \"dark\": true, \"truth\": -1, \"read\": -1, \"hp\": 125.0 } hint=G   ·   Read the dust, then reach the planted body",
+    "original_png_sha256": "c34bb0297baa9f6665be9912ae55b74c9c6069d6b5eb1d3cc3d78ed3cba842a5",
+    "jpeg": "frames/candidate-direct-station-dark-720.jpg",
+    "jpeg_sha256": "f99161e821567fa75b94f6fbf4c55ae7a1e39d26f91dc8aaefab6cd1903bec54",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "station-dark",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER station-dark-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE station-dark-720 frame=1010 pos=(2.580844, 0.901, -41.6151) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 0, \"dark\": true, \"truth\": -1, \"read\": -1, \"hp\": 125.0 } hint=G   ·   Read the dust, then reach the planted body",
+    "original_png_sha256": "68e200c7c37b7ad802865717c9e8db2336ee2ce07156200a1af9fe6d93f4adbd",
+    "jpeg": "frames/baseline-direct-station-dark-720.jpg",
+    "jpeg_sha256": "f9f074c89afdaf97b074e688fc276d3ef1d0f470102095e09db76d1b283a0c2c",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "station-cycle-2",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER station-cycle-2-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE station-cycle-2-720 frame=1362 pos=(0.889744, 0.901, -44.24986) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 2, \"dark\": false, \"truth\": 2, \"read\": -1, \"hp\": 113.0 } hint=G   ·   Read the dust, then reach the planted body",
+    "original_png_sha256": "d49cefa52b70fc397c17f44ac0925640b0cec46e7421f2bc61fcebd8f83320ab",
+    "jpeg": "frames/candidate-direct-station-cycle-2-720.jpg",
+    "jpeg_sha256": "8a4bb590ac2481f15c6c17c8814b0eddbffdc177f647063a63da692a299bb31b",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "station-cycle-2",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER station-cycle-2-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE station-cycle-2-720 frame=1362 pos=(0.889744, 0.901, -44.24986) dims=(1280, 720) state={ \"room\": 2, \"cycle\": 2, \"dark\": false, \"truth\": 2, \"read\": -1, \"hp\": 113.0 } hint=G   ·   Read the dust, then reach the planted body",
+    "original_png_sha256": "b2b80efcb3182271824095b17179db1224461cceda575ebaf71b36f4162e127b",
+    "jpeg": "frames/baseline-direct-station-cycle-2-720.jpg",
+    "jpeg_sha256": "46c3a41b9d0cd111b3f5e08b022375117ff8a4bf9b3d8e7715b9d5f0dbe30309",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "case-before-fresh",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER case-before-fresh-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-before-fresh-720 frame=1891 pos=(-1.551978, 0.901, -47.92334) dims=(1280, 720) state={ \"room\": 3, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=G   ·   Inspect the courier's pinned case",
+    "original_png_sha256": "e302b9c1bbeb0277c75a4a1582e37d0f224ea3a1d3cb534f0d26a1c35ecffa2f",
+    "jpeg": "frames/candidate-direct-case-before-fresh-720.jpg",
+    "jpeg_sha256": "2c5095df9884a4ae8aa761eb648d50ee44948770243591b51fd3a2c4ab665071",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "case-before-fresh",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER case-before-fresh-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-before-fresh-720 frame=1891 pos=(-1.551978, 0.901, -47.92334) dims=(1280, 720) state={ \"room\": 3, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=G   ·   Inspect the courier's pinned case",
+    "original_png_sha256": "3a5dd3c6171c3f94d9bf38bb072caae41000caedb4caed6f4973d547fb9b627d",
+    "jpeg": "frames/baseline-direct-case-before-fresh-720.jpg",
+    "jpeg_sha256": "bd8bba5339608b8ab55e29697db152ac68d630a17f2630cfe35cf93fc64bf494",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "case-open",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER case-open-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-open-720 frame=1980 pos=(-1.551978, 0.900999, -47.92334) dims=(1280, 720) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "99fa0398fe84e0ccda47fb29212318b1f53bb9bff4a791c4a69ccea41e570ee4",
+    "jpeg": "frames/candidate-direct-case-open-720.jpg",
+    "jpeg_sha256": "dc553ce5522f8cb3c6195805489fc9cf1d3a401b22fd17a2e85799d347d7d794",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "case-open",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER case-open-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-open-720 frame=1980 pos=(-1.551978, 0.900999, -47.92334) dims=(1280, 720) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "94e8effcf093f645b0ab11179a5a87508d309bcc3a63fb535b36fb455586ce82",
+    "jpeg": "frames/baseline-direct-case-open-720.jpg",
+    "jpeg_sha256": "ab16705102a9f08686c27cb228f8d80ad4ef5813252db03a682b33e368178215",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "earned-results",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER earned-results-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE earned-results-720 frame=3168 pos=(-1.551978, 0.900999, -47.92334) dims=(1280, 720) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "6b543b37667bd633c2438d37889379a87bc157e755724dea586cfa087f379bc6",
+    "jpeg": "frames/candidate-direct-earned-results-720.jpg",
+    "jpeg_sha256": "653ced42bd11d62d2dcf06f57336e3590665c78afd6a9864322c4affb0c3985f",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "earned-results",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER earned-results-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE earned-results-720 frame=3137 pos=(-1.551978, 0.900999, -47.92334) dims=(1280, 720) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "7c36e2042d78be7c3b9289acf0da4a93a0735bb73fbc28b5caf8826bacf94314",
+    "jpeg": "frames/baseline-direct-earned-results-720.jpg",
+    "jpeg_sha256": "0b5a2e65de1337a86145bf59e6575989225496ae7e57c13316c00bf4b0ab0b3f",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "gallery-center-0",
+    "dims": [
+      1920,
+      1080
+    ],
+    "camera_settings": "QA_RENDER gallery-center-0-1080 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-0-1080 frame=323 pos=(0.0, 0.901, -16.68391) dims=(1920, 1080) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "3cf012cc0549855fab118734f87883a47f6280f23f6163fc42a576b146b910da",
+    "jpeg": "frames/candidate-direct-gallery-center-0-1080.jpg",
+    "jpeg_sha256": "b584c250b5647735b1a9f4c69fb1c3b3dc6b46f1b375b6c75198bf1433ed0362",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "gallery-center-0",
+    "dims": [
+      1920,
+      1080
+    ],
+    "camera_settings": "QA_RENDER gallery-center-0-1080 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-0-1080 frame=323 pos=(0.0, 0.901, -16.68391) dims=(1920, 1080) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "2d42c58ff1d3fd5d329d9b6d455fb30d16487ab1acd314b144046782db069b03",
+    "jpeg": "frames/baseline-direct-gallery-center-0-1080.jpg",
+    "jpeg_sha256": "4fed278a631b2b67df71f60ae22e7f6b706ab1b5da4971f408a9436918ecf966",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "DIRECT",
+    "event": "case-open",
+    "dims": [
+      1920,
+      1080
+    ],
+    "camera_settings": "QA_RENDER case-open-1080 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-open-1080 frame=1983 pos=(-1.551978, 0.900999, -47.92334) dims=(1920, 1080) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "d913ed592bde7a01f1cd041e1a0711518263e648a3986aa40c29a6a8695db63a",
+    "jpeg": "frames/candidate-direct-case-open-1080.jpg",
+    "jpeg_sha256": "9a5e48e9dabb9d0ebe7465cbee5ca66c9f0d3051e2ea44f3b5a7297223ae13cb",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "d1fe12c89091fe64c0073d658bf593a8076bda28",
+    "case": "DIRECT",
+    "event": "case-open",
+    "dims": [
+      1920,
+      1080
+    ],
+    "camera_settings": "QA_RENDER case-open-1080 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE case-open-1080 frame=1983 pos=(-1.551978, 0.900999, -47.92334) dims=(1920, 1080) state={ \"room\": 4, \"cycle\": 3, \"dark\": false, \"truth\": -1, \"read\": -1, \"hp\": 0.0 } hint=Courier case secured",
+    "original_png_sha256": "7d2a235a218380e363bc11aa6593a11dbb1039d976774a45a25700ad71a03d57",
+    "jpeg": "frames/baseline-direct-case-open-1080.jpg",
+    "jpeg_sha256": "ff0cd14af3e2b49fb8c00469b4f2f4b3ae4d76a4a03cb2d6aa650b2e77b22ae3",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "WEST",
+    "event": "gallery-center-post-G-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-center-post-G-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-center-post-G-0-720 frame=331 pos=(0.0, 0.901, -16.68391) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": -1, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "1efcc8a4d320a8d4e668c597189f8417183457f2534ba2e123e295ec5d386fc8",
+    "jpeg": "frames/candidate-west-gallery-center-post-G-0-720.jpg",
+    "jpeg_sha256": "50a24ab620c380fc82b10f3e731f5e6a7de973718ddcbb0238a716f139679e30",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  },
+  {
+    "sha": "a1bbbceb3242907f7ad9ff2d1e4fb119df0250fc",
+    "case": "WEST",
+    "event": "gallery-side-post-G-0",
+    "dims": [
+      1280,
+      720
+    ],
+    "camera_settings": "QA_RENDER gallery-side-post-G-0-720 active_scale=1.0 viewport_scale=1.0 FX=0 audio=0.0 camera=(-51.99999, 45.0, 0.0) ortho=16.5 renderer=llvmpipe (LLVM 19.1.7, 256 bits)",
+    "actual_capture": "QA_CAPTURE gallery-side-post-G-0-720 frame=398 pos=(-3.549236, 0.901, -16.74946) dims=(1280, 720) state={ \"room\": 1, \"cycle\": 0, \"dark\": false, \"truth\": 0, \"read\": 0, \"hp\": 145.0 } hint=G   ·   Read the heel in the column gallery",
+    "original_png_sha256": "e3f184e28aebebc7e4f42acefd4681a76bfc9e6928ef03e6fda2d84ed3009753",
+    "jpeg": "frames/candidate-west-gallery-side-post-G-0-720.jpg",
+    "jpeg_sha256": "2849e96199189113e8cce483f933a22ff2fdcc94b6c99076fd0683a15262156c",
+    "encoding": "Q92 4:4:4, no crop/resize/recolor"
+  }
+]
