@@ -10,13 +10,14 @@ const CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const OUTCROP := preload("res://game/campaign/veyr/terrain/modules/ash_outcrop.glb")
 const DRUM := preload("res://game/campaign/veyr/terrain/modules/winding_drum.glb")
 const GROUND := preload("res://game/campaign/garden/art/garden_understory.gdshader")
-const WATER := preload("res://game/campaign/garden/art/still_water.gdshader")
 const MIST := preload("res://game/campaign/garden/art/still_mist.gdshader")
 
 ## The land under the terraces, below the lowest floor (0 m on both maps).
 var _land_y := -1.6
 const DECK_DEPTH := 0.8
 const ROOT_SURFACE := 7.0 / 8.0
+const FOUNTAIN_BRONZE := Color("bc9e70")
+const FOUNTAIN_CARTOUCHE := Color("8a7768")
 const RELIEF_BANDS: Array[float] = [0.0, 0.10, 0.23, 0.39, 0.61, 0.78, 1.0]
 ## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
 const LOW_M := 1.2
@@ -42,7 +43,6 @@ var _columns: Array[Vector3] = []
 var _drops: Array = []
 var _multimeshes: Array[MultiMesh] = []
 var _mist: MeshInstance3D
-var _water: ShaderMaterial
 var _shift := 0.0
 
 
@@ -160,7 +160,11 @@ func prop(center: Vector3, size: Vector3) -> void:
 	if size.y > 3.0:
 		# Garden gate posts.
 		_art.batch.module(&"stone", PILLAR, _at(foot, 0.0, Vector3(size.x / 1.35, size.y / 2.3, size.z / 1.35)), _tint)
-		_bush(foot + Vector3.UP * (size.y + 0.2), Vector3(0.62, 0.42, 0.62), _look.wine)
+		var cap: Vector3 = foot + Vector3.UP * size.y
+		_art.batch.box(&"stone", cap + Vector3.UP * 0.035, Vector3(1.28, 0.18, 1.28), _look.coping)
+		_art.batch.box(&"foliage", cap + Vector3.UP * 0.136, Vector3(1.16, 0.045, 1.16), FOUNTAIN_BRONZE.darkened(0.32))
+		_art.batch.limb(&"stone", cap + Vector3.UP * 0.13, cap + Vector3.UP * 0.41, 0.44, 0.23, _look.wall, 8)
+		_bush(cap + Vector3.UP * 0.43, Vector3(0.32, 0.21, 0.32), _look.wine_dark)
 		_note(foot, 0.7, size.y + 0.7, 0.7)
 	elif size.x > 5.0:
 		_fountain(foot, size)
@@ -195,16 +199,6 @@ func bank(center: Vector3, size: Vector3) -> void:
 		if _rng.randf() < 0.65:
 			_strands(Vector3(center.x + size.x * 0.5 + 0.02, top, z), Vector3.RIGHT, size.y - 0.5, 4)
 		z += 1.25
-
-
-func water(mesh: MeshInstance3D) -> void:
-	if mesh.name == &"PoolWater":
-		mesh.hide() # the scalloped reservoir supplies its own still water
-		return
-	if _water == null:
-		_water = ShaderMaterial.new()
-		_water.shader = WATER
-	mesh.material_override = _water
 
 
 # ---- ground and foundations --------------------------------------------------
@@ -1138,8 +1132,9 @@ func _basin(foot: Vector3, size: Vector3) -> void:
 		var edge: Vector3 = outward * fold
 		var top: Vector3 = foot + Vector3.UP * size.y
 		rows.append(PackedVector3Array([top + edge * 0.74 - Vector3.UP * 0.11, top + edge * 0.83 + Vector3.UP * 0.02,
-			top + edge + Vector3.UP * 0.07, top + edge * 1.04 - Vector3.UP * 0.07,
-			foot + edge * 0.92 + Vector3.UP * 0.12, foot + edge * 0.97]))
+			top + edge + Vector3.UP * 0.07, top + edge * 1.04 - Vector3.UP * 0.035,
+			top + edge * 0.93 - Vector3.UP * 0.16, top + edge * 0.89 - Vector3.UP * 0.21,
+			foot + edge * 0.88 + Vector3.UP * 0.18, foot + edge * 0.99 + Vector3.UP * 0.12, foot + edge * 0.97]))
 		water_rows.append(PackedVector3Array([top + outward * 0.008 - Vector3.UP * 0.06,
 			top + edge * 0.81 - Vector3.UP * 0.06]))
 	_skin(&"floor", rows, Vector3.UP, _look.coping.lerp(_look.channel, 0.35))
@@ -1215,12 +1210,49 @@ func _lily_pad(center: Vector3, radius: float, turn: float, flowering := true) -
 
 func _fountain(foot: Vector3, size: Vector3) -> void:
 	var top: float = foot.y + size.y
-	_art.batch.box(&"stone", foot + Vector3.UP * size.y * 0.5, size - Vector3(0.12, 0.0, 0.12), _look.wall)
-	for side: float in [-1.0, 1.0]:
-		_art.batch.box(&"stone", Vector3(foot.x + side * (size.x * 0.5 - 0.14), top + 0.06, foot.z), Vector3(0.28, 0.16, size.z),
-			_look.coping)
-		_art.batch.box(&"stone", Vector3(foot.x, top + 0.06, foot.z + side * (size.z * 0.5 - 0.14)), Vector3(size.x, 0.16, 0.28),
-			_look.coping)
+	# A moulded plinth curves around the carved faces and still fits the blocker.
+	var rows: Array[PackedVector3Array] = []
+	var rim: Array[PackedVector3Array] = []
+	var water_rows: Array[PackedVector3Array] = []
+	var profile: Array[Vector2] = [Vector2(0.97, 0.0), Vector2(0.98, 0.10), Vector2(0.94, 0.16),
+		Vector2(0.87, 0.25), Vector2(0.87, 0.73), Vector2(0.95, 0.80), Vector2(0.98, 0.91),
+		Vector2(0.98, 1.0), Vector2(0.72, 1.0), Vector2(0.65, 0.79)]
+	for index: int in 49:
+		var angle: float = TAU * index / 48.0
+		var edge := Vector3(signf(cos(angle)) * pow(absf(cos(angle)), 0.36) * size.x * 0.5, 0,
+			signf(sin(angle)) * pow(absf(sin(angle)), 0.42) * size.z * 0.5)
+		edge.z *= 0.97 + 0.028 * cos(edge.x * 5.4)
+		var row := PackedVector3Array()
+		for course: Vector2 in profile:
+			row.append(foot + edge * course.x + Vector3.UP * course.y * size.y)
+		rows.append(row)
+		rim.append(PackedVector3Array([foot + edge * 0.988 + Vector3.UP * (size.y * 0.90),
+			foot + edge * 0.989 + Vector3.UP * (size.y * 0.96)]))
+		var level: Vector3 = foot + Vector3.UP * (size.y * 0.956)
+		water_rows.append(PackedVector3Array([level + edge * 0.001, level + edge * 0.73]))
+	_skin(&"floor", rows, Vector3.RIGHT, _look.wall.lerp(_look.coping, 0.37))
+	_skin(&"foliage", rim, Vector3.RIGHT, FOUNTAIN_BRONZE)
+	_skin(&"glass", water_rows, Vector3.UP, Color(0.31, 0.57, 0.63, 0.88))
+	_art.batch.box(&"stone", foot + Vector3.UP * size.y * 0.76, Vector3(size.x * 0.68, size.y * 0.33, size.z * 0.68),
+		_look.channel.darkened(0.22))
+	# Five carved shells follow the south face. Only the tips carry bronze.
+	for index: int in range(-2, 3):
+		var center: Vector3 = foot + Vector3(index * 0.91, size.y * 0.44, size.z * 0.432)
+		var shell: Array[PackedVector3Array] = []
+		for step: int in 11:
+			var t: float = step / 10.0
+			var width: float = sin(PI * t) * 0.35 + 0.012
+			var row := PackedVector3Array()
+			for ray: int in range(-2, 3):
+				var cross: float = ray * 0.5
+				row.append(center + Vector3(cross * width, (t - 0.5) * 0.51,
+					0.017 + width * (0.24 - 0.30 * cross * cross)))
+			shell.append(row)
+		_skin(&"floor", shell, Vector3.BACK, FOUNTAIN_CARTOUCHE)
+		for edge: int in [0, 2, 4]:
+			for step: int in range(1, shell.size()):
+				_art.batch.limb(&"foliage", shell[step - 1][edge] + Vector3.BACK * 0.014,
+					shell[step][edge] + Vector3.BACK * 0.014, 0.023, 0.021, FOUNTAIN_BRONZE, 4)
 	_lotus(Vector3(foot.x, top + 0.12, foot.z - 0.87), 2.35, 1.0)
 	for index: int in 7:
 		var angle: float = PI * (index + 0.5) / 7.0
@@ -1247,7 +1279,8 @@ func _lotus(center: Vector3, radius: float, height: float) -> void:
 				var row := PackedVector3Array()
 				for fin: int in 5:
 					var cross: float = (fin - 2) * 0.5
-					row.append(base + side * (width * cross) + Vector3.UP * (cross * cross * width * 0.28))
+					var rib: float = 0.089 * width if fin == 2 else 0.0
+					row.append(base + side * (width * cross) + Vector3.UP * (cross * cross * width * 0.36 + rib))
 				rows.append(row)
 			_skin(&"floor", rows, Vector3.UP, Color("c9bfbd").lerp(Color("908381"), tier * 0.33))
 			for edge: int in [0, 4]:
@@ -1509,9 +1542,9 @@ func _tint(material: Material) -> Color:
 		"Soot-dark coping", "Weathered basalt":
 			return _look.wall.darkened(0.25)
 		"Oak endgrain", "Blackened oak":
-			return _look.timber
+			return _look.timber.lerp(_look.coping, 0.25)
 		"Hammered iron":
-			return _look.iron
+			return _look.iron.lerp(_look.wall, 0.27)
 	return _look.coping.darkened(0.2)
 
 

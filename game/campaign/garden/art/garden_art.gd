@@ -135,10 +135,10 @@ func _absorb(piece: Node) -> void:
 		return
 	var at: Transform3D = (piece as Node3D).transform
 	var piece_name := String(piece.name)
-	if piece_name.ends_with("Water"):
-		scenery.water(mesh)
-		return
 	mesh.visible = false
+	if piece_name.ends_with("Water"):
+		# The carved fountain and reservoir include their own fitted pools.
+		return
 	var floor_id: String = piece_name.get_slice("_strip_", 0)
 	if FLOORS.has(floor_id):
 		var floor_look: Array = FLOORS[floor_id]
