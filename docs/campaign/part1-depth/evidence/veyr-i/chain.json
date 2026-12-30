@@ -1,0 +1,116 @@
+{
+  "revision": "a96d972d071cf7b5a5af883591dc152c194b36fd",
+  "git_tree": "59d8305e0731bdf9c833b3e05f7da8fd91e55f88",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "manifest_sha256": "d84726235d6f911b536c42c614b77c3aa104b9933515aebbfdec4340ab69147a",
+  "result": "FINAL_VERIFIED",
+  "regions": [
+    {
+      "region": "I",
+      "prior_sha256": {},
+      "earned_sha256": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb"
+    },
+    {
+      "region": "II",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb"
+      },
+      "earned_sha256": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865"
+    },
+    {
+      "region": "III",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865"
+      },
+      "earned_sha256": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442"
+    },
+    {
+      "region": "IV",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442"
+      },
+      "earned_sha256": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    {
+      "region": "V",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "earned_sha256": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+    },
+    {
+      "region": "VI",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+      },
+      "earned_sha256": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+    },
+    {
+      "region": "VII",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "earned_sha256": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2"
+    },
+    {
+      "region": "VIII",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2"
+      },
+      "earned_sha256": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4"
+    },
+    {
+      "region": "Throne",
+      "prior_sha256": {
+        "veyr_r03.cfg": "cf991d0c3c4c40d434236ae206a5db9643043ced29321617c6efe37eff560ddb",
+        "garden_r01.cfg": "f7bcf2fd6fb5ca7ca1dba6bfe14fca87256765d3aa9c8e791c89440688e89865",
+        "morthis_r01.cfg": "258fdcef2b7d5e3fa94f9947286937039b3c27bf77a8f91d60a3154bc3bf1442",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4"
+      },
+      "earned_sha256": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+    }
+  ],
+  "log_sha256": {
+    "I-cold.log": "3167388e5d6d3b2d263edd77aa12603e4cfe02ec8df62fe2f586a2440d0c6bfa",
+    "I-fresh.log": "adf75921e8b862032d4997e0c615e68634334d50115cda439667d4cc2dc7faab",
+    "II.log": "dce48643d41a9ec15fff4fbfbdc21a90dccfb8936604463a4863a4b58bb3ef7d",
+    "III.log": "1173b6e02bc06c47ddbd81c4b8c4e486863650b0225e6f30c33d276491a32449",
+    "IV.log": "cd195547b63fc3b9a73be61a295307965b6171f0414a711847eeb4760c1d6ff7",
+    "Throne-complete-cold.log": "8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315",
+    "Throne-crown-cold.log": "b4ac5eb79101eb053598846790a4dff06f95ed2b448b91563f19d952f1132bc5",
+    "Throne-epilogue.log": "43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681",
+    "Throne-live-wings.log": "a09d60ffd8fd09ed70a00d601de0f048bc626fd38e47c315229c6780a991f638",
+    "Throne-order.log": "3e50174f2338e7bda6a4a248489dd5bbd5259b4f69a450e427b5c1b4d27b13ed",
+    "V.log": "f5a3c5e36c345b448194698c7f0f2360b940cf3f5008bca5b3f16878520ca297",
+    "VI.log": "302629cc0f598a1dca7d95f47cb885487adf9644ae3a18702ac5b01643b9b104",
+    "VII.log": "2e785b2e33e7dfec2242de03d677f757a998689f90a60dc34072197fcad30591",
+    "VIII-rescue-to-throne.log": "117ae4c030ee1bb0027c329a3ba3036530d75e300c90fb60afad8a5232f83fd8",
+    "VIII-surrender.log": "72b9ec93501365607c6d307475bfd20b4970fd0e9eb751ca48a213c6e1a1a818"
+  },
+  "final": "PART1_COLD_COMPLETE owners=[\"Veyr.Seal.I\", \"Garden.Seal.II\", \"Morthis.Seal.III\", \"Bragor.Seal.IV\", \"Nerissa.Seal.V\", \"Gharoth.Seal.VI\", \"Nocthar.Seal.VII\", \"Azrakar.Seal.VIII\"] rooms=5 withdraw=true cradle=true part_i=true no_ninth=true unchanged=9 status=Part I complete · the Cradle is open replay=REPLAY THE DUEL final_sha256=f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+}

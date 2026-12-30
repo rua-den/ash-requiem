@@ -18,3 +18,7 @@ B1 teaches turning a lone shield. At B2 the player already reaches the shield be
 Developer owns only game/campaign/maps/campaign_map_route.gd, game/campaign/veyr/logic/run.gd and tests/playtest/veyr_pilot_shortcut_smoke.gd plus its UID. Change only shortcut eligibility. Reuse gate commit and rollback. No save schema, validator, shared input, camera, dialogue, art, core, map geometry, hints or other progression edits.
 
 Red then green for both complete branches, incomplete/mixed, active group, wrong map, out of reach, held and fresh G, failed save rollback, cold CPR and retained late operation. Cover both physical gates and traversability, no reverse or map bypass, unchanged 04c and CP1. Run focused Veyr gate and logic smokes. Compare actual title runs on both paths with and without shortcut, cold retry and Results into Garden. Capture real winch approach, gates and return, inspect prompt overlap, controller and resize on current camera. Independent QA exact SHA and full canonical before release.
+
+### Approved clarification at implementation
+
+OC and Advisor allowed one objective correction in the same route. Omit the suggestion to open an already-open deck after 04c. Retain the existing arch instruction. [Execution and delegated review](evidence/veyr-i/README.md).
