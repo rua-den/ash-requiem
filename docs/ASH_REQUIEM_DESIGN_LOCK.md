@@ -1,8 +1,8 @@
-# ASH REQUIEM — Design Lock (Vòng 01–04)
+# ASH REQUIEM — Design Lock (Vòng 01–05)
 
 **Ngày ghi nhận:** 2026-12-30  
-**Nhánh lưu trữ:** `design/conversation-lock-r01-r04`  
-**Phạm vi:** các lựa chọn trực tiếp của chủ dự án trong bốn vòng brainstorm.  
+**Nhánh gốc:** `design/conversation-lock-r01-r04`, tiếp nối `design/part1-playtime-audit-handoff`  
+**Phạm vi:** lựa chọn trực tiếp của chủ dự án trong năm vòng brainstorm, ghi chú đã xác nhận và audit Part I.  
 **Trạng thái:** decision record cho định hướng thiết kế; chưa phải implementation plan, chưa sửa code và chưa thay thế ADR đã được chấp nhận.
 
 > Chỉ những lựa chọn và ghi chú do chủ dự án xác nhận mới được ghi là LOCKED. Những con số, phương án phân tích hoặc giả thuyết do advisor đưa ra không tự động trở thành quyết định.
@@ -96,6 +96,10 @@
 - Design Lock R04 mô tả hướng companion cấp toàn game. Các chương ngoài Morthis có thể mở rộng theo lựa chọn này; không tự sửa hoặc xóa các quy tắc Morthis đã được chấp nhận.
 - Cung gây damage, interrupt và autonomous combat AI cần đặc tả riêng trước khi triển khai. Cần quyết định thêm cách tính kill credit, Style, soul và interaction với Kane.
 
+### Clarification — điều khiển Kagari và NG+
+
+Khi hỏi hình thức điều khiển hai nhân vật sau khi hồi sinh Kagari, chủ dự án chọn E (Khác): “Mở khi New game+, và có thể đi lại từ đầu game.” **LOCKED** ở mức thời điểm mở NG+ và cho phép đi lại từ đầu; first-clear vẫn Kane với Kagari theo vai trò từng chương. **OPEN**: chọn Kagari riêng, đổi qua lại, Tag hoặc campaign riêng; E không xác nhận B/C/D. `CampaignBook.new_game_plus_available()` / `start_new_game_plus()` đã có gate hoàn thành Part I và quay Veyr, nhưng đó không phải bằng chứng đã có kiểu điều khiển Kagari qua toàn campaign. Không triển khai trong expansion pilot.
+
 Tham chiếu: [ADR-0029 — Morthis Chapter and Companion](adr/0029-morthis-chapter-and-companion.md), [Morthis plan](campaign/morthis-r01/PLAN.md).
 
 ## 5. Những điểm phải giữ tách biệt
@@ -121,7 +125,7 @@ Tham chiếu: [ADR-0029 — Morthis Chapter and Companion](adr/0029-morthis-chap
 
 ## 7. Source of truth và quy trình cập nhật
 
-- Tài liệu này lưu quyết định brainstorm R01–R04 để các vòng sau không hỏi lại hoặc vô tình làm mất lựa chọn.
+- Tài liệu này lưu quyết định brainstorm R01–R05 để các vòng sau không hỏi lại hoặc vô tình làm mất lựa chọn.
 - Khi có lựa chọn mới, cập nhật đúng mục và ghi rõ quyết định nào bị supersede; không xóa lịch sử.
 - Nội dung trong tài liệu này chưa tự động sửa code, gameplay contract hay ADR. Thay đổi hệ thống được bảo vệ vẫn phải đi qua quy trình ADR/owner approval của repo.
 - Khi có xung đột giữa ghi chú brainstorm và code/ADR hiện hành, báo rõ xung đột và phạm vi; không âm thầm chọn một phía.
@@ -129,7 +133,7 @@ Tham chiếu: [ADR-0029 — Morthis Chapter and Companion](adr/0029-morthis-chap
 
 ## 8. Current next step
 
-Vòng 05 đã hoàn tất. Tiếp tục vòng brainstorm kế tiếp sau khi đối chiếu code và các thiết kế đã chốt. Câu hỏi phải ở dạng checklist; mỗi câu có ô ghi chú riêng; cho phép tick nhiều phương án khi chủ dự án muốn kết hợp lựa chọn. Không hỏi lại quyết định đã khóa.
+Vòng 05 đã hoàn tất. R06 Corruption tạm hoãn. OC + Advisor hoàn thành audit nguồn/bằng chứng; chủ dự án duyệt kế hoạch cấp cao/team và yêu cầu đưa docs vào main trước. Tiếp theo chọn một pilot thiết kế (IV/VII/khác) và duyệt packet chi tiết; chưa có lựa chọn pilot hay duyệt triển khai runtime. Xem [audit và delivery gates](campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md). Câu hỏi phải ở dạng checklist; mỗi câu có ô ghi chú riêng; cho phép tick nhiều phương án khi chủ dự án muốn kết hợp lựa chọn. Không hỏi lại quyết định đã khóa.
 
 ## 9. Design Lock 05 — Monster & Boss Design
 
@@ -141,7 +145,7 @@ Vòng 05 đã hoàn tất. Tiếp tục vòng brainstorm kế tiếp sau khi đ�
 | R05-04 | Mỗi archetype có kháng/nhược điểm riêng với một số vũ khí hoặc trạng thái. | LOCKED về nguyên tắc; ma trận cụ thể chưa chốt. |
 | R05-05 | Có một số Mini-boss cố định trong các khu vực. | LOCKED về sự hiện diện; số lượng, vị trí và phần thưởng chưa chốt. |
 | R05-06 | Mỗi boss có cơ chế đặc trưng mới; đồng thời hệ thống boss có thể kết hợp cơ chế đã học và kiểm tra cách sử dụng vũ khí. | LOCKED theo A + D; bảng phân phối cơ chế theo từng boss chưa chốt. |
-| R05-07 | Difficulty điều chỉnh HP, damage, tốc độ, telegraph, recovery và độ nguy hiểm của đòn. | LOCKED theo A + B; không bao gồm thay đổi composition/AI đội hình ở lựa chọn hiện tại. |
+| R05-07 | Difficulty điều chỉnh HP, damage, tốc độ, telegraph, recovery và độ nguy hiểm của đòn (telegraph phải tuân Gameplay Contract §9 hiện hành: pose/vũ khí; không khôi phục warning icon/flashes/attack-area graphics). | LOCKED theo A + B; không bao gồm thay đổi composition/AI đội hình ở lựa chọn hiện tại. |
 | R05-08 | Có thể rematch boss từ Hub với thông số campaign gốc. | LOCKED về rematch; Hub chưa có implementation được xác nhận, vị trí/UX và cách mở màn rematch chưa chốt. |
 
 ### Clarification — Part I
@@ -211,16 +215,16 @@ The current repository does **not** contain a complete human end-to-end timing s
 
 | Chapter | Observed bot evidence | Approx. simulation time |
 |---|---:|---:|
-| I — Veyr | 12,134 ticks on primary A route; alternate B route 13,083 ticks | 202.2 s (3m 22s) |
+| I — Veyr | 12,134 ticks on primary A route; alternate B route 13,083 ticks; frozen A has 11 distinct groups Map 1 + 6 Map 2, 18 fight entries with retry | 202.2 s (3m 22s) |
 | II — Garden | 259.8 s primary U path; alternate D path 228.5 s | 259.8 s (4m 20s) |
 | III — Morthis | 176.6 s | 176.6 s (2m 57s) |
-| IV — Bragor | 2,904 ticks; two attempts | 48.4 s |
+| IV — Bragor | 2,846 ticks; frozen carried-profile handoff | 47.4 s |
 | V — Nerissa | 1,811 ticks | 30.2 s |
 | VI — Gharoth | 2,224 ticks | 37.1 s |
 | VII — Nocthar | 1,685 ticks | 28.1 s |
 | VIII — Azrakar | Surrender at 1,268 ticks, then checkpoint resume/rescue at 1,160 ticks | 40.5 s across two separate processes |
 
-The arithmetic sum of those chapter observations is approximately **822.8 seconds / 13m 43s through Seal VIII**, before the Throne finale. This is a diagnostic sum across authored bot/test segments, not a continuous stopwatch measurement and not a human completion time. It includes the observed Azrakar surrender/checkpoint-rescue sequence; the chapters were not all timed in one uninterrupted process. The Throne has separately measured boss/ward/order/epilogue events (including a 4.5-second quiet apple beat), but no authoritative aggregate player-duration measurement. The bot's full direct route is therefore on the order of **14–15 minutes**, not a validated player estimate.
+The arithmetic sum of those chapter observations is approximately **821.9 seconds / 13m 42s through Seal VIII**, before the Throne finale. This is a diagnostic sum across authored bot/test segments, not a continuous stopwatch measurement and not a human completion time. It includes the observed Azrakar surrender/checkpoint-rescue sequence; the chapters were not all timed in one uninterrupted process. The Throne has separately measured boss/ward/order/epilogue events (including a 4.5-second quiet apple beat), but no authoritative aggregate player-duration measurement. The bot's full direct route is therefore on the order of **14–15 minutes**, not a validated player estimate.
 
 Do not mistake either of these process durations for gameplay length:
 - The frozen Linux acceptance's 15 processes summed to 242.945 seconds of wall time, excluding a 32.639-second editor import.

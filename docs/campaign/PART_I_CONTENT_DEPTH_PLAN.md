@@ -1,9 +1,9 @@
 # ASH REQUIEM — Part I Content Depth & Campaign Expansion Plan
 
 **Date:** 2026-12-30  
-**Branch:** `design/part1-playtime-audit-handoff`  
-**Status:** WORKING PROPOSAL / REVIEW REQUIRED — NOT OWNER-LOCKED  
-**Scope:** Design planning only. No gameplay implementation is authorized by this document.
+**Origin branch:** `design/part1-playtime-audit-handoff`  
+**Status:** High-level plan/team and docs integration approved 2026-12-30; **specific pilot, chapter layouts and unresolved gameplay choices remain WORKING PROPOSALS / OPEN**.  
+**Scope:** Design planning only. No gameplay implementation is authorized by this document. Read the [Stage A audit and gated delivery plan](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) for the current source/evidence comparison, team, pending pilot choice and acceptance conditions.
 
 > This document turns the Part I length concern into a structured design/review task. It is not a replacement for the owner’s Design Lock, story canon, ADRs, gameplay contracts, or implementation evidence. Suggestions below are hypotheses for discussion. Do not silently convert them into LOCKED decisions.
 
@@ -18,13 +18,13 @@ The current automated journey evidence is useful for continuity and route covera
 | I — Veyr | 12,134 ticks on primary route; alternate route 13,083 ticks | 202.2 s primary |
 | II — Garden | 259.8 s primary; 228.5 s alternate | 259.8 s primary |
 | III — Morthis | 176.6 s | 176.6 s |
-| IV — Bragor / Foundry | 2,904 ticks across two attempts | 48.4 s |
+| IV — Bragor / Foundry | 2,846 ticks in the frozen carried-profile handoff | 47.4 s |
 | V — Nerissa | 1,811 ticks | 30.2 s |
 | VI — Gharoth | 2,224 ticks | 37.1 s |
 | VII — Nocthar | 1,685 ticks | 28.1 s |
 | VIII — Azrakar | surrender + separate checkpoint/rescue processes | 40.5 s combined |
 
-The arithmetic sum through Seal VIII is approximately **822.8 seconds / 13m43s**, assembled from separate bot/test segments. The full automated route is roughly 14–15 minutes after adding separately observed finale events. Neither figure is a continuous stopwatch run or a player completion time. The existing **20–40 minute first-clear figure is only a low-confidence planning estimate**, not a user-test result.
+The arithmetic sum through Seal VIII is approximately **821.9 seconds / 13m42s**, assembled from separate bot/test segments. The full automated route is roughly 14–15 minutes after adding separately observed finale events. Neither figure is a continuous stopwatch run or a player completion time. The existing **20–40 minute first-clear figure is only a low-confidence planning estimate**, not a user-test result.
 
 The most important design signal is the imbalance: I–III have more route and interaction material, while many IV–VIII test segments are only about 28–48 simulated seconds. The current later chapters often express their identity through one compact mechanic and a boss/ending sequence, with too little intermediate journey. OC-15 also flags repetitive corridor/ending-card rhythm and a need for meaningful traversal, optional story stakes and route variety.
 
@@ -94,7 +94,7 @@ Do not force every chapter into an identical room formula. A chapter may deliber
 
 ### 4.3 Build on skills; do not stack unreadable threats
 
-R05 calls for roster diversity, enemy pair cooperation, archetype strengths/weaknesses and boss mechanics that can reuse learned rules. Introduce threats legibly: teach one new pressure in a safe context, then combine it with a previously learned pressure only after the counterplay is clear. Preserve readable telegraphs, recovery windows and difficulty boundaries.
+R05 calls for roster diversity, enemy pair cooperation, archetype strengths/weaknesses and boss mechanics that can reuse learned rules. Introduce threats legibly: teach one new pressure in a safe context, then combine it with a previously learned pressure only after the counterplay is clear. Preserve readable telegraphs via enemy/boss pose and weapon motion, audio and recovery windows, following current Gameplay Contract §9 (no overhead attack symbols, warning flashes or attack-area graphics; retain projectiles, contact feedback, ally commands and environmental hazard visuals). Difficulty does not change encounter composition or AI under R05-07.
 
 ### 4.4 Optional content must have a real payoff
 
@@ -117,13 +117,13 @@ These are candidate directions to help a second reviewer find omissions and chal
 
 ### I — Veyr: the fallen aqueduct and city approach
 
-**Existing anchor:** Aqueduct route, lift, forge, red door and Varkhan. The fresh bot journey encountered 11 mandatory groups and did not cover optional chests or the north weir.
+**Existing anchor:** Aqueduct route, lift, forge, red door and Varkhan. The frozen fresh bot journey took Aqueduct A: 11 distinct cleared groups on Map 1, 6 on Map 2, 17 unique total and 18 fight entries due to the Varkhan retry. North Weir B is an alternative route to the same court, not a missing optional branch; CP1 permits an existing reverse-route shortcut. Optional chests and reverse exploration are outside that cited fresh run.
 
 **Depth question:** Does Veyr feel like the player is crossing a damaged military/civilian district, or mostly clearing a sequence of gates?
 
 **Candidate work to investigate:**
 - Make the aqueduct, residential/fortified ruins and approach to the forge feel spatially connected, with a readable sense of elevation and destination.
-- Evaluate the north weir and other existing optional spaces as an actual exploratory loop, not a disconnected chest detour.
+- Evaluate optional exploration via the existing fork, reverse shortcut and side spaces; preserve both valid critical-path branches.
 - Add environmental evidence of the attack and the city's failed defenses so the player learns the place through objects and spaces.
 - Vary encounter function across the route: orientation, positional pressure, a pair of enemy roles, then a stronger test before Varkhan. Avoid repeating the same pack with larger numbers.
 - Audit lift/forge/red-door pacing so traversal and interaction have purpose rather than being gate waits.
@@ -139,7 +139,7 @@ These are candidate directions to help a second reviewer find omissions and chal
 **Candidate work to investigate:**
 - Give the space multiple readable layers or ecological zones (for example, exposed growth, overgrown structures and a deeper corrupted heart) if consistent with the existing map/source.
 - Make environmental interactions reveal how corruption has changed the garden, not just open doors.
-- Build encounters around Kane/Kagari cooperation and the companion abilities available at this point; do not assume later R04 abilities are already unlocked.
+- Build encounters around Kane reading Kagari's threat and the held-arrow/Still motif; Kagari is an opponent until the actual rebirth. Do not introduce companion cooperation, damage or later R04 abilities during this chapter.
 - Consider a side route that reveals what the garden protected or what was lost, with a tangible reward or shortcut.
 - Give the chapter at least one traversal/exploration sequence that changes the player's relationship to the space, not only enemy composition.
 
@@ -156,13 +156,13 @@ These are candidate directions to help a second reviewer find omissions and chal
 - Use optional routes to expose evidence about who is being controlled and what the souls/strings mean.
 - Let traversal and environmental interactions demonstrate the puppet system before asking the player to solve it under combat pressure.
 - Use one or more enemy pair combinations to test positioning around strings or knots, provided their counterplay is readable.
-- Review whether the optional well offers a real discovery/reward rather than extra distance.
+- Build on the well’s already meaningful consequence: completing W removes two extra strings in the Morthis boss (morthis_field.gd). Do not remake it as a rewardless detour.
 
 **Must preserve:** ADR-0029's Morthis companion restrictions and all accepted Morthis story/interaction rules. Do not redesign Chapter III by applying the game-wide companion intent retroactively.
 
 ### IV — Foundry / Bragor: the machinery behind the war
 
-**Existing anchor:** Chain well, guard post, anvil row, hammer floor, three armor plates, Bragor yields. The signature test is reading the clamp/armor weakness and using the hammer or Kagari's chain.
+**Existing anchor:** Chain well, two authored enemy rooms, an optional [quench-tray witness](endgame-r01/FORGE_WITNESS_R01.md), mandatory scarred anvil, hammer floor, three armor plates, Bragor yields. The signature test is reading the clamp/armor weakness and using the hammer or Kagari's chain.
 
 **Depth question:** How does the player explore and interfere with a working infernal foundry before the final armor-break test?
 
@@ -177,7 +177,7 @@ These are candidate directions to help a second reviewer find omissions and chal
 
 ### V — Nerissa: the sea of memory
 
-**Existing anchor:** Black shore, submerged tower, reflection/memory transition, a local timing/rope window, Kane crossing toward Kagari and then supporting her, Nerissa's reflection/exposure mechanic.
+**Existing anchor:** Black shore, submerged tower, reflection/memory transition, optional domestic remnant, a local timing/rope window, Kane crossing toward Kagari and then supporting her, Nerissa's reflection/exposure mechanic.
 
 **Depth question:** Can the player navigate and interpret the sea of memory over a meaningful journey, rather than seeing the reflection rule once and immediately fighting Nerissa?
 
@@ -192,7 +192,7 @@ These are candidate directions to help a second reviewer find omissions and chal
 
 ### VI — Gharoth: the caravan through the living forest
 
-**Existing anchor:** overturned cart, child and bowl, three feeder lines, choices of feeder order, exposed flank, caravan progress and Gharoth's living-shell encounter.
+**Existing anchor:** overturned cart, child and bowl, three feeder lines, choices of feeder order, exposed flank, west repair/return checkpoint vs east bypass, visible stretcher passage, optional ration station and Gharoth's living-shell encounter. Existing repair can already change the later Throne officer's report.
 
 **Depth question:** Does the player experience a journey protecting the caravan, or only a short rescue interaction followed by feeder cuts?
 
@@ -207,7 +207,7 @@ These are candidate directions to help a second reviewer find omissions and chal
 
 ### VII — Nocthar: investigating the city of eternal night
 
-**Existing anchor:** lamp cellar, columns/light cycle, physical heel/dust marks, real body among projections, courier's case and letters showing someone requested a truce.
+**Existing anchor:** lamp cellar, columns/light cycle, physical heel/dust marks, real body among projections, optional balcony note and petition docket, actual courier's case and letters showing someone requested a truce.
 
 **Depth question:** Does the player investigate a city and uncover a political/military truth, or only identify the real body in a short arena?
 
@@ -216,7 +216,7 @@ These are candidate directions to help a second reviewer find omissions and chal
 - Use the Ma Nhãn and physical evidence as investigation tools; let clues be observed and cross-checked rather than asking the player to memorize spawn positions.
 - Let combat ambushes emerge from investigation and position, not turn the whole chapter into an unannounced stealth system.
 - Make the courier's case and optional balcony/letter meaningful without requiring a collectible checklist.
-- Create at least one optional investigation route that changes what the player understands about the attempted truce, while preserving the exact limits of what the letters prove.
+- Extend the already authored optional balcony/docket investigation only where new evidence serves a purpose; the current case grants VII, the optional read does not. Preserve the limits of what the letters prove.
 
 **Must preserve:** a missed read should be recoverable; hitting projections must not grant damage/souls; the letters prove that someone asked for a truce, not that all of Heaven knew or unanimously rejected it.
 
@@ -296,6 +296,8 @@ Each chapter should eventually have a compact but actionable design packet:
 
 ### Stage A — Evidence and level audit
 
+**2026-12-30 disposition:** [OC + Advisor source/evidence audit complete](PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md); no new runtime play or timing has been performed. Pilot selection (IV versus VII or another choice) and its detailed packet are OPEN. Retain the audit method for future re-pins:
+
 - Read the current chapter source, scene/map structure, encounter scripts, ADRs, contracts, story and sprint reports before proposing additions.
 - For I–III, identify actual existing routes and content instead of assuming the old README is current.
 - For IV–VIII and the Finale, compare the story/encounter plan to the playable source and journey evidence; distinguish written beats from implemented/verified beats.
@@ -305,7 +307,7 @@ Each chapter should eventually have a compact but actionable design packet:
 ### Stage B — Chapter structure expansion
 
 - Design each chapter's critical path and optional branches.
-- Start with the largest structural gap, but do not assume every chapter must reach the same length.
+- After the owner selects the single bounded pilot (IV, VII, or another choice), design its critical and optional routes on paper first; obtain a separate packet approval before production. Compare the rest of the campaign without assuming equal chapter lengths.
 - Review chapter identity and mechanic variety across the whole campaign to avoid repeating the same puzzle/combat formula.
 - Explicitly map enemy/mini-boss reuse and reward purpose; do not set arbitrary mini-boss counts.
 - Track dependencies on R02/R03 progression and R05 enemy/boss rules.
@@ -388,3 +390,4 @@ This planning phase is ready for owner decisions only when:
 ## Change log
 
 - 2026-12-30: Initial planning proposal created after the owner flagged that Part I felt far too short. No owner choices were changed. No runtime/code changes were made.
+- 2026-12-30: OC + Advisor reconciled the proposal against current source and historical receipts; corrected Veyr count/route, IV sample, Garden order, existing optional consequences, and current enemy-cue contract. Owner approved plan/team and incremental main integration; added gated delivery plan and kept pilot/layout/timing choices OPEN. Docs only.

@@ -1,7 +1,7 @@
 # ASH REQUIEM — Handoff mở thread mới
 
 **Ngày:** 2026-12-30  
-**Mục đích:** tiếp tục brainstorm/game direction mà không mất các quyết định đã chốt, không phải handoff triển khai code.
+**Mục đích:** tiếp tục brainstorm/game direction mà không mất các quyết định đã chốt. Cập nhật 30/12: owner duyệt high-level plan/team, yêu cầu đưa docs vào `main` trước và merge/push các bước đã được duyệt; đây chưa phải lệnh code cụ thể.
 
 ## 1. Bắt đầu từ đâu
 
@@ -10,7 +10,8 @@
 - Design Lock: [`docs/ASH_REQUIEM_DESIGN_LOCK.md`](ASH_REQUIEM_DESIGN_LOCK.md)
 - Handoff này: [`docs/ASH_REQUIEM_THREAD_HANDOFF_2026-12-30.md`](ASH_REQUIEM_THREAD_HANDOFF_2026-12-30.md)
 - **Plan mới — Part I Content Depth & Campaign Expansion:** [`docs/campaign/PART_I_CONTENT_DEPTH_PLAN.md`](campaign/PART_I_CONTENT_DEPTH_PLAN.md). Đây là working proposal để audit/mở rộng chiều sâu cả tám vùng và Finale, có playtime envelope giả thuyết và brief cho independent agent review. **Không phải owner decision / Design Lock.**
-- Base source khi audit: `main` tại `84e45f4274d108b39ded6c875e0c8d4350cabd4e`.
+- **Stage A + delivery gates:** [`docs/campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md`](campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md): OC + Advisor đã audit nguồn/bằng chứng đủ 8 chương + Finale. Plan/team được chủ dự án duyệt; pilot IV/VII/khác chưa chốt, code chưa duyệt.
+- Base source được xác minh khi audit lại: `main` tại `84e45f4274d108b39ded6c875e0c8d4350cabd4e`, sau game R09C `f80a9a86` chỉ đổi NEXT_SESSION. Đọc lại HEAD trước mỗi đợt tiếp theo, không áp baseline này vĩnh viễn.
 - Design Lock đã chứa R01–R05 và audit thời lượng Part I. Handoff này là hướng dẫn tiếp tục hội thoại.
 
 **Nguồn sự thật cho lựa chọn người dùng là Design Lock.** Đọc file này trước khi hỏi bất kỳ câu nào. Không hỏi lại những nội dung đã LOCKED. Plan Content Depth bổ sung hướng nghiên cứu, không thay thế các lựa chọn của chủ dự án.
@@ -72,6 +73,7 @@ Ngôn ngữ hội thoại: tiếng Việt, thân mật. Người dùng không mu
 - Soul Offering rút ngắn cooldown.
 - Kagari không mất HP nhưng hành động có thể bị interrupt.
 - Bond Kane–Kagari mở skill/synergy.
+- Chủ dự án chọn E cho câu hỏi kiểu điều khiển hai nhân vật: “Mở khi New game+, và có thể đi lại từ đầu game.” Chỉ khóa thời điểm NG+ và đi lại từ đầu; chưa chọn switching/tag/campaign riêng. First-clear vẫn Kane, Kagari chỉ theo vai trò chapter.
 
 **Boundary:** ADR-0029 cho Morthis vẫn giữ nguyên: Kagari ở Morthis không gây HP damage/credit, không có hurtbox/collider và không thể bị target. R04 là hướng mở rộng companion toàn game, không sửa ngầm chapter III.
 
@@ -109,8 +111,8 @@ Sau khi thắng Malachar, người chơi còn phải tự ra lệnh rút quân; 
 ### Mục tiêu vs bằng chứng
 
 - R01-07 giữ target **3–5 giờ** cho Main Story Part I.
-- Bot fixed 60 Hz: số đo từng chapter cho tổng **khoảng 13m43s tới hết Seal VIII**, chưa cộng finale. Khi cộng các sự kiện finale được đo riêng, đường bot tối thiểu ở khoảng **14–15 phút**. Đây là phép cộng test segments, không phải stopwatch liên tục và không phải thời lượng người chơi.
-- Veyr ~202s; Garden 259.8s (alternate 228.5s); Morthis 176.6s; Bragor 48.4s; Nerissa 30.2s; Gharoth 37.1s; Nocthar 28.1s; Azrakar 40.5s across surrender + checkpoint-rescue processes. Chi tiết ở Design Lock §10.
+- Bot fixed 60 Hz: số đo từng chapter cho tổng **khoảng 13m42s tới hết Seal VIII**, chưa cộng finale. Khi cộng các sự kiện finale được đo riêng, đường bot tối thiểu ở khoảng **14–15 phút**. Đây là phép cộng test segments, không phải stopwatch liên tục và không phải thời lượng người chơi.
+- Veyr ~202s; Garden 259.8s (alternate 228.5s); Morthis 176.6s; Bragor 47.4s (frozen carried handoff 2.846 ticks); Nerissa 30.2s; Gharoth 37.1s; Nocthar 28.1s; Azrakar 40.5s across surrender + checkpoint-rescue processes. Chi tiết ở Design Lock §10.
 - OC-15 đã gắn cờ pacing: I/II/III khoảng 203/260/177 sim seconds, còn nhiều room IV–VIII chỉ khoảng 30–49s; corridor/ending card lặp, thiếu traversal/story stakes/route variety.
 - Provisional planning estimate cho first-time player hiện tại: **20–40 phút**, confidence thấp, chưa có người chơi thật đi từ profile trắng đến end. Không trình bày con số này như fact/test result.
 - Target 3–5h vẫn LOCKED; hiện campaign chưa chứng minh đạt. Không kéo thời lượng bằng cách tăng HP hoặc spam enemy wave.
@@ -191,15 +193,15 @@ Các câu hỏi R06 gốc vẫn là:
 ## 7. Next thread checklist
 
 1. Đọc [Design Lock](ASH_REQUIEM_DESIGN_LOCK.md), handoff này và [Part I Content Depth Plan](campaign/PART_I_CONTENT_DEPTH_PLAN.md).
-2. Tiếp nhận kết quả independent review do chủ dự án cung cấp. Không giả định review đã đồng ý với plan; phải đối chiếu phản biện, source/ADR và chỉ ra chỗ đúng/sai.
-3. Thực hiện **Stage A — Evidence and Level Audit** trong plan: kiểm tra từng chapter trên source hiện tại, phân biệt existing-and-verified / documented-but-unverified / proposed / missing / conflicting.
-4. Sau khi thống nhất baseline, tiếp tục thiết kế chiều sâu từng chapter và campaign pacing theo các vòng owner-led. Hỏi bằng checkbox + note riêng khi cần owner decision; không chọn thay.
+2. Đọc [Stage A audit và delivery gates](campaign/PART_I_CONTENT_DEPTH_AUDIT_AND_DELIVERY.md) do OC + Advisor đối chiếu, xác minh lại HEAD nếu thay đổi. Phân biệt existing-and-verified / documented-but-unverified / proposed / missing / conflicting; không diễn giải historical bot PASS là current human timing.
+3. Trình owner chọn **một pilot thiết kế** IV (Bragor), VII (Nocthar) hoặc khác. Đây là lựa chọn OPEN chưa được xác định qua việc duyệt high-level plan/team.
+4. Designer lập packet route chính/phụ, counterplay, payoff, checkpoint/save, camera và time budget theo plan. Owner duyệt packet trước khi dispatch Dev; tiếp tục owner-led sau từng kết quả. Hỏi bằng checkbox + note riêng khi cần owner decision; không chọn thay.
 5. Giữ R06 Corruption ở trạng thái pending/deferred cho tới khi owner quyết định quay lại.
-6. Sau mỗi vòng đã được owner trả lời/chốt, cập nhật đúng tài liệu, commit/push lên branch `design/part1-playtime-audit-handoff`, xác minh commit/file trước khi chuyển vòng kế.
+6. Sau mỗi vòng đã được owner trả lời/chốt, cập nhật đúng tài liệu, commit/push, kiểm tra diff và tích hợp các bước đã duyệt vào `main` theo yêu cầu mới. Đợt này tích hợp plan/docs trước, giữ design branch; không force push hay xoá branch. Mỗi production increment cần scope/packet đã được duyệt + gate kỹ thuật/visual tương ứng. Xác minh SHA/file trước khi chuyển vòng kế.
 
 ## 8. Điều không được làm
 
-- Không viết code, không dispatch agents, không sửa runtime hoặc save schema.
+- Workflow brainstorm/audit này chỉ đọc và sửa tài liệu; không viết code, không dispatch Dev, không sửa runtime hoặc save schema trước khi scope/packet cụ thể được owner duyệt. OC + Advisor đã được gọi riêng cho audit này.
 - Không merge design branch vào `main` nếu chủ dự án chưa yêu cầu.
 - Không coi đề xuất của advisor, old plan, mockup hoặc bot smoke là quyết định/chứng minh player experience.
 - Không claim 3–5h đạt khi chưa có timing từ người chơi thật.
