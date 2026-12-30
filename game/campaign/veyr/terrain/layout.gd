@@ -19,10 +19,10 @@ const RESERVOIR := preload("res://game/campaign/veyr/terrain/reservoir.gdshader"
 const AshfieldRuins := preload("res://game/campaign/veyr/terrain/ashfield_ruins.gd")
 const AqueductMasonry := preload("res://game/campaign/veyr/terrain/aqueduct_masonry.gd")
 const FoundryWorks := preload("res://game/campaign/veyr/terrain/foundry_works.gd")
+const LandEdges := preload("res://game/campaign/veyr/terrain/land_edges.gd")
 const AqueductBanks := preload("res://game/campaign/veyr/terrain/aqueduct_banks.gd")
 const SiegeWorks := preload("res://game/campaign/veyr/terrain/siege_works.gd")
 const FLOWERS := preload("res://game/campaign/veyr/terrain/modules/red_flowers.glb")
-const ASH_CART := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const PILLAR := preload("res://game/campaign/veyr/terrain/modules/ashlar_pillar.glb")
 const MOLD := preload("res://game/campaign/veyr/terrain/modules/bell_mold.glb")
 const BROKEN_ARCH := preload("res://game/campaign/veyr/terrain/modules/broken_arch.glb")
@@ -374,16 +374,7 @@ func _dress_causeway() -> void:
 		var left: bool = step % 2 == 0
 		var print_center := Vector3(-0.8 - (0.17 if left else -0.17), 0.013, 4.48 - step * 0.43)
 		_box("AshTrack", locate(print_center), Vector3(0.12, 0.024, 0.24), Color("3e373d"), false)
-	var cart: Node3D = _replace("BrokenCart", ASH_CART, locate(Vector3(4.8, 0, -8)), 18)
-	for child: Node in cart.find_children("*", "MeshInstance3D", true, false):
-		var mesh := child as MeshInstance3D
-		for surface: int in mesh.mesh.get_surface_count():
-			var wood := mesh.get_active_material(surface) as StandardMaterial3D
-			if wood != null:
-				var charred := wood.duplicate() as StandardMaterial3D
-				charred.albedo_color = wood.albedo_color.darkened(0.39)
-				charred.roughness = 0.92
-				mesh.set_surface_override_material(surface, charred)
+	(_geometry.get_node("BrokenCart").get_child(0) as MeshInstance3D).hide()
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	AqueductMasonry.cover(_geometry, "A1Cover", point("pillar_a"))
@@ -439,12 +430,15 @@ func _dress_ashfield() -> void:
 	_geometry.add_child(ruins)
 	ruins.build()
 	SiegeWorks.ashfield(ruins)
+	LandEdges.ashfield(ruins)
 
 
 func _dress_foundry() -> void:
 	FoundryWorks.dress(_geometry)
 	SiegeWorks.foundry(_geometry)
 	SiegeWorks.banner_court(_geometry)
+	LandEdges.foundry(_geometry)
+	LandEdges.banner_court(_geometry)
 	_replace("ForgeCover", PILLAR, point("pillar_forge"))
 	_replace("ForgeSidePier", PILLAR, locate(Vector3(5.6, 8, -6)), 0, Vector3(0.8, 0.6, 0.8))
 	_replace("Furnace", MOLD, locate(Vector3(5.9, 8, -28)), 90, Vector3(1.0, 1.16, 1.0))
@@ -771,9 +765,9 @@ func _material(color: Color) -> Material:
 			var ashfield := ShaderMaterial.new()
 			ashfield.shader = ASHFIELD_GROUND
 			ashfield.set_shader_parameter("ground_sheet", GROUND_SHEET)
-			ashfield.set_shader_parameter("lane_color", Color("594334"))
-			ashfield.set_shader_parameter("shoulder_color", Color("403833"))
-			ashfield.set_shader_parameter("buried_stone", Color("413e3d"))
+			ashfield.set_shader_parameter("lane_color", Color("514032"))
+			ashfield.set_shader_parameter("shoulder_color", Color("3c3633"))
+			ashfield.set_shader_parameter("buried_stone", Color("41403c"))
 			_materials[color] = ashfield
 		elif color == WATER:
 			var water := ShaderMaterial.new()

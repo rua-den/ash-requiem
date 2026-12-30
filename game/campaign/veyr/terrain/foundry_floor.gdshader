@@ -18,19 +18,21 @@ void fragment() {
 	float edge = UV.y - abs(UV.x);
 	float shoulder = 1.0 - smoothstep(0.21, 1.79, edge + (cinder - 0.5) * 0.48);
 
-	vec3 detail = ground_detail(metres / 3.4, vec2(2.0, 0.0), vec3(0.357, 0.263, 0.225));
+	vec3 detail = ground_detail(metres / 1.95, vec2(2.0, 0.0), vec3(0.357, 0.263, 0.225));
 	float relief = dot(detail, vec3(0.2126, 0.7152, 0.0722));
 	float soot = smoothstep(0.33, 0.80, tumble * 0.65 + shoulder * 0.35);
-	vec3 earth = vec3(0.315, 0.263, 0.231);
-	vec3 clinker = vec3(0.179, 0.153, 0.145);
+	vec3 earth = vec3(0.295, 0.248, 0.219);
+	vec3 clinker = vec3(0.147, 0.134, 0.124);
 	vec3 color = mix(earth, clinker, soot * 0.64);
 
-	// The cast was dragged out in an arc, leaving multiple broken scoring marks.
-	float arc_distance = abs(length((metres - vec2(2.9, -11.5)) * vec2(0.93, 0.67)) - 6.5);
-	float drag = 1.0 - smoothstep(0.064, 0.23, abs(arc_distance - 0.26));
-	float gouge = 1.0 - smoothstep(0.029, 0.12, abs(arc_distance - 0.49));
-	float worn = smoothstep(0.19, 0.67, tumble + 0.18 * cinder);
-	color *= 1.0 - worn * (drag * 0.17 + gouge * 0.10);
+	// Repeated casting runs scored a pair of broken tracks through the clinker.
+	float path = UV.x + 0.63 + 0.88 * sin((metres.y + 1.9) * 0.23);
+	float scoring = abs(abs(path) - 0.68);
+	float drag = 1.0 - smoothstep(0.044, 0.22, scoring);
+	float scoring_break = smoothstep(0.39, 0.77, tumble * 0.75 + cinder * 0.37);
+	float edge_rocks = basalt_gravel(metres * 8.2).x;
+	color *= 1.0 - scoring_break * drag * 0.15;
+	color = mix(color, vec3(0.288, 0.265, 0.238), edge_rocks * (0.07 + 0.35 * shoulder));
 
 	// Heat follows the chasm, with a matte apron under the hammer warning.
 	float hot_span = smoothstep(-29.0, -23.0, metres.y) * (1.0 - smoothstep(-9.4, -6.6, metres.y));
@@ -42,10 +44,10 @@ void fragment() {
 		smoothstep(-19.7, -18.8, metres.y) * (1.0 - smoothstep(-13.3, -12.3, metres.y));
 	vec3 surface = mix(color, clinker, hammer * 0.27);
 	vec3 pigment = mix(vec3(relief), detail, 0.22);
-	ALBEDO = surface * mix(vec3(1.0), pigment, mix(0.70, 0.41, hammer))
-		+ vec3(0.115, 0.043, 0.014) * heat;
+	ALBEDO = surface * mix(vec3(1.0), pigment, mix(0.57, 0.38, hammer))
+		+ vec3(0.125, 0.052, 0.018) * heat;
 	EMISSION = vec3(0.020, 0.012, 0.010) * (0.83 - 0.51 * soot) + vec3(0.69, 0.205, 0.045) * ember;
 	ROUGHNESS = mix(0.93, 0.72, smoothstep(0.62, 1.30, relief) * (1.0 - hammer));
 	SPECULAR = 0.23;
-	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.009 - drag * 0.002);
+	NORMAL = basalt_relief(VERTEX, NORMAL, (relief - 1.0) * 0.0063 - drag * scoring_break * 0.0030);
 }
