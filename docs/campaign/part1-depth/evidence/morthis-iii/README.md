@@ -20,3 +20,7 @@ The rear puppet begins partly above the frame. The early view alone earned a HOL
 Linux Godot 4.8, normal title Continue, seed 1 and Vesper. Both approaches at both sizes reached actual IV from Results, watched all fourteen ending beats, earned III, and left I and II byte-identical. Both W runs took 176.4 simulated seconds with zero deaths. Both bypass runs took 255.9 simulated seconds with two deaths and real retries at M5_COURT. The a96d972d controls reproduced those results. This is bot coverage, with human recognition and duration still unmeasured.
 
 Focused smoke RED before production and GREEN after, repeated GREEN on the integrated candidate. It covers held and fresh input, retreat, same-map and cold retry, ordinary and later raises, death and reuse, unchanged saves and fixed 0730. The helpers attach only to models and do not change summon tags. Independent QA SHIP on the exact integrated revision. Designer GO and delegated OC and Advisor visual GO after the later sequence. The owner has no recorded personal image review.
+
+### Modal and release checks
+
+In a separate W interaction run the [720p guide](guide-1280.jpg) and [1080p resize](guide-1920.jpg) retained focus, froze player, elapsed time and save, and resumed by pointer. Simulated Start/Back closed without an action leak. This run had one death before completing the ending and entering IV. [Input trace](ux.json). No physical pad test. The canonical Linux suite passed 262/262 on the integrated candidate. The Windows release was exported on Linux. Windows execution was not tested.

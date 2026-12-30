@@ -9,7 +9,8 @@ The owner explicitly delegated detailed decisions, scoped visual review and incr
 | IV driver | [41c250d5](evidence/iv-waypoint/README.md), 258/258 and cold final verification. Pushed 14a58835. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52771977387). |
 | V Nerissa | [Delegated GO after spacing correction](evidence/nerissa-v/README.md), afc28a80. Independent QA SHIP, 259/259 and fresh cold final verification. Pushed 931ebccd. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52779019931). |
 | I Veyr | [Delegated GO](evidence/veyr-i/README.md), a96d972d. Independent QA SHIP, 260/260. CPR shortcut on both approaches, reverse entry and foundry still require 04c. Pushed 73f9ec53. [Push CI passed](https://github.com/rua-den/ash-requiem/actions/runs/52802920477). |
-| II Garden | [Delegated GO after D2 correction](evidence/garden-ii/README.md), de0dcd33. Independent QA SHIP, 261/261. Earlier bare layout 094ee201 held. |
-| III Morthis | Next candidate 4c463262. Check the returning pair after the opening raise. |
+| II Garden | [Delegated GO after D2 correction](evidence/garden-ii/README.md), de0dcd33. Independent QA SHIP, 261/261. Earlier bare layout 094ee201 held. Pushed 2b61b8e2. |
+| III Morthis | [Delegated GO after motion review](evidence/morthis-iii/README.md), 4c463262. Independent QA SHIP, 262/262. Two regular strings after W, four on bypass. |
+| VI Gharoth | Next bounded prototype after native cart comparison. Preserve both roads, feeder orders and rescue timing. |
 
 The dated Dot handoff describes the pre-release snapshot. For subsequent work use this ledger and the individual execution receipts.
