@@ -8,6 +8,7 @@ const Ground := preload("res://game/campaign/veyr/ground.gd")
 const Field := preload("res://game/campaign/morthis/route/morthis_field.gd")
 const Morthis := preload("res://game/campaign/morthis/terrain/layout.gd")
 const Art := preload("res://game/campaign/morthis/art/morthis_art.gd")
+const Relics := preload("res://game/campaign/morthis/art/morthis_relics.gd")
 const Table := preload("res://game/campaign/morthis/logic/encounter_data.tres")
 const MARKERS: Array[String] = ["map_entry", "M5_ENTRY", "M5_WELL", "M5_COURT", "10z_center", "10z_string_1",
 	"10z_string_2", "10z_string_3", "10z_string_4", "two_at_well", "plate_688", "plate_702", "small_bell", "last_plate",
@@ -205,6 +206,7 @@ func _check_dressing() -> void:
 	_check(art.scenery.memorials == ["Mourner", "Hand", "FallenBell", "CourtBell", "CourtBell", "WellSentinel"],
 		"all memorials fit outside the walkable area and camera sight lines %s" % [art.scenery.memorials])
 	_check_hiding(art)
+	_check_monuments(art)
 	_check_masonry(art)
 	_check_surface_kinds(art)
 	_check_atmosphere(art)
@@ -238,17 +240,54 @@ func _check_dressing() -> void:
 	_check(silhouette == _scenery_signature(again), "rebuilding Morthis yields the same geometry and colors")
 
 
+func _check_monuments(art: Node3D) -> void:
+	var right := Vector3(1, 0, -1).normalized()
+	var pitch := deg_to_rad(AshCombatCamera.PITCH_DEG)
+	var up := Vector3(-sin(pitch) / sqrt(2.0), cos(pitch), -sin(pitch) / sqrt(2.0))
+	var low := Vector2(INF, INF)
+	var high := Vector2(-INF, -INF)
+	var carved := 0
+	var shape := AABB()
+	for mesh: MeshInstance3D in art.find_children("Stone*", "MeshInstance3D", false, false):
+		var arrays: Array = mesh.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for index: int in vertices.size():
+			var point: Vector3 = vertices[index]
+			if point.z < -25.0 or point.z > -15.0 or point.x > 0.7 or point.y < 1.0:
+				continue
+			var tint: Color = colors[index]
+			if tint.is_equal_approx(Relics.MOURNER_SURFACE) or tint.is_equal_approx(Color(Relics.RIND, 0.0)) \
+					or tint.is_equal_approx(Color(Relics.VEIL, 0.0)):
+				shape = shape.expand(point) if shape.has_surface() else AABB(point, Vector3.ONE * 0.001)
+			if tint.is_equal_approx(Relics.MOURNER_SURFACE):
+				var projected := Vector2(point.dot(right), point.dot(up))
+				low = low.min(projected)
+				high = high.max(projected)
+				carved += 1
+	var size: Vector2 = high - low
+	_check(carved > 2000 and size.x > 5.7 and size.y > 4.6,
+		"the carved face reaches the merged stone at a readable camera scale (%d vertices, %s m)" % [carved, size])
+	_check(art.scenery.bridge_boxes.all(func(bounds: AABB) -> bool: return not shape.intersects(bounds)),
+		"the mourner's stone clears the separate bridge fade volume")
+	var spans: Array[AABB] = art.scenery.ruined_spans
+	_check(spans.size() == 3 and spans.all(func(bounds: AABB) -> bool:
+		return maxf(bounds.size.x, bounds.size.z) > 9.0 and not art.scenery.hides_floor(bounds)
+	), "both well arcades and the belfry arch reach their intended scale and clear the camera")
+
+
 func _check_atmosphere(art: Node3D) -> void:
 	var mist: MeshInstance3D = art.get_node("Mist")
 	var shafts: MeshInstance3D = art.get_node("Shafts")
-	for effect: MeshInstance3D in [mist, shafts]:
+	var contact: MeshInstance3D = art.get_node("CopingShadow")
+	for effect: MeshInstance3D in [mist, shafts, contact]:
 		var material := effect.material_override as ShaderMaterial
 		_check(effect.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			and material != null and material.get_shader_parameter("grain_map") == art.grain,
 			str(effect.name) + " is textured and casts no shadow")
 	_check(mist.position.y < 0.0, "the windblown mist is below every walking surface")
 	art.scenery.apply_quality(0)
-	_check(not mist.visible and not shafts.visible, "atmosphere honors minimum effects")
+	_check(not mist.visible and not shafts.visible and contact.visible, "minimum effects retains static coping shadows")
 	art.scenery.apply_quality(1)
 	_check(mist.visible and shafts.visible, "atmosphere is present above minimum effects")
 
@@ -316,7 +355,9 @@ func _check_hiding(art: Node3D) -> void:
 		if not mesh.mesh is ArrayMesh or label.begins_with("Glass") or label == "Shafts" or mesh.get_parent() == art.bridge:
 			continue
 		var vertices: PackedVector3Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		for index: int in range(0, vertices.size(), 7):
+		# The street's large mourner sits beside a turn. Check its entire stone batch.
+		var stride: int = 1 if label == "Stone-1" else 7
+		for index: int in range(0, vertices.size(), stride):
 			var point: Vector3 = vertices[index]
 			tested += 1
 			for deck: Dictionary in _layout.decks:

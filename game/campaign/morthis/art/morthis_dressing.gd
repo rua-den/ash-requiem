@@ -8,12 +8,14 @@ const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Look := preload("res://game/campaign/garden/art/garden_look.gd")
 const GROUND := preload("res://game/campaign/garden/art/garden_ground.gdshader")
 const MIST := preload("res://game/campaign/morthis/art/morthis_mist.gdshader")
+const CONTACT := preload("res://game/campaign/morthis/art/morthis_contact.gdshader")
 
 ## The dead city's ground, well under the lowest floor (0 m).
 const BASE_Y := -7.8
 const DECK_DEPTH := 0.8
 ## A thing may stand this far above a floor on its camera side (the rails are 0.9 m).
 const LOW_M := 1.2
+const MOURNER_AT := Vector3(-4.6, 4.45, -19.85)
 const STATUE := Color("8d877d")
 const HOLLOW := Color("161215")
 const SHOE := Color("2b211e")
@@ -29,6 +31,7 @@ var bridge_boxes: Array[AABB] = []
 ## Tall things left out because they would have hidden a floor.
 var left_out := 0
 var memorials: Array[String] = []
+var ruined_spans: Array[AABB] = []
 
 var _art: Node3D
 var _layout: Node3D
@@ -77,6 +80,7 @@ func build() -> void:
 	_shoes()
 	_finds()
 	_lamps()
+	_ground_contacts()
 	_threads()
 	_dust()
 
@@ -113,7 +117,7 @@ func rail(corners: PackedVector3Array) -> void:
 		var middle: Vector3 = (start + finish) * 0.5
 		var bedding: float = 0.5 + 0.5 * sin(middle.x * 0.73 + middle.z * 0.64)
 		var height: float = _stone_rng.randf_range(0.07, 0.23) + bedding * 0.15
-		var reach: float = _stone_rng.randf_range(0.20, 0.67) + bedding * 0.42
+		var reach: float = _stone_rng.randf_range(0.25, 0.78) + bedding * 0.58
 		var terrace: Color = _look.skirt.lerp(_look.coping, _stone_rng.randf_range(0.19, 0.73))
 		_slate_ledge(start, finish, outside, height, reach, 0.36 + bedding * 0.29, terrace)
 		if bedding > 0.19:
@@ -127,9 +131,13 @@ func rail(corners: PackedVector3Array) -> void:
 		if not far and bedding > 0.39:
 			var drop: float = _stone_rng.randf_range(0.46, 1.36)
 			var toe: Vector3 = middle + outside * (reach * 0.58) - Vector3.UP * (drop + 0.64)
-			var rubble := Vector3(0.32, drop, _stone_rng.randf_range(0.30, 0.78)) + outside.abs() * reach * 0.48
+			var rubble := Vector3(0.42, drop * 1.27, _stone_rng.randf_range(0.35, 0.87)) + outside.abs() * reach * 0.57
 			if not hides_floor(AABB(toe - rubble, rubble * 2.0)):
 				_batch.clump(&"base", toe, rubble, Color(terrace.darkened(0.26), 0.0), _stone_rng)
+		if bedding > 0.63:
+			var extent := Vector3(0.23, 0.13 + bedding * 0.20, 0.24) + outside.abs() * reach * 0.22
+			var crest: Vector3 = middle + outside * reach * 0.44 + Vector3.UP * height * 0.73
+			_batch.clump(&"base", crest, extent, Color(terrace.lightened(bedding * 0.12), 0.10), _stone_rng)
 		offset = end
 
 
@@ -248,7 +256,7 @@ func _land() -> void:
 	haze.shader = MIST
 	haze.set_shader_parameter("grain_map", _art.grain)
 	haze.set_shader_parameter("mist", Color("b2aaa8"))
-	haze.set_shader_parameter("density", 0.68)
+	haze.set_shader_parameter("density", 0.58)
 	haze.render_priority = -2
 	_mist = _sheet("Mist", sheet, haze, Vector3(0, BASE_Y + 3.0, -55))
 
@@ -277,13 +285,15 @@ func _foundations() -> void:
 		var low: float = minf(south, north) - 2.6 if overhang else BASE_Y
 		# Undercut silhouettes: the upper ring follows the rail, the lower ring tucks
 		# back into the rock. The bell shelf has daylight beneath the east projection.
-		var foot: float = 1.9 if overhang else 0.2
+		var foot: float = 1.9 if overhang else 0.64
 		_batch.prism(&"base", PackedVector3Array([
 			Vector3(a.x + 0.07, south, deck.z0), Vector3(a.y - 0.07, south, deck.z0),
 			Vector3(b.y - 0.07, north, deck.z1), Vector3(b.x + 0.07, north, deck.z1),
 			Vector3(a.x + foot, low, deck.z0), Vector3(a.y - foot, low, deck.z0),
 			Vector3(b.y - foot, low, deck.z1), Vector3(b.x + foot, low, deck.z1),
-		]), Color(_look.wall.darkened(0.13), 0.22 if not overhang else 0.12))
+		]), Color(_look.wall.darkened(0.18), 0.12))
+		_scarps(Vector3(a.x, south, deck.z0), Vector3(b.x, north, deck.z1), Vector3.LEFT, low)
+		_scarps(Vector3(a.y, south, deck.z0), Vector3(b.y, north, deck.z1), Vector3.RIGHT, low)
 		var middle: float = (deck.z0 + deck.z1) * 0.5
 		var edge: Vector2 = _layout.span_at(deck, middle)
 		var y: float = _deck_y(deck, middle)
@@ -294,6 +304,25 @@ func _foundations() -> void:
 			_batch.box(&"base", Vector3(edge.y - 0.15, (y + BASE_Y) * 0.5 - 0.5, middle),
 				Vector3(0.4, y - BASE_Y - 1.0, 0.64), _look.wall.darkened(0.28))
 			_niche(Vector3(edge.y - 0.06, y - 2.3, middle + 0.5), PI * 0.5)
+
+
+## Broken rock ribs expose different depths instead of repeating the straight foundation edge.
+func _scarps(start: Vector3, finish: Vector3, side: Vector3, low: float) -> void:
+	var pieces: int = ceili(start.distance_to(finish) / 1.85)
+	for index: int in pieces:
+		var a: Vector3 = start.lerp(finish, (index + 0.03) / pieces)
+		var b: Vector3 = start.lerp(finish, (index + 0.97) / pieces)
+		var at: Vector3 = (a + b) * 0.5
+		if _floor_near(at + side * 0.72):
+			continue
+		var wave: float = 0.5 + sin(at.x * 1.96 + at.z * 2.36) * 0.5
+		var tint: Color = _look.skirt.lerp(_look.wall, wave).darkened(0.04 + 0.10 * wave)
+		var drop: float = minf(at.y - low, 2.0 + wave * 2.45)
+		_slate_ledge(a, b, side, 0.11, 0.43 + wave * 0.64, drop, tint)
+		if low < at.y - 3.6 and wave > 0.27:
+			var lower := Vector3(0, -drop * 0.68, 0)
+			_slate_ledge(a.lerp(b, 0.2) + lower, b + lower, side,
+				0.07, 0.22 + wave * 0.56, minf(at.y - low - drop * 0.68, 1.8 + wave * 1.65), tint.darkened(0.18))
 
 
 ## A small pointed hollow in a wall that looks along +Z turned by `yaw`.
@@ -459,6 +488,61 @@ func _arch(batch: Batch, a: Vector3, b: Vector3, spring: float, top: float, dept
 		atan2(-u.z, u.x))
 
 
+## A ruined arcade keeps its original pointed opening. The gap removes whole voussoirs,
+## exposing their irregular ends and leaving a thick arch ring and ribbed piers.
+func _broken_arch(a: Vector3, b: Vector3, spring: float, rise: float, depth: float, lost: Vector2i) -> void:
+	var along: Vector3 = (b - a).normalized()
+	var face: Vector3 = along.cross(Vector3.UP)
+	var span: float = a.distance_to(b)
+	var ext: Vector3 = Vector3.ONE * (depth + 0.45)
+	var bounds := AABB(a.min(b) - ext, (a.max(b) - a.min(b)) + ext * 2.0)
+	bounds.size.y = spring + rise + 1.28 - bounds.position.y
+	if not _may_stand(bounds):
+		return
+	ruined_spans.append(bounds)
+	var xf := Transform3D(Basis(along, Vector3.UP, face), a)
+	var yaw: float = atan2(-along.z, along.x)
+	var leg: float = spring - a.y
+	var block: Color = _look.wall.darkened(0.10)
+	var rim: Color = _look.coping.darkened(0.11)
+	for end: float in [0.0, span]:
+		_batch.box(&"stone", xf * Vector3(end, leg * 0.5, 0), Vector3(0.94, leg, depth), block, yaw)
+		for band: Vector2 in [Vector2(0.19, 0.36), Vector2(0.68, 0.25), Vector2(0.96, 0.23)]:
+			_batch.box(&"stone", xf * Vector3(end, leg * band.x, 0), Vector3(1.38, band.y, depth + 0.46), rim.darkened(band.x * 0.09), yaw)
+		for side: float in [-1.0, 1.0]:
+			for offset: float in [-0.27, 0.27]:
+				var base := Vector3(end + offset, leg * 0.24, side * (depth * 0.5))
+				var cap := Vector3(base.x, leg * 0.97, base.z)
+				_cone(_batch, &"stone", xf * base, xf * cap, 0.12, 0.10, rim.darkened(0.14), 6)
+		_candles(xf * Vector3(end, leg * 0.20 + 0.21, depth * 0.42), 4, along, 0.85)
+		_creeper(_batch, xf * Vector3(end + 0.25, leg + 0.48, depth * 0.52), face, leg * 0.86, 4, 0.62)
+	const BLOCKS := 16
+	for index: int in BLOCKS:
+		if index >= lost.x and index <= lost.y:
+			continue
+		var from: Vector2 = _arch_curve((index + 0.023) / BLOCKS, span, leg, rise)
+		var to: Vector2 = _arch_curve((index + 0.975) / BLOCKS, span, leg, rise)
+		var swell: float = 0.74 + sin(index * 2.55) * 0.16
+		var corners := PackedVector3Array()
+		for outer: bool in [true, false]:
+			for point: Vector2 in [from, to, to, from]:
+				var z: float = depth * (0.5 if corners.size() % 4 < 2 else -0.5)
+				var y: float = point.y + (swell if outer else 0.0)
+				var x: float = point.x + ((point.x - span * 0.5) * 0.15 if outer else 0.0)
+				corners.append(xf * Vector3(x, y, z))
+		var tint: Color = block.lerp(rim, 0.22 + 0.19 * sin(index * 2.73))
+		_batch.prism(&"stone", corners, Color(tint, 0.19))
+		for side: float in [-1.0, 1.0]:
+			var front: float = side * (depth * 0.5 + 0.07)
+			var pin: Vector3 = xf * Vector3(from.x, from.y + 0.10, front)
+			var tip: Vector3 = xf * Vector3(to.x, to.y + 0.10, front)
+			_cone(_batch, &"stone", pin, tip, 0.11, 0.10, Color(rim, 0.18), 4)
+
+
+func _arch_curve(t: float, span: float, spring: float, rise: float) -> Vector2:
+	return Vector2(span * (1.0 - cos(t * PI)) * 0.5, spring + rise * (1.0 - absf(t * 2.0 - 1.0)))
+
+
 ## Red creeper hanging from `head` over a face that looks along `face`.
 func _creeper(batch: Batch, head: Vector3, face: Vector3, drop: float, strands: int, spread := 0.5) -> void:
 	var across: Vector3 = face.cross(Vector3.UP).normalized()
@@ -557,7 +641,7 @@ func _memorials() -> void:
 	var relics := Relics.new(_batch)
 	# The head and hand occupy the re-entrant western bites, not the fighting floor.
 	for spec: Array in [
-		["Mourner", Vector3(-4.1, 4.9, -19.8), Vector3(3.8, 4.9, 4.0)],
+		["Mourner", MOURNER_AT, Vector3(4.9, 4.75, 4.55)],
 		["Hand", Vector3(-13.2, 3.8, -35.7), Vector3(2.8, 6.2, 4.0)],
 		["FallenBell", Vector3(2.1, 5.7, -72.1), Vector3(3.1, 4.8, 3.0)]]:
 		var at: Vector3 = spec[1]
@@ -570,6 +654,8 @@ func _memorials() -> void:
 			"FallenBell": relics.belfry(at)
 		memorials.append(spec[0])
 	_monument_banks()
+	_candles(Vector3(-1.0, 3.42, -19.4), 6, Vector3.FORWARD, 1.16)
+	_candles(Vector3(-2.0, 3.35, -22.5), 5, Vector3.RIGHT, 0.94)
 	var hoist := Vector3(-23.9, 1.1, -55.0)
 	relics.chain(hoist, hoist + Vector3.UP * 4.2, 0.62)
 	_batch.box(&"winch", hoist + Vector3(-1.1, 4.2, 0), Vector3(2.9, 0.32, 0.38), BRONZE)
@@ -634,6 +720,9 @@ func _ruined_galleries() -> void:
 			_slate_ledge(from, from + Vector3(0.18, 0.07, 4.2 - index * 0.64), Vector3.LEFT,
 				0.19, 1.0, 0.62, _look.skirt.lightened(0.08))
 		memorials.append("WellSentinel")
+	_broken_arch(Vector3(-24.5, -4.2, -64.3), Vector3(-17.25, -4.2, -64.15), 2.65, 3.3, 1.22, Vector2i(6, 7))
+	_broken_arch(Vector3(-16.9, -4.5, -64.2), Vector3(-8.8, -4.5, -65.0), 1.8, 3.55, 1.4, Vector2i(11, 14))
+	_broken_arch(Vector3(-1.2, -1.7, -67.3), Vector3(-1.0, -1.7, -75.7), 6.4, 3.55, 1.38, Vector2i(5, 8))
 	for z: float in [-51.5, -55.4, -59.3]:
 		for floor_level: float in [-2.8, -6.7]:
 			var court_face: Color = _look.wall.darkened(0.12 if floor_level > -3.0 else 0.24)
@@ -978,6 +1067,28 @@ func _lamp(at: Vector3, color: Color, energy: float, reach: float) -> void:
 	_art.add_child(lamp, true)
 
 
+## Static crevice shadow along the broken coping. It follows the deck's grade and fades
+## before the combat floor, including when the directional shadow is disabled on low settings.
+func _ground_contacts() -> void:
+	var strip := SurfaceTool.new()
+	strip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for rail: Dictionary in _rails:
+		var a: Vector3 = rail.a - Vector3.UP * 0.446
+		var b: Vector3 = rail.b - Vector3.UP * 0.446
+		var inside: Vector3 = rail.face if rail.far else -rail.face
+		var width: float = 0.79 + 0.18 * sin(a.x * 1.47 + a.z * 0.71)
+		var corners: Array[Vector3] = [a, b, b + inside * width, a + inside * width]
+		var uv: Array[Vector2] = [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]
+		for index: int in [0, 1, 2, 0, 2, 3]:
+			strip.set_uv(uv[index])
+			strip.add_vertex(corners[index])
+	var tone := ShaderMaterial.new()
+	tone.shader = CONTACT
+	tone.set_shader_parameter("grain_map", _art.grain)
+	tone.render_priority = -3
+	_sheet("CopingShadow", strip.commit(), tone, Vector3.ZERO)
+
+
 ## Somebody is holding them all up: fine threads gathering to knots far overhead, off the edges of the floors.
 func _threads() -> void:
 	for knot: Array in [[Vector3(-12.0, 13.0, -24.0), 9], [Vector3(-9.0, 11.0, -82.0), 9], [Vector3(2.0, 12.0, -114.0), 26],
@@ -996,12 +1107,12 @@ func _dust() -> void:
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var across := Vector3(1, 0, -1).normalized()
-	for spec: Array in [[Vector3(-4, 3.5, -30), 1.7], [Vector3(6, 2.5, -55), 2.2], [Vector3(-17, 0, -55), 1.6],
-			[Vector3(15, 5, -72), 2.0], [Vector3(1, 4.2, -85), 1.8], [Vector3(7, 3, -101), 2.8], [Vector3(-5, 3, -106), 2.0],
+	for spec: Array in [[Vector3(-2.4, 3.2, -23.1), 1.38], [Vector3(6, 2.5, -55), 2.2], [Vector3(-21.6, -0.4, -61.9), 1.6],
+			[Vector3(3.6, 4.15, -73.4), 1.7], [Vector3(1, 4.2, -85), 1.8], [Vector3(8.7, 2.65, -107.3), 1.9], [Vector3(-5, 3, -106), 2.0],
 			[Vector3(4, 0, -111), 3.4], [Vector3(-10, 6, -6), 2.2], [Vector3(10, 0, -118), 3.0],
 			[Vector3(-10.0, -5.5, -31.8), 2.5], [Vector3(-8.2, -6.0, -53.5), 2.6],
 			[Vector3(-2.0, -6.0, -68.1), 2.8], [Vector3(15.8, -6.0, -93.5), 3.4],
-			[Vector3(-13.0, -5.1, -93.3), 2.2], [Vector3(-10.5, -4.6, -38.8), 2.8]]:
+			[Vector3(-13.0, -5.1, -93.3), 2.2], [Vector3(-11.8, 2.5, -37.8), 1.85]]:
 		var foot: Vector3 = spec[0]
 		var half: Vector3 = across * float(spec[1])
 		var head: Vector3 = foot + Vector3(2.0, 11.0, -7.0)
@@ -1019,4 +1130,5 @@ func _dust() -> void:
 	var light := ShaderMaterial.new()
 	light.shader = _art.SHAFT
 	light.set_shader_parameter("grain_map", _art.grain)
+	light.set_shader_parameter("strength", 0.33)
 	_shafts = _sheet("Shafts", mesh, light, Vector3.ZERO)

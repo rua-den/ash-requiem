@@ -23,7 +23,10 @@ void fragment() {
 	vec2 band = vec2(dot(metres, vec2(0.047, 0.081)), dot(metres, vec2(-0.163, 0.165)));
 	float clouds = noise(band - wind);
 	float rags = noise(band * 2.8 + wind * 1.45 + vec2(31.0, 13.0));
-	float cover = smoothstep(0.13, 0.81, clouds * 0.69 + rags * 0.31);
-	ALBEDO = mist.rgb * mix(0.79, 1.10, cover);
-	ALPHA = density * cover;
+	vec2 wisps = band * vec2(1.8, 4.6) + vec2(rags * 0.95, clouds * 0.25);
+	float ribbons = noise(wisps + wind * 1.95 + vec2(7.0, 29.0));
+	float cover = smoothstep(0.15, 0.83, clouds * 0.69 + rags * 0.31);
+	float wake = smoothstep(0.42, 0.88, ribbons) * smoothstep(0.12, 0.62, cover);
+	ALBEDO = mist.rgb * mix(0.72, 1.08, cover);
+	ALPHA = density * (cover * 0.69 + wake * 0.27);
 }
