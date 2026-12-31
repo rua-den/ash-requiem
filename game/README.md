@@ -39,20 +39,50 @@ loadout and optional Vow setup for the original encounter. The Challenge and End
 Cinders and Mastery. Purchases still require the listed Cinders, prerequisite
 nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-scoring.
 
-## Campaign prototype
+## Campaign
 
-Press F5 in Godot 4.8 and choose **Campaign**. The two included English-voiced films,
-**Veyr** and **Kane Awakening**, lead into **Map I: Veyr Causeway** with Kane JawPinned
-and Vesper. Follow either waystone or fight straight ahead. Defeating the three guards
-opens the passage to **Map II: Bellfoundry**. Two melee guards and a caster precede
-Varkhan; defeating him opens **Chapter Complete**.
+**Campaign** plays Part I: eight chapters and the finale, as Kane. The two opening films lead into Veyr; each cleared
+chapter unlocks the next, its Results offer it, and **Campaign** then shows a chapter chooser. [CampaignBook](campaign/campaign_book.gd)
+and [late_chapters.gd](campaign/late_chapters.gd) (IV onwards) pick the chapter from a map's `campaign_stage`;
+[campaign_route.gd](campaign/campaign_route.gd) is what the arena asks of every map.
 
-**Skip / Esc** skips only the current film. **Retry** after a defeat restarts the
-current map; **Replay Chapter** after victory starts both films again. Campaign
-does not overwrite Lab loadouts, award Cinders/Mastery, submit leaderboard records,
-or create a story save. See the [playable opening, controls and media](campaign/README.md#playable-opening).
+| Chapter | Folder | Save in `user://` |
+| --- | --- | --- |
+| I Veyr | [veyr](campaign/veyr/), [maps](campaign/maps/) | `veyr_r03.cfg` |
+| II The Garden | [garden](campaign/garden/) | `garden_r01.cfg` |
+| III Morthis | [morthis](campaign/morthis/) | `morthis_r01.cfg` |
+| IV The Foundry | [bragor](campaign/bragor/) | `bragor_r01.cfg` |
+| V The Forgetting Sea | [nerissa](campaign/nerissa/) | `nerissa_r01.cfg` |
+| VI The Flesh Forest | [gharoth](campaign/gharoth/) | `gharoth_r01.cfg` |
+| VII The Night Kingdom | [nocthar](campaign/nocthar/) | `nocthar_r01.cfg` |
+| VIII The First Abyss | [azrakar](campaign/azrakar/) | `azrakar_r01.cfg` |
+| Finale: The Ash Throne | [throne](campaign/throne/) | `throne_r01.cfg` |
 
-Finishing Veyr unlocks Chapter II, the Garden: Veyr's Results offers it, and **Campaign** then shows a chapter chooser.
+An unreadable chapter save is never overwritten: the chooser offers **Set the save aside**, which renames the file and
+keeps it. Finishing the finale offers New Game Plus. F6 on a map scene plays it with a run held in memory: no chapter
+save and no chapter Style record.
+
+**Optional encounters** ([campaign/optional](campaign/optional/)): [optional_post.gd](campaign/optional/optional_post.gd)
+is one place that wakes its bodies when Kane walks in and stands them down when Kane leaves, pays and saves nothing, and
+never raises a body already killed until the map loads again. Positions and text for IV to VIII are in
+[posts.gd](campaign/optional/posts.gd); [side_yard.gd](campaign/optional/side_yard.gd) builds a yard off a chapter's
+east edge. IV's proof-bearer is the optional mini-boss.
+
+See the [playable opening, controls and media](campaign/README.md#playable-opening).
+
+## Arsenal, difficulty and chapter Style
+
+- **Story weapons** ([progression/arsenal](progression/arsenal/)): the campaign starts with Vesper; boss seals unlock the
+  others ([arsenal_rules.tres](progression/arsenal/arsenal_rules.tres), PROVISIONAL). The two story slots are Vesper and
+  the latest unlock, derived from the chapter saves. [Weapon Mastery](progression/arsenal/weapon_mastery.gd) XP per
+  confirmed hit is kept in `user://weapon_mastery.cfg`; it has no screen or effect yet. Practice modes award none.
+- **Difficulty** ([settings/difficulty](settings/difficulty/)): Story, Normal and Hard scale enemy health and damage only
+  ([difficulty_table.tres](settings/difficulty/difficulty_table.tres), PROVISIONAL). Chosen in the controls menu;
+  Normal is the authored fight.
+- **Chapter Style Rank** ([style/chapter](style/chapter/)): each map keeps the best rank of the current chapter run, a
+  won chapter turns them into one rank and keeps the best in `user://chapter_style_r01.cfg`. Results show it; the finale
+  shows it after the epilogue. The formula is in [chapter_style_rules.tres](style/chapter/chapter_style_rules.tres)
+  (PROVISIONAL) and grants nothing.
 
 ## Common changes
 
@@ -94,6 +124,9 @@ setting, and `viewport_scaling_3d_mode_requested` is the selected filter: the ba
 may fall back to another filter. `vsync_mode` is Godot's reported mode (0 Off, 1 On,
 2 Adaptive, 3 Mailbox), not measured synchronization. Headless playtests omit
 display-only values. No adapter identifiers are recorded.
+
+The private AppData log folder keeps the newest 50 sessions; the Git-visible copies are never removed by the game.
+Each `session_start` row records the difficulty.
 
 Raw AppData logging stays separate. Never stage or push it: raw diagnostics can include
 physical key details and local paths. Do not add Godot `.import` diffs, unrelated sessions

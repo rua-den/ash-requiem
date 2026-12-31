@@ -53,6 +53,7 @@ var _veyr_new_game_plus_offered: bool = false
 var garden_continue_button: Button
 var garden_replay_button: Button
 ## Shown only when the Garden save cannot be read.
+var veyr_set_aside_button: Button
 var garden_set_aside_button: Button
 var chapter_back_button: Button
 ## Chapter III's buttons: built only when it is offered, so the two-chapter chooser stays as it was.
@@ -380,7 +381,8 @@ func _on_lab() -> void:
 	open_character_select(PlaytestSession.Mode.LAB)
 
 func _on_campaign() -> void:
-	if CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty() or GateStatus.reached_last_region():
+	# An unreadable Veyr save opens the chooser too: it holds the way to set the file aside.
+	if VeyrChapter.unreadable() or CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty() or GateStatus.reached_last_region():
 		_open_chapters()
 	else:
 		_resume_veyr(campaign_button)
@@ -486,6 +488,7 @@ func _build_chapters() -> void:
 	var row := _chapter_row(column, three or four)
 	veyr_continue_button = _chapter_button(row, "CONTINUE", &"play", func() -> void: _resume_veyr(veyr_continue_button))
 	veyr_replay_button = _chapter_button(row, "REPLAY", &"flame", _on_veyr_replay)
+	veyr_set_aside_button = _chapter_button(column, "SET THE SAVE ASIDE", &"scroll", _on_veyr_set_aside)
 	_spacer(column, gap)
 	_label(column, "II  ·  THE GARDEN", 18, EMBER)
 	garden_status = _status_label(column)
@@ -590,6 +593,14 @@ func _refresh_chapters() -> void:
 		_offer(veyr_replay_button, "NEW GAME+", description)
 	else:
 		_offer(veyr_replay_button, "REPLAY", "Restart Veyr and keep its earned rewards.")
+	var veyr_unreadable := VeyrChapter.unreadable()
+	if veyr_unreadable:
+		_set_status(veyr_status, "Save error: %s" % error_string(veyr.save_error), true)
+		_offer(veyr_continue_button, "CONTINUE", "The Veyr save could not be read. Continue reads it again.")
+		_offer(veyr_replay_button, "REPLAY", "Set the unreadable save aside first.", false)
+	_offer(veyr_set_aside_button, "SET THE SAVE ASIDE",
+		"Renames the unreadable Veyr save, keeping it. Later chapters open again once Veyr is finished.")
+	veyr_set_aside_button.visible = veyr_unreadable
 	var garden := GardenChapter.peek()
 	var unreadable := garden.save_error not in [OK, ERR_FILE_NOT_FOUND]
 	var done := not unreadable and garden.chapter_complete and not garden.rebirth_pending
@@ -615,13 +626,17 @@ func _refresh_chapters() -> void:
 		else "Start the Garden again. Its rewards are kept; Veyr is not touched.", not waiting)
 	_offer(garden_set_aside_button, "SET THE SAVE ASIDE", "Renames the unreadable Garden save, keeping it, so a new run can start.")
 	garden_set_aside_button.visible = unreadable
+	if veyr_unreadable and not CampaignBook.garden_available():
+		_offer(garden_continue_button, "CONTINUE", "Finish Veyr first.", false)
+		_offer(garden_replay_button, "REPLAY", "Finish Veyr first.", false)
 	if morthis_status != null:
 		_refresh_morthis()
 	for late: Dictionary in _late_rows.values():
 		_refresh_region(late)
 	_offer(chapter_back_button, "BACK", "Return to the title menu.")
 	_chapter_ring.clear()
-	for button: Button in [veyr_continue_button, veyr_replay_button, garden_continue_button, garden_replay_button, garden_set_aside_button,
+	for button: Button in [veyr_continue_button, veyr_replay_button, veyr_set_aside_button, garden_continue_button,
+			garden_replay_button, garden_set_aside_button,
 			morthis_continue_button, morthis_replay_button, morthis_set_aside_button]:
 		if button != null and button.visible and not button.disabled:
 			_chapter_ring.append(button)
@@ -678,6 +693,13 @@ func _default_chapter_button() -> Button:
 	if last_replay != null:
 		return last_replay
 	return garden_replay_button if morthis_replay_button == null or morthis_replay_button.disabled else morthis_replay_button
+
+func _on_veyr_set_aside() -> void:
+	if not VeyrChapter.set_aside_unreadable_save():
+		_set_status(veyr_status, "The save could not be renamed", true)
+		return
+	_refresh_chapters()
+	veyr_continue_button.grab_focus()
 
 func _on_veyr_replay() -> void:
 	_prepare_campaign()

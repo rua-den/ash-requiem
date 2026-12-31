@@ -29,6 +29,7 @@ func _run() -> void:
 	_rules()
 	_store()
 	await _two_maps()
+	await _preview_keeps_nothing()
 	await _arena_lifecycle()
 	await _lab_writes_nothing()
 	_wipe(_path)
@@ -118,6 +119,28 @@ func _two_maps() -> void:
 	_check(summary.get("chapter_style", {}) == {"rank": "C", "best": "A", "is_new_best": false},
 		"a weaker replay keeps the best: %s" % [summary.get("chapter_style")])
 	again.free()
+	await process_frame
+
+## F6 on a map scene: the chapter's own run has no file, so neither has its Style.
+func _preview_keeps_nothing() -> void:
+	_wipe(_path)
+	var kept := FakeRun.new()
+	var node := _visit(kept, 1, 3)
+	kept.cleared_groups["01a"] = true
+	node.free()
+	var before := FileAccess.get_file_as_bytes(_path)
+	for won: bool in [false, true]:
+		var preview := VeyrChapter.Run.new()
+		preview.chapter_complete = won
+		var shown: Node = _style.new(&"veyr_01", 1, preview, _stats(5))
+		root.add_child(shown)
+		var summary := {"outcome": "VICTORY"}
+		shown.settle(summary)
+		shown.free()
+		_check(not summary.has("chapter_style"), "a previewed map shows no chapter rank")
+	_check(not before.is_empty() and FileAccess.get_file_as_bytes(_path) == before,
+		"a preview neither clears nor writes the real record")
+	_check(_style.standing(&"veyr_01") == {}, "no standing before a chapter is won")
 	await process_frame
 
 func _boot_foundry() -> Node:

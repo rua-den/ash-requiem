@@ -2,6 +2,7 @@ extends RefCounted
 ## Cutaway shell built beyond the traversal floor. Only the camera-far walls rise above the walk.
 
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 const STONE := &"stone"
 const RECESS := &"base"
 const BASALT := Color("262124")
@@ -26,13 +27,17 @@ static func dress(owner: Node3D) -> void:
 		var z := 2.0 - BAY_PITCH * bay
 		var frame := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-10.19, 0, z))
 		_bay(masonry, frame, bay)
-		_buttress(masonry, z, bay)
+		# The east buttresses reach up through the watch alcove's floor.
+		if not Posts.VAULT_ALCOVE.grow(1.5).has_point(Vector2(11.4, z)):
+			_buttress(masonry, z, bay)
 	for bay: int in 4:
 		var x := -7.35 + BAY_PITCH * bay
 		_bay(masonry, Transform3D(Basis.IDENTITY, Vector3(x, 0, -54.85)), bay + 12)
 	for side: float in [-1.0, 1.0]:
 		for span: int in 15:
 			var z := 3.0 - 4.0 * span
+			# The curb leaves the mouth of the watch alcove clear.
+			if side > 0.0 and z > Posts.VAULT_MOUTH.x and z < Posts.VAULT_MOUTH.y: continue
 			masonry.box(STONE, Vector3(side * 8.28, 0.10, z), Vector3(0.50, 0.30, 3.97), ASHLAR.darkened(0.045 * (span % 4)))
 		masonry.box(STONE, Vector3(side * 8.31, -0.18, -25.0), Vector3(0.81, 0.28, 60.0), SHALE)
 		masonry.box(RECESS, Vector3(side * 8.71, -0.53, -25.0), Vector3(1.60, 0.45, 60.0), BASALT)

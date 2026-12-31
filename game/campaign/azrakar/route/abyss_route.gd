@@ -6,13 +6,14 @@ const Mercy:=preload("res://game/campaign/azrakar/boss/mercy.gd")
 const Keeper:=preload("res://game/campaign/azrakar/boss/keeper.gd")
 const Her:=preload("res://game/campaign/azrakar/route/rear_guard.gd")
 const Story:=preload("res://game/campaign/azrakar/story/azrakar_story.gd")
-const HeldPost:=preload("res://game/campaign/azrakar/route/held_post.gd")
+const OptionalPost:=preload("res://game/campaign/optional/optional_post.gd")
+const Posts:=preload("res://game/campaign/optional/posts.gd")
 const BODY:=preload("res://game/campaign/azrakar/boss/azrakar.tscn")
 var layout:=Floor.new()
 var hands:=Hands.new()
 var mercy:=Mercy.new()
 var companion:=Her.new()
-var post:HeldPost
+var post:OptionalPost
 var subs:=AshCampaignSubtitles.new()
 var run:AzrakarChapter.Run
 var boss:Keeper
@@ -29,7 +30,7 @@ var _seed:=0
 func _init(arena:Node3D,_stage:int)->void:
 	_arena=arena
 	run=AzrakarChapter.for_map()
-	post=HeldPost.new(arena)
+	post=OptionalPost.new(arena,Posts.abyss())
 func encounter_from(_base:AshEncounterDef)->AshEncounterDef:
 	var enc:=AshEncounterDef.new()
 	enc.id=AzrakarChapter.ID

@@ -5,6 +5,8 @@ const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Look := preload("res://game/campaign/nocthar/art/vault_look.gd")
 const Archive := preload("res://game/campaign/nocthar/art/archive_kit.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const SideYard := preload("res://game/campaign/optional/side_yard.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 # The one relocated west gallery pier creates an optional change of eye-line;
 # the original ten hulls, two approaches, and station remain unchanged.
 const GALLERY_WEST_PIER := Vector3(-0.8,1.4,-18.0)
@@ -20,7 +22,11 @@ var optional_note: Node3D
 
 func build() -> void:
 	_solid("Slate",Vector3(0,-0.25,-24.6),Vector3(16,0.5,59.2))
-	for x: int in [-1,1]: _solid("Side"+str(x),Vector3(x*8.2,1,-24.5),Vector3(0.4,2,59.0))
+	_solid("Side-1",Vector3(-8.2,1,-24.5),Vector3(0.4,2,59.0))
+	# The east wall opens once, into the watch alcove.
+	_side("Side1",5.0,Posts.VAULT_MOUTH.y)
+	_side("Side1Far",Posts.VAULT_MOUTH.x,-54.0)
+	_watch_alcove()
 	_solid("Rear",Vector3(0,1,5),Vector3(16,2,0.3))
 	_solid("Apse",Vector3(0,1,-54),Vector3(16,2,0.3))
 	for x: int in [-1,1]:
@@ -66,6 +72,24 @@ func build() -> void:
 	demo_trace.hide()
 	Look.dress(self)
 	Archive.dress(self,shutters)
+
+func _side(id: String,near: float,far: float) -> void:
+	_solid(id,Vector3(8.2,1,(near+far)*0.5),Vector3(0.4,2,near-far))
+
+## The watch's stool and lamp stand, and the chalk tally nobody closed.
+func _watch_alcove() -> void:
+	var oak := Color("5a443c")
+	var chalk := Color("d9d2c4")
+	var blocks: Array = [
+		[Vector3(15.45,1.0,-16.6),Vector3(0.1,1.1,1.9),Color("2d2a30")],
+		[Vector3(13.9,0.26,-12.6),Vector3(0.55,0.5,0.55),oak],
+		[Vector3(14.9,0.6,-12.6),Vector3(0.14,1.2,0.14),oak],
+		[Vector3(14.9,1.3,-12.6),Vector3(0.28,0.3,0.28),Color("d99a4e")],
+	]
+	for i: int in 7:
+		blocks.append([Vector3(15.38,1.15 if i<5 else 0.95,-17.3+i*0.22),Vector3(0.03,0.45 if i<5 else 0.16,0.055),chalk])
+	SideYard.build(self,Posts.VAULT_ALCOVE,Posts.VAULT_MOUTH,"WATCH ALCOVE",Vector3(8.7,2.3,-17.0),
+		Color("4a424c"),Color("5d525a"),Color("e2a352"),blocks)
 
 func _solid(id: String,at: Vector3,size: Vector3) -> void:
 	var body := StaticBody3D.new()

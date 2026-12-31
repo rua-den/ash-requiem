@@ -6,6 +6,7 @@ const Cart := preload("res://game/campaign/veyr/terrain/modules/ash_cart.glb")
 const CartFamily := preload("res://game/campaign/gharoth/art/cart_family.gd")
 const Terrain := preload("res://game/campaign/gharoth/art/grove_look.gd")
 const RoadRepair := preload("res://game/campaign/gharoth/art/road_repair.gd")
+const SideYard := preload("res://game/campaign/optional/side_yard.gd")
 const CP := [Vector3(0,0,0),Vector3(0,0,-13),Vector3(0,0,-29),Vector3(0,0,-46)]
 const STATION := Vector3(-3.9,0,-34)
 const REPAIR := Vector3(-5,0,-28.2)
@@ -72,6 +73,21 @@ func build() -> void:
 	tow.hide()
 	for i in 4: _orb(self,S.COMMAND_LEDGE+Vector3(-0.42+0.28*i,0.06,0),Vector3(0.19,0.09,0.55),Color("d1c39e"))
 	Terrain.dress(self)
+	_watched_bypass()
+
+## The name and lamp at the trunk's east end, and the load somebody dropped beside the road.
+func _watched_bypass() -> void:
+	var sack := Color("a8895c")
+	var pole := Color("7a5c40")
+	var blocks: Array = [
+		[Vector3(7.35,0.09,-27.2),Vector3(1.9,0.11,0.11),pole],
+		[Vector3(7.1,0.17,-27.55),Vector3(0.6,0.34,0.5),sack],
+		[Vector3(7.65,0.11,-27.75),Vector3(0.45,0.22,0.55),sack.darkened(0.2)],
+		[Vector3(1.55,0.9,-29.55),Vector3(0.16,1.8,0.16),pole],
+		[Vector3(1.55,1.85,-29.55),Vector3(0.24,0.26,0.24),Color("e0b36a")],
+	]
+	SideYard.build(self,Rect2(),Vector2.ZERO,"WATCHED BYPASS",Vector3(2.6,2.2,-29.6),
+		Color.BLACK,Color.BLACK,Color("e0b36a"),blocks)
 
 func _block(id: String, at: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()

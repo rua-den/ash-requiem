@@ -10,12 +10,15 @@ const REPAIR_PROMPT := "%s   ·   Repair west for the Rescue station checkpoint"
 const Boss := preload("res://game/campaign/gharoth/boss/gharoth.gd")
 const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
+const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 const GUARDS := [Vector3(-3,0,-21.4),Vector3(2,0,-23.4)]
 var layout := Floor.new()
 var run: GharothChapter.Run
 const Her := preload("res://game/campaign/gharoth/route/grove_companion.gd")
 var companion := Her.new()
 var boss: Boss
+var post: OptionalPost
 var subs := AshCampaignSubtitles.new()
 var cuts: Dictionary = {}
 var attempt := 0
@@ -47,6 +50,7 @@ var _end := -1.0
 func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = GharothChapter.for_map()
+	post = OptionalPost.new(arena, Posts.grove())
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
 	enc.id = GharothChapter.ID
@@ -200,6 +204,10 @@ func advance(delta: float) -> void:
 			_hint.text = KEEPER_OBJECTIVE
 			if not is_instance_valid(boss) and at.z < -44: _body()
 
+	# The bypass is watched only between the two carts: the meadow's pull stands the watch down.
+	var bypass_hint: String = post.advance(at, repair and bool(_arena.player.motor.is_on_floor()),
+		run.rooms == 2 and not cart_running and not is_instance_valid(boss))
+	if not bypass_hint.is_empty(): _hint.text = bypass_hint
 	if _end < 0: _companion_status(at)
 
 func _repair_in_reach(at: Vector3) -> bool:
@@ -344,6 +352,7 @@ func _distance(a: Vector3,b: Vector3) -> float:
 	return Vector2(a.x-b.x,a.z-b.z).length()
 
 func note_death(body: Node) -> Dictionary:
+	if post.owns(body): return post.note_death(body)
 	if not _guards.has(body) or not body.is_dead(): return {"accepted":false,"soul_awarded":false}
 	if not run.claim_guard(_guards[body]):
 		if not _pending_guards.has(body): _pending_guards.append(body)
@@ -403,6 +412,9 @@ func cleared() -> bool: return run.chapter_complete
 func unique_kills() -> int: return int(bool(run.guard_bits & 1))+int(bool(run.guard_bits & 2))
 func local_checkpoint() -> String: return run.local_checkpoint()
 func recover_fall(body: Node3D) -> void:
+	if post.owns(body):
+		post.recover(body)
+		return
 	body.global_position = S.BOSS_HOME if body == boss else GUARDS[_guards.get(body,0)]
 	body.set_meta(&"veyr_ground",0.0)
 	body.reset_physics_interpolation()

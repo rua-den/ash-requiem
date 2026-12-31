@@ -359,6 +359,13 @@ func load_save() -> Error:
 	_end_attempt()
 	return OK
 
+## Only on the player's explicit choice, and only for a save that cannot be used.
+func set_aside_unreadable_save() -> bool:
+	if load_save() in [OK, ERR_FILE_NOT_FOUND]:
+		return false
+	save_error = _store.set_aside()
+	return save_error == OK
+
 ## Replay begins a clean attempt ledger while retaining unique collection rights.
 func start_new(new_game_plus: bool = false) -> bool:
 	if new_game_plus and not has_entitlement(SEAL_I):

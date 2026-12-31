@@ -28,6 +28,8 @@ func _init(chapter: StringName, stage: int, run: RefCounted, stats: AshRunStats)
 
 ## A chapter run with nothing cleared is a new one: the map ranks of the run before it are dropped.
 func _ready() -> void:
+	if _preview():
+		return
 	var groups: Variant = _run.get("cleared_groups")
 	var rooms: Variant = _run.get("rooms")
 	if not ((groups is Dictionary and (groups as Dictionary).is_empty()) or (rooms is int and rooms == 0)):
@@ -53,6 +55,8 @@ func settle(summary: Dictionary) -> void:
 ## Stores this map's rank and, once the chapter is won, its best. Safe to repeat. Returns the won chapter's
 ## {rank, best, is_new_best}, else {}.
 func record() -> Dictionary:
+	if _preview():
+		return {}
 	var state := read_state()
 	var before := state.duplicate(true)
 	var maps: Dictionary = state.maps.get(_chapter, {})
@@ -70,6 +74,22 @@ func record() -> Dictionary:
 	if state != before:
 		_write(state)
 	return result
+
+## A map previewed with F6 plays a run held in memory only (its store has no file), so it keeps no record either.
+func _preview() -> bool:
+	var store: Variant = _run.get("_store")
+	return store is Object and String(store.get("_path")).is_empty()
+
+## {rank, best} of a won chapter's current run as letters, or {} with nothing recorded. For a chapter that ends
+## without Results.
+static func standing(chapter: StringName) -> Dictionary:
+	var state := read_state()
+	var maps: Dictionary = state.maps.get(String(chapter), {})
+	var best := int(state.best.get(String(chapter), -1))
+	if maps.is_empty() or best < 0:
+		return {}
+	var names := StyleConfig.new().rank_names
+	return {"rank": names[RULES.aggregate(maps.values())], "best": names[best]}
 
 ## {"best": {chapter: rank index}, "maps": {chapter: {stage: rank index}}}. A missing, unreadable or malformed file
 ## reads as empty.

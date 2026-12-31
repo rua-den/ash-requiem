@@ -16,12 +16,15 @@ const Witness := preload("res://game/campaign/bragor/art/forge_witness.gd")
 const REACH := 3.2
 const CHAIN_REACH := 8.0
 const Passage := preload("res://game/campaign/veyr/passage.gd")
+const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 
 var run: Run
 var layout := Floor.new()
 var companion := Companion.new()
 var boss: Boss
 var hammer_hand: Boss
+var post: OptionalPost
 var subs := AshCampaignSubtitles.new()
 var _arena: Node3D
 var _active := -1
@@ -38,6 +41,7 @@ var _witness_dialogue: bool = false
 func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = BragorChapter.for_map()
+	post = OptionalPost.new(arena, Posts.foundry())
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
@@ -139,6 +143,11 @@ func advance(delta: float) -> void:
 		_clear_witness_dialogue()
 		_enter_room(2)
 	_update_objective(foot)
+	# The proofing yard is off the quiet anvil room, before the smith.
+	var yard_hint: String = post.advance(foot, inspect and bool(_arena.player.motor.is_on_floor()),
+		run.rooms == 2 and _active < 0 and not is_instance_valid(boss) and not _arena.player.is_dead())
+	if not yard_hint.is_empty():
+		_objective.text = yard_hint
 	_companion_status(foot)
 
 ## Read-only eligibility; the completed-room checkpoint and original anvil still
@@ -181,6 +190,7 @@ func _update_objective(foot: Vector3) -> void:
 		_objective.text = "Read the hammer   ·   %s tug chain on wind-up" % (keys[0] + keys[1])
 
 func _enter_room(room: int) -> void:
+	post.dismiss()  # before the director is set up for this room
 	_active = room
 	_arena.wave = room + 1
 	_arena.player.begin_wave()
@@ -221,6 +231,8 @@ func _on_plate(remaining: int) -> void:
 
 func note_death(body: Node) -> Dictionary:
 	var refused := {"accepted": false, "soul_awarded": false}
+	if post.owns(body):
+		return post.note_death(body)
 	if not _living.has(body) or not body.is_dead() or _active not in [0,1]:
 		return refused
 	var id: String = _living[body]
@@ -289,6 +301,9 @@ func local_checkpoint() -> String:
 	return run.local_checkpoint()
 
 func recover_fall(body: Node3D) -> void:
+	if post.owns(body):
+		post.recover(body)
+		return
 	body.global_position = body.get_meta(&"forge_home", Floor.BOSS_HOME)
 	body.set_meta(&"veyr_ground", 0.0)
 	body.reset_physics_interpolation()
