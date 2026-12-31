@@ -77,3 +77,7 @@ VI investigation after VIII compares first command and first wheel from both roa
 ## Stage C checkpoint · 10:34 ICT
 
 VIII 04fd1b44 passed independent QA, Designer and delegated OC + Advisor visual review, Linux 266/266 on a complete restart, fresh journey 15/15 and Windows export. Pushed main 77528e2705e3efe4718b0740692fcb99d03ab26e. See [paired evidence](evidence/azrakar-pillars/README.md). No owner viewing implied. Next trial is VI, moving only COMMAND_LEDGE in a detached road-lane after RED. No other chapter or lock changes approved. OC scripts in .agent-work are road-native.sh, road-more.sh, road-proof.py and road-suite.sh. Display :92 in .agent-work/env. Recheck running jobs and actual branch status on resume.
+
+## Stage C checkpoint · 10:45 ICT
+
+Keep d730a306 on HOLD. A single press on approach could miss. [VI packet](GHAROTH_ROAD_PACKET.md) now includes the delegated correction. Candidate cf04d07100cce72dfb05cbb63b0302dee576989e passed the stronger 42/42 and prior 2/2. Release gates still pending. Linux scripts road-final.sh and road-journey.sh each take one Godot slot. Use road-proof.py with the revision and 2. Then run road-suite.sh with two free slots. Require no lost routes, exact independent QA, visual GO, OC and Advisor review, journey, export, canonical before release.
