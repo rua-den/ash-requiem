@@ -1,0 +1,9 @@
+# Independent visual and simulated-reader review · 31 Dec 2026
+
+Exact candidate 3d383b0 / tree 2c3527ba; [native receipt](README.md).
+
+**Designer (requested Dot Astra 6.2 Max): scoped delegated GO.** Independent rehash of all 96 PNG and actual viewport dimensions. Viewed normal 720p and 1080p A, B, C, D, E, matched RED A/B and resize frames. One shelter, gold Kagari foot ring, Kane, king and city remain visible. A real HP loss 64→36, B no loss, D valid re-entry, E lateral exit permitted. Current HUD in frame; 960 subline small but unclipped, restore clear. Within edge slop the badge briefly reads Shelter reached; by B attempted contact it is reset. No new overlay, geometry, camera or pose regression. Center pocket visual only; side pockets physically verified headless.
+
+**Independent simulated User (requested Dot Astra 6.2 Ultra):** given only two six-frame native 720p sequences, ordered and renamed, no source/logs. Correctly identified the second as successful (28 damage, reduced red bar), inferred pass through shelter toward king rather than just touching near edge. Distinguished Kagari's dome and path-open badge. Unsuccessful attack showed no identifiable damage, but did not know whether blocked or missed. Still frames do not establish direction/time nuance; incoming stone hazard not clearly inferred. Candidate follow-up questions: does a live first-time player understand why shelter qualification was lost, and distinguish blocked hit from whiff? Not a proposal for new HUD or attack warning. No additional visual changes in this bounded fix. Treat these as future human observation questions, not human test evidence.
+
+OC decision: visual GO for narrow regression correction. Preserve existing text/visuals and broad valid approaches. No personal owner approval, real first-play duration, Windows/physical pad or hardware FPS claimed. Full technical and export gates separate.

@@ -1,0 +1,64 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-33-28.jsonl
+WARD_EARNED true owner=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"] CP_SHA=0a9af065f3c89c1f6c7117c8ee7951076eaf3c2f1262b32b6dd1dc0ff7ca8300
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-33-30_2.jsonl
+WARD_FRAME 1-A-launch window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-freeze window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-enter-1 window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-opening window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-first-exit window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-A-contact window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_PATH 1-A open=95 hit=127 K=106 boss=64.0->36.0 hero=120.0 rings=1/1 trace=[[50, "enter", "(0.02, 0.0, -29.62)"], [69, "via", 0], [97, "exit", "(0.72, 0.0, -32.89)"]]
+WARD_FRAME 1-A-resized window=(960, 540) image=(960, 540) expected=(960, 540)
+WARD_FRAME 1-A-restored window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-34-08_3.jsonl
+WARD_FRAME 1-B-launch window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-B-freeze window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-B-enter-1 window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-B-first-exit window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-B-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-B-closed-after-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_PATH 1-B open=-1 hit=-1 K=255 boss=64.0->64.0 hero=120.0 rings=1/1 trace=[[50, "enter", "(0.02, 0.0, -29.62)"], [69, "via", 0], [105, "exit", "(0.17, 0.0, -29.55)"], [111, "via", 1], [152, "via", 2], [197, "via", 3]]
+WARD_FRAME 1-B-resized window=(960, 540) image=(960, 540) expected=(960, 540)
+WARD_FRAME 1-B-restored window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-34-23_4.jsonl
+WARD_FRAME 1-C-launch window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-C-freeze window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-C-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-C-closed-after-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_PATH 1-C open=-1 hit=-1 K=238 boss=64.0->64.0 hero=114.0 rings=0/0 trace=[[74, "via", 0], [124, "via", 1]]
+WARD_FRAME 1-C-resized window=(960, 540) image=(960, 540) expected=(960, 540)
+WARD_FRAME 1-C-restored window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-34-36_5.jsonl
+WARD_FRAME 1-D-launch window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-freeze window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-enter-1 window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-first-exit window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-enter-2 window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-opening window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-D-contact window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_PATH 1-D open=177 hit=209 K=188 boss=64.0->36.0 hero=120.0 rings=2/2 trace=[[50, "enter", "(0.02, 0.0, -29.62)"], [69, "via", 0], [105, "exit", "(0.17, 0.0, -29.55)"], [111, "via", 1], [134, "enter", "(0.08, 0.0, -29.63)"], [152, "via", 2], [181, "exit", "(0.6, 0.0, -32.98)"]]
+WARD_FRAME 1-D-resized window=(960, 540) image=(960, 540) expected=(960, 540)
+WARD_FRAME 1-D-restored window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-34-54_6.jsonl
+WARD_FRAME 1-E-launch window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-freeze window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-enter-1 window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-first-exit window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-opening window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-strike window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_FRAME 1-E-contact window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+WARD_PATH 1-E open=125 hit=156 K=135 boss=64.0->36.0 hero=120.0 rings=1/1 trace=[[50, "enter", "(0.02, 0.0, -29.62)"], [69, "via", 0], [88, "exit", "(1.72, 0.0, -31.58)"], [97, "via", 1]]
+WARD_FRAME 1-E-resized window=(960, 540) image=(960, 540) expected=(960, 540)
+WARD_FRAME 1-E-restored window=(1280, 720) image=(1280, 720) expected=(1280, 720)
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-35-11_7.jsonl
+WARD_MOTION jump interior motion frames=29 moved=1.35000020265579 stable=true
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-35-12_8.jsonl
+WARD_MOTION dodge interior motion frames=16 moved=1.95555567741394 stable=true
+throne_ward_crossing_smoke checks=141 failures=0 []

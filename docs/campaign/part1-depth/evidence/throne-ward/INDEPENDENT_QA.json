@@ -1,0 +1,33 @@
+{
+  "candidate": "3d383b0ebf63365dd97f9a63ae129a49db3e9ba2",
+  "tree": "2c3527ba44e8dc5adc41bb9ae3e296bcfc40c029",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "baseline": "814f941d9a234f875ea30cfa7707db95f9183d78",
+  "validator": "OK",
+  "throne_focused": "8/8 exit 0, script_errors 0",
+  "partial_credit": "24/24; physical input, L/C/R peak .46833/.299995/.40833 m (never armed) -> .000 on clear approach-bank retreat, remains present in radial edge band, newly requalified next entry and actual 64->36 on same volley; no CP changes",
+  "pilot_calibration": "First input schedule reversed too late due braking; .905 m qualified. Retained failure log; independent controller adjustment only.",
+  "fresh_journey": "FINAL_VERIFIED 15/15, verified 15 native log hashes against receipt; 34 source campaign plates imported, genuine live/cold wings threshold 64 and 8 owners only. Crown alone cannot order; fresh withdrawal and five ending plates, cold complete confirms nine unchanged save files incl Throne; no ninth seal.",
+  "journey_receipt_sha256": "1b36df882b7b48606595c4da221d133c0d5e886bd1e0e635a2d06c00917d6330",
+  "scope": "Linux native headless. No owner visual review, Windows/physical-device/human timing or 3\u20135h claim. Native capture/export independent gates.",
+  "canonical": "PASS 270/270, one full repo run, --jobs 1, 1484s. Every separate row exit=0, script_errors=0; 269 native smokes plus unit runner. Includes title small/large/resize pointer, keyboard and simulated pad focus/back/modal plus separate throne pause/rebind/save-fail retry.",
+  "files_sha256": {
+    "partial.gd": "aab646815745cc6fe5d3ec81b042fd84df41ec6335203dd1c554db08740901f6",
+    "partial.log": "258130a52fe1ee809e432460b502c9c7333748c68ffff0fac2e7e5273a017112",
+    "partial-first-armed.log": "441f549b5ea0ff13419356e86875a6784ec703a9736752807bb663f227db7645",
+    "focused.log": "228cc4bdfcafac76223c0feb3b4a29f038a08510bfe1d53df7cef1d3aafaf5c4",
+    "validator.log": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+  },
+  "native_capture_audit": {
+    "backend": "Xvfb/OpenGL Compatibility / Mesa llvmpipe; software only",
+    "candidate": "3d383b0ebf63365dd97f9a63ae129a49db3e9ba2",
+    "red_test_sha": "ddafbb5caacd2032169287361428b54f419d1411",
+    "hashes_and_dimensions": "96/96 decoded and verified against frame list; 43\u00d7720p, 43\u00d71080p, 10\u00d7960x540 (paused resize); 12 of these inspected on comparison sheet, incl launch, freeze, B close, A hit, D re-entry, E flank, RED B hit, 1080 B resize/restore.",
+    "comparison": "Center pocket, at both 720p and 1080p: A unchanged contact, baseline B had open 216/contact 247 and visible 28; candidate B never opened or lost HP on same physical route. 141/141 checks on each candidate size. No new clipping observed in inspected frames; only center native rendered; headless checks additionally cover both side pockets.",
+    "artifact_sha256": "b1c1cb9f407a23b9d3930fad464780309f14362d21bc505c6c8f4dac398dc821",
+    "raw_manifest_sha256": "633975660f7143cd2874331423c5939f5fd7ae8e5bc647ac37dbfdccb0063c7d"
+  },
+  "canonical_sha256": "9276d7881194260443fee3d30b32622e1a7a5c2e9b094a5e9821f8ea475d1401",
+  "source_integrity": "Exact detached HEAD; only editor-generated .import sidecars changed, no production/test/script/asset modifications.",
+  "verdict": "SHIP, independent Linux QA within declared scope; remaining merge authority belongs to OC. No observed blocker."
+}

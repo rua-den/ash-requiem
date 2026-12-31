@@ -1,0 +1,11 @@
+# Stage D: Throne ward approach — conditional scope
+
+Base: 814f941d. OC + read-only Advisor delegated decision, 31 December 2026. Owner authorized continuation and 4 concurrent agents, with 2 Godot jobs maximum; preserve all release gates. This is a baseline-first conditional packet, not a claim of defect or owner visual approval.
+
+**Goal:** make the existing cooperative ward approach meaningful, not add a new movement verb or prolong the finale.
+**Alternatives:** (1) keep the current encounter if actual alternate routes are already distinct; (2) repair only the local ward crossing if same-bank retreat and an outside skirt incorrectly grant the same opening as a continuous approach; (3) defer the issue and investigate Morthis 10c holder/puppet tactics separately. Chosen: baseline first, conditional (2), otherwise (1). No new attacks, stats, mandatory skills, cutscene or rewards.
+
+- [ ] Use actual earned wings checkpoint, Vesper, existing controls, same input/seed and current gameplay camera. Establish A through ward toward king, B enter/retreat same bank then skirt, C skip, D abandon then re-enter and cross. Compare three pocket positions if physically reachable. Record path, ticks, opening and actual HP/contact. Probe should demonstrate the expected failure on unmodified runtime before any production change.
+- [ ] If B opens incorrectly, add failing regression using real ward/runtime and implement the smallest local fix in `game/campaign/throne/boss/local_ward.gd`. Preserve broad diagonal/side approach, no center pixel requirement, D recoverable same volley. A/D must open and permit actual hit, B/C must not open alone. Preserve existing falling/frozen stones, timings, damage, retries and all 8 seals, crown, fresh order, Cradle.
+- [ ] Run RED→GREEN and focused throne course/stage journey, verify unrelated paths. Commit exact code/tests/UIDs and reproducible receipt. Visual design acceptance and independent QA required on exact candidate SHA. Native 720p, 1080p, resize, UI/input, retry/optional/progression/save/handoff; canonical and Windows export integrity, then authorized main merge and CI. Human and hardware checks separate; no 3–5h claim, no R06/Part II.
+- [ ] If baseline does not demonstrate an issue, stop implementation; give reproducible negative result and move to alternative milestone. No manufactured FAIL.

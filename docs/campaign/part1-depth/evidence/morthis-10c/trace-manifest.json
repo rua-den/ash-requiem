@@ -1,0 +1,65 @@
+{
+  "revision": "814f941d9a234f875ea30cfa7707db95f9183d78",
+  "tree": "b6bf9dadd48a2c37dff50aba7be2c62e94ccd049",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "platform": "linux headless",
+  "seed": 1,
+  "input": "real menu, physical keyboard events in 10c, stock Vesper",
+  "predecessors": {
+    "veyr_r03.cfg": "814f3864e4bffe47f73efe6d8976e74fef41078a2ccdfb2b5367f9e3c7fd2162",
+    "garden_r01.cfg": "040fc4a51c1833c5c65a9c1d2ec1ab5840e1608cc723855815abc5c731b8c449"
+  },
+  "traces": {
+    "cut1.json": {
+      "sha256": "3404ede56de081d328c8cc13e1ef31b4a0b3da9fb3d998caf6d453ab64f8f67b",
+      "mode": "cut",
+      "elapsed_physics_ticks": 785,
+      "damage_taken": 14,
+      "credits_in_order": [
+        "Morthis.10c.03",
+        "Morthis.10c.02",
+        "Morthis.10c.01"
+      ],
+      "previous_saves_byte_identical": true,
+      "retries": 0
+    },
+    "holder1.json": {
+      "sha256": "60d4074d36f1d18c25ab14855ba25518a8f83e2ac93b5997f5b0fb097f97ac08",
+      "mode": "holder",
+      "elapsed_physics_ticks": 292,
+      "damage_taken": 20,
+      "credits_in_order": [
+        "Morthis.10c.01"
+      ],
+      "previous_saves_byte_identical": true,
+      "retries": 0
+    },
+    "puppets1.json": {
+      "sha256": "7e54f9f70d179626939f5ad9f31c457544dae2f97d775361b465a4ce68cafb6c",
+      "mode": "puppets",
+      "elapsed_physics_ticks": 418,
+      "damage_taken": 20,
+      "credits_in_order": [
+        "Morthis.10c.01"
+      ],
+      "previous_saves_byte_identical": true,
+      "retries": 0
+    }
+  },
+  "decision": "KEEP existing 10c placement; no production change",
+  "not_run": [
+    "native gameplay-camera frame",
+    "W and Bell Court follow-through on this revision",
+    "10e/f regression in this probe",
+    "hardware/performance",
+    "human play/timing",
+    "full canonical"
+  ],
+  "local_log_sha256": {
+    "I.log": "b43ef3c8201e1e98a7e53e5be11e78a5dce5061fd662391abc5043969e833af1",
+    "II.log": "3d8e1191deda6202291578c29af9cc4be390dbe598e768135451062f3b2ed340",
+    "holder1.log": "344ff95c5aea955ef938036d4255cd9171313ea3da491f6cc73015ece056fa9c",
+    "puppets1.log": "83afde4abbe5101c19d4d79329808472f9d1919840f225c46ccf2faf141bec42",
+    "cut1.log": "3a9097984a5bb4b9000cfd11e0faee82ca4728001e7f10d5739d2330ba5cf5b9"
+  }
+}

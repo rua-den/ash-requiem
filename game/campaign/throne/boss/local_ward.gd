@@ -7,6 +7,7 @@ signal closed
 const S:=preload("res://game/campaign/throne/logic/throne_plan.gd")
 const Floor:=preload("res://game/campaign/throne/route/city_floor.gd")
 const RADIUS:=1.72
+const EDGE_SLOP:=0.12 # Ignore small edge/sideways steps when resolving a retreat.
 const CYCLE_TICKS:=264.0
 const OPEN_TICKS:=138.0
 var center:=Vector3.ZERO
@@ -132,8 +133,14 @@ func advance(delta:float)->void:
 			_begin()
 		return
 	var foot:Vector3=_hero.motor.global_position
-	var inside:=_flat(foot,center)<=RADIUS
-	if inside and _hero.motor.is_on_floor() and not _hero.is_dodging():
+	var from_center:Vector3=(foot-center)*Vector3(1,0,1)
+	var radius:float=from_center.length()
+	if radius>RADIUS+EDGE_SLOP and from_center.dot(center.direction_to(S.THRONE_CENTER)) < -EDGE_SLOP:
+		# Back outside on the approach bank: neither a partial nor a completed
+		# sheltered walk can be carried around the disc. Re-entry is immediate.
+		_inside_walk=0.0
+		_visited=false
+	if radius<=RADIUS and _hero.motor.is_on_floor() and not _hero.is_dodging():
 		_inside_walk+=minf(0.24,_flat(_last,foot))
 		_visited=_inside_walk>=0.52 and _shards[0].frozen
 	if _visited and _flat(foot,S.THRONE_CENTER)<=2.48 and _hero.motor.is_on_floor() and _flat(_last,foot)>0.012:

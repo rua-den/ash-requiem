@@ -1,0 +1,6 @@
+candidate-720 exit=0
+candidate-1080 exit=0
+red-720-A exit=0
+red-720-B exit=1
+red-1080-A exit=0
+red-1080-B exit=1

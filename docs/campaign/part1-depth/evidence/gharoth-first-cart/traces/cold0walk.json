@@ -1,0 +1,79 @@
+{
+	"cut": {},
+	"entry": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 0,
+		"cart": "(0.0, 0.0, 0.0)",
+		"cp": "M8_GROVE",
+		"credits": 0,
+		"cuts": [],
+		"escape": 0.0,
+		"guards": {},
+		"hp": 120.0,
+		"misses": 0,
+		"pos": "(0.0, 0.9, -29.0)",
+		"rooms": 2,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": -1,
+		"save": 0,
+		"tick": 0
+	},
+	"errors": 0,
+	"i_v_hashes": {
+		"bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+		"garden_r01.cfg": "040fc4a51c1833c5c65a9c1d2ec1ab5840e1608cc723855815abc5c731b8c449",
+		"morthis_r01.cfg": "95724338d68a30f55203d518b73a5cfbd7847aa421ea05cc797cf22102c27fb7",
+		"nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+		"veyr_r03.cfg": "814f3864e4bffe47f73efe6d8976e74fef41078a2ccdfb2b5367f9e3c7fd2162"
+	},
+	"i_v_unchanged": true,
+	"inputs": {},
+	"mode": "cold0",
+	"road": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 0,
+		"cart": "(0.0, 0.0, 0.0)",
+		"cp": "M8_GROVE",
+		"credits": 0,
+		"cuts": [],
+		"escape": 0.0,
+		"guards": {},
+		"hp": 120.0,
+		"misses": 0,
+		"pos": "(0.0, 0.901, -17.05178)",
+		"rooms": 2,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": -1,
+		"save": 0,
+		"tick": 240
+	},
+	"room2_tick": 0,
+	"seed": "3",
+	"start": {},
+	"trace": [
+		{
+			"kind": "road",
+			"state": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart": "(0.0, 0.0, 0.0)",
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"escape": 0.0,
+				"guards": {},
+				"hp": 120.0,
+				"misses": 0,
+				"pos": "(0.0, 0.9, -29.0)",
+				"rooms": 2,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": -1,
+				"save": 0,
+				"tick": 0
+			}
+		}
+	]
+}

@@ -1,0 +1,11 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-38-23.jsonl
+WARD_EARNED true owner=["Veyr.Seal.I", "Garden.Seal.II", "Morthis.Seal.III", "Bragor.Seal.IV", "Nerissa.Seal.V", "Gharoth.Seal.VI", "Nocthar.Seal.VII", "Azrakar.Seal.VIII"] CP_SHA=0a9af065f3c89c1f6c7117c8ee7951076eaf3c2f1262b32b6dd1dc0ff7ca8300
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_09-38-25_2.jsonl
+WARD_PATH 1-B open=216 hit=247 K=226 boss=64.0->36.0 hero=120.0 rings=1/1 trace=[[50, "enter", "(0.02, 0.0, -29.62)"], [69, "via", 0], [105, "exit", "(0.17, 0.0, -29.55)"], [111, "via", 1], [152, "via", 2], [197, "via", 3]]
+FAIL 1-B only continuous through-ward approach opens and allows Vesper contact
+throne_ward_crossing_smoke checks=18 failures=1 ["1-B only continuous through-ward approach opens and allows Vesper contact"]

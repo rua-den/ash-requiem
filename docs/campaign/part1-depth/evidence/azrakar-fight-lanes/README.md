@@ -1,0 +1,22 @@
+# Stage D VIII · FIGHT baseline KEEP — no product change
+
+Native Linux Godot 4.8 stable 6b1d9928d, frozen commit 814f941d (unmodified gameplay). All predecessor records I–VII copied only from verified independent QA archive 1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a; no VIII file existed when native title/Campaign→VIII began. Actual pillars crossing and a fresh G while the real mandatory slab opened earned M10_GATE t277; SHA-256 b75064921e7d49b2d56b1660ad9f370a0ff6d2597916e1f5aa1612d936ddd863. The optional ladder untouched; no seal or surrender. Clones of this natural CP used for all following probes; all seven predecessor digests and the gate save remained byte-identical.
+
+The observer used actual stock Vesper (single katana slot), physical InputEventKey, normal campaign camera, no actor-state or damage injection. Movement derived only from king's direction, never Palm.contains/heel coordinates. 24 initial runs = 3 pair seeds × two mirrored cycles × 4 routes. Within each seed/mirror, all launch positions and HP equal. Odd-cycle launch (0,-45.47852), HP120; even (0.106332,-45.26509), HP107 due earlier naturally incurred contact. All results reproduced identically across seeds 0/1/2, covering all three physical hand pairs in each parity.
+
+| Path | Odd cycle (all 3 seeds) | Even cycle (all 3 seeds) |
+|---|---|---|
+| A, attack pressure | HP120→120, boss155→119, serials1/2/3 at43/83/126 | Corrected ordinary facing alignment, same lock; HP107→94, boss155→131, serials1/2 at45/88. |
+| B, natural left flank (~1.55m command) | HP120→107, boss155→143 serial1 at129 | HP107→107, boss155→143 serial1 at117 |
+| C, natural backstep (~1.55m command) | HP120→120, boss155→143 serial1 at126 | HP107→107, boss155→143 serial1 at129 |
+| D, natural right flank (~1.55m command) | HP120→107, boss155→143 serial1 at130 | HP107→94, no accepted strike |
+
+Every palm contact measured one real 13 HP hit at t97. A odd advances about 0.608m through normal attack lunge, avoiding the late contact without deliberate edge movement. First A-even attempt used outward-facing physical orientation after earlier knockback; it swung away and did not hit. This isn't proof of a legitimate pressure option. A supplemental correction used ordinary movement between lock and attack to turn toward the body rather than yaw/position injection, maintaining the initial measured lock. The first alignment run timed out the turning budget and is retained as invalid driver output. The second alignment version succeeded at each seed (three further genuine gameplay runs); both hits were accepted before the palm contact, after which the hurt state prevented another hit. No changes to production, no warning or footprint manipulation.
+
+Even left flank is a viable response and gains accepted recovery damage earlier (t117 vs backstep t129); the opposite flank actually loses HP with no recovery hit. Odd pressure is viable, while both flank misreads cost HP and the retreat is safe. This is a distinguishable existing positional/timing risk, not the proposed consistently identical natural lanes. Do not introduce speculative far heel shift. KEEP existing FIGHT and prior PILLARS/braces. No code or test commit; this ignored receipt records a negative finding. This probe stops before surrender and therefore does not claim a fresh ending or full new run. Graphical captures, UI, Windows, physical gamepad and human acceptance NOT_RUN.
+
+Repro in detached 814f941d checkout: .agent-work/viii-fight/run.py import, with verified 7 predecessor inputs and .agent-work/independent/azrakar_fight_probe.gd. Corrected even A runs used .agent-work/independent/azrakar_fight_probe_a_even.gd on fresh copies of the same earned CP. Raw traces and sampled foot/palm positions, attack serials, HP and event times are in result.json, align2.json and per-run logs. Invalid initial A-even observations remain in result.json rather than being overwritten; initial alignment failure s0-c2-A-align.log is included. SHA256SUMS.json hashes traces and receipts.
+
+## Durable receipt
+
+The original isolated baseline logs, per-run traces (including invalid controls), observer and runner are bundled in [native-probe-evidence.zip](native-probe-evidence.zip). [Bundle SHA-256](bundle.sha256), [raw file hashes](SHA256SUMS.json). The OC recomputed the manifest hashes and ZIP CRC prior to publishing. No .cfg profile or user save included. The engine and exact baseline remain as documented; no new product branch or patch was needed.
