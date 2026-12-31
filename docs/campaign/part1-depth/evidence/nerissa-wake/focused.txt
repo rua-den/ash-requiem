@@ -1,0 +1,25 @@
+FAIL  nerissa_wake_smoke         exit=1    script_errors=0     7.2s
+      FAIL long replay deposits a visible wake on the actual hit tick
+      FAIL coincident footprints leave a wake at the original damage tick
+
+0/1 passed  (jobs=1, wall 7s)
+FAIL  nerissa_wake_smoke         exit=1    script_errors=0    12.0s
+      FAIL lethal echo leaves no wake when the arena stops stepping
+      FAIL a lethal arrow clears the existing wake immediately
+      FAIL failed archer-clear save hides the wake before recovery freezes
+      FAIL pending save does not leave a wake during retry
+
+0/1 passed  (jobs=1, wall 12s)
+FAIL  nerissa_wake_smoke         exit=1    script_errors=0     9.3s
+      FAIL the crest starts folding and fading at the same ground position
+      FAIL only separated fading foam remains five ticks after impact
+      FAIL wake and foam stay pinned without moving or rebuilding the mesh
+      FAIL all wake feedback ends eleven ticks after impact during the original recovery
+
+0/1 passed  (jobs=1, wall 9s)
+PASS  nerissa_pilot_echo_smoke   exit=0    script_errors=0     7.2s
+PASS  nerissa_rules_smoke        exit=0    script_errors=0     7.6s
+PASS  nerissa_tower_return_smoke exit=0    script_errors=0     9.1s
+PASS  nerissa_wake_smoke         exit=0    script_errors=0    10.7s
+
+4/4 passed  (jobs=1, wall 35s)

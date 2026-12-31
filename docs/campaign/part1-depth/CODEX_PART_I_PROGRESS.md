@@ -52,3 +52,11 @@ For the first Stage D increment OC and Advisor selected V. The only runtime chan
 Candidate 5cd54de31224c3c9a056665bd194bd0fb38036ce. RED isolated the missed return. GREEN 29/29, Nerissa 5/5, validation, Linux canonical 268/268 with two jobs and fresh 15-step journey through Throne. All 3,865 tracked files matched the candidate before import. Only import sidecars changed. Win64 archive exported and integrity checked on Linux. Independent QA SHIP, Designer GO, delegated OC + Advisor GO. No personal owner viewing implied.
 
 For the next handoff use current main. The separate User agent read native frames and suggested actions. A simulated input run approximated them. The source of damage was hard to identify in stills, especially near the held arrow. Observe whether players try the return on their own and can tell which attack landed. Keep human data, Windows execution, physical controllers, overall duration and Stage E acceptance open. No R06 or Part II work.
+
+## Stage D baseline · V · Returning blade
+
+[Decision packet](NERISSA_WAKE_PACKET.md) · [Native clips, comparisons and receipt](evidence/nerissa-wake/README.md)
+
+622ceba3a3876b015a0a5b17f766395c2dbb2ca0 supersedes both held trials. The echo now leaves a short water response only on confirmed contact. Death and save retries clear it. No timing or damage changes. Independent QA SHIP, Designer GO and delegated OC + Advisor baseline GO. No personal owner review implied. A simulated reader identified the sword impact but still found the later arrow difficult to read.
+
+Linux Godot 4.8 validation passed, focused 4/4, matched native routes 9/9, fresh journey 15/15, canonical 269/269 with two jobs. All 3,944 tracked files matched before import. Only import sidecars changed. Win64 ZIP exported and integrity checked on Linux. No Windows execution, physical pad or human timing claim. Continue from current main when work resumes. Keep R06, Part II and locked systems unchanged.
