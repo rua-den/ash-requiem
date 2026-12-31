@@ -42,6 +42,7 @@ func _run() -> void:
 	_check_imported_files()
 	_check_arrow_visual()
 	_check_katana_rotation_fixture()
+	_check_orbit_wake()
 	var floor_body := StaticBody3D.new()
 	floor_body.collision_layer = 1
 	var floor_shape := CollisionShape3D.new()
@@ -62,6 +63,19 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	print("WEAPON_VISUAL_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
+
+## Without the blade meshes the orbit's shimmer shells read as two pipes, so they are soft spindles.
+func _check_orbit_wake() -> void:
+	var rig := WeaponRegistry.get_def(&"twin_blades").offhand_rig_scene.instantiate() as Node3D
+	root.add_child(rig)
+	var wakes := rig.get_node("OrbitPivot").find_children("*", "MeshInstance3D", true, false).filter(
+		func(mesh: Node) -> bool: return not mesh.is_queued_for_deletion())
+	_check(wakes.size() == 2, "the orbit draws one fire and one frost wake (%d meshes)" % wakes.size())
+	for wake: MeshInstance3D in wakes:
+		var soft := wake.material_override as ShaderMaterial
+		_check(wake.mesh is SphereMesh and soft != null and float(soft.get_shader_parameter(&"core_soft")) == 1.0,
+			"%s is a soft spindle, not a tube" % wake.name)
+	rig.free()
 
 ## Every third-party row of the manifest exists and every mesh in it loads with surfaces.
 func _check_imported_files() -> void:

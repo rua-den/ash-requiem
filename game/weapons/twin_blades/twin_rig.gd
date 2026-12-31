@@ -9,6 +9,9 @@ const EMBER_SPEC := {"part": &"Ember", "length": 0.55}
 const RIME_SPEC := {"part": &"Rime", "length": 0.50}
 const TRAIL_BASE_X := 0.3
 const ORBIT_ACTION := &"twin_blades_heavy_orbit"
+## Orbit wake: width per shell radius, and how strong the soft core is.
+const WAKE_WIDTH := 0.9
+const WAKE_INTENSITY := 0.4
 
 var _glows: Array = []
 var _flare := 0.0
@@ -63,8 +66,31 @@ func prepare_for_display() -> void:
 ## The solid blade meshes stay in the hands throughout that move.
 func _strip_solid_echo(container: Node3D) -> void:
 	for child: Node in container.get_children():
-		if child is MeshInstance3D and child.name not in [&"HeatShimmer", &"FrostAura"]:
-			child.queue_free()
+		if child is MeshInstance3D:
+			if child.name in [&"HeatShimmer", &"FrostAura"]:
+				_soften_wake(child as MeshInstance3D)
+			else:
+				child.queue_free()
+
+## The shimmer shells were fitted around a blade. Alone, their rims and flat ends read as two pipes circling the
+## fighter, so each becomes a thin spindle of soft light along the same axis.
+func _soften_wake(shell: MeshInstance3D) -> void:
+	var tube := shell.mesh as CylinderMesh
+	var material := shell.material_override as ShaderMaterial
+	if tube == null or material == null:
+		return
+	var spindle := SphereMesh.new()
+	spindle.radius = 0.5
+	spindle.height = 1.0
+	spindle.radial_segments = 12
+	spindle.rings = 6
+	shell.mesh = spindle
+	shell.scale = Vector3(tube.top_radius * WAKE_WIDTH, tube.height, tube.top_radius * WAKE_WIDTH)
+	var soft := material.duplicate() as ShaderMaterial
+	soft.set_shader_parameter(&"core_soft", 1.0)
+	soft.set_shader_parameter(&"core_power", 3.0)
+	soft.set_shader_parameter(&"intensity", WAKE_INTENSITY)
+	shell.material_override = soft
 
 ## Replaces the placeholder meshes under one Blade container with the falchion model; markers and particles stay.
 func _swap_blade(container: Node3D) -> void:
