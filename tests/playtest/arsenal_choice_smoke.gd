@@ -28,6 +28,8 @@ func _run() -> void:
 	_rules()
 	_file()
 	_check(_home.setup(), "eight chapter records hold all eight seals")
+	# Eight seals also earn Kagari; her one-time notice would cover the title and take the keys (kagari_unlock_smoke).
+	CharacterRegistry.mark_kagari_announced()
 	await _screen()
 	await _arena()
 	_home.close()
