@@ -12,6 +12,8 @@ const COMMAND_APPROACH := 2.3
 const PULL_LIMIT := 450
 
 class Pull:
+	var mark_press := -1
+	var muzzle_range := 0.0
 	var launch := -1
 	var landing := -1
 	var wheel := -1
@@ -146,6 +148,7 @@ func _strike(point: Vector3, tick: int) -> void:
 
 func _play_pull(order: Array[StringName], label: String) -> Pull:
 	var sample := Pull.new()
+	var high_first := order == HIGH_FIRST
 	var launch_distance := 0.0
 	var attempt := route.attempt
 	last_command = -20
@@ -161,14 +164,22 @@ func _play_pull(order: Array[StringName], label: String) -> Pull:
 			if route.cuts.has(id):
 				continue
 			if id == Grove.HIGH:
-				# Turn for the next root as soon as the shot starts, even during the draw.
-				if route.flights > 0:
+				if route.flights > 0 or sample.mark_press >= 0:
 					continue
-				var towards := _offset(Grove.COMMAND_LEDGE)
-				bot.steer(towards)
-				if towards.length() < COMMAND_APPROACH and tick - last_command > 8:
-					_tap(KEY_U)
-					last_command = tick
+				if high_first:
+					# Run through the centre of the marks. Commit to the wheel after one press.
+					bot.steer(_offset(Vector3(Grove.COMMAND_LEDGE.x, 0.0, -41.7)))
+					if foot.z <= Grove.COMMAND_LEDGE.z:
+						sample.mark_press = tick + 1
+						var muzzle := route.companion.global_position + Vector3.UP * 1.35
+						sample.muzzle_range = muzzle.distance_to(Grove.ROOTS[Grove.HIGH])
+						_tap(KEY_U)
+				else:
+					var towards := _offset(Grove.COMMAND_LEDGE)
+					bot.steer(towards)
+					if towards.length() < COMMAND_APPROACH and tick - last_command > 8:
+						_tap(KEY_U)
+						last_command = tick
 			else:
 				_strike(Grove.ROOTS[id], tick)
 			break
@@ -198,13 +209,16 @@ func _play_pull(order: Array[StringName], label: String) -> Pull:
 		if sample.escape < 0 and route.rescued:
 			sample.escape = tick + 1
 	bot.release()
-	print("GHAROTH_ROAD ", label, " flight=", sample.launch, " high=", sample.landing,
+	print("GHAROTH_ROAD ", label, " mark_press=", sample.mark_press, " muzzle_range=", sample.muzzle_range,
+		" flight=", sample.launch, " high=", sample.landing,
 		" wheel=", sample.wheel, " escape=", sample.escape, " shell=", sample.shell,
 		" active_pull=", sample.active, " attached_slack=", sample.slack_ticks, " cuts=", route.cuts.keys())
 	_check(sample.launch > 0 and sample.landing > sample.launch and sample.arrow_seen
 		and route.flights == 1 and route.landings == 1, label + " uses one visible projectile and its actual arrival")
 	_check(route.cuts.keys() == order, label + " keeps the intended order of physical cuts")
-	if order == HIGH_FIRST:
+	if high_first:
+		_check(sample.mark_press > 0 and sample.launch == sample.mark_press,
+			label + " launches on the single command at the centre of the marks")
 		_check(sample.moving_at_launch and sample.wheel_progress > 0.5 and sample.taut_in_flight
 			and sample.landing < sample.wheel and sample.slack_ticks > 0,
 			label + " lands on the move and gives a positive attached slack window before the wheel")
