@@ -11,6 +11,8 @@ const CRACK_DURATION: float = 0.19
 const DUST: Color = Color(0.61, 0.53, 0.46)
 const STONE: Color = Color(0.42, 0.35, 0.31)
 const CRACK: Color = Color(0.18, 0.12, 0.10)
+const CRACK_EMBER: Color = Color(0.85, 0.41, 0.12)
+const CRACK_EMBER_S: float = 0.065
 const GROUND_MASK: int = 1
 
 class Burst:
@@ -135,6 +137,11 @@ func _draw(burst: Burst) -> void:
 	var fade: float = 1.0 - smoothstep(0.08, 1.0, t)
 	var geo: ImmediateMesh = burst.geometry
 	geo.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _material)
+	if radial:
+		_draw_slam(burst, geo, t, travel, fade)
+		geo.surface_end()
+		return
+	# The confirmed Heavy keeps the original fan and exact particle geometry.
 	for i: int in burst.particle_count:
 		var fraction: float = float(i) / float(burst.particle_count)
 		var angle: float = fraction * TAU if radial else lerpf(-0.78, 0.78, float(i) / float(burst.particle_count - 1))
@@ -151,17 +158,74 @@ func _draw(burst: Burst) -> void:
 			var puff: Vector3 = offset + Vector3.UP * (0.06 + travel * 0.07)
 			var width: float = 0.15 + travel * 0.23
 			_dust(geo, puff, axis, side, width, fade)
-	if radial and burst.age < CRACK_DURATION:
-		var ink: Color = Color(CRACK, 0.86 * (1.0 - smoothstep(0.035, CRACK_DURATION, burst.age)))
-		for i: int in burst.crack_count:
-			var axis: Vector3 = burst.direction.rotated(Vector3.UP, float(i) * TAU / float(burst.crack_count) + 0.24)
-			var side: Vector3 = axis.cross(Vector3.UP)
-			var root_point: Vector3 = axis * 0.13
-			var bend: Vector3 = axis * 0.63 + side * (0.12 if i % 2 == 0 else -0.12)
-			var end: Vector3 = axis * (0.92 + 0.16 * float(i % 3))
-			_triangle(geo, root_point - side * 0.018, root_point + side * 0.018, bend, ink)
-			_triangle(geo, bend + side * 0.024, bend - side * 0.024, end, ink)
 	geo.surface_end()
+
+
+## A landed Slam leaves short, narrow jagged floor cuts with a broken hot line
+## through only their young inner sections. Keep every particle/pool/time budget.
+func _draw_slam(burst: Burst, geo: ImmediateMesh, t: float, travel: float, fade: float) -> void:
+	for i: int in burst.particle_count:
+		var fraction: float = float(i) / float(burst.particle_count)
+		var axis: Vector3 = burst.direction.rotated(Vector3.UP, fraction * TAU)
+		var side: Vector3 = axis.cross(Vector3.UP)
+		# Stagger the radial distances rather than drawing a uniform dust ring.
+		var spread: float = (0.34 + 1.04 * travel) * (0.79 + 0.13 * float(i % 3))
+		var offset: Vector3 = axis * spread
+		if i % 3 == 0:
+			var tip: Vector3 = offset + Vector3.UP * (0.034 + sin(t * PI) * 0.105)
+			_triangle(geo, tip + axis * 0.13, tip + side * 0.075, tip - axis * 0.085 - side * 0.06, Color(STONE, fade))
+		else:
+			var puff: Vector3 = offset + Vector3.UP * (0.045 + travel * 0.028)
+			var width: float = 0.18 + travel * 0.23
+			_slam_dust(geo, puff, axis, side, width, fade * (0.86 + 0.07 * float(i % 3)))
+	if burst.age >= CRACK_DURATION:
+		return
+	var ink: Color = Color(CRACK, 0.86 * (1.0 - smoothstep(0.035, CRACK_DURATION, burst.age)))
+	var heat: float = 0.66 * (1.0 - smoothstep(0.012, CRACK_EMBER_S, burst.age))
+	var ember: Color = Color(CRACK_EMBER, heat)
+	for i: int in burst.crack_count:
+		var axis: Vector3 = burst.direction.rotated(Vector3.UP, float(i) * TAU / float(burst.crack_count) + 0.24)
+		var side: Vector3 = axis.cross(Vector3.UP)
+		var skew: float = 1.0 if i % 2 == 0 else -1.0
+		var root_point: Vector3 = axis * 0.13
+		var near_bend: Vector3 = axis * 0.38 + side * (0.055 * skew)
+		var far_bend: Vector3 = axis * 0.71 - side * (0.10 * skew)
+		var end: Vector3 = axis * (0.98 + 0.13 * float(i % 3)) + side * (0.045 * skew)
+		_fissure(geo, root_point, near_bend, 0.023, 0.027, ink)
+		_fissure(geo, near_bend, far_bend, 0.027, 0.019, ink)
+		_fissure(geo, far_bend, end, 0.019, 0.005, ink)
+		# Alternate short side cuts, not a closed ring or an area marker.
+		var fork: Vector3 = near_bend + axis * (0.18 + 0.035 * float(i % 3)) + side * (0.21 * skew)
+		_fissure(geo, near_bend, fork, 0.016, 0.004, ink)
+		if heat > 0.0:
+			# Two separated inner flecks rather than one continuous fluorescent line.
+			var lift: Vector3 = Vector3.UP * 0.006
+			_fissure(geo, root_point.lerp(near_bend, 0.16) + lift, root_point.lerp(near_bend, 0.78) + lift, 0.010, 0.006, ember)
+			_fissure(geo, near_bend.lerp(far_bend, 0.18) + lift, near_bend.lerp(far_bend, 0.53) + lift, 0.009, 0.004, ember)
+
+func _fissure(geo: ImmediateMesh, start: Vector3, end: Vector3, half_start: float, half_end: float, ink: Color) -> void:
+	var side: Vector3 = (end - start).normalized().cross(Vector3.UP)
+	var left: Vector3 = start + side * half_start
+	var right: Vector3 = start - side * half_start
+	var tail_left: Vector3 = end + side * half_end
+	var tail_right: Vector3 = end - side * half_end
+	_triangle(geo, left, right, tail_left, ink)
+	_triangle(geo, right, tail_right, tail_left, ink)
+
+## Lower and wider than the Heavy fan, with transparent edges. The same four
+## wedge triangles per puff keep this a brief ground-hugging ash envelope.
+func _slam_dust(geo: ImmediateMesh, at: Vector3, axis: Vector3, side: Vector3, width: float, fade: float) -> void:
+	var ink: Color = Color(DUST, fade * 0.34)
+	var rim: Color = Color(DUST, 0.0)
+	var crown: Vector3 = at + Vector3.UP * width * 0.14
+	var front: Vector3 = at + axis * width * 0.77
+	var back: Vector3 = at - axis * width * 0.73
+	var left: Vector3 = at + side * width * 0.96
+	var right: Vector3 = at - side * width * 0.88
+	_dust_wedge(geo, crown, front, left, ink, rim)
+	_dust_wedge(geo, crown, left, back, ink, rim)
+	_dust_wedge(geo, crown, back, right, ink, rim)
+	_dust_wedge(geo, crown, right, front, ink, rim)
 
 func _dust(geo: ImmediateMesh, at: Vector3, axis: Vector3, side: Vector3, width: float, fade: float) -> void:
 	var ink: Color = Color(DUST, fade * 0.42)
