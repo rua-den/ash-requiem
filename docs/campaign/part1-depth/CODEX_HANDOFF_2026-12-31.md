@@ -81,3 +81,13 @@ VIII 04fd1b44 passed independent QA, Designer and delegated OC + Advisor visual 
 ## Stage C checkpoint · 10:45 ICT
 
 Keep d730a306 on HOLD. A single press on approach could miss. [VI packet](GHAROTH_ROAD_PACKET.md) now includes the delegated correction. Candidate cf04d07100cce72dfb05cbb63b0302dee576989e passed the stronger 42/42 and prior 2/2. Release gates still pending. Linux scripts road-final.sh and road-journey.sh each take one Godot slot. Use road-proof.py with the revision and 2. Then run road-suite.sh with two free slots. Require no lost routes, exact independent QA, visual GO, OC and Advisor review, journey, export, canonical before release.
+
+## Stage C · Released pair, 31 December 2026
+
+Continue from main 5454f59c370e737b1b397de4c2243445a22282fd. The earlier pending notes above are historical. Both releases are on origin/main. No implementation worktree remains. Keep this work branch for continuity. Do not merge it wholesale.
+
+- VIII 77528e27 from 04fd1b44. Linux canonical 266/266 and [CI success](https://github.com/rua-den/ash-requiem/actions/runs/52894765534). A diagonal after the lift avoids the direct 8 HP hit without waiting.
+- VI 5454f59c from cf04d071. The first trial d730a306 remains rejected. One press on the corrected marks now lands before wheel release in live and cold west play. East rescue still finishes at tick 167. The return to the flank takes longer. [Native frames and cuts](evidence/gharoth-road/README.md). Linux canonical 267/267, focused 42/42, prior 2/2, exact [15-step journey after merge](evidence/gharoth-road/main-journey.json) through Throne including final cold launch. The tested candidate and release agree on all non-document files.
+- Independent QA SHIP, Designer GO and delegated OC + Advisor GO for both. No claim of owner image viewing. The cf04d071 ZIP was exported on Linux and checked for archive integrity. SHA-256 a17e8f60c9edf8e0ec645b66808b3da7c5e0e3517d54a68ca3a85969d013fd0f. No Windows execution, human first-play timing or physical pad acceptance.
+
+[Release ledger](CODEX_PART_I_PROGRESS.md) · [Campaign review](STAGE_C_CAMPAIGN_REVIEW.md) · [Observation sheet](PILOT_PLAYTEST.md). Nine pilots and the two scoped follow-ups are released. Duration and broader acceptance remain open. Keep the timing and discovery evidence separate from bot measurements. Do not expand R06, Part II, progression or save contracts.
