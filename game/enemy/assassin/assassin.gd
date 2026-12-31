@@ -292,13 +292,32 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var target: Variant = _player_position()
 	if dist <= t.lunge_start_range and _sight_clear(target as Vector3) \
 			and _walk_length(dir, dist - t.lunge_reach) >= dist - t.lunge_reach - 0.01 and _on_screen():
-		_begin_windup()
+		if _slot_free([tuning.windup_seconds + _travel_seconds(dist)]):
+			_begin_windup()
+		elif _close_time > t.close_timeout:
+			_end_attack()
+			state = State.CIRCLE
 		return Vector3.ZERO
 	if _close_time > t.close_timeout:
 		_end_attack()
 		state = State.CIRCLE
 		return Vector3.ZERO
 	return _steer(dir) * t.approach_speed
+
+## The lunge's flight time to a target `dist` away.
+func _travel_seconds(dist: float) -> float:
+	return clampf(dist - _t().lunge_reach, 0.0, _t().lunge_distance) / _t().lunge_speed
+
+## The blade lands after the windup and the flight to the player, not when the windup ends.
+func committed_blows() -> Array[float]:
+	var target: Variant = _player_position()
+	var travel := _travel_seconds(_flat_strike_offset(target as Vector3).length()) if target != null else 0.0
+	var out: Array[float] = []
+	if state == State.WINDUP:
+		out = [_windup_len - _timer + travel]
+	elif state == State.ACTIVE and not _lunge_hit_done:
+		out = [travel]
+	return out
 
 func _begin_windup() -> void:
 	state = State.WINDUP

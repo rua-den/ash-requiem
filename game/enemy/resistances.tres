@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AshResistances" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/enemy/resistances.gd" id="1_resist"]
+
+; TEMPORARY values for the owner to tune. The katana (story default) is neutral against everything, and the plain
+; grunt takes every weapon the same, so no fight ever asks for a swap.
+[resource]
+script = ExtResource("1_resist")
+table = {
+&"elite": {&"gauntlets": 1.25, &"twin_blades": 0.75},
+&"caster": {&"twin_blades": 1.25, &"bow": 0.75},
+&"lancer": {&"gauntlets": 1.25, &"chain_whip": 0.75},
+&"chainbearer": {&"bow": 1.25, &"chain_whip": 0.75},
+&"burster": {&"bow": 1.25, &"gauntlets": 0.75},
+&"assassin": {&"chain_whip": 1.25, &"bow": 0.75}
+}

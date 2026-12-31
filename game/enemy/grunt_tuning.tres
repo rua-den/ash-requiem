@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_tuning")
+brace_after_hits = 3
+flinch_reset_seconds = 1.0
+brace_seconds = 1.4

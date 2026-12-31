@@ -8,6 +8,7 @@ extends RefCounted
 const HELD_EDGE_ENERGY: float = 0.45
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
 const ARMOR_COLOR := Color(0.62, 0.66, 0.72)
+const SOFT_ARMOR_ENERGY: float = 0.2
 const IMPACT_FLASH_SECONDS: float = 0.08
 const ROUTINE_FLASH_SECONDS: float = 0.06
 ## Keep material differences visible throughout a hit; impact still reads brighter than a routine hit.
@@ -39,6 +40,8 @@ var _launch_flash: bool = false
 var punch := 0.0
 var punch_amount := 0.0
 var armor_flash := 0.0
+## A braced body is winding up through the hits: its armor flash stays dim so the pose still reads.
+var armor_soft := false
 var bar: AshEnemyBar
 var stagger_label: Label3D
 ## Held in time by Kagari (Morthis only): the edge replaces the regular Stagger label.
@@ -148,7 +151,7 @@ static func airborne_glow(status: EnemyStatus) -> float:
 
 
 static func emphasizes_hit(style: String, defeated: bool) -> bool:
-	return defeated or style.begins_with("issen") or style.contains("finisher") or style.begins_with("slam")
+	return defeated or style.begins_with("issen") or AshHitTier.is_finisher(style) or style.begins_with("slam")
 
 
 func play_hit_flash(impact: bool) -> void:
@@ -185,7 +188,7 @@ func apply(tint: Color, tint_w: float, glow: Color, energy: float, status: Enemy
 		tint = ARMOR_COLOR
 		tint_w = 0.4
 		glow = Color(0.85, 0.92, 1.0)
-		energy = 1.1
+		energy = SOFT_ARMOR_ENERGY if armor_soft else 1.1
 	var status_energy := energy
 	if flash > 0.0:
 		tint = Color.WHITE
@@ -266,6 +269,7 @@ func reset() -> void:
 	punch = 0.0
 	punch_amount = 0.0
 	armor_flash = 0.0
+	armor_soft = false
 	_vis_key = []
 	_vis_status_prev = false
 	if stagger_label != null:

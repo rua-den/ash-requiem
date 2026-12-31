@@ -31,12 +31,12 @@ static func number_font() -> Font:
 		_bold.opentype_features = {"lnum": 1}
 	return _bold
 
-## crit = bonus hit (largest, bold, pop). big = heavy/broken hit.
-static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color := Color(0, 0, 0, 0), crit := false) -> AshDamageNumber:
+## crit = bonus hit (largest, bold, pop). big = heavy/broken hit. `word` follows the number (a weakness or resistance).
+static func spawn(parent: Node, pos: Vector3, amount: float, big := false, color := Color(0, 0, 0, 0), crit := false, word := "") -> AshDamageNumber:
 	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree() or not GameSettings.damage_numbers_enabled():
 		return null
 	var n: AshDamageNumber = AshDamageNumber.new()
-	n.text = str(int(round(amount)))
+	n.text = str(int(round(amount))) + word
 	n.font = number_font()
 	n.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	n.no_depth_test = true

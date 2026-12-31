@@ -1,7 +1,7 @@
 extends SmokeBase
 ## The newer kinds in the arena: the Endless wave table and its three acts, unchanged early waves and spawn-ring draws,
 ## pools built before the fight, no line-up repeated soon, five bodies and two attack turns at most, casters and lancers
-## holding fire off screen, the scored encounter untouched, a self-burst paying nothing (the kit's kill passive
+## holding fire off screen, the scored encounter's own roster, a self-burst paying nothing (the kit's kill passive
 ## included), a real melee kill on a burster, and ENTER LAB practice.
 
 const ARENA := "res://game/playtest/playtest_arena.tscn"
@@ -213,12 +213,15 @@ func _test_scored() -> void:
 		for group in wave.groups:
 			total += group.count
 			kinds[group.kind] = true
-	_check(total == 40 and kinds.keys().all(func(k: StringName) -> bool: return k in [&"grunt", &"caster", &"elite"]),
-		"scored challenge is still 40 grunts, casters and elites (%d, %s)" % [total, str(kinds.keys())])
+	_check(total == 40, "scored challenge is still 40 enemies (%d, %s)" % [total, str(kinds.keys())])
 	var arena := await _open(PlaytestSession.Mode.PLAY, false)
-	_check(arena.runner != null and arena._variety == null, "scored challenge loads neither newer enemy")
-	_check(arena.get_children().all(func(n: Node) -> bool: return not (n is AshLancer or n is AshBurster)),
-		"scored challenge pools neither newer enemy")
+	_check(arena.runner != null and arena._variety == null, "scored challenge does not load the Endless line-ups")
+	var pooled: int = arena._pool._all.size()
+	var extra := 0
+	for kind: StringName in encounter.scenes:
+		extra += encounter.pool_size(kind)
+	_check(pooled == arena.GRUNT_POOL + arena.ELITE_POOL + arena.CASTER_POOL + extra,
+		"scored challenge pools its own pairs before the fight (%d)" % pooled)
 	await _close(arena)
 
 func _test_self_burst() -> void:

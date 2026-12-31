@@ -8,6 +8,7 @@ extends Node
 const PROFILES := {
 	&"hit_light": {"weak": 0.25, "strong": 0.1, "seconds": 0.08, "shake": 0.0},
 	&"hit_heavy": {"weak": 0.4, "strong": 0.7, "seconds": 0.18, "shake": 0.45},
+	&"hit_finisher": {"weak": 0.55, "strong": 0.85, "seconds": 0.22, "shake": 0.55},
 	&"damaged": {"weak": 0.5, "strong": 0.5, "seconds": 0.2, "shake": 0.35},
 	&"perfect_guard": {"weak": 0.6, "strong": 0.4, "seconds": 0.12, "shake": 0.55},
 	&"issen": {"weak": 0.8, "strong": 1.0, "seconds": 0.15, "shake": 0.8},
@@ -68,13 +69,15 @@ func _on_hit_taken(_enemy: Variant, event: Variant) -> void:
 	if kind != &"":
 		play(kind)
 
-## Classify an enemy hit event: heavy/finisher, light, or &"" (Issen strikes and status
+## Classify an enemy hit event: finisher, heavy, light, or &"" (Issen strikes and status
 ## ticks are covered by issen_performed / ignored).
 static func hit_kind(event: Dictionary) -> StringName:
 	var move := String(event.get("style_event", ""))
 	if move.begins_with("issen") or EnemyStatus.is_status_damage(move):
 		return &""
-	if move.contains("heavy") or move.contains("finisher") or move.begins_with("slam") or bool(event.get("finisher", false)):
+	if AshHitTier.is_finisher(move) or bool(event.get("finisher", false)):
+		return &"hit_finisher"
+	if move.contains("heavy") or move.begins_with("slam"):
 		return &"hit_heavy"
 	return &"hit_light"
 

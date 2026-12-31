@@ -11,7 +11,7 @@ const LIFETIME_FRAMES := 8
 # Particle counts used by combat code (grunt/elite hits, issen, armor, air landing 16, Perfect Guard 27, Morthis 40).
 # amount -> pooled nodes. 24/30/34 = character kits, 27/34/51 = shatter (grunt and elite scale).
 # Sized for the heaviest burst: a 4-window orbit on 5 grunts lands ~20 hits in 0.7 s while a spark lives 0.4 s.
-const SPARK_POOL := {14: 6, 16: 5, 18: 10, 20: 12, 24: 3, 27: 3, 30: 3, 34: 5, 36: 10, 40: 3, 51: 3, 70: 6}
+const SPARK_POOL := {14: 6, 16: 5, 18: 10, 20: 12, 24: 3, 27: 3, 30: 3, 34: 5, 36: 10, 40: 6, 51: 3, 70: 6}
 const STEAM_PUFFS := 4
 const ASH_BURSTS := 4
 const BODY_SHADER := preload("res://game/vfx/shaders/ash_body.gdshader")
@@ -38,7 +38,7 @@ func _ready() -> void:
 	for tier in 3:
 		var n := AshDamageNumber.spawn(self, Vector3.ZERO, 10.0, tier == 1, Color(0, 0, 0, 0), tier == 2)
 		if n != null:
-			n.text = "0123456789"
+			n.text = "0123456789 WEAKRSIT"
 			n.set_process(false)
 			_make_invisible(n)
 	# Enemy body shader (alive + mid-dissolve share one pipeline) and bar shader.

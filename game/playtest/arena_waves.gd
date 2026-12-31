@@ -67,6 +67,9 @@ func scene_for(kind: StringName) -> PackedScene:
 		&"elite":
 			scene = _arena._elite_scene
 		_:
+			var encounter: AshEncounterDef = _arena.encounter
+			if encounter != null:
+				scene = encounter.scenes.get(kind)
 			var variety: EndlessVariety = _arena._variety
 			if variety != null:
 				scene = variety.scenes.get(kind, variety.endless_scenes.get(kind))

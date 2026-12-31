@@ -179,7 +179,10 @@ func _queue_regressions() -> void:
 		seen.clear()
 		receiver.apply_damage({"damage": 1.0, "style_event": "twin_blades_light_2_hit"})
 		actor.receive_issen("deflect", {"damage": 1.0, "posture": 0.0})
-		_check(seen == ["twin_blades_light_2_hit", "issen_deflect"] and actor.status.shatter_count == 1 and is_equal_approx(receiver.health, 281.0), "%s Issen flushes pending ice plus nested shatter once: %s hp=%.0f" % [actor.name, seen, receiver.health])
+		# The two twin blade hits (1 damage each) are scaled by this kind's matchup (resistances.tres).
+		var kind := StringName((actor.get_script() as Script).resource_path.get_file().get_basename())
+		var matchup: float = (load(AshResistances.DATA_PATH) as AshResistances).multiplier(kind, &"twin_blades")
+		_check(seen == ["twin_blades_light_2_hit", "issen_deflect"] and actor.status.shatter_count == 1 and is_equal_approx(receiver.health, 281.0 - 2.0 * (matchup - 1.0)), "%s Issen flushes pending ice plus nested shatter once: %s hp=%.0f" % [actor.name, seen, receiver.health])
 		await _step(2)
 		_check(seen.size() == 2 and receiver.hit_count == 5, "%s synchronous Issen is not replayed" % actor.name)
 		receiver.apply_damage({"damage": 1.0, "style_event": "stale"})

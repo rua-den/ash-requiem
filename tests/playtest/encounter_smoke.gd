@@ -82,6 +82,8 @@ func _test_runner() -> void:
 	var since_spawn := 0
 	var living: Array[StringName] = []
 	var most := {&"all": 0, &"grunt": 0, &"caster": 0, &"elite": 0}
+	for kind: StringName in def.scenes:
+		most[kind] = 0
 	var by_wave: Array[Dictionary] = [{}, {}, {}]
 	for tick in 60 * 600:
 		for kind in runner.advance(1.0 / 60.0, alive):
@@ -102,12 +104,16 @@ func _test_runner() -> void:
 	_check(started == [0, 1, 2], "waves start in order %s" % str(started))
 	_check(cleared == [0, 1, 2], "waves clear in order %s" % str(cleared))
 	_check(done[0] and runner.is_done(), "completion fires after the last wave")
-	_check(int(spawned.get(&"grunt", 0)) == 29 and int(spawned.get(&"caster", 0)) == 9 and int(spawned.get(&"elite", 0)) == 2,
-		"spawn totals grunt 29 / caster 9 / elite 2 (%s)" % str(spawned))
-	_check(by_wave[0] == {&"grunt": 8, &"caster": 1} and by_wave[1] == {&"grunt": 14, &"caster": 5}
-		and by_wave[2] == {&"grunt": 7, &"caster": 3, &"elite": 2}, "per wave composition: learning, pressure, two elite beats (%s)" % str(by_wave))
+	_check(int(spawned.get(&"grunt", 0)) == 23 and int(spawned.get(&"caster", 0)) == 9 and int(spawned.get(&"elite", 0)) == 2,
+		"spawn totals grunt 23 / caster 9 / elite 2 (%s)" % str(spawned))
+	_check(by_wave[0] == {&"grunt": 8, &"caster": 1}
+		and by_wave[1] == {&"grunt": 10, &"caster": 5, &"lancer": 1, &"assassin": 2, &"chainbearer": 1}
+		and by_wave[2] == {&"grunt": 5, &"caster": 3, &"elite": 2, &"burster": 1, &"lancer": 1},
+		"per wave composition: learning, pressure with pairs, two elite beats and a pair (%s)" % str(by_wave))
 	_check(most[&"all"] <= 5 and most[&"grunt"] <= 5 and most[&"caster"] <= 2 and most[&"elite"] <= 1,
 		"alive stays within the pools (%s)" % str(most))
+	_check(def.scenes.keys().all(func(k: StringName) -> bool: return most[k] <= def.pool_size(k)),
+		"and the pairs within theirs (%s)" % str(most))
 	# Previous-down group must not release while something is alive.
 	var r2 := AshEncounterRunner.new(def)
 	for i in 60:
@@ -352,11 +358,12 @@ func _test_caster_fallback() -> void:
 	_check(bool(arena.get("finished")), "run completes with the caster scene missing")
 	var sum: Dictionary = arena.get("_last_summary")
 	_check(sum["kills"] == 40, "casters replaced by grunts, still 40 enemies (%d)" % sum["kills"])
+	var pairs: Array = (load(LAB) as AshEncounterDef).scenes.values().map(func(s: PackedScene) -> String: return s.resource_path)
 	var ok := true
 	for p in paths.keys():
-		if p != GRUNT_PATH and not String(p).ends_with("elite.tscn"):
+		if p != GRUNT_PATH and not String(p).ends_with("elite.tscn") and not pairs.has(p):
 			ok = false
-	_check(ok and paths.has(GRUNT_PATH), "only grunt/elite scenes spawned (%s)" % str(paths.keys()))
+	_check(ok and paths.has(GRUNT_PATH), "only grunt, elite and pair scenes spawned (%s)" % str(paths.keys()))
 	arena.queue_free()
 	current_scene = null
 	await _frames(3)
