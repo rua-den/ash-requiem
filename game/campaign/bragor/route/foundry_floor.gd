@@ -2,6 +2,8 @@ extends Node3D
 ## Two offset press banks squeeze the approaches. Visible walls and physical rails share dimensions.
 const Bars := preload("res://game/campaign/garden/route/garden_bars.gd")
 const Look := preload("res://game/campaign/bragor/art/foundry_look.gd")
+const SideYard := preload("res://game/campaign/optional/side_yard.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 const CHECKPOINTS := [Vector3(0,0,0), Vector3(-2,0,-16), Vector3(0,0,-31)]
 const STRIKE_ANVILS := [Vector3(0,0,-10),Vector3(0,0,-24),Vector3(3.6,0,-44.5)]
 const ANVIL := Vector3(0,0,-32)
@@ -19,8 +21,11 @@ var doors: Array[StaticBody3D] = []
 
 func build() -> void:
 	_block("ColdIron", Vector3(0,-0.35,-24.5), Vector3(16,0.7,59), Color("#4d4440"))
-	for side: float in [-1.0, 1.0]:
-		_block("Rail", Vector3(8.15*side,0.7,-24.5), Vector3(0.3,1.4,59.3), Color("#362f32"))
+	_rail(-8.15, 5.15, -54.15)
+	# The east rail opens once, into the proofing yard.
+	_rail(8.15, 5.15, Posts.FOUNDRY_MOUTH.y)
+	_rail(8.15, Posts.FOUNDRY_MOUTH.x, -54.15)
+	_proofing_yard()
 	_block("EntryRail", Vector3(0,0.7,5.2), Vector3(16.5,1.4,0.4), Color("#362f32"))
 	_block("RearRail", Vector3(0,0.7,-54.1), Vector3(16.5,1.4,0.4), Color("#362f32"))
 	_block("StampBank", BANK_CENTERS[0], BANK_SIZE, Color("#605159"))
@@ -35,6 +40,27 @@ func build() -> void:
 	for z: float in [-15.5,-29.8,-38.0]:
 		doors.append(Bars.make(self, "Grate%d" % doors.size(), Vector3(0,0,z), 16, 1.15))
 	Look.dress(self)
+
+func _rail(x: float, near: float, far: float) -> void:
+	_block("Rail", Vector3(x, 0.7, (near + far) * 0.5), Vector3(0.3, 1.4, near - far), Color("#362f32"))
+
+## Racks of one-size plate along the far wall, kegs by the mouth and the tally board that says whom they armoured.
+func _proofing_yard() -> void:
+	var iron := Color("#5a5560")
+	var plate := Color("#9aa7ad")
+	var wood := Color("#8a6a4a")
+	var blocks: Array = []
+	for i: int in 5:
+		blocks.append([Vector3(15.55, 0.62, -31.8 - i * 1.3), Vector3(0.18, 1.1, 0.85), plate])
+		blocks.append([Vector3(15.72, 0.45, -31.8 - i * 1.3), Vector3(0.14, 0.9, 1.1), iron])
+	for at: Vector3 in [Vector3(9.0, 0.32, -39.3), Vector3(9.8, 0.32, -39.55), Vector3(9.3, 0.82, -39.45)]:
+		blocks.append([at, Vector3(0.55, 0.62, 0.55), wood])
+	blocks.append([Vector3(14.6, 0.55, -39.7), Vector3(0.16, 1.1, 0.16), wood])
+	blocks.append([Vector3(14.6, 1.15, -39.68), Vector3(1.15, 0.75, 0.08), Color("#cdbb96")])
+	for i: int in 4:
+		blocks.append([Vector3(14.25 + i * 0.23, 1.15, -39.63), Vector3(0.06, 0.45, 0.02), Color("#3a3036")])
+	SideYard.build(self, Posts.FOUNDRY_YARD, Posts.FOUNDRY_MOUTH, "PROOFING YARD", Vector3(8.7, 2.3, -35.0),
+		Color("#57494a"), Color("#6b5a55"), Color("#e09a55"), blocks)
 
 func refresh(rooms: int, mark: bool) -> void:
 	for i: int in doors.size():

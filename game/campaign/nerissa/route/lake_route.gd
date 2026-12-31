@@ -10,6 +10,8 @@ const ARCHER := preload("res://game/campaign/nerissa/boss/tower_archer.tscn")
 const ARCHER_ANCHOR := Vector3(-3.3, 0.0, -20.7)
 const MASK := preload("res://game/campaign/nerissa/boss/nerissa.tscn")
 const Memory := preload("res://game/campaign/nerissa/route/survivor_memory.gd")
+const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 var memory := Memory.new()
 var layout := Floor.new()
 var trial := Trial.new()
@@ -18,6 +20,7 @@ var companion := Her.new()
 var subs := AshCampaignSubtitles.new()
 var boss: RealBody
 var archer: Archer
+var post: OptionalPost
 var run: NerissaChapter.Run
 var _arena: Node3D
 var _hint: Label
@@ -30,6 +33,7 @@ var _ending := false
 func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = NerissaChapter.for_map()
+	post = OptionalPost.new(arena, Posts.lake())
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
@@ -134,6 +138,11 @@ func advance(delta: float) -> void:
 		else:
 			trial.advance(delta)
 
+	# The shore shelf stays shut while the archer or the mirror owns the chapter.
+	var shelf_hint: String = post.advance(at, inspect and bool(_arena.player.motor.is_on_floor()),
+		not is_instance_valid(boss) and (not is_instance_valid(archer) or archer.is_dead()) and not _arena.player.is_dead())
+	if not shelf_hint.is_empty():
+		_hint.text = shelf_hint
 	if _pending == null and _end < 0: _companion_status()
 
 func _shelter() -> void:
@@ -170,6 +179,8 @@ func _subdue(body: Node3D) -> void:
 	subs.clear()
 
 func note_death(body: Node) -> Dictionary:
+	if post.owns(body):
+		return post.note_death(body)
 	if body != archer or run.rooms != 1 or not archer.is_dead():
 		return {"accepted":false,"soul_awarded":false}
 	if not run.clear_archer():
@@ -225,6 +236,9 @@ func local_checkpoint() -> String:
 	return run.local_checkpoint()
 
 func recover_fall(body: Node3D) -> void:
+	if post.owns(body):
+		post.recover(body)
+		return
 	body.global_position = ARCHER_ANCHOR if body == archer else trial.mask_spot()
 	body.set_meta(&"veyr_ground",0.0)
 	body.reset_physics_interpolation()

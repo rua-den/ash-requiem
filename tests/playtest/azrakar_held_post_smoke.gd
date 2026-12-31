@@ -96,6 +96,20 @@ func _run() -> void:
 	rolled = _arena.find_child("PostLadderRolled", true, false) as Node3D
 	_check(_arena.grunts.size() == 2 and rolled != null and rolled.visible
 		and FileAccess.get_file_as_bytes(_path) == bytes, "cold Continue restores the post and the same save")
+
+	# No farm: a body killed stays down when Kane walks out and back.
+	var fallen: Node = _arena.grunts[0]
+	var survivor: Script = _arena.grunts[1].get_script()
+	fallen.receiver.health = 0.0
+	fallen._die()
+	await _frames(20)
+	await _walk(ROAD, 0.6, 300)
+	await _frames(20)
+	await _walk(MOUTH, 0.6, 200)
+	await _walk(INSIDE, 0.6, 240)
+	await _frames(4)
+	_check(_arena.grunts.size() == 1 and _arena.grunts[0].get_script() == survivor,
+		"only the survivor wakes again: leaving cannot farm the post")
 	await _close()
 
 	# After the surrender the post stays shut: nothing may join the rescue.

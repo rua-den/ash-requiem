@@ -11,6 +11,7 @@ const TOWER := preload("res://game/campaign/veyr/terrain/modules/weir_tower.glb"
 const MASONRY := preload("res://game/campaign/morthis/art/morthis_stone.gdshader")
 const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd")
 const HeroLook := preload("res://game/campaign/garden/art/garden_look.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 const BASALT := Color("5f6876")
 const PALE := Color("acb7bc")
 const SILL := Color("6b7680")
@@ -31,12 +32,12 @@ static func dress(layout: Node3D) -> void:
 	shale.shader = SHALE
 	shale.set_shader_parameter("grain", tex)
 	# Keep original colliders and routes. Their editor-box placeholder materials must not survive in a finished shore.
-	for name_id: String in ["Shale","DryFooting","TowerPier","WestShore","EastShore","Back","Head"]:
+	for name_id: String in ["Shale","DryFooting","TowerPier","WestShore","EastShore","EastShoreFar","Back","Head"]:
 		var floor := layout.get_node_or_null(name_id)
 		if floor == null: continue
 		for original: Node in floor.get_children():
 			if not original is MeshInstance3D: continue
-			if name_id in ["WestShore","EastShore","Back","Head"]:
+			if name_id in ["WestShore","EastShore","EastShoreFar","Back","Head"]:
 				(original as MeshInstance3D).hide() # below: battered visible coping at the same impassable waterline
 			else:
 				var surface := shale.duplicate() as ShaderMaterial
@@ -64,6 +65,8 @@ static func dress(layout: Node3D) -> void:
 			var z:=4.1-i*2.2
 			var edge:=Vector3(side*(8.03+rng.randf_range(-0.04,0.15)),0,z)
 			var h:=0.66 if i%5==0 and side<0 else 0.41 if i%3==0 else 0.23
+			# Nothing stands in the mouth of the east shelf.
+			if side>0 and z>Posts.LAKE_MOUTH.x-0.5 and z<Posts.LAKE_MOUTH.y+0.5: h=0.04
 			batch.clump(&"base",edge-Vector3.UP*0.035,Vector3(0.48,h,0.95),SILL,rng)
 			batch.clump(&"base",edge+Vector3(side*0.45,-0.12,0.61),Vector3(0.60,h*0.81,0.76),BASALT,rng)
 	for i:int in 10:
@@ -84,7 +87,9 @@ static func dress(layout: Node3D) -> void:
 	# Submerged pilings and a broken gutter guide the eye up the dry shore, not around the wrong half of the boss ring.
 	for z: float in [3.0,-4.0,-15.4,-23.0,-31.5,-39.0,-49.0]:
 		var scale_p := Vector3(0.65,0.60,0.65)
-		batch.module(&"stone",PIER,Transform3D(Basis(Vector3.BACK,0.06).scaled_local(scale_p),Vector3(9.35,-1.85,z)),_tint)
+		# A piling under the east shelf would stand up through its floor.
+		if not Posts.LAKE_SHELF.grow(0.8).has_point(Vector2(9.35,z)):
+			batch.module(&"stone",PIER,Transform3D(Basis(Vector3.BACK,0.06).scaled_local(scale_p),Vector3(9.35,-1.85,z)),_tint)
 		for side: float in [-1.0,1.0]:
 			var c := Vector3(side*8.45,-0.18,z)
 			batch.box(&"stone",c,Vector3(0.65,0.39,4.5),BASALT,0.015*side)

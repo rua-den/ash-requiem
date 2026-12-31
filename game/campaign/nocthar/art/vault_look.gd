@@ -67,7 +67,7 @@ static func _dress_body(b: RefCounted, body: StaticBody3D, paving: ShaderMateria
 	for child: Node in body.get_children():
 		if child is MeshInstance3D:
 			var mesh := child as MeshInstance3D
-			if is_pier or label in ["Side1", "Side-1", "Rear", "Apse"]:
+			if is_pier or label in ["Side1", "Side1Far", "Side-1", "Rear", "Apse"]:
 				mesh.hide()
 			elif label == "Slate":
 				mesh.material_override = paving

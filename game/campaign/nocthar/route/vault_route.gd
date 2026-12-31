@@ -4,10 +4,13 @@ const Floor := preload("res://game/campaign/nocthar/route/vault_floor.gd")
 const Watch := preload("res://game/campaign/nocthar/boss/watch.gd")
 const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
 const Counter := preload("res://game/campaign/nocthar/art/petition_counter.gd")
+const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
+const Posts := preload("res://game/campaign/optional/posts.gd")
 var layout := Floor.new()
 var watch := Watch.new()
 var run: NoctharChapter.Run
 var companion: AshCompanionKagari
+var post: OptionalPost
 var subs := AshCampaignSubtitles.new()
 var _arena: Node3D
 var _hint: Label
@@ -21,6 +24,7 @@ var _docket_read := false
 func _init(arena: Node3D,_stage: int) -> void:
 	_arena = arena
 	run = NoctharChapter.for_map()
+	post = OptionalPost.new(arena, Posts.vault())
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
 	enc.id = NoctharChapter.ID
@@ -133,6 +137,9 @@ func advance(delta: float) -> void:
 		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 		return
 	if by_note: _hint.text = "%s   ·   Inspect the folded note" % AshCampaignInteract.label()
+	# The alcove opens once the gallery's lesson is done, and closes for the courier station's duel.
+	var alcove_hint: String = post.advance(at, use, run.rooms in [2,3] and not watch.active)
+	if not alcove_hint.is_empty(): _hint.text = alcove_hint
 	if _end >= 0: _end_late_badge(_hint,"Courier case secured")
 	else: _companion_status(at)
 
@@ -194,6 +201,9 @@ func _show_ending() -> void:
 		_arena._on_encounter_completed())
 
 func cleared() -> bool: return run.chapter_complete
+func note_death(body: Node) -> Dictionary: return post.note_death(body)
+func recover_fall(body: Node3D) -> void:
+	if post.owns(body): post.recover(body)
 func unique_kills() -> int: return 0
 func local_checkpoint() -> String: return run.local_checkpoint()
 
