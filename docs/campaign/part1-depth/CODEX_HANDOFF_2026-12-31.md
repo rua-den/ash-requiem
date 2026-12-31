@@ -109,3 +109,7 @@ Start from main e6f4de9ede9c0cd127d524c77b72a71df98817e1 or newer. First Stage D
 - Linux-exported Win64 ZIP 5cd54de3 integrity checked. SHA-256 11269600dccc18b0c24065b7ce90385c157539fdac57e0c06c1a984b81851e0b. No detached implementation worktree remains.
 
 [Stage D Nerissa push CI](https://github.com/rua-den/ash-requiem/actions/runs/52908670062) succeeded on main e6f4de9e.
+
+## Stage D · Water response trial
+
+OC and Advisor chose [a response to confirmed echo damage](NERISSA_WAKE_PACKET.md) after the tower review. Candidate 33a4a653f3128218fb67d2d4830806593cde37f5 from e6f4de9e. RED missing hit response, GREEN 3/3 focused. Await blind sample, native review, QA, journey and canonical before release. Use the two-slot locked wrapper by sourcing .agent-work/env. OC scripts wake-build.sh, wake-native.sh, wake-extras.sh, wake-proof.py, blind-wake.py, wake-suite.sh. Do not merge the entire handoff branch.
