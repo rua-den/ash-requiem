@@ -1,0 +1,64 @@
+name: VFX final exact native A-B
+on:
+  push:
+    branches: [handoff/vfx-2026-12-31]
+    paths: ['.github/workflows/vfx-final-ab.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [mars-center, jupiter-center, slam-hit, slam-miss, mars-flank, jupiter-flank, perf]
+    env:
+      BASE_SHA: 770aa12044c9c69b20c90f49fb05eda3ce16272f
+      CANDIDATE_SHA: 3a9d8a0b62d02d8fa9eaf5f08d8771e47f53f599
+      CASE: ${{ matrix.case }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install native capture dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth ffmpeg mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools
+          curl -fL --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Exact A-B native capture or separate performance
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/candidate" "$CANDIDATE_SHA"
+          test "$(git -C "$RUNNER_TEMP/candidate" rev-parse HEAD^{tree})" = 3c791bca1e70ce73ed568ddf9248406ff61c7eae
+          "$GODOT_BIN" --version
+          cd "$RUNNER_TEMP/candidate"
+          args=(--baseline "$RUNNER_TEMP/base" --baseline-sha "$BASE_SHA" --candidate "$RUNNER_TEMP/candidate" --candidate-sha "$CANDIDATE_SHA" --out "$RUNNER_TEMP/ab-final" --size 1280x720 --import)
+          if [[ "$CASE" == perf ]]; then
+            args+=(--mode perf --effects 0 2 --repeat 3)
+          else
+            args+=(--mode capture --cases "$CASE" --effects 1)
+          fi
+          xvfb-run -a -s '-screen 0 1920x1080x24' python3 scripts/run_vfx_rework.py "${args[@]}"
+      - name: Preserve this exact case evidence even if another case fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfx-final-${{ matrix.case }}-3a9d8a0
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ab-final/**/take.mp4
+            ${{ runner.temp }}/ab-final/**/receipt.json
+            ${{ runner.temp }}/ab-final/**/trace.jsonl
+            ${{ runner.temp }}/ab-final/**/native.log
+            ${{ runner.temp }}/ab-final/**/manifest.json
+            ${{ runner.temp }}/ab-final/**/import.log
+            ${{ runner.temp }}/ab-final/comparison.json
