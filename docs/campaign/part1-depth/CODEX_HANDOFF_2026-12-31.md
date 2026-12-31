@@ -93,3 +93,7 @@ Continue from main 5454f59c370e737b1b397de4c2243445a22282fd. The earlier pending
 [Release ledger](CODEX_PART_I_PROGRESS.md) · [Campaign review](STAGE_C_CAMPAIGN_REVIEW.md) · [Observation sheet](PILOT_PLAYTEST.md). Nine pilots and the two scoped follow-ups are released. Duration and broader acceptance remain open. Keep the timing and discovery evidence separate from bot measurements. Do not expand R06, Part II, progression or save contracts.
 
 [VI push CI](https://github.com/rua-den/ash-requiem/actions/runs/52899608057) completed successfully on main 5454f59c.
+
+## Stage D · Tower trial
+
+The owner delegated selection of the next Part I increment to OC and Advisor. [Nerissa tower packet](NERISSA_TOWER_PACKET.md) proposes converting a practiced sidestep into one immediate return. Candidate 5cd54de31224c3c9a056665bd194bd0fb38036ce from main 5454f59c. RED failed only west contact, GREEN 29/29 and 5/5 focused. Independent code QA SHIP. Native work uses .agent-work/d-pairs.sh, d-final.py, d-proof.py, d-verify.sh and d-suite.sh. The first capture launched during import and a redundant lane render were excluded. Keep only two Godot jobs and check actual active processes before starting. Visual, journey and canonical gates remain pending at this checkpoint. The User agent is a screenshot-based simulation. Do not place it in the blank human session log.
