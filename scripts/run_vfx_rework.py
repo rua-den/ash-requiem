@@ -88,7 +88,7 @@ def encode_frames(run_dir: Path, manifest: dict, width: int, height: int) -> dic
 
 
 def run_case(root: Path, godot: str, case: str, mode: str, effects: int,
-             size: tuple[int, int], seed: int, run_dir: Path) -> dict:
+             size: tuple[int, int], seed: int, run_dir: Path, rendering_method: str | None) -> dict:
     run_dir.mkdir()
     env = private_env(run_dir / "home", run_dir / "cache")
     width, height = size
@@ -97,8 +97,9 @@ def run_case(root: Path, godot: str, case: str, mode: str, effects: int,
     if mode == "trace":
         cmd.append("--headless")
     else:
-        cmd += ["--rendering-method", "gl_compatibility",
-                "--resolution", f"{width}x{height}"]
+        cmd += ["--resolution", f"{width}x{height}"]
+        if rendering_method:
+            cmd += ["--rendering-method", rendering_method]
     cmd += ["--script", "res://" + HARNESS.as_posix(), "--",
             f"out={run_dir}", f"case={case}", f"effects={effects}",
             f"width={width}", f"height={height}", f"seed={seed}",
@@ -107,6 +108,13 @@ def run_case(root: Path, godot: str, case: str, mode: str, effects: int,
     manifest = json.loads((run_dir / "manifest.json").read_text())
     if manifest["failures"] or manifest["ticks_observed"] != manifest["ticks_requested"]:
         raise RuntimeError(f"incomplete case {run_dir}: {manifest['failures']}")
+    if mode != "trace" and (manifest["display"] == "headless" or manifest["rendering_driver"] == "dummy"):
+        raise RuntimeError("not a rendered take")
+    if mode != "trace" and rendering_method and manifest["rendering_method"] != rendering_method:
+        raise RuntimeError(f"renderer mismatch: requested {rendering_method}, actual {manifest['rendering_method']}")
+    manifest["rendering_status"] = ("headless_trace" if mode == "trace" else
+                                    "project_native" if manifest["rendering_method"] == "forward_plus" else
+                                    "explicit_non_native_preliminary")
     manifest["source_revision"] = git(root, "rev-parse", "HEAD")
     manifest["harness_sha256"] = sha(root / HARNESS)
     manifest["native_args"] = cmd
@@ -154,6 +162,8 @@ def main() -> int:
     p.add_argument("--effects", type=int, nargs="+", choices=[0, 1, 2])
     p.add_argument("--size", default="1280x720")
     p.add_argument("--seed", type=int, default=43)
+    p.add_argument("--rendering-method", choices=["forward_plus", "gl_compatibility", "mobile"],
+                   help="omit for project-native Forward Plus; fallback is explicitly preliminary")
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--import", dest="import_assets", action="store_true")
     p.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
@@ -199,7 +209,7 @@ def main() -> int:
                 for label, root in roots.items():
                     d = out / label / f"{case}-fx{quality}-r{rep}"
                     rec = run_case(root, args.godot, case, args.mode, quality, size,
-                                   args.seed, d)
+                                   args.seed, d, args.rendering_method)
                     receipts[label, case, quality, rep] = (rec, d)
                 a, ad = receipts["base", case, quality, rep]
                 b, bd = receipts["candidate", case, quality, rep]

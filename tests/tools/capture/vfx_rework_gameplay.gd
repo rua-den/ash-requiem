@@ -187,7 +187,7 @@ func _run() -> void:
 		"ticks_requested":ticks,"ticks_observed":frame_tick+1,"duration_s":float(frame_tick+1)/60.0,"capture":capture,"stress":stress,
 		"driver_actions":actions,"edges":edges,"events":events,"enemy_confirmed_hits":hits,"player_damage_events":took,"slam_landings":slam_landings,
 		"camera_zoom":GameSettings.camera_zoom(),"render_scale":GameSettings.render_scale(),"fighter":str(CharacterRegistry.selected()),"weapon":str(weapon),
-		"hp":player.health,"kills":arena.kills,"elapsed":arena.elapsed,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"api_version":RenderingServer.get_video_adapter_api_version(),"rendering_method":str(ProjectSettings.get_setting("rendering/renderer/rendering_method")),"screen_shake":GameSettings.screen_shake_enabled(),"wall_elapsed_us":Time.get_ticks_usec()-start_usec}
+		"hp":player.health,"kills":arena.kills,"elapsed":arena.elapsed,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"api_version":RenderingServer.get_video_adapter_api_version(),"rendering_method":RenderingServer.get_current_rendering_method(),"rendering_driver":RenderingServer.get_current_rendering_driver_name(),"screen_shake":GameSettings.screen_shake_enabled(),"wall_elapsed_us":Time.get_ticks_usec()-start_usec}
 	if stress and not dry_stress:
 		summary["perf"] = {"engine_physics_ms":_stats(physics_samples),"physics_await_wall_ms":_stats(physics_await_samples),"engine_process_ms":_stats(process_samples),
 			"frame_with_render_ms":_stats(wall_samples),"draw_calls":_stats(draw_samples),"alive_foes":_stats(live_samples),"spawn_count":stress_spawn_count}

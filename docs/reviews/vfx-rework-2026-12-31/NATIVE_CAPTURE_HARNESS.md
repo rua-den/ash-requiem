@@ -15,7 +15,7 @@ Input driver asserts a single increment of Engine physics frames for each source
 
 ## Hosted commands (serial, one Godot process)
 
-Prepare a real distinct baseline worktree at exact 770aa120 and frozen candidate at the reviewed integration SHA. The Python runner validates Git identity and the source harness SHA, copies only the test harness into older baseline, and refuses runtime edits. Caller supplies an existing X11 display (e.g. xvfb-run -a -s "-screen 0 1920x1080x24"), Godot 4.8, ffmpeg and ffprobe. One new output folder per invocation. Representative first review:
+Prepare a real distinct baseline worktree at exact 770aa120 and frozen candidate at the reviewed integration SHA. The Python runner validates Git identity and the source harness SHA, copies only the test harness into older baseline, and refuses runtime edits. Caller supplies an existing X11 display (e.g. xvfb-run -a -s "-screen 0 1920x1080x24"), Godot 4.8, ffmpeg and ffprobe. One new output folder per invocation. The default uses project-native Forward Plus and checks actual renderer/driver. A deliberate --rendering-method gl_compatibility fallback is explicitly labelled preliminary, not native visual/performance approval. Representative first review:
 
 ```sh
 python3 scripts/run_vfx_rework.py --baseline /absolute/baseline --baseline-sha 770aa120 \
