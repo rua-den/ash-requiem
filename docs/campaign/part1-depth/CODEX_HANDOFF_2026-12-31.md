@@ -91,3 +91,5 @@ Continue from main 5454f59c370e737b1b397de4c2243445a22282fd. The earlier pending
 - Independent QA SHIP, Designer GO and delegated OC + Advisor GO for both. No claim of owner image viewing. The cf04d071 ZIP was exported on Linux and checked for archive integrity. SHA-256 a17e8f60c9edf8e0ec645b66808b3da7c5e0e3517d54a68ca3a85969d013fd0f. No Windows execution, human first-play timing or physical pad acceptance.
 
 [Release ledger](CODEX_PART_I_PROGRESS.md) · [Campaign review](STAGE_C_CAMPAIGN_REVIEW.md) · [Observation sheet](PILOT_PLAYTEST.md). Nine pilots and the two scoped follow-ups are released. Duration and broader acceptance remain open. Keep the timing and discovery evidence separate from bot measurements. Do not expand R06, Part II, progression or save contracts.
+
+[VI push CI](https://github.com/rua-den/ash-requiem/actions/runs/52899608057) completed successfully on main 5454f59c.
