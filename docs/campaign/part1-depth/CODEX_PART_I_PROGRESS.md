@@ -22,3 +22,11 @@ These pilots cover a return route, approach to a slowing field, recognition of s
 [Human playtest sheet](PILOT_PLAYTEST.md) · [Blank session log](first-play.csv). Human duration remains unmeasured. Independent gates for broader artwork, listening, hardware performance and physical controllers remain open. The current scope ends with these pilots. No Stage E release claim.
 
 The dated Dot handoff describes the pre-release snapshot. For subsequent work use this ledger and the individual execution receipts.
+
+## Stage C · Crossing the fossil hands
+
+[Campaign review](STAGE_C_CAMPAIGN_REVIEW.md) · [VIII packet](AZRAKAR_PILLARS_PACKET.md) · [Paired gallery, traces and journey](evidence/azrakar-pillars/README.md)
+
+Candidate 04fd1b444716822bbfa156919d0443949a9060fd moved the strike anchor only. One direct hit costs 8 HP. Changing direction after lift avoids it without waiting or spending a dodge. Both banks remain safe. Independent QA SHIP, Designer GO and delegated OC + Advisor visual GO. No personal owner review implied.
+
+Linux Godot 4.8 focused RED then 75/75, fresh journey 15/15 and canonical 266/266 with two jobs on a clean candidate archive. All 3,754 tracked files matched before import. Only import sidecars changed during execution. The first suite stopped during a workspace interruption and is excluded. Windows ZIP exported on Linux. No Windows execution or timing claim.
