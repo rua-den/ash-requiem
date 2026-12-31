@@ -56,6 +56,9 @@ var garden_replay_button: Button
 var veyr_set_aside_button: Button
 var garden_set_aside_button: Button
 var chapter_back_button: Button
+## The campaign's two weapon slots, reached from the chooser. Built on first use.
+var weapons_button: Button
+var arsenal_screen: AshStoryArsenalScreen
 ## Chapter III's buttons: built only when it is offered, so the two-chapter chooser stays as it was.
 var morthis_continue_button: Button
 var morthis_replay_button: Button
@@ -318,6 +321,8 @@ func _add_new_tag(button: Button) -> void:
 	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
+	if arsenal_screen != null and arsenal_screen.visible:
+		return
 	if _chapters_open() and event.is_action_pressed("ui_cancel"):
 		_close_chapters()
 		get_viewport().set_input_as_handled()
@@ -352,7 +357,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Pre-GUI accept path for the main menu. It is intentionally scoped to this screen;
 ## overlays own their own input and are never intercepted here.
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey:
+	if not event is InputEventKey or (arsenal_screen != null and arsenal_screen.visible):
 		return
 	var key := event as InputEventKey
 	if not key.pressed:
@@ -527,7 +532,9 @@ func _build_chapters() -> void:
 		_locked_throne_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column = frame
 	_spacer(column, gap)
-	chapter_back_button = _chapter_button(column, "BACK", &"back", _close_chapters)
+	var foot := _chapter_row(column, true)
+	weapons_button = _chapter_button(foot, "WEAPONS", &"swords", _on_story_weapons)
+	chapter_back_button = _chapter_button(foot, "BACK", &"back", _close_chapters)
 	chapter_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
 	chapter_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	chapter_line.custom_minimum_size.y = 48.0 # two full 14px lines; focus does not resize the scroll viewport
@@ -633,6 +640,7 @@ func _refresh_chapters() -> void:
 		_refresh_morthis()
 	for late: Dictionary in _late_rows.values():
 		_refresh_region(late)
+	_offer(weapons_button, "WEAPONS", "Choose the two weapons taken into a chapter and see their Mastery.")
 	_offer(chapter_back_button, "BACK", "Return to the title menu.")
 	_chapter_ring.clear()
 	for button: Button in [veyr_continue_button, veyr_replay_button, veyr_set_aside_button, garden_continue_button,
@@ -644,9 +652,17 @@ func _refresh_chapters() -> void:
 		for button: Button in [late.resume, late.replay, late.aside]:
 			if button.visible and not button.disabled:
 				_chapter_ring.append(button)
+	_chapter_ring.append(weapons_button)
 	_chapter_ring.append(chapter_back_button)
 	_link_ring(_chapter_ring)
 	_describe_chapter_focused()
+
+func _on_story_weapons() -> void:
+	if arsenal_screen == null:
+		arsenal_screen = AshStoryArsenalScreen.new()
+		arsenal_screen.closed.connect(func() -> void: weapons_button.grab_focus())
+		add_child(arsenal_screen)
+	arsenal_screen.open()
 
 ## The Garden's rows, for chapter III.
 func _refresh_morthis() -> void:
