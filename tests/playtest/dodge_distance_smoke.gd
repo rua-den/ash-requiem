@@ -239,6 +239,8 @@ func _attack_distances() -> void:
 			var designed := _attack_designed(def, action)
 			var travelled: float = seen[action_id][1]
 			print("ATTACK %-11s %-28s startup=%.2f designed=%.3f travelled=%.3f" % [id, action_id, action.startup_seconds, designed, travelled])
+			if action_id == def.charge_action_id:
+				_check(travelled <= TOLERANCE_M, "%s stays put while it charges: %.3f m" % [action_id, travelled])
 			if designed > 0.0:
 				_check(travelled >= designed * ATTACK_LOW and travelled <= designed * ATTACK_HIGH, "%s travels %.3f m, designed %.2f m" % [action_id, travelled, designed])
 				var fastest := _attack_speed(def, action)
@@ -303,7 +305,7 @@ func _attack_rules() -> void:
 func _attack_designed(def: WeaponDef, action: CombatAction) -> float:
 	if action.movement_distance_m > 0.0:
 		return action.movement_distance_m
-	if action.action_id == def.dash_action_id:
+	if action.action_id == def.dash_action_id or action.action_id == def.charge_action_id:
 		return 0.0
 	var role := WeaponDef.swing_role(action)
 	return (0.5 if role == &"light" else (0.8 if role == &"heavy" else 0.0)) * def.lunge_scale

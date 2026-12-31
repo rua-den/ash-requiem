@@ -84,6 +84,7 @@ func _run()->void:
 	_check(refused and receiver.health==prior_hp and receiver.hit_count==prior_hits and route.run.rooms==1 and bar._hp_ratio==prior_ratio,"malformed/non-positive damage cannot be clamped into a valid hit or advance the duel")
 	# Match the independent organic heavy course that originally crossed at 40.
 	# No phase health/state setter: heavy contacts must really break posture.
+	# Four heavies reach the stone threshold at 80 posture, so the bot lands one perfect guard (+25) before swinging.
 	var last_heavy:=-999
 	var observed_stagger:=false
 	for i in 2000:
@@ -93,7 +94,7 @@ func _run()->void:
 		off.y=0
 		_key(KEY_L,route.boss.state==AshGrunt.State.WINDUP)
 		bot.steer(off if off.length()>1.55 or hero.motor.facing.dot(off.normalized())<0.7 else Vector3.ZERO)
-		if off.length()<2.7 and i-last_heavy>25:
+		if route.boss.posture>0.0 and off.length()<2.7 and i-last_heavy>25:
 			_tap(KEY_K)
 			last_heavy=i
 		await physics_frame
