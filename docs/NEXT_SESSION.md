@@ -1,5 +1,9 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## Đọc trước: [handoff 2027-01-01](HANDOFF_2027-01-01.md)
+
+VFX chọn lọc đã vào `main`, mục VFX bên dưới là lịch sử.
+
 ## VFX combat · bàn giao phần dở (31/12)
 
 Hình mới cho va chạm và vệt vũ khí mới xong vòng 1, chưa vào game, chủ dự án chưa duyệt. Bắt đầu từ [bản bàn giao kèm ảnh](reviews/vfx-rework-2026-12-31/README.md). Đừng merge thẳng `lane/v2-combat` và `lane/v3-blade`.
