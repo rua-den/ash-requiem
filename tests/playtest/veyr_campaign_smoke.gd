@@ -77,6 +77,12 @@ func _entry_snapshot(arena: Node) -> Array:
 	return [arena.encounter.id, arena.encounter.waves.size(), arena.player.health, arena.kills,
 		arena.player.get_meta("character_id"), slots, SkillRuntime.active(), VowRun.ids()]
 
+## The same entry once Seal I is in the save: its weapon joins Vesper in slot 2.
+func _with_seal_weapon(entry: Array) -> Array:
+	var out := entry.duplicate(true)
+	out[5].append(AshStoryArsenal.RULES.seal_weapons["Veyr.Seal.I"])
+	return out
+
 func _still_unmodified() -> bool:
 	return FileAccess.get_file_as_bytes(SkillProfile.config_path) == _profile_before \
 		and FileAccess.get_file_as_bytes(RunRecords.config_path) == _records_before \
@@ -257,7 +263,7 @@ func _run() -> void:
 	await _gui_key(KEY_J)
 	arena = await _scene(VeyrChapter.MAP_ONE_SCENE)
 	_gui_key_event(KEY_ESCAPE, false)
-	_check(arena != null and _entry_snapshot(arena) == entry and not arena.pause_menu.is_open()
+	_check(arena != null and _entry_snapshot(arena) == _with_seal_weapon(entry) and not arena.pause_menu.is_open()
 		and arena.player.action_runner.current_action == null,
 		"First fresh J after window refocus skips Awakening into clean first Map I without a latent attack or Pause")
 	if arena == null:
@@ -292,7 +298,7 @@ func _run() -> void:
 		"Map II defeat focuses Retry after the real accept grace")
 	await _gui_key(KEY_ENTER)
 	arena = await _scene(second_path, defeated_id)
-	_check(arena != null and _entry_snapshot(arena) == second_entry, "Map II defeat retries the Map II entry with fresh health and zero stage kills")
+	_check(arena != null and _entry_snapshot(arena) == _with_seal_weapon(second_entry), "Map II defeat retries the Map II entry with fresh health and zero stage kills")
 	if arena == null:
 		_quit_clean()
 		return
@@ -355,7 +361,7 @@ func _run() -> void:
 		and intro._caption.text.contains("Kane"), "Premature decoder finish falls back without skipping Awakening")
 	intro._process(19.0)
 	arena = await _scene(VeyrChapter.MAP_ONE_SCENE, intro_id)
-	_check(arena != null and _entry_snapshot(arena) == entry and _still_unmodified(),
+	_check(arena != null and _entry_snapshot(arena) == _with_seal_weapon(entry) and _still_unmodified(),
 		"Watching both fallbacks starts the identical Stage 1 as skipping both")
 	if arena == null:
 		_quit_clean()

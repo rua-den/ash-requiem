@@ -93,7 +93,7 @@ static func skin() -> SkinDef:
 		return SkinRegistry.resolve(CharacterRegistry.get_def(FIGHTER_ID))
 	return SkinRegistry.get_skin(SKIN_ID)
 
-## Veyr always equips Vesper without changing the saved Lab loadout.
+## Vesper only, for the boss test rooms; campaign arenas use AshStoryArsenal.loadout().
 static func loadout() -> WeaponLoadout:
 	# Use the production Vesper definition and rig, not a chapter-only clone or rename.
 	return WeaponRegistry.build_loadout([WeaponRegistry.DEFAULT_ID])

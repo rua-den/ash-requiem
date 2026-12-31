@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AshArsenalRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/progression/arsenal/arsenal_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+note = "PROVISIONAL: the owner has not decided which boss gives which weapon or technique (R03-01), nor the Mastery XP curve. Every value here is a placeholder. Seals without a row are left free for technique rewards."
+seal_weapons = Dictionary[String, StringName]({
+"Veyr.Seal.I": &"gauntlets",
+"Morthis.Seal.III": &"twin_blades",
+"Nerissa.Seal.V": &"chain_whip",
+"Nocthar.Seal.VII": &"bow"
+})
+xp_per_hit = 1
+rank_thresholds = PackedInt32Array(100, 300, 750)

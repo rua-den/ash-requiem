@@ -220,7 +220,7 @@ func _ready() -> void:
 				hud.weapon_denied(reason))
 	if PlaytestSession.is_campaign():
 		if player.has_method("set_loadout"):
-			player.set_loadout(VeyrChapter.loadout())
+			player.set_loadout(AshStoryArsenal.loadout())
 		character_kit = CharacterRegistry.apply_to(player, VeyrChapter.FIGHTER_ID, VeyrChapter.skin())
 	else:
 		if player.has_method("set_loadout"):
@@ -232,6 +232,12 @@ func _ready() -> void:
 				hud.flash("NO TARGET", 0.6))
 	if pause_menu != null:
 		pause_menu.set("player", player)
+	# Practice modes award no progression.
+	if not PlaytestSession.is_training():
+		var weapon_mastery := AshMasteryObserver.new()
+		weapon_mastery.name = "WeaponMastery"
+		add_child(weapon_mastery)
+		weapon_mastery.bind(self, player)
 	logger = PlaytestLogger.new(self)
 	add_child(logger)
 	logger.bind_player(player)
