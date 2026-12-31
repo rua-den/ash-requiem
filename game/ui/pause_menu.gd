@@ -209,7 +209,7 @@ func _refresh_quick_help() -> void:
 			kind = &"combo"
 		elif "Interact" in line:
 			kind = &"target"
-		elif "Kagari" in line:
+		elif CharacterRegistry.companion_text("Kagari") in line:
 			kind = &"fighter"
 		elif "Camera" in line:
 			kind = &"focus"

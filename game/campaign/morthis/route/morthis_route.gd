@@ -236,7 +236,7 @@ func local_checkpoint() -> String:
 func include_earlier_maps(summary: Dictionary) -> void:
 	if String(summary.get("outcome", "")) == "DEFEAT":
 		summary["defeat_tip"] = "Cut the string, not the soldier." if _commanded \
-			else "Hold them with Kagari, then use the heavy."
+			else CharacterRegistry.companion_text("Hold them with Kagari, then use the heavy.")
 
 # ---- Kagari --------------------------------------------------------------------
 
@@ -279,7 +279,7 @@ func _step_companion(delta: float) -> void:
 			if outcome in ["still", "pull"]:
 				_commanded = true
 			elif outcome == "not_ready":
-				_arena.hud.flash("KAGARI IS NOT READY", 0.8)
+				_arena.hud.flash(CharacterRegistry.companion_text("KAGARI IS NOT READY"), 0.8)
 			elif outcome == "refused":
 				var state: Dictionary = companion.call(&"command_state")
 				var reason: String = state.get("reason", "")
@@ -610,7 +610,7 @@ func _objective() -> String:
 						return "[%s]   Pull one enemy into the circle" % _command_key
 					return "Aim at a nearby enemy to pull them in"
 				"recharge":
-					return "Tap [%s] to heal   ·   Hold to recharge Kagari" % AshTutorialKeys.both("absorb_souls")
+					return CharacterRegistry.companion_text("Tap [%s] to heal   ·   Hold to recharge Kagari") % AshTutorialKeys.both("absorb_souls")
 		return OBJECTIVES.get(run.active_group, "Clear the watch")
 	var clear := run.cleared_groups
 	if not clear.has("10b"):

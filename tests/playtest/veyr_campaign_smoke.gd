@@ -183,7 +183,8 @@ func _run() -> void:
 		and blade.display_name == "Vesper" and blade == WeaponRegistry.get_def(&"katana")
 		and arena.player.weapon_loadout.slots[1] == null,
 		"Stage 1 uses Kane's current armor and exactly the live one-slot Vesper definition/rig")
-	_check(WeaponRegistry.get_def(&"katana").display_name == "Vesper" and CharacterRegistry.selected() == &"kagari"
+	_check(WeaponRegistry.get_def(&"katana").display_name == "Vesper" and CharacterRegistry.selected() == &"ronin"
+		and String(CharacterRegistry._load_cfg().get_value(CharacterRegistry.SECTION, "selected", "")) == "kagari"
 		and SkinRegistry.selected_id(kane) == &"kane_r4_graphite" and _still_unmodified(),
 		"Story overrides neither the global Vesper definition nor saved Lab fighter, skin and armory slots")
 	# Kill as soon as the real receiver exists: a player with a powerful weapon may

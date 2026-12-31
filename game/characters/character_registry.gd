@@ -16,9 +16,17 @@ const SECTION := "character"
 const UNLOCK_SECTION := "unlocked"
 const MODEL_NODE := "CharModel"
 const KIT_NODE := "CharacterKit"
+## Kagari's story state: earned by clearing map VIII, and whether the player has been told.
+const STORY_SECTION := "story"
+const EARNED_KEY := "kagari_earned"
+const ANNOUNCED_KEY := "kagari_announced"
+## The fighter chosen at New Game+. Missing (every older profile) means Kane.
+const CAMPAIGN_SECTION := "campaign"
 
 static var config_path := "user://character.cfg"
 static var _cache: Array[CharacterDef] = []
+## True while the campaign is played as Kagari, so Kane stands in as the companion. Set by refresh_companion().
+static var companion_is_kane := false
 
 # ------------------------------------------------------------------ roster
 
@@ -49,6 +57,7 @@ static func _load_cfg() -> ConfigFile:
 	cfg.load(config_path)
 	return cfg
 
+## Debug builds (editor, tests, debug export) and presets carrying `dev_roster`. The beta preset has neither.
 static func dev_roster_enabled() -> bool:
 	return OS.is_debug_build() or OS.has_feature("dev_roster")
 
@@ -61,12 +70,32 @@ static func _is_unlocked_for_build(id: StringName, dev_roster: bool) -> bool:
 	if def == null:
 		return false
 	if id == DEV_FIGHTER_ID:
-		return dev_roster
+		return dev_roster or kagari_earned()
 	if PlaytestSession.mode == PlaytestSession.Mode.TRAINING:
 		return true
 	if def.unlocked_by_default:
 		return true
 	return bool(_load_cfg().get_value(UNLOCK_SECTION, String(id), false))
+
+## Clearing map VIII earns Kagari for good. A save already past it is read from the chapter's seal.
+static func kagari_earned() -> bool:
+	if bool(_load_cfg().get_value(STORY_SECTION, EARNED_KEY, false)):
+		return true
+	var abyss := AzrakarChapter.peek()
+	return abyss.save_error == OK and abyss.has_entitlement(AzrakarChapter.Run.SEAL_VIII)
+
+## Playable only through the dev flag: such a run banks no Cinders, mastery or records.
+static func is_dev_only(id: StringName) -> bool:
+	return id == DEV_FIGHTER_ID and not kagari_earned()
+
+static func kagari_unannounced() -> bool:
+	return not bool(_load_cfg().get_value(STORY_SECTION, ANNOUNCED_KEY, false)) and kagari_earned()
+
+static func mark_kagari_announced() -> void:
+	var cfg := _load_cfg()
+	cfg.set_value(STORY_SECTION, EARNED_KEY, true)
+	cfg.set_value(STORY_SECTION, ANNOUNCED_KEY, true)
+	UserConfig.save(cfg, config_path)
 
 ## Story hook: persists an unlock flag for the production roster.
 static func unlock(id: StringName) -> bool:
@@ -82,8 +111,36 @@ static func lock(id: StringName) -> void:
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
 		UserConfig.save(cfg, config_path)
 
+## Who the campaign is played as: the New Game+ choice once New Game+ is entered, else Kane.
+static func campaign_fighter() -> StringName:
+	var id := StringName(String(_load_cfg().get_value(CAMPAIGN_SECTION, "fighter", String(DEFAULT_ID))))
+	if id == DEFAULT_ID or not is_unlocked(id) or not CampaignBook.new_game_plus_active():
+		return DEFAULT_ID
+	return id
+
+static func set_campaign_fighter(id: StringName) -> bool:
+	if not is_unlocked(id):
+		return false
+	var cfg := _load_cfg()
+	cfg.set_value(CAMPAIGN_SECTION, "fighter", String(id))
+	return UserConfig.save(cfg, config_path) == OK
+
+static func refresh_companion() -> void:
+	companion_is_kane = PlaytestSession.is_campaign() and campaign_fighter() == DEV_FIGHTER_ID
+
+## Campaign UI labels (never dialogue) name the player Kane and the companion Kagari.
+## With Kagari playing, the two names trade places.
+static func companion_text(text: String) -> String:
+	if not (companion_is_kane and PlaytestSession.is_campaign()):
+		return text
+	var out := text.replace("Kagari", "\t").replace("Kane", "Kagari").replace("\t", "Kane")
+	return out.replace("KAGARI", "\t").replace("KANE", "KAGARI").replace("\t", "KANE")
+
 ## An unavailable saved fighter reads as Kane while preserving the saved ID.
+## In the campaign this is the campaign fighter, whatever was last picked for the Lab.
 static func selected() -> StringName:
+	if PlaytestSession.is_campaign():
+		return campaign_fighter()
 	var id := StringName(String(_load_cfg().get_value(SECTION, "selected", String(DEFAULT_ID))))
 	return resolve_id(id)
 

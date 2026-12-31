@@ -26,6 +26,9 @@ func _show_late_badge(state: Dictionary, key_action: StringName = &"character_ab
 	if not is_instance_valid(_late_badge): return
 	var keys: Array[String] = ["",""]
 	if not key_action.is_empty(): keys = AshTutorialKeys.shown(key_action)
+	for field: String in ["title", "reason"]:
+		if state.has(field):
+			state[field] = CharacterRegistry.companion_text(String(state[field]))
 	_late_badge.call("set_command", state, keys[0] + keys[1])
 
 func _late_context(title: String, detail: String, ready: bool = false, key_action: StringName = &"character_ability", seconds: float = 0.0, ratio: float = 0.0) -> void:

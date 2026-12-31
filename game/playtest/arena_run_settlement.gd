@@ -12,6 +12,8 @@ var _mastery: MasteryTracker
 ## With `defer_writes` the combat summary is ready at once; disk writes are queued off the kill frame.
 ## Economy is reported only after `flush_writes()` actually saves the award.
 var defer_writes := false
+## False for a fighter only the dev flag offers: no records, Cinders or Mastery.
+var banks_progress := true
 var _pending_writes: Array = []
 
 func _init(stats: AshRunStats, style: StyleMeter, mastery: MasteryTracker) -> void:
@@ -80,7 +82,7 @@ func _note_vows(summary: Dictionary, player: Node) -> void:
 ## Local best-score board (never in practice or Campaign): enters a qualifying run into the
 ## Lab or Endless board and adds `summary["record"]` = {board, place, is_new_best, best_before, best}.
 func _settle_records(summary: Dictionary) -> void:
-	if PlaytestSession.is_training() or PlaytestSession.is_campaign():
+	if not banks_progress or PlaytestSession.is_training() or PlaytestSession.is_campaign():
 		return
 	var board := RunRecords.BOARD_ENDLESS if PlaytestSession.endless else RunRecords.BOARD_LAB
 	var record := RunRecords.settle(board, summary, String(CharacterRegistry.selected()), _pending_writes if defer_writes else null)
@@ -92,7 +94,7 @@ func _settle_records(summary: Dictionary) -> void:
 func _settle_economy(summary: Dictionary, souls: AshSoulDirector, enemies_alive: int, won: bool) -> void:
 	if souls != null:
 		_mastery.observe_souls(souls.rules.souls, enemies_alive)  # a soul that landed this very frame
-	if not SkillRuntime.active():
+	if not banks_progress or not SkillRuntime.active():
 		return
 	var profile := SkillRuntime.current_profile()
 	# Freeze this run's award without touching the active profile on the kill frame.

@@ -460,7 +460,7 @@ func _meadow_objective(high_detail: String, high_ready: bool) -> String:
 	elif flank_left:
 		instructions.append("Sever the flank root")
 	if high_ready:
-		instructions.append("%s Call Kagari to shoot the high root" % AshTutorialKeys.both("character_ability"))
+		instructions.append(CharacterRegistry.companion_text("%s Call Kagari to shoot the high root") % AshTutorialKeys.both("character_ability"))
 	elif not cuts.has(S.HIGH):
 		instructions.append(high_detail)
 	return "Let the cart escape" if instructions.is_empty() else "   /   ".join(instructions)

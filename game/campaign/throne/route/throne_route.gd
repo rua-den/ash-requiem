@@ -122,7 +122,7 @@ func advance(delta:float)->void:
 				_body()
 				boss.set_wings()
 				layout.duel_door.call("set_closed",true)
-			_hint.text="Cross Kagari's one still pocket, then strike the king"
+			_hint.text=CharacterRegistry.companion_text("Cross Kagari's one still pocket, then strike the king")
 			if is_instance_valid(boss) and boss.global_position.distance_to(S.THRONE_CENTER)<=0.18:
 				if not ward.running:
 					ward.start()

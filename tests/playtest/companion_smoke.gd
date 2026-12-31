@@ -312,7 +312,7 @@ func _true_issen() -> void:
 func _follow_motion() -> void:
 	var floor_at := Vector3(-2.0, 0.0, 3.0)
 	var motor: CharacterBody3D = _player.motor
-	var anim := _she._body.animation_player
+	var anim: AnimationPlayer = _she._body.get("animation_player")
 	for scale: float in [1.0, 0.25]:
 		Engine.time_scale = scale
 		for clip: String in ["Walk", "Jog_Fwd"]:

@@ -33,6 +33,8 @@ const RATING_ICONS: Dictionary[String, StringName] = {
 }
 
 var mode: int = PlaytestSession.Mode.TRAINING
+## Set when the screen picks the New Game+ fighter instead of a Lab or challenge one.
+var _heading := ""
 var cards: Array[Button] = []
 var back_button: Button
 var continue_button: Button
@@ -269,7 +271,8 @@ func _attach_icon(button: Button, kind: StringName, px: float, tint: Color, side
 
 # ------------------------------------------------------------------ open / close
 
-func open(p_mode: int) -> void:
+func open(p_mode: int, heading: String = "") -> void:
+	_heading = heading
 	_accept_latched = false
 	mode = p_mode
 	PlaytestSession.mode = p_mode
@@ -280,7 +283,7 @@ func open(p_mode: int) -> void:
 		back_button.grab_focus.call_deferred()
 		return
 	var training := PlaytestSession.is_training()
-	_mode_line.text = PlaytestSession.mode_title(mode)
+	_mode_line.text = PlaytestSession.mode_title(mode) if _heading.is_empty() else _heading
 	_mode_icon.kind = &"dummy" if training else (&"infinity" if PlaytestSession.endless else &"fighter")
 	_build_hints()
 	status.text = ""
@@ -969,7 +972,8 @@ func _process(delta: float) -> void:
 func _on_card_pressed(id: StringName) -> void:
 	if not CharacterRegistry.is_unlocked(id):
 		var def := CharacterRegistry.get_def(id)
-		status.text = "%s is locked." % def.display_name
+		status.text = "%s is locked. Clear map VIII of the campaign to play as her." % def.display_name \
+			if id == CharacterRegistry.DEV_FIGHTER_ID else "%s is locked." % def.display_name
 		return
 	_chosen_id = id
 	CharacterRegistry.select(id)
@@ -981,7 +985,8 @@ func _refresh_continue() -> void:
 	if continue_button == null:
 		return
 	continue_button.disabled = _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id)
-	continue_button.tooltip_text = "Select an unlocked fighter first." if continue_button.disabled else "Choose weapons before entering the lab."
+	var ready_text := "Choose weapons before entering the lab." if _heading.is_empty() else "Start New Game+ with this fighter."
+	continue_button.tooltip_text = "Select an unlocked fighter first." if continue_button.disabled else ready_text
 
 func _confirm_choice() -> void:
 	if _chosen_id == &"" or not CharacterRegistry.is_unlocked(_chosen_id):

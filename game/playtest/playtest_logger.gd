@@ -141,11 +141,11 @@ func _ready() -> void:
 	if PlaytestSession.is_campaign() and arena != null:
 		header["chapter"] = String(CampaignBook.chapter)
 		header["map"] = int(arena.get("campaign_stage"))
-	var fighter := VeyrChapter.FIGHTER_ID if PlaytestSession.is_campaign() else CharacterRegistry.resolve_id(CharacterRegistry.selected())
+	var fighter := CharacterRegistry.resolve_id(CharacterRegistry.selected())
 	var def := CharacterRegistry.get_def(fighter)
 	if def != null:
 		header["character"] = String(def.id)
-		var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() else SkinRegistry.resolve(def)
+		var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() and fighter == VeyrChapter.FIGHTER_ID else SkinRegistry.resolve(def)
 		if skin != null:
 			header["skin"] = String(skin.id)
 	var revision := _source_revision()

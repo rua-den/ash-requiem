@@ -247,7 +247,7 @@ func recover_fall(body: Node3D) -> void:
 func _companion_status() -> void:
 	match trial.phase:
 		Trial.Phase.RING: _late_context("Whip · memory","Cross the real broken gap",false,&"")
-		Trial.Phase.HAND: _late_context("Take her hand","Reach Kagari on foot",false,&"")
+		Trial.Phase.HAND: _late_context("Take his hand" if CharacterRegistry.companion_is_kane else "Take her hand","Reach Kagari on foot",false,&"")
 		Trial.Phase.RESETTING: _late_context("Memory reforming","Wait for the real shore",false,&"")
 		Trial.Phase.FINISHED: _end_late_badge(_hint)
 		_: _show_late_badge(companion.command_state())

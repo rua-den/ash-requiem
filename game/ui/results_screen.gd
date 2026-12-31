@@ -599,8 +599,9 @@ func _build_once() -> void:
 	shade.offset_left = 0.0
 	hero = AshHeroPreview.new()
 	if PlaytestSession.is_campaign():
-		hero.fighter_override = VeyrChapter.FIGHTER_ID
-		hero.skin_override = VeyrChapter.skin()
+		hero.fighter_override = CharacterRegistry.campaign_fighter()
+		if hero.fighter_override == VeyrChapter.FIGHTER_ID:
+			hero.skin_override = VeyrChapter.skin()
 	hero.yaw_degrees = 28.0
 	add_child(hero)
 	hero.anchor_left = 0.0
