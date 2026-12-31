@@ -34,7 +34,7 @@ func _ready() -> void:
 	get_node("Body").add_child(_keg)
 	super._ready()
 	_keg.setup(self, _look.mats)
-	receiver.max_health = _t().max_health
+	receiver.max_health = _t().max_health * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 
 func _t() -> AshBursterTuning:

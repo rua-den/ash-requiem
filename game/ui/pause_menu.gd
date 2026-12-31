@@ -116,6 +116,7 @@ func _ready() -> void:
 	_box = center
 	_build_quick_help()
 	controls_menu = ControlsMenu.new()
+	controls_menu.difficulty_locked = true
 	controls_menu.visible = false
 	controls_menu.closed.connect(_on_controls_closed)
 	_root.add_child(controls_menu)

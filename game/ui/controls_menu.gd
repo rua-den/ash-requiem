@@ -1,7 +1,7 @@
 class_name ControlsMenu
 extends Control
 ## Controls / settings screen: view and rebind keys, how to play, display options,
-## camera shake / effects / damage numbers. Built in code. Emits `closed` when the player goes back.
+## difficulty, camera shake / effects / damage numbers. Built in code. Emits `closed` when the player goes back.
 ## Image-led: section cards with icons, ON/OFF switches, ember sliders, key-cap bindings.
 
 signal closed
@@ -44,6 +44,10 @@ var _keep_button: Button
 var _revert_button: Button
 var _confirm_left := 0.0
 var _previous_display: Dictionary = {}
+## Set before the menu enters the tree (the pause menu does): a run keeps the difficulty it started with.
+var difficulty_locked := false
+var difficulty_buttons: Array[Button] = []
+var difficulty_line: Label
 var shake_slider: HSlider
 var _effects_buttons: Array[Button] = []
 var _numbers_button: Button
@@ -133,6 +137,7 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 14)
 	scroll.add_child(list)
 
+	_build_difficulty(list)
 	_build_visuals(list)
 	_build_display(list)
 	var pair := HBoxContainer.new()
@@ -235,6 +240,29 @@ func _cell(grid: Node, kind: StringName, text: String) -> HBoxContainer:
 	l.add_theme_color_override("font_color", AshUiTheme.INK)
 	row.add_child(l)
 	return row
+
+func _build_difficulty(list: Node) -> void:
+	var body := _card(list, &"skull", "Difficulty")
+	if not difficulty_locked:
+		var names: Array[String] = []
+		for level in AshDifficulty.levels():
+			names.append(level.title)
+		var row := HBoxContainer.new()
+		body.add_child(row)
+		difficulty_buttons = _add_segmented(row, names, func(i: int) -> void:
+			GameSettings.set_difficulty(AshDifficulty.levels()[i].id)
+			_refresh_difficulty())
+	difficulty_line = AshStatWidgets.label("", 14, AshUiTheme.MUTED)
+	difficulty_line.name = "DifficultyLine"
+	difficulty_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(difficulty_line)
+
+func _refresh_difficulty() -> void:
+	var at := AshDifficulty.index()
+	var level := AshDifficulty.levels()[at]
+	for i in difficulty_buttons.size():
+		difficulty_buttons[i].set_pressed_no_signal(i == at)
+	difficulty_line.text = "%s. Change it from the main menu." % level.title if difficulty_locked else level.description
 
 func _build_visuals(list: Node) -> void:
 	var grid := _grid(_card(list, &"sparkle", "Visuals"), 2)
@@ -661,6 +689,7 @@ func refresh() -> void:
 		var pad_button := r["pad_button"] as Button
 		pad_button.text = "..." if pad_wait else (DASH if pad_text.begins_with("(") else pad_text)
 		pad_button.disabled = not InputSettings.is_pad_rebindable(action)
+	_refresh_difficulty()
 	_refresh_display()
 	_refresh_show_fps()
 	shake_slider.set_value_no_signal(GameSettings.shake_percent())

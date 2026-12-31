@@ -29,7 +29,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-	receiver.max_health = _t().max_health
+	receiver.max_health = _t().max_health * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 
 func _t() -> AshLancerTuning:

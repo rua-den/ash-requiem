@@ -39,7 +39,7 @@ func _ready() -> void:
 	_chain.name = "Chain"
 	add_child(_chain)
 	_chain.setup(self, _look.mats, _look.all_mats)
-	receiver.max_health = _t().max_health
+	receiver.max_health = _t().max_health * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 
 ## Freed or removed without park() (a retry, a despawn): the fan goes and the token comes back.

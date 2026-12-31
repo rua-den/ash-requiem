@@ -139,6 +139,13 @@ static func rumble_percent() -> int:
 static func set_rumble_percent(p: int) -> void:
 	_store("rumble_percent", clampi(p, 0, 100))
 
+## Difficulty level id; AshDifficulty owns the levels and reads an unknown id as Normal.
+static func difficulty() -> StringName:
+	return StringName(str(_cached("difficulty", "normal")))
+
+static func set_difficulty(id: StringName) -> void:
+	_store("difficulty", String(id))
+
 ## Set once the guided tutorial has been finished (drives the NEW tag on its menu button).
 static func tutorial_completed() -> bool:
 	return _flag(_cached("tutorial_completed", false), false)
