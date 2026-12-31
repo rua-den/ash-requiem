@@ -1,15 +1,10 @@
 class_name AshCombatFx
 extends Node3D
-## The spectacle of a fight: ink-and-light cuts, shock rings, cracked stone, embers and ash. It only listens to combat
-## signals and reads positions; nothing here writes combat state, and no node here has gameplay.
+## The spectacle of a fight: ink, ash, struck sparks, dust and cracked stone. It only listens to combat signals and
+## reads positions; nothing here writes combat state, and no node here has gameplay.
 
 const VEIL_SHADER := preload("res://game/vfx/combat/fx_veil.gdshader")
 const FEET := 0.91 # the player motor's height above its floor
-const IVORY := Color(1.0, 0.95, 0.82)
-const GOLD := Color(1.0, 0.78, 0.32)
-const EMBER := Color(1.0, 0.46, 0.14)
-const BLOOD := Color(0.66, 0.04, 0.06)
-const ASH := Color(0.07, 0.055, 0.06, 0.92)
 const RANK_S := 4
 const GROUP := &"combat_fx"
 
@@ -91,7 +86,7 @@ func _on_damaged(result: Dictionary) -> void:
 	if outcome == "perfect_guard":
 		perfect_guard(at, facing.normalized())
 	else:
-		pool.crown(at, 1.3, 0.16, Color(0.75, 0.85, 1.0), 9.0)
+		block(at, facing.normalized())
 
 func _on_aerial(kind: StringName, data: Dictionary) -> void:
 	if _motor == null or not _motor.is_inside_tree():
@@ -112,7 +107,10 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	if move.contains("heavy") or move.contains("finish") or move.contains("dash_attack"):
 		heavy_hit(at, _away(at), move.contains("finish") or move.contains("charge"))
 	elif move.contains("launcher") or move.contains("rise") or move.contains("uppercut"):
-		pool.stroke(at + Vector3(0, 1.6, 0), PI * 0.5 + 0.12, 3.6, 0.7, 0.28)
+		pool.begin()
+		var chest := at + Vector3(0, 1.15, 0)
+		pool.glint(chest, 1.3, 0.08, AshFxPool.GOLD, PI * 0.5)
+		pool.sparks(chest, Vector3.UP, 20.0, 12.0, 8, at.y, 0.28)
 	else:
 		light_hit(at, _away(at))
 
@@ -124,158 +122,261 @@ func _on_died(enemy: Node) -> void:
 
 # ---- effects (also the staging entry points) ---------------------------------
 
-## The signature cut: a long ink-and-light stroke through the body, the frame darkening, ash petals left behind.
+## The signature cut: one razor line through the body, ink bleeding out of it, ash sifting down afterwards.
+## A true Issen gets a beat of its own: the line catches again and the body bursts.
 func issen(at: Vector3, away: Vector3, true_cut: bool) -> void:
+	pool.begin()
 	var chest := at + Vector3(0, 1.2, 0)
 	var angle := _screen_angle(chest, away)
-	angle = clampf(wrapf(angle, -PI * 0.5, PI * 0.5), -0.6, 0.6)
-	if absf(angle) < 0.28:
-		angle = 0.42
-	var edge := IVORY if true_cut else GOLD
-	var along := Vector3(away.x, 0.0, away.z) * 0.6
-	pool.stroke(chest + along, angle, 9.0 if true_cut else 6.5, 1.45 if true_cut else 1.0, 0.45, 0.0, {&"edge": edge, &"boost": 1.5})
-	if true_cut:
-		pool.stroke(chest, angle - signf(angle) * 1.25, 5.5, 0.85, 0.42, 0.07, {&"edge": edge})
-		pool.ring(at + Vector3(0, 0.05, 0), 3.4, 0.45, false, {&"width": 0.1}, 0.05)
-		pool.crown(chest, 3.2, 0.2, edge, 18.0)
-	else:
-		pool.crown(chest, 2.2, 0.18, edge, 12.0)
-	pool.burst(&"petals", chest, Vector3.UP, 85.0, 6.0, Color(0.5, 0.02, 0.05, 0.95))
-	pool.burst(&"petals", chest, away + Vector3.UP, 70.0, 7.5, Color(0.93, 0.88, 0.78, 0.9))
-	pool.burst(&"needles", chest, away, 28.0, 17.0, edge)
-	pool.crack(at, 1.7, 1.1)
-	veil(0.78 if true_cut else 0.5, 0.5 if true_cut else 0.35, chest)
-
-func light_hit(at: Vector3, away: Vector3) -> void:
-	var chest := at + Vector3(0, 1.15, 0)
+	angle = clampf(wrapf(angle, -PI * 0.5, PI * 0.5), -0.55, 0.55)
+	if absf(angle) < 0.26:
+		angle = 0.4
+	var through := chest + Vector3(away.x, 0.0, away.z) * 0.5
+	var line := _screen_axis(angle)
 	_side = -_side
-	pool.stroke(chest, _screen_angle(chest, away) + _side * 1.05, 2.2, 0.34, 0.2)
-	pool.burst(&"needles", chest, away + Vector3(0, 0.3, 0), 30.0, 11.0, Color(1.0, 0.86, 0.55))
+	var length := 8.6 if true_cut else 7.0
+	pool.cut(through, angle, length, 1.3, 0.34 * _side, 0.85)
+	pool.glint(chest, 1.9, 0.11, AshFxPool.GOLD, angle)
+	for i in 4:
+		var p := through + line * lerpf(-1.3, 1.6, i / 3.0)
+		var tint := AshFxPool.BLOOD if i % 2 == 0 else AshFxPool.INK_DARK
+		pool.ink(p, line * (0.9 if i > 1 else -0.9), 0.35, 1.5 - 0.18 * absf(i - 1.5), 0.8, Color(tint, 0.8),
+			1 if i % 2 == 0 else 3, at.y, angle, 1.1, 0.12, 0.09 + 0.02 * i)
+		pool.ash(p, Vector3.UP + away * 0.6, 80.0, 1.6, 7, at.y, 1.7, 0.12, 0.22)
+	pool.stain(at + Vector3(away.x, 0, away.z) * 1.1, away, 1.5, 3.0, Color(0.2, 0.02, 0.02), 0.1)
+	pool.sparks(chest, line, 9.0, 17.0, 5, at.y, 0.22, AshFxPool.GOLD, 0.0, 0.04)
+	pool.sparks(chest, -line, 9.0, 13.0, 4, at.y, 0.22, AshFxPool.GOLD, 0.0, 0.04)
+	pool.embers(chest, away + Vector3(0, 0.5, 0), 60.0, 3.0, 9, at.y, 1.3, AshFxPool.EMBER, 0.5, 0.1, 0.5)
+	pool.flare(chest, Color(1.0, 0.86, 0.66), 2.6, 5.0, 0.24)
+	if true_cut:
+		var beat := 0.2
+		pool.cut(through, angle, length * 0.92, 0.6, 0.34 * _side, 0.5, beat, AshFxPool.IVORY, AshFxPool.EMBER,
+			AshFxPool.INK_DARK, Vector3(1.0, 0.9, 0.0))
+		pool.ink(chest, away * 1.5, 0.9, 3.4, 0.85, Color(AshFxPool.BLOOD, 0.9), 2, at.y, angle, 0.2, 0.3, beat)
+		pool.glint(chest, 2.8, 0.13, AshFxPool.IVORY, angle + 0.9, beat)
+		pool.dust_ring(at, 2.7, 18, Color(AshFxPool.DUST, 0.42), 0.95, beat)
+		pool.scorch(at, 1.6, 2.4, 1.0, beat)
+		pool.sparks(chest, Vector3.UP, 100.0, 10.0, 16, at.y, 0.5, AshFxPool.GOLD, beat)
+		pool.flare(chest, AshFxPool.GOLD, 3.6, 6.5, 0.45, beat)
+	veil(0.5 if true_cut else 0.32, 0.55 if true_cut else 0.4, chest)
+
+## Constant, so tiny: a glint, a few sparks and a breath of grit.
+func light_hit(at: Vector3, away: Vector3) -> void:
+	pool.begin()
+	var chest := at + Vector3(0, 1.15, 0) - away * 0.32
+	_side = -_side
+	pool.glint(chest, 0.85, 0.07, AshFxPool.GOLD, _screen_angle(chest, away) + _side * 0.9)
+	pool.sparks(chest, away + Vector3(0, 0.3, 0), 34.0, 9.0, 5, at.y, 0.2, AshFxPool.GOLD, 0.0, 0.035)
+	pool.wisp(chest, away * 1.6, 0.35, 0.95, 0.36, Color(AshFxPool.DUST, 0.4), at.y)
 
 func heavy_hit(at: Vector3, away: Vector3, finisher: bool) -> void:
+	pool.begin()
 	var chest := at + Vector3(0, 1.15, 0)
+	var front := chest - away * 0.3
+	var angle := _screen_angle(chest, away)
 	_side = -_side
-	# The crescent's belly passes through the struck body, on the side the blow travels to.
-	pool.arc(chest - away * 1.5, away, 2.2 if finisher else 1.9, 0.3)
-	pool.stroke(chest, _screen_angle(chest, away) + _side * 0.85, 3.8 if finisher else 3.0, 0.75 if finisher else 0.6, 0.26)
-	pool.ring(at + Vector3(0, 0.06, 0), 2.6 if finisher else 1.9, 0.34, false, {&"width": 0.1, &"strength": 0.75})
-	pool.burst(&"needles", chest, away + Vector3(0, 0.25, 0), 38.0, 16.0, GOLD)
-	pool.burst(&"debris", at + Vector3(0, 0.15, 0), away + Vector3.UP, 45.0, 6.5, Color(0.17, 0.12, 0.11))
+	pool.glint(front, 2.4 if finisher else 1.9, 0.09, AshFxPool.GOLD, angle + _side * 0.7)
+	# The body of the blow: ink thrown through the struck body in the direction of travel.
+	pool.ink(chest + away * 0.85 - Vector3(0, 0.1, 0), away * 7.0, 0.7, 2.5 if finisher else 1.9, 0.45,
+		Color(0.34, 0.035, 0.03, 0.9), 0, at.y, angle, 0.7, 0.0)
+	pool.sparks(front, away + Vector3(0, 0.45, 0), 40.0, 12.0, 14 if finisher else 10, at.y, 0.36)
+	for i in 3:
+		var side := away.rotated(Vector3.UP, (i - 1) * 0.6)
+		pool.puff(at + away * 0.2 + Vector3(0, 0.2, 0), side * 4.0, 0.4, 1.5 if finisher else 1.25, 0.7,
+			Color(AshFxPool.DUST, 0.5), at.y, 0.02, 5.0)
+	pool.embers(chest, away + Vector3.UP, 55.0, 3.0, 7 if finisher else 5, at.y, 0.9, AshFxPool.EMBER, 0.6, 0.04)
+	pool.flare(front, Color(1.0, 0.62, 0.3), 2.6 if finisher else 1.8, 3.8, 0.2)
 	if finisher:
-		pool.crack(at, 1.9, 1.5)
-		pool.burst(&"motes", at + Vector3(0, 0.4, 0), Vector3.UP, 60.0, 2.6, EMBER)
+		pool.stain(at + away * 1.2, away, 1.1, 2.4, Color(0.19, 0.022, 0.02), 0.06)
+		pool.scorch(at, 1.35, 2.2, 0.8)
+		pool.chips(at, away + Vector3.UP, 38.0, 5.5, 5)
+		pool.ripple(chest, 3.0, 0.2, 0.7)
 
+## Stone breaks: a mark in the floor, dust rolling out along it, a few chips, embers left drifting.
 func slam(floor_at: Vector3) -> void:
-	pool.crack(floor_at, 2.9, 2.2)
-	pool.ring(floor_at + Vector3(0, 0.08, 0), 4.2, 0.45, false, {&"width": 0.11, &"strength": 0.85})
-	pool.ring(floor_at + Vector3(0, 0.1, 0), 2.4, 0.32, false, {&"edge": EMBER}, 0.05)
-	pool.burst(&"debris", floor_at + Vector3(0, 0.15, 0), Vector3.UP, 55.0, 8.5, Color(0.17, 0.12, 0.11))
-	pool.burst(&"motes", floor_at + Vector3(0, 0.3, 0), Vector3.UP, 80.0, 4.0, EMBER)
-	pool.burst(&"ash", floor_at + Vector3(0, 0.3, 0), Vector3(1, 0.05, 0), 180.0, 11.0, ASH)
+	pool.begin()
+	pool.glint(floor_at + Vector3(0, 0.4, 0), 2.2, 0.1, AshFxPool.GOLD, 0.3)
+	pool.scorch(floor_at, 2.8, 3.4, 1.0)
+	pool.dust_ring(floor_at, 3.0, 28, Color(0.68, 0.57, 0.48, 0.95), 1.15)
+	pool.dust_ring(floor_at, 1.7, 12, Color(0.26, 0.21, 0.2, 0.75), 0.85, 0.05)
+	for i in 4:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 4.0 + 0.5)
+		pool.puff(floor_at + ray * 0.45 + Vector3(0, 0.35, 0), ray * 1.2 + Vector3(0, 2.6, 0), 0.6, 1.8, 1.2,
+			Color(AshFxPool.SOOT, 0.52), floor_at.y, 0.03, 3.5, 0.6)
+	pool.chips(floor_at, Vector3.UP, 55.0, 7.0, 11)
+	pool.sparks(floor_at + Vector3(0, 0.2, 0), Vector3.UP, 75.0, 10.0, 14, floor_at.y, 0.45, AshFxPool.EMBER)
+	pool.embers(floor_at + Vector3(0, 0.3, 0), Vector3.UP, 85.0, 3.6, 20, floor_at.y, 1.5, AshFxPool.EMBER, 0.6, 0.08, 1.0)
+	pool.flare(floor_at + Vector3(0, 0.8, 0), Color(1.0, 0.55, 0.22), 3.2, 6.0, 0.45)
 
 func launch(floor_at: Vector3) -> void:
-	pool.ring(floor_at + Vector3(0, 0.07, 0), 1.7, 0.3)
-	pool.stroke(floor_at + Vector3(0, 1.7, 0), PI * 0.5 - 0.1, 3.8, 0.8, 0.3)
-	pool.burst(&"motes", floor_at + Vector3(0, 0.3, 0), Vector3.UP, 30.0, 6.0, EMBER)
+	pool.begin()
+	pool.dust_ring(floor_at, 1.5, 11, Color(AshFxPool.DUST, 0.45), 0.6)
+	for i in 3:
+		pool.wisp(floor_at + Vector3((i - 1) * 0.25, 0.4, 0), Vector3(0, 4.5 + i, 0), 0.5, 1.4, 0.55,
+			Color(AshFxPool.DUST, 0.5), floor_at.y, 0.03 * i, 4.0, 0.8)
+	pool.sparks(floor_at + Vector3(0, 0.5, 0), Vector3.UP, 16.0, 13.0, 9, floor_at.y, 0.3)
+	pool.embers(floor_at + Vector3(0, 0.4, 0), Vector3.UP, 25.0, 5.0, 8, floor_at.y, 0.8)
 
-## A crown of gold needles at the blade, then a ripple in the air and on the floor.
+## Steel on steel: a hot star, sparks that fall and skip, bent air, and dark smoke behind to set them off.
 func perfect_guard(at: Vector3, facing: Vector3) -> void:
-	pool.crown(at, 3.2, 0.3, GOLD, 16.0)
-	pool.crown(at, 1.7, 0.2, IVORY, 9.0)
-	pool.ring(at, 2.0, 0.34, true, {&"edge": GOLD, &"width": 0.11, &"boost": 1.6})
-	pool.ring(Vector3(at.x, at.y - 1.1, at.z), 2.4, 0.4, false, {&"edge": GOLD, &"width": 0.07, &"strength": 0.8}, 0.05)
-	pool.burst(&"needles", at, facing + Vector3(0, 0.3, 0), 75.0, 14.0, GOLD)
+	pool.begin()
+	var floor_y := at.y - 1.16
+	var angle := _screen_angle(at, facing)
+	pool.glint(at, 3.0, 0.19, AshFxPool.GOLD, angle + 0.3)
+	pool.glint(at, 1.5, 0.11, AshFxPool.IVORY, angle + 1.1)
+	for i in 3:
+		var side := facing.rotated(Vector3.UP, (i - 1) * 0.9)
+		pool.puff(at + facing * 0.3 - Vector3(0, 0.15, 0), side * 2.4 + Vector3(0, 0.3 * i, 0), 0.55, 1.6, 0.65,
+			Color(AshFxPool.SOOT, 0.72), floor_y, 0.0, 4.5)
+	pool.sparks(at, facing + Vector3(0, 0.55, 0), 70.0, 13.0, 20, floor_y, 0.55)
+	pool.sparks(at, -facing * 0.35 + Vector3.UP, 65.0, 9.0, 8, floor_y, 0.5)
+	pool.embers(at, facing + Vector3.UP, 70.0, 3.0, 6, floor_y, 0.8, AshFxPool.GOLD, -0.6)
+	pool.ripple(at, 4.6, 0.24, 1.2)
+	pool.flare(at, Color(1.0, 0.75, 0.38), 3.4, 4.8, 0.26)
+	pool.dust_ring(Vector3(at.x, floor_y, at.z), 1.3, 9, Color(AshFxPool.DUST, 0.3), 0.5, 0.03)
 
-## The body goes to ash along the blow: dark streaks, live embers and one brush mark.
+## A blocked blow: a small dull spark, clearly less than a perfect one.
+func block(at: Vector3, facing: Vector3) -> void:
+	pool.begin()
+	var floor_y := at.y - 1.16
+	pool.glint(at, 0.9, 0.08, Color(0.72, 0.76, 0.86), 0.4)
+	pool.sparks(at, facing + Vector3(0, 0.4, 0), 55.0, 7.0, 7, floor_y, 0.28, Color(0.86, 0.78, 0.64), 0.0, 0.035)
+	pool.wisp(at, facing * 1.4, 0.3, 0.9, 0.35, Color(AshFxPool.SOOT, 0.4), floor_y)
+
+## The body gives way along the blow: torn ash, flakes that drift down, coals that rise. No pieces.
 func death(at: Vector3, away: Vector3) -> void:
-	var chest := at + Vector3(0, 1.0, 0)
+	pool.begin()
+	var chest := at + Vector3(0, 1.05, 0)
 	var angle := _screen_angle(chest, away)
-	pool.stroke(chest + away * 0.9, angle, 4.2, 0.95, 0.42, 0.0, {&"edge": EMBER, &"boost": 1.15, &"ink_width": 1.4})
-	pool.burst(&"ash", chest, away + Vector3(0, 0.18, 0), 24.0, 15.0, ASH)
-	pool.burst(&"needles", chest, away + Vector3(0, 0.3, 0), 34.0, 12.0, EMBER)
-	pool.burst(&"motes", chest, away + Vector3.UP, 45.0, 3.4, EMBER)
+	pool.ink(chest + away * 0.45, away * 6.0, 0.8, 2.6, 0.7, Color(AshFxPool.INK_DARK, 0.92), 1, at.y, angle, 0.8, 0.35)
+	pool.ink(chest + away * 1.0 + Vector3(0, 0.25, 0), away * 8.0, 0.5, 1.8, 0.85, Color(AshFxPool.SOOT, 0.85), 1,
+		at.y, angle + 0.25, 1.0, 0.15, 0.05)
+	pool.ash(chest, away + Vector3(0, 0.18, 0), 34.0, 10.0, 36, at.y, 1.5, 0.0, 0.42, AshFxPool.ASH, 0.12)
+	pool.ash(chest, Vector3.UP, 90.0, 2.2, 14, at.y, 1.9, 0.08, 0.45)
+	pool.embers(chest, away + Vector3(0, 0.7, 0), 55.0, 4.5, 16, at.y, 1.3, AshFxPool.EMBER, 0.7, 0.03, 0.4)
+	for i in 4:
+		pool.puff(chest + away * 0.2 * i - Vector3(0, 0.2 * (i % 2), 0), away * (1.4 + i * 0.7) + Vector3(0, 0.3, 0),
+			0.55, 1.7, 1.0, Color(AshFxPool.SOOT, 0.55), at.y, 0.025 * i)
+	pool.sparks(chest, away + Vector3(0, 0.3, 0), 30.0, 10.0, 6, at.y, 0.3, AshFxPool.EMBER)
+	pool.flare(chest, AshFxPool.EMBER, 1.7, 4.2, 0.4)
+	pool.stain(at + away * 1.1, away, 1.4, 3.2, Color(0.11, 0.035, 0.03), 0.08)
 
 func rank_up(rank: int) -> void:
+	pool.begin()
 	var ground := _motor.global_position - Vector3(0, FEET, 0)
-	var colour := IVORY if rank > RANK_S else GOLD
-	pool.ring(ground + Vector3(0, 0.07, 0), 3.0, 0.6, false, {&"edge": colour, &"width": 0.09, &"ink": Color(0.3, 0.17, 0.04)})
-	pool.ring(ground + Vector3(0, 0.09, 0), 1.8, 0.45, false, {&"edge": colour, &"width": 0.07}, 0.1)
-	pool.burst(&"motes", ground + Vector3(0, 0.3, 0), Vector3.UP, 20.0, 4.2, colour)
-	pool.burst(&"needles", ground + Vector3(0, 0.4, 0), Vector3.UP, 30.0, 9.0, colour)
+	var colour := AshFxPool.IVORY if rank > RANK_S else AshFxPool.GOLD
+	for i in 12:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 12.0)
+		pool.embers(ground + ray * 0.95 + Vector3(0, 0.15, 0), Vector3.UP, 8.0, 3.6, 1, ground.y, 0.95, colour, 1.2, 0.0, 0.08)
+	pool.dust_ring(ground, 1.7, 12, Color(AshFxPool.DUST, 0.32), 0.8)
+	pool.flare(ground + Vector3(0, 0.9, 0), colour, 1.3, 4.0, 0.7)
 
-## The dodge leaves a dry ink smear and a few flakes behind Kane.
+## The dodge scuffs the floor behind Kane: quiet, it happens all the time.
 func dodge_smear() -> void:
+	pool.begin()
 	var facing: Vector3 = _player.get("_dodge_dir") if _player.get("_dodge_dir") is Vector3 else _motor.get("facing")
-	var chest := _motor.global_position + Vector3(0, -0.15, 0)
-	var back := chest - facing * 1.2
-	pool.stroke(back, _screen_angle(chest, facing), 2.4, 0.55, 0.26, 0.0, {&"edge": Color(0.6, 0.55, 0.52), &"bleed": Color(0.1, 0.07, 0.07), &"boost": 1.0, &"ink_width": 1.4, &"opacity": 0.55})
-	pool.burst(&"petals", back, -facing, 40.0, 3.0, Color(0.16, 0.12, 0.12, 0.85))
+	var ground := _motor.global_position - Vector3(0, FEET, 0)
+	for i in 3:
+		pool.puff(ground - facing * (0.15 + 0.3 * i) + Vector3(0, 0.22, 0), -facing * (2.0 - 0.4 * i), 0.3, 0.95, 0.5,
+			Color(AshFxPool.DUST, 0.4), ground.y, 0.02 * i, 4.0, 0.15)
+	pool.ash(ground + Vector3(0, 0.7, 0), -facing, 35.0, 2.6, 6, ground.y, 0.8, 0.0, 0.3)
 
 # ---- chapter III and Kagari's time ---------------------------------------
 
-## A string parts: a white-gold glint where it breaks and threads of light thrown off both ends.
+## A string parts: a glint where it breaks and both ends whipping away.
 func string_snap(at: Vector3, top: Vector3) -> void:
+	pool.begin()
 	var up := (top - at).normalized()
-	pool.crown(at, 2.0, 0.22, GOLD, 8.0)
-	pool.stroke(at, _screen_angle(at, up) + 1.35, 2.4, 0.2, 0.24, 0.0, {&"edge": IVORY, &"bleed": Color(0.7, 0.45, 0.1), &"boost": 1.7})
-	pool.burst(&"needles", at, up, 35.0, 10.0, IVORY)
-	pool.burst(&"petals", at, Vector3.UP, 90.0, 3.5, Color(1.0, 0.85, 0.5, 0.9))
+	var angle := _screen_angle(at, up)
+	var floor_y := at.y - 3.0
+	pool.glint(at, 1.5, 0.12, AshFxPool.GOLD, angle + 0.8)
+	pool.cut(at + up * 0.85, angle + 0.12, 1.7, 0.34, 0.24, 0.4, 0.0, AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(0.9, 1.0, 0.0))
+	pool.cut(at - up * 0.7, angle - 0.18, 1.4, 0.34, -0.22, 0.34, 0.02, AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(0.9, 1.0, 0.0))
+	pool.sparks(at, up, 70.0, 8.0, 9, floor_y, 0.36)
+	pool.embers(at, up, 180.0, 2.2, 10, floor_y, 1.1, AshFxPool.GOLD, -1.0, 0.0, 0.2)
+	pool.flare(at, AshFxPool.GOLD, 1.4, 3.0, 0.25)
 
-## A puppet is drawn upright: threads of light run up as they tighten.
+## A puppet is drawn upright: three threads pull taut and dust lifts off the floor.
 func puppet_rise(floor_at: Vector3) -> void:
-	pool.ring(floor_at + Vector3(0, 0.06, 0), 1.3, 0.45, false, {&"edge": IVORY, &"width": 0.12})
+	pool.begin()
 	for k in 3:
-		pool.stroke(floor_at + Vector3((k - 1) * 0.5, 2.2 + 0.25 * k, 0), PI * 0.5, 4.4, 0.34, 0.45, 0.05 * k, {&"edge": IVORY, &"bleed": Color(0.6, 0.42, 0.12), &"boost": 1.7, &"ink_width": 0.7})
-	pool.burst(&"motes", floor_at + Vector3(0, 0.2, 0), Vector3.UP, 25.0, 5.5, GOLD)
-	pool.burst(&"needles", floor_at + Vector3(0, 0.3, 0), Vector3.UP, 20.0, 10.0, IVORY)
+		pool.cut(floor_at + Vector3((k - 1) * 0.42, 2.2 + 0.22 * k, 0), PI * 0.5 + (k - 1) * 0.04, 4.2, 0.3, 0.07, 0.7,
+			0.06 * k, AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(0.75, 1.0, 0.0))
+	pool.dust_ring(floor_at, 1.35, 10, Color(AshFxPool.DUST, 0.45), 0.75)
+	pool.embers(floor_at + Vector3(0, 0.3, 0), Vector3.UP, 16.0, 5.0, 14, floor_at.y, 1.0, AshFxPool.GOLD, 0.8, 0.05, 0.45)
 
-## The bell speaks: ivory waves roll out over the floor he struck.
+## The bell speaks: its air bends, and a wall of pale dust rolls out to the edge of what it struck.
 func toll(floor_at: Vector3, radius: float, bell: Vector3) -> void:
-	for k in 3:
-		pool.ring(floor_at + Vector3(0, 0.1 + 0.01 * k, 0), radius * (1.15 - 0.22 * k), 0.55, false, {&"edge": IVORY if k < 2 else GOLD, &"width": 0.075 - 0.015 * k, &"strength": 0.9}, 0.09 * k)
-	pool.ring(bell, radius * 0.7, 0.45, true, {&"edge": GOLD, &"width": 0.05, &"strength": 0.55})
-	pool.crack(floor_at, radius * 0.6, 1.4)
-	pool.burst(&"debris", floor_at + Vector3(0, 0.15, 0), Vector3.UP, 70.0, 7.0, Color(0.17, 0.12, 0.11))
-	pool.burst(&"ash", floor_at + Vector3(0, 0.3, 0), Vector3(1, 0.05, 0), 180.0, radius * 3.0, ASH)
+	pool.begin()
+	pool.glint(bell, 2.8, 0.17, AshFxPool.GOLD, 0.2)
+	pool.ripple(bell, radius * 1.7, 0.5, 1.1)
+	pool.dust_ring(floor_at, radius, 36, Color(0.72, 0.64, 0.52, 0.55), 1.15)
+	pool.dust_ring(floor_at, radius * 0.62, 18, Color(AshFxPool.DUST, 0.42), 0.95, 0.14)
+	pool.scorch(floor_at, radius * 0.62, 2.6, 0.55)
+	pool.chips(floor_at, Vector3.UP, 70.0, 6.5, 12)
+	pool.embers(floor_at + Vector3(0, 0.3, 0), Vector3.UP, 90.0, 3.0, 24, floor_at.y, 1.4, AshFxPool.GOLD, 0.5, 0.05, radius * 0.45)
+	pool.flare(floor_at + Vector3(0, 1.3, 0), AshFxPool.GOLD, 3.0, radius * 1.7, 0.6)
 
-## He kneels for good: the last strings fall as light.
+## He kneels for good: the last strings fall as light, gold and ash sift down over him.
 func subdual(floor_at: Vector3) -> void:
+	pool.begin()
 	var chest := floor_at + Vector3(0, 1.4, 0)
-	pool.ring(floor_at + Vector3(0, 0.08, 0), 5.0, 0.9, false, {&"edge": IVORY, &"width": 0.07})
-	pool.crown(chest, 4.5, 0.35, IVORY, 20.0)
-	pool.burst(&"petals", chest + Vector3.UP, Vector3.UP, 90.0, 6.5, Color(0.93, 0.88, 0.78, 0.9))
-	pool.burst(&"motes", floor_at + Vector3(0, 0.5, 0), Vector3.UP, 45.0, 4.0, GOLD)
-	veil(0.45, 0.8, chest)
+	for k in 7:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 7.0 + 0.3)
+		pool.cut(floor_at + ray * 1.5 + Vector3(0, 2.6, 0), -PI * 0.5 + (k - 3) * 0.05, 3.4, 0.28, 0.12, 0.8, 0.07 * k,
+			AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(0.6, 1.0, 0.0))
+	pool.glint(chest, 2.6, 0.2, AshFxPool.IVORY, 0.4)
+	pool.dust_ring(floor_at, 3.8, 30, Color(0.7, 0.62, 0.5, 0.36), 1.7)
+	pool.embers(chest + Vector3.UP, Vector3.UP, 90.0, 4.0, 30, floor_at.y, 2.2, AshFxPool.GOLD, -0.9, 0.1, 0.8)
+	pool.ash(chest + Vector3.UP, Vector3.UP, 100.0, 4.0, 30, floor_at.y, 2.4, 0.15, 0.8)
+	pool.flare(chest, AshFxPool.GOLD, 2.4, 7.0, 1.1)
+	veil(0.3, 0.8, chest)
 
+## Her hour takes hold: a breath of gold dust out to the rim and motes that stop dead.
 func time_stops(floor_at: Vector3, radius: float) -> void:
-	pool.ring(floor_at + Vector3(0, 0.07, 0), radius, 0.4, false, {&"edge": GOLD, &"width": 0.06, &"ink": Color(0.3, 0.17, 0.04)})
+	pool.begin()
+	pool.dust_ring(floor_at, radius, 22, Color(0.78, 0.6, 0.3, 0.26), 0.95)
+	pool.embers(floor_at + Vector3(0, 1.1, 0), Vector3.UP, 120.0, radius * 6.0, 18, floor_at.y, 1.3, AshFxPool.GOLD, 0.0, 0.0, 0.5, 9.0, true)
+	pool.flare(floor_at + Vector3(0, 1.0, 0), AshFxPool.GOLD, 1.2, radius * 1.6, 0.6)
 
-## The held hour breaks like a pane.
+## The held hour breaks: cracks of light in the air, then everything it held falls.
 func time_shatters(floor_at: Vector3, radius: float) -> void:
+	pool.begin()
 	for k in 5:
-		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 5.0 + 0.4) * radius * 0.55
-		var at := floor_at + ray + Vector3(0, 0.9, 0)
-		pool.stroke(at, TAU * k / 5.0 * 2.3, radius * 0.75, 0.16, 0.28, 0.02 * k, {&"edge": IVORY, &"bleed": Color(0.75, 0.52, 0.14), &"boost": 1.6})
-		pool.crown(at, 1.5, 0.24, GOLD, 7.0)
-	pool.ring(floor_at + Vector3(0, 0.09, 0), radius * 1.1, 0.35, false, {&"edge": IVORY, &"width": 0.05})
-	pool.burst(&"petals", floor_at + Vector3(0, 1.2, 0), Vector3.UP, 120.0, radius * 1.3, Color(1.0, 0.87, 0.55, 0.9))
-	pool.burst(&"needles", floor_at + Vector3(0, 1.0, 0), Vector3.UP, 100.0, radius * 2.2, GOLD)
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 5.0 + 0.4) * radius * 0.5
+		pool.cut(floor_at + ray + Vector3(0, 1.0, 0), TAU * k / 5.0 * 2.3, radius * 0.6, 0.24, 0.05, 0.36, 0.025 * k,
+			AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(1.0, 0.8, 0.0))
+	pool.glint(floor_at + Vector3(0, 1.2, 0), 2.2, 0.14, AshFxPool.IVORY, 0.5)
+	pool.sparks(floor_at + Vector3(0, 1.1, 0), Vector3.UP, 110.0, radius * 3.2, 24, floor_at.y, 0.6)
+	pool.embers(floor_at + Vector3(0, 1.3, 0), Vector3.UP, 110.0, radius * 2.0, 26, floor_at.y, 1.2, AshFxPool.GOLD, -3.5, 0.0, radius * 0.4)
+	pool.dust_ring(floor_at, radius * 1.05, 20, Color(AshFxPool.DUST, 0.4), 0.85)
+	pool.ripple(floor_at + Vector3(0, 1.0, 0), radius * 2.4, 0.3, 1.0)
 
 ## Her whip of light from a dragged foe back to the heart of the zone.
 func pull(from: Vector3, to: Vector3) -> void:
+	pool.begin()
 	var a := from + Vector3(0, 1.0, 0)
 	var b := to + Vector3(0, 1.0, 0)
 	var length := a.distance_to(b)
 	if length > 0.3:
-		pool.stroke(a.lerp(b, 0.5), _screen_angle(a, b - a), length * 1.15, 0.45, 0.3, 0.0, {&"edge": GOLD, &"bleed": Color(0.6, 0.35, 0.05), &"boost": 1.6})
-	pool.ring(to + Vector3(0, 0.07, 0), 1.6, 0.35, false, {&"edge": GOLD, &"width": 0.09})
-	pool.burst(&"motes", a, (b - a).normalized(), 20.0, 7.0, GOLD)
+		pool.cut(a.lerp(b, 0.5), _screen_angle(a, b - a), length * 1.12, 0.55, 0.3, 0.46, 0.0, AshFxPool.IVORY,
+			AshFxPool.GOLD, Color(0.14, 0.08, 0.02), Vector3(0.85, 1.0, 0.35))
+		for i in 4:
+			pool.embers(a.lerp(b, (i + 0.5) / 4.0), (b - a).normalized(), 30.0, 4.0, 3, to.y, 0.8, AshFxPool.GOLD, -0.5, 0.03, 0.1)
+	pool.dust_ring(to, 1.25, 8, Color(AshFxPool.DUST, 0.38), 0.55)
+	pool.flare(b, AshFxPool.GOLD, 1.3, 3.2, 0.3)
 
 func arrow_lands(at: Vector3, from: Vector3) -> void:
-	pool.stroke(at, _screen_angle(at, at - from), 4.0, 0.3, 0.26, 0.0, {&"edge": IVORY, &"bleed": Color(0.75, 0.52, 0.14), &"boost": 1.8})
-	pool.crown(at, 2.8, 0.26, GOLD, 16.0)
-	pool.ring(at, 1.6, 0.3, true, {&"edge": GOLD, &"width": 0.08})
-	pool.burst(&"needles", at, at - from, 60.0, 11.0, GOLD)
+	pool.begin()
+	var back := (from - at).normalized()
+	var angle := _screen_angle(at, -back)
+	var floor_y := at.y - 1.2
+	pool.cut(at + back * 1.2, angle, 3.2, 0.32, 0.03, 0.3, 0.0, AshFxPool.IVORY, AshFxPool.GOLD, AshFxPool.INK_DARK, Vector3(1.0, 0.9, 0.0))
+	pool.glint(at, 1.9, 0.12, AshFxPool.GOLD, angle + 0.8)
+	pool.sparks(at, back + Vector3(0, 0.45, 0), 55.0, 11.0, 13, floor_y, 0.42)
+	for i in 2:
+		pool.wisp(at, -back * (1.5 + i), 0.4, 1.3, 0.55, Color(AshFxPool.DUST, 0.5), floor_y, 0.02 * i)
+	pool.flare(at, AshFxPool.GOLD, 2.0, 3.6, 0.25)
 
 # ---- screen ------------------------------------------------------------------
 
@@ -310,6 +411,12 @@ func _away(at: Vector3) -> Vector3:
 	var d := at - (_motor.global_position if _motor != null else at + Vector3.BACK)
 	d.y = 0.0
 	return d.normalized() if d.length_squared() > 0.0001 else Vector3.RIGHT
+
+## The world direction that runs across the screen at `angle` radians from screen-right.
+func _screen_axis(angle: float) -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	var basis := cam.global_basis.orthonormalized() if cam != null else Basis.IDENTITY
+	return basis.x * cos(angle) + basis.y * sin(angle)
 
 ## The angle a world direction from `at` makes on screen, radians from screen-right.
 func _screen_angle(at: Vector3, dir: Vector3) -> float:

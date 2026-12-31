@@ -156,25 +156,30 @@ func _warm_env_fx() -> void:
 	add_child(p)
 	AshArenaEnvironment.grade_curve()
 
-## Cuts, rings, cracks, crowns and every particle shape of AshCombatFx, drawn once under the floor.
+## One of every effect of AshCombatFx, drawn once under the floor so each pipeline and texture is ready.
 func _warm_combat_fx() -> void:
 	var pool := AshFxPool.new()
 	add_child(pool)
 	var at := global_position
-	pool.stroke(at, 0.0, 1.0, 0.3, 1.0)
-	pool.arc(at, Vector3.RIGHT, 1.0, 1.0)
-	pool.ring(at, 1.0, 1.0)
-	pool.crack(at, 1.0, 1.0)
-	pool.crown(at, 1.0, 1.0, Color.WHITE)
+	pool.begin()
+	pool.glint(at, 1.0, 1.0)
+	pool.sparks(at, Vector3.UP, 30.0, 1.0, 1, at.y, 1.0)
+	pool.embers(at, Vector3.UP, 30.0, 1.0, 1, at.y)
+	pool.puff(at, Vector3.ZERO, 0.5, 1.0, 1.0, Color.WHITE, at.y)
+	pool.wisp(at, Vector3.ZERO, 0.5, 1.0, 1.0, Color.WHITE, at.y)
+	pool.ink(at, Vector3.ZERO, 0.5, 1.0, 1.0, Color.BLACK, 0, at.y)
+	pool.chips(at, Vector3.UP, 30.0, 1.0, 1)
+	pool.scorch(at, 1.0, 1.0)
+	pool.cut(at, 0.0, 1.0, 0.3, 0.1, 1.0)
 	pool.lash(at, Vector3.RIGHT, 0.5, 1.0, 120.0, false, 1.0)
+	pool.ripple(at, 1.0, 1.0)
+	pool.flare(at, Color.WHITE, 0.1, 1.0, 0.1)
 	var clock := MeshInstance3D.new()
 	clock.mesh = PlaneMesh.new()
 	var clock_material := ShaderMaterial.new()
 	clock_material.shader = AshZoneFx.CLOCK
 	clock.material_override = clock_material
 	add_child(clock)
-	for kind: StringName in AshFxPool.BURSTS:
-		pool.burst(kind, at, Vector3.UP, 30.0, 1.0, Color.WHITE)
 
 func _exit_tree() -> void:
 	Engine.max_physics_steps_per_frame = _default_max_steps
