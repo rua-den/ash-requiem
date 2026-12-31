@@ -70,6 +70,10 @@ func _exercise(fighter: StringName, weapon: StringName) -> void:
 			_tap(KEY_O)
 		await physics_frame
 		await create_timer(0.0).timeout # final evaluated bone attachments, even in headless CI
+		# The swing into the blow: the blade connects (and hitstop freezes it) on the first active tick.
+		var current := runner.current_action
+		var from_contact := 0 if current == null else runner.elapsed_ticks - ceili(current.startup_seconds * 60.0 - 1e-6)
+		var cutting := current != null and from_contact >= -4 and from_contact <= 1
 		var id := runner.current_action_id
 		var phase := String(runner.snapshot()["phase"])
 		if not id.is_empty():
@@ -80,7 +84,7 @@ func _exercise(fighter: StringName, weapon: StringName) -> void:
 		var pos := Vector3i((motor.global_position * 1000.0).round())
 		sim_trace.append("%s:%s:%d:%s:%s" % [id, phase, runner.elapsed_ticks, player.get_state_label(), pos])
 		for h: Dictionary in hands:
-			_measure(h, model, id, phase, sample)
+			_measure(h, model, id, phase, sample, cutting)
 	var reached := seen.has(&"launcher")
 	for id: StringName in expected:
 		reached = reached and seen.has(id) and phases.has("%s:active" % id)
@@ -99,9 +103,9 @@ func _exercise(fighter: StringName, weapon: StringName) -> void:
 		if not h["left"]:
 			var lead: float = h["lead_sum"] / maxf(0.00001, h["lead_weight"])
 			# Require the third cut to read as a cut, not a flat slap. Score the
-			# moving primary blade in the four-to-six active samples only.
+			# moving primary blade in the six samples around the blow only.
 			_check(h["lead_count"] >= 3 and lead > 0.35,
-				hand_tag + " cutting edge leads third slash across active frames (%.3f)" % lead)
+				hand_tag + " cutting edge leads third slash into the blow (%.3f)" % lead)
 			print("SWORD_CUT3 ", hand_tag, " active_peak_step_deg=%.3f edge_lead=%.3f positive=%d/%d" % [h["active_step"], lead, h["lead_positive"], h["lead_count"]])
 	player.queue_free()
 	await process_frame
@@ -143,7 +147,7 @@ func _setup(player: Node3D, model: SkeletalCharacterModel, weapon: StringName, l
 		"lead_weight": 0.0, "lead_sum": 0.0, "lead_positive": 0, "lead_count": 0,
 	}
 
-func _measure(h: Dictionary, model: SkeletalCharacterModel, id: StringName, phase: String, sample: int) -> void:
+func _measure(h: Dictionary, model: SkeletalCharacterModel, id: StringName, phase: String, sample: int, cutting: bool) -> void:
 	var mesh: MeshInstance3D = h["mesh"]
 	var tip: Node3D = h["tip"]
 	var bone: BoneAttachment3D = h["bone"]
@@ -163,7 +167,7 @@ func _measure(h: Dictionary, model: SkeletalCharacterModel, id: StringName, phas
 	# Signed edge-to-sweep statistic only for the primary moving blade of cut 3.
 	# Exclude translation/whole-body lunges, nearly stationary frames and thrusts.
 	# This is a description of the authored cut, NOT a rigid world-outward rule.
-	if not h["left"] and id in [&"twin_blades_light_3", &"light_finish"] and phase == "active":
+	if not h["left"] and id in [&"twin_blades_light_3", &"light_finish"] and cutting:
 		h["active_step"] = maxf(h["active_step"], step)
 		var travel := (tip_axis - prior_axis).slide(tip_axis)
 		if travel.length() > 0.06:

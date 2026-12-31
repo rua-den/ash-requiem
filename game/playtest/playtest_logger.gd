@@ -798,7 +798,13 @@ func _on_enemy_hit(enemy: Node, event: Dictionary) -> void:
 	if not _grunt_hp.has(id):
 		_grunt_hp[id] = before
 	_account_hp(id, before, "status", 0) # status ticks since the last row report no signal
-	_account_hp(id, float(event["health_after"]), String(event.get("style_event", "")), int(event.get("attack_instance", 0)))
+	# The reaction corrects health for the weapon matchup (and a posture break) after the event was written.
+	# With later hits still queued, live health already includes them: keep this event's own figure then.
+	var receiver := enemy.get_node_or_null("HitReceiver") as HitReceiver
+	var after := float(event["health_after"])
+	if receiver != null and not receiver.has_pending_reactions():
+		after = receiver.health
+	_account_hp(id, after, String(event.get("style_event", "")), int(event.get("attack_instance", 0)))
 
 ## A status tick can kill without `hit_taken`.
 func _on_enemy_died(enemy: Node) -> void:

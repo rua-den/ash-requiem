@@ -21,7 +21,7 @@ var air_action_budget := -1
 ## this many collector ticks (latest press wins) and fires at the earliest legal moment.
 var buffer_ticks := 0
 ## Buffered mode: a press made during a move is held this long for the move's next legal window, or its end.
-var hold_ticks := 60
+var hold_ticks := 90
 ## Follow-ups back into the opener allowed before the runner has to pass through neutral (bounds looping strings).
 var max_chain_restarts := 2
 var _chain_restarts := 0

@@ -2,8 +2,9 @@ class_name SkeletalAnimator
 extends Node
 ## Plays the rigged model's own clips from the player's state. Read-only: it samples
 ## get_state_label(), the action runner snapshot and the motor velocity, and only ever writes
-## to the model's AnimationPlayer. Attack clips are re-timed so the clip's strike frame lands in
-## the middle of the CombatAction's active window and the swing ends with the action.
+## to the model's AnimationPlayer. Attack clips are re-timed so the clip's strike frame lands on
+## the CombatAction's first active tick (the tick the blow connects, and where hitstop freezes it)
+## and the swing ends with the action. Actions with no hit window keep it mid active window.
 
 ## Crossfades come from AshAnimTuning (data); `K_*` are the state kinds its tables are keyed by.
 const K_IDLE := &"idle"
@@ -468,12 +469,13 @@ func _attack(label: String) -> void:
 	var strike_t := 0.0
 	if action != null:
 		total = action.startup_seconds + action.active_seconds + action.recovery_seconds
-		if _first_active_clip(spec):
-			# Lab markers refer to first active frame, not midpoint. Respect
+		if _first_active_clip(spec) or not action.hit_windows.is_empty():
+			# A blow connects on the first active tick and hitstop holds that pose. Respect
 			# the exact simulation tick, including fractional authored windows.
 			var ticks: float = ActionRunner.TICKS_PER_SECOND
 			strike_t = maxf(1.0, ceilf(action.startup_seconds * ticks - 1e-6)) / ticks
 		else:
+			# Charges, slams and other moves without a hit window: a held charge must not sit on contact.
 			strike_t = maxf(action.startup_seconds + action.active_seconds * 0.5, 0.001)
 	if total <= 0.0:
 		_play(clip, K_ATTACK, 1.0)
@@ -506,8 +508,9 @@ func _attack(label: String) -> void:
 		animation_player.seek(clampf(target, 0.0, length), false)
 		return
 	animation_player.speed_scale = seg_clip if advancing else 0.0
-	if absf(animation_player.current_animation_position - target) > 0.06:
-		animation_player.seek(clampf(target, 0.0, length), false)
+	# A stall holds the runner's exact pose, not wherever playback had run on to before it.
+	if not advancing or absf(animation_player.current_animation_position - target) > 0.06:
+		animation_player.seek(clampf(target, 0.0, length), not advancing)
 
 ## Plays `clip` as state `kind`. A change of clip (or `restart`) crossfades from the pose on screen over the table's time
 ## for (previous kind -> kind); `seconds` overrides the table (0 = hard cut).

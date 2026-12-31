@@ -36,11 +36,13 @@ PAD_BUTTONS = {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L-stic
 PAD_AXES = {0: "L-stick X", 1: "L-stick Y", 2: "R-stick X", 3: "R-stick Y", 4: "LT", 5: "RT"}
 ACTION_LABELS = {"absorb_souls": "absorb souls", "target_lock": "target lock", "target_switch": "target switch",
                  "weapon_switch": "weapon switch", "character_ability": "ability / companion",
-                 "heavy_attack": "heavy attack", "camera_zoom_in": "camera zoom in",
+                 "heavy_attack": "heavy attack", "ultimate": "ultimate", "camera_zoom_in": "camera zoom in",
                  "camera_zoom_out": "camera zoom out", "ui_campaign_interact": "campaign interact"}
 # Named constants of the actions game/settings/input_settings.gd registers at runtime (not in project.godot).
 GODOT_KEYS = {"KEY_MINUS": "-", "KEY_EQUAL": "=", "KEY_G": "G"}
-GODOT_PAD = {"JOY_BUTTON_BACK": 4, "JOY_BUTTON_DPAD_DOWN": 12, "JOY_BUTTON_DPAD_LEFT": 13}
+GODOT_PAD = {"JOY_BUTTON_DPAD_DOWN": 12}
+# Stick directions that table gives as strings: "a<axis><sign>" (the game's pad_name_for).
+GODOT_AXES = {'"a3-"': "R-stick up", '"a3+"': "R-stick down"}
 
 
 def project_version() -> str:
@@ -100,11 +102,12 @@ def runtime_controls() -> list[tuple[str, str]]:
     table = re.search(r"^const RUNTIME_ACTIONS := \{\n(.*?)^\}", text, re.M | re.S)
     interact = re.search(r'^const CAMPAIGN_INTERACT_ACTION := "(\w+)"', text, re.M)
     rows = []
-    for name, key, pad in re.findall(r'^\s*("\w+"|\w+): \[(\w+), (\w+)\]', table.group(1) if table else "", re.M):
+    for name, key, pad in re.findall(r'^\s*("\w+"|\w+): \[(\w+), ("a\d+[+-]"|\w+)\]', table.group(1) if table else "", re.M):
         action = name.strip('"') if name.startswith('"') else interact.group(1)
-        if key not in GODOT_KEYS or pad not in GODOT_PAD:
+        pad_name = GODOT_AXES.get(pad) or PAD_BUTTONS.get(GODOT_PAD.get(pad, -1))
+        if key not in GODOT_KEYS or pad_name is None:
             sys.exit(f"build_windows.py has no name for {action}'s default {key} / {pad}")
-        rows.append((ACTION_LABELS.get(action, action), f"{GODOT_KEYS[key]}, Pad {PAD_BUTTONS[GODOT_PAD[pad]]}"))
+        rows.append((ACTION_LABELS.get(action, action), f"{GODOT_KEYS[key]}, Pad {pad_name}"))
     if len(rows) != 3:
         sys.exit("build_windows.py could not read RUNTIME_ACTIONS from input_settings.gd")
     return rows
@@ -143,8 +146,13 @@ WHAT TO PLAY
 CONTROLS (defaults)
 {controls}
 
+ULTIMATE
+  Varied attacks, Issen and absorbed souls fill Demon Energy. When it is full, the ultimate
+  button (V, Pad D-left) strikes everything around you once.
+
 LOGS AND FEEDBACK
-  Please report anything that feels unfair or unreadable, and attach the logs:
+  Please report anything that feels unfair or unreadable, and attach the logs.
+  The FEEDBACK & LOGS page on the title screen opens both folders:
     %APPDATA%\\Godot\\app_userdata\\ASH REQUIEM\\playtest_logs   (user://playtest_logs)
     %APPDATA%\\Godot\\app_userdata\\ASH REQUIEM\\logs\\godot.log (user://logs/godot.log)
   Paste %APPDATA% into the Explorer address bar to get there.
