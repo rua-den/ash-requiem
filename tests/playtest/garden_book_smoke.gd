@@ -196,7 +196,8 @@ func _test_chooser() -> void:
 	_check(_focus() == menu.garden_continue_button and not menu.garden_set_aside_button.visible, "focus starts on the next thing to play")
 	await _press(KEY_DOWN)
 	_check(_focus() == menu.garden_replay_button and menu.chapter_line.text.contains("Veyr is not touched"), "keyboard moves and describes")
-	await _press(KEY_DOWN)
+	await _press(KEY_DOWN) # Weapons
+	await _press(KEY_DOWN) # Back
 	await _press(KEY_DOWN)
 	_check(_focus() == menu.veyr_replay_button, "the ring skips the disabled Continue")
 	await _press(KEY_ESCAPE)
