@@ -42,3 +42,13 @@ Linux Godot 4.8 focused RED then 42/42, prior course and tow 2/2, validation, 15
 ## Handoff after the paired trials
 
 These two follow-ups complete the bounded [Stage C review](STAGE_C_CAMPAIGN_REVIEW.md) on the original nine pilots. Start future work from the latest main. Do not reapply the held coordinate. Keep the [first-play sheet](PILOT_PLAYTEST.md) and blank log separate from automated evidence. Record whether players discover the shot without repeated commands, notice the tether and change their line at the first falling pair. Revisit the chapter time hypotheses once first plays can be observed. The timing convention, human duration and Stage E acceptance remain open. No R06 or Part II work is included.
+
+## Stage D · V · Return cut at the sunken tower
+
+[Scope](NERISSA_TOWER_PACKET.md) · [Native comparisons, proxy observations and verification](evidence/nerissa-tower/README.md)
+
+For the first Stage D increment OC and Advisor selected V. The only runtime change is the tower archer’s shared spawn and fall recovery point. A west step out of the echo now sets up a 12-damage light return on the measured early approach, with no extra walking key. East creates space. The matching old west return missed. A later old opener could already hit. Direct travel without shore practice remained viable and reached the next room three ticks later.
+
+Candidate 5cd54de31224c3c9a056665bd194bd0fb38036ce. RED isolated the missed return. GREEN 29/29, Nerissa 5/5, validation, Linux canonical 268/268 with two jobs and fresh 15-step journey through Throne. All 3,865 tracked files matched the candidate before import. Only import sidecars changed. Win64 archive exported and integrity checked on Linux. Independent QA SHIP, Designer GO, delegated OC + Advisor GO. No personal owner viewing implied.
+
+For the next handoff use current main. The separate User agent read native frames and suggested actions. A simulated input run approximated them. The source of damage was hard to identify in stills, especially near the held arrow. Observe whether players try the return on their own and can tell which attack landed. Keep human data, Windows execution, physical controllers, overall duration and Stage E acceptance open. No R06 or Part II work.
