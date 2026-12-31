@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_19-52-08.jsonl
+GROUND_HEAVY_GEOMETRY_RECEIPT age=0.0 vertices=30 sha256=80bb8a7358c702f7d631a68bf6a6e7cffd8390ace9e9f67ca8830fd2af91f358
+FAIL confirmed Slam has a short restrained warm fissure core, never a lingering glow
+FAIL confirmed Slam retains multiple dark branching segments after the ember core cools
+GROUND_SLAM_GEOMETRY_RECEIPT early_age=0.0 warm=0 late_age=0.11666666666667 warm=0 dark=30 early_sha256=04beec32c7335ebbee4207d513a8fe51ae1ebeffe6fb031f84e2b0ad13bcf8ad late_sha256=cb1bac941b3fe731356a165703be0de73a09d0c732c12c4a2f228d686513689e
+GROUND_IMPACT_SMOKE checks=18 failures=2 ["confirmed Slam has a short restrained warm fissure core, never a lingering glow", "confirmed Slam retains multiple dark branching segments after the ember core cools"]

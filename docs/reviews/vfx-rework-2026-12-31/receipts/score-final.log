@@ -1,0 +1,8 @@
+MATCH ('katana', 'varied', 1) VICTORY ticks=9122 kills=40
+MATCH ('katana', 'repeat', 1) VICTORY ticks=8818 kills=40
+MATCH ('gauntlets', 'varied', 1) VICTORY ticks=11188 kills=40
+MATCH ('gauntlets', 'repeat', 1) VICTORY ticks=10194 kills=40
+MATCH ('chain_whip', 'varied', 1) VICTORY ticks=10331 kills=40
+MATCH ('chain_whip', 'repeat', 1) DEFEAT ticks=9453 kills=36
+MATCH ('bow', 'varied', 1) VICTORY ticks=12075 kills=40
+MATCH ('bow', 'repeat', 1) DEFEAT ticks=8196 kills=34

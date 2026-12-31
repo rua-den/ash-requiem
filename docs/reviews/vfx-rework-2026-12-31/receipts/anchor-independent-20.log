@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_19-51-53.jsonl
+QA_RELEASE { "action": "air_light_1", "arrows": 3, "aimed": false, "lock": "none", "lead_m": 0.0 } arrow=0 age=0 orig=(0.0, 2.484204, -0.7)
+QA_RELEASE { "action": "air_light_1", "arrows": 3, "aimed": false, "lock": "none", "lead_m": 0.0 } arrow=1 age=0 orig=(0.0, 2.484204, -0.7)
+QA_RELEASE { "action": "air_light_1", "arrows": 3, "aimed": false, "lock": "none", "lead_m": 0.0 } arrow=2 age=0 orig=(0.0, 2.484204, -0.7)
+QA_RELEASE { "action": "bow_light", "arrows": 1, "aimed": true, "lock": "soft", "lead_m": 0.0 } arrow=0 age=0 orig=(0.0, 1.200157, -0.7)
+QA_RELEASE { "action": "bow_light", "arrows": 1, "aimed": true, "lock": "soft", "lead_m": 0.0 } arrow=0 age=0 orig=(0.0, 1.200157, -0.7)
+QA_SNAP [frame,instance,arrow_index,age_at_first_snap,num_points,actual_snap_launch_offset_m,first_arrow_offset_m] [[27, 1, 0, 2, 9, 0.0, 0.80444324016571], [67, 2, 0, 0, 9, 0.0, 0.0], [97, 3, 0, 0, 9, 0.0, 0.0]]
+QA_SNAP_FINAL pass=true projectiles=5 snap_count=3

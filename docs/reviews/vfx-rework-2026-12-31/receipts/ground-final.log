@@ -1,0 +1,6 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_19-52-12.jsonl
+GROUND_HEAVY_GEOMETRY_RECEIPT age=0.0 vertices=30 sha256=80bb8a7358c702f7d631a68bf6a6e7cffd8390ace9e9f67ca8830fd2af91f358
+GROUND_SLAM_GEOMETRY_RECEIPT early_age=0.0 warm=60 late_age=0.11666666666667 warm=0 dark=120 early_sha256=aeb0ea331d6a6ad96ee7683b3caa1deb7b02096839043a64c27107e14384c020 late_sha256=1d546d36184443edd248226ddc12a24b02adf591368171515fb0cb188d2db1bd
+GROUND_IMPACT_SMOKE checks=18 failures=0 []

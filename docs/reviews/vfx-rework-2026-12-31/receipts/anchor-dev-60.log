@@ -1,0 +1,12 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PLAYTEST_LOG user://playtest_logs/session_2026-12-31_19-52-03.jsonl
+JUPITER_RELEASE action=air_light_1 arrows=3 aimed=true
+JUPITER_RELEASE action=bow_light arrows=1 aimed=true
+JUPITER_RELEASE action=bow_light arrows=1 aimed=true
+JUPITER_SAMPLE instance=1 index=0 age=0 snap=true points=9 origin_error_m=0.0 arc_error_m=0.0 wake_samples=true wake_visible=true
+JUPITER_SAMPLE instance=1 index=1 age=-1 snap=false points=0 origin_error_m=-1.0 arc_error_m=-1.0 wake_samples=true wake_visible=true
+JUPITER_SAMPLE instance=1 index=2 age=-1 snap=false points=0 origin_error_m=-1.0 arc_error_m=-1.0 wake_samples=true wake_visible=true
+JUPITER_SAMPLE instance=2 index=0 age=0 snap=true points=9 origin_error_m=0.0 arc_error_m=0.0 wake_samples=true wake_visible=true
+JUPITER_SAMPLE instance=3 index=0 age=0 snap=true points=9 origin_error_m=0.0 arc_error_m=0.0 wake_samples=true wake_visible=true
+JUPITER_RELEASE_ANCHOR checks=30 failures=[] render_delta=0.01666666666667 air=1 ground=2 contacts=5

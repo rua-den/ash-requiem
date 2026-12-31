@@ -1,0 +1,15 @@
+anchor-dev-20 exit=0 script_errors=0
+anchor-independent-20 exit=0 script_errors=0
+anchor-dev-30 exit=0 script_errors=0
+anchor-independent-30 exit=0 script_errors=0
+anchor-dev-60 exit=0 script_errors=0
+anchor-independent-60 exit=0 script_errors=0
+ground-baseline-red exit=1 script_errors=0
+ground-final exit=0 script_errors=0
+elevation-baseline exit=0 script_errors=0
+elevation-final exit=0 script_errors=0
+base score exit=0
+final score exit=0
+scored-ab exit=1
+scored-ab corrected filename exit=0
+canonical interrupted by owner exit=130

@@ -1,0 +1,586 @@
+{
+  "baseline": "770aa12044c9c69b20c90f49fb05eda3ce16272f",
+  "candidate": "1a6e00cd15a75742f339a70d2f86513fd3dff7ab",
+  "harness_sha256": "2fc9e8134759d2b444f4bae45619130f7fa7c6bfa7657b02a8414beffe825f10",
+  "mode": "trace",
+  "parity": [
+    {
+      "kind": "same_effects_ab",
+      "case": "mars-center",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/mars-center-fx0-r0",
+      "b": "candidate/mars-center-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "mars-center",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/mars-center-fx2-r0",
+      "b": "candidate/mars-center-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "mars-center",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/mars-center-fx0-r0",
+      "b": "base/mars-center-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "mars-center",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "candidate/mars-center-fx0-r0",
+      "b": "candidate/mars-center-fx2-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "mars-flank",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/mars-flank-fx0-r0",
+      "b": "candidate/mars-flank-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "mars-flank",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/mars-flank-fx2-r0",
+      "b": "candidate/mars-flank-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "mars-flank",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/mars-flank-fx0-r0",
+      "b": "base/mars-flank-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "mars-flank",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "candidate/mars-flank-fx0-r0",
+      "b": "candidate/mars-flank-fx2-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "jupiter-center",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/jupiter-center-fx0-r0",
+      "b": "candidate/jupiter-center-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "jupiter-center",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/jupiter-center-fx2-r0",
+      "b": "candidate/jupiter-center-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "jupiter-center",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "base/jupiter-center-fx0-r0",
+      "b": "base/jupiter-center-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "jupiter-center",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 300,
+      "b_trace_rows": 300,
+      "a": "candidate/jupiter-center-fx0-r0",
+      "b": "candidate/jupiter-center-fx2-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "jupiter-flank",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/jupiter-flank-fx0-r0",
+      "b": "candidate/jupiter-flank-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "jupiter-flank",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/jupiter-flank-fx2-r0",
+      "b": "candidate/jupiter-flank-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "jupiter-flank",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "base/jupiter-flank-fx0-r0",
+      "b": "base/jupiter-flank-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "jupiter-flank",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 360,
+      "b_trace_rows": 360,
+      "a": "candidate/jupiter-flank-fx0-r0",
+      "b": "candidate/jupiter-flank-fx2-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "slam-hit",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-hit-fx0-r0",
+      "b": "candidate/slam-hit-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "slam-hit",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-hit-fx2-r0",
+      "b": "candidate/slam-hit-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "slam-hit",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-hit-fx0-r0",
+      "b": "base/slam-hit-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "slam-hit",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "candidate/slam-hit-fx0-r0",
+      "b": "candidate/slam-hit-fx2-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "slam-miss",
+      "effects": 0,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-miss-fx0-r0",
+      "b": "candidate/slam-miss-fx0-r0"
+    },
+    {
+      "kind": "same_effects_ab",
+      "case": "slam-miss",
+      "effects": 2,
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-miss-fx2-r0",
+      "b": "candidate/slam-miss-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "base",
+      "case": "slam-miss",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "base/slam-miss-fx0-r0",
+      "b": "base/slam-miss-fx2-r0"
+    },
+    {
+      "kind": "low_high",
+      "source": "candidate",
+      "case": "slam-miss",
+      "repeat": 0,
+      "equal": true,
+      "different_manifest_fields": [],
+      "first_different_trace_row": null,
+      "a_trace_rows": 240,
+      "b_trace_rows": 240,
+      "a": "candidate/slam-miss-fx0-r0",
+      "b": "candidate/slam-miss-fx2-r0"
+    }
+  ],
+  "receipts": [
+    {
+      "key": [
+        "base",
+        "mars-center",
+        0,
+        0
+      ],
+      "path": "base/mars-center-fx0-r0/receipt.json",
+      "sha256": "c7c7686454d1512f9f302b1b3fb3ba7ff378bc5f8ac7836ec622a30001fcf4c7",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "mars-center",
+        0,
+        0
+      ],
+      "path": "candidate/mars-center-fx0-r0/receipt.json",
+      "sha256": "289c8c9f31fe68c42e19f60c02ddd2b9b6b1e499956bf15a005699a54a056575",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "mars-center",
+        2,
+        0
+      ],
+      "path": "base/mars-center-fx2-r0/receipt.json",
+      "sha256": "04e82769138aaa5378f660b015346a79016d2cc097007e2cb0d5eb66f6552c2b",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "mars-center",
+        2,
+        0
+      ],
+      "path": "candidate/mars-center-fx2-r0/receipt.json",
+      "sha256": "8bce20e1f40ecc09f9e15afe411e8f4c4ffedf341870e03b0c8373077c679337",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "mars-flank",
+        0,
+        0
+      ],
+      "path": "base/mars-flank-fx0-r0/receipt.json",
+      "sha256": "455719141c5a68739b458a5f8ca5013dd04b3d52963aa32d56f7efb817a16c2a",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "mars-flank",
+        0,
+        0
+      ],
+      "path": "candidate/mars-flank-fx0-r0/receipt.json",
+      "sha256": "126751267f693a9d24ec9300f6f98d2b11b72c759a3c1f543e8cbe16fa0f7cb5",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "mars-flank",
+        2,
+        0
+      ],
+      "path": "base/mars-flank-fx2-r0/receipt.json",
+      "sha256": "422ad65bb4aca296e12092beb2f8ba5c77fa096ac8e19dd0aa21d255cdc3a417",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "mars-flank",
+        2,
+        0
+      ],
+      "path": "candidate/mars-flank-fx2-r0/receipt.json",
+      "sha256": "1fada43505450c3d1051f265804b6b487c581caf56ccfe7c478827bbb24fa69a",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "jupiter-center",
+        0,
+        0
+      ],
+      "path": "base/jupiter-center-fx0-r0/receipt.json",
+      "sha256": "4dc6fe5bc446b3008dcfaea7ac7bb12115994e8c0b104bb0f85ece3080bb1177",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "jupiter-center",
+        0,
+        0
+      ],
+      "path": "candidate/jupiter-center-fx0-r0/receipt.json",
+      "sha256": "6a562110ec6c507f5509dfc2e55030ad4cd2d289f6b7b8dc65392ebf5e5822a1",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "jupiter-center",
+        2,
+        0
+      ],
+      "path": "base/jupiter-center-fx2-r0/receipt.json",
+      "sha256": "c673ece7bcb89630087765547c41e64ad3bbfab8f353c2a73b433af3d7cfea41",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "jupiter-center",
+        2,
+        0
+      ],
+      "path": "candidate/jupiter-center-fx2-r0/receipt.json",
+      "sha256": "e7a4a879aff1361e31d0f2adf72fc59e46840eefd68aedac57bbf71e747e265f",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "jupiter-flank",
+        0,
+        0
+      ],
+      "path": "base/jupiter-flank-fx0-r0/receipt.json",
+      "sha256": "bfa456598aaf62d5c989158f506e9eff56ac11da3dcd7373e2d49c63c73854d6",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "jupiter-flank",
+        0,
+        0
+      ],
+      "path": "candidate/jupiter-flank-fx0-r0/receipt.json",
+      "sha256": "a3903cd40f542f96bad36cc6cd7ad2e30f180a0885ae15a02958591ac305e899",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "jupiter-flank",
+        2,
+        0
+      ],
+      "path": "base/jupiter-flank-fx2-r0/receipt.json",
+      "sha256": "1abda837ce3545074f45fd940c53286c5c2ecefed47d144ccc97dbe05b06a6a6",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "jupiter-flank",
+        2,
+        0
+      ],
+      "path": "candidate/jupiter-flank-fx2-r0/receipt.json",
+      "sha256": "8277cf9720d8160029ffe7947c89fc6fdc1fed2ed91e0670bb1e31358743a4b6",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "slam-hit",
+        0,
+        0
+      ],
+      "path": "base/slam-hit-fx0-r0/receipt.json",
+      "sha256": "288cce4eb6651b4e9a92893413968fd6a7d0e229aaa19eef9e9e715395fbefdd",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "slam-hit",
+        0,
+        0
+      ],
+      "path": "candidate/slam-hit-fx0-r0/receipt.json",
+      "sha256": "32ae12f0987f3de7f2b6f8d8ae4bfc85e8618abcbe771cad9af1054d9584cb54",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "slam-hit",
+        2,
+        0
+      ],
+      "path": "base/slam-hit-fx2-r0/receipt.json",
+      "sha256": "19ff94d797e3cd8acfe95f6edde6588d41d1995a1911791014bbc55d918d3173",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "slam-hit",
+        2,
+        0
+      ],
+      "path": "candidate/slam-hit-fx2-r0/receipt.json",
+      "sha256": "e9e151308002d829f1e4013d564913f5867b99f6733e36b9ee94f6f5b1857804",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "slam-miss",
+        0,
+        0
+      ],
+      "path": "base/slam-miss-fx0-r0/receipt.json",
+      "sha256": "d409bde1eb094d5b3df248093bde088da33327a05ed65bee30a458810fafed56",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "slam-miss",
+        0,
+        0
+      ],
+      "path": "candidate/slam-miss-fx0-r0/receipt.json",
+      "sha256": "da3d8e974b253ba2313e0e6aae7cdad8f90b85f6d3644bb48a08af3c4745d60f",
+      "perf": null
+    },
+    {
+      "key": [
+        "base",
+        "slam-miss",
+        2,
+        0
+      ],
+      "path": "base/slam-miss-fx2-r0/receipt.json",
+      "sha256": "6ae7dc255b7d104452882db150ab0829f102d3fdd6b067400fb636b9977f922f",
+      "perf": null
+    },
+    {
+      "key": [
+        "candidate",
+        "slam-miss",
+        2,
+        0
+      ],
+      "path": "candidate/slam-miss-fx2-r0/receipt.json",
+      "sha256": "ba6adb8f57615c9954df0d21ca422374055183a05932495bb0f40070d2ed6340",
+      "perf": null
+    }
+  ]
+}
