@@ -220,10 +220,12 @@ func _ready() -> void:
 		player.connect("weapon_switch_denied", func(reason: String) -> void:
 			if hud != null and hud.has_method("weapon_denied"):
 				hud.weapon_denied(reason))
+	CharacterRegistry.refresh_companion()
 	if PlaytestSession.is_campaign():
 		if player.has_method("set_loadout"):
 			player.set_loadout(AshStoryArsenal.loadout())
-		character_kit = CharacterRegistry.apply_to(player, VeyrChapter.FIGHTER_ID, VeyrChapter.skin())
+		var fighter := CharacterRegistry.campaign_fighter()
+		character_kit = CharacterRegistry.apply_to(player, fighter, VeyrChapter.skin() if fighter == VeyrChapter.FIGHTER_ID else null)
 	else:
 		if player.has_method("set_loadout"):
 			player.set_loadout(WeaponRegistry.load_loadout())
@@ -234,8 +236,10 @@ func _ready() -> void:
 				hud.flash("NO TARGET", 0.6))
 	if pause_menu != null:
 		pause_menu.set("player", player)
-	# Practice modes award no progression.
-	if not PlaytestSession.is_training():
+	# Practice modes award no progression, and neither does a fighter only the dev flag offers.
+	var dev_only := CharacterRegistry.is_dev_only(StringName(player.get_meta("character_id", &"")))
+	_settlement.banks_progress = not dev_only
+	if not PlaytestSession.is_training() and not dev_only:
 		var weapon_mastery := AshMasteryObserver.new()
 		weapon_mastery.name = "WeaponMastery"
 		add_child(weapon_mastery)
@@ -580,6 +584,10 @@ func _present_results_deferred() -> void:
 	if _chapter_style != null:
 		_chapter_style.settle(_last_summary)
 	await tree.process_frame
+	if is_inside_tree() and _last_summary.get("chapter") == AzrakarChapter.ID and _last_summary.get("outcome") == "VICTORY":
+		var notice := AshKagariNotice.open_on(self)
+		if notice != null:
+			await notice.dismissed
 	if is_inside_tree() and results != null:
 		results.show_results(_last_summary)
 

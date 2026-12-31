@@ -126,7 +126,8 @@ func _build() -> void:
 	_bar.add_theme_stylebox_override("fill", AshUiTheme.style(AshUiTheme.EMBER, AshUiTheme.EMBER, 0, 0))
 	column.add_child(_bar)
 	var hint := Label.new()
-	hint.text = region.loading_hint if region != null else HINTS[randi() % HINTS.size()]
+	CharacterRegistry.refresh_companion()
+	hint.text = CharacterRegistry.companion_text(region.loading_hint if region != null else HINTS[randi() % HINTS.size()])
 	if region != null:
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 14)
@@ -180,7 +181,8 @@ func _warm_weapons() -> void:
 ## The selected fighter's skin may stream a large model on its first frame (Kagari R34); load it here instead.
 func _warm_skin() -> void:
 	var def := CharacterRegistry.get_def(CharacterRegistry.resolve_id(CharacterRegistry.selected()))
-	var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() else (SkinRegistry.resolve(def) if def != null else null)
+	var skin := VeyrChapter.skin() if PlaytestSession.is_campaign() and def != null and def.id == VeyrChapter.FIGHTER_ID \
+		else (SkinRegistry.resolve(def) if def != null else null)
 	if skin != null and skin.id == KagariR34Model.SKIN_ID:
 		KagariR34Model.preload_assets()
 	_stage = 3

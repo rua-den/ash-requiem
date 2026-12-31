@@ -39,7 +39,7 @@ static func _campaign_controls_text() -> String:
 		"%s Interact   ·   %s Lock Target   ·   %s Switch Target" % [AshCampaignInteract.label(), key.call("target_lock"), key.call("target_switch")],
 	]
 	if CampaignBook.chapter not in [VeyrChapter.ID, GardenChapter.ID]:
-		lines.append("%s Call Kagari" % key.call("character_ability"))
+		lines.append("%s %s" % [key.call("character_ability"), CharacterRegistry.companion_text("Call Kagari")])
 	if CampaignBook.chapter == AzrakarChapter.ID:
 		lines.append("Hold Guard [%s] beneath the palm until the soldier clears it." % key.call("guard"))
 	lines.append("%s / %s Camera Zoom" % [key.call("camera_zoom_in"), key.call("camera_zoom_out")])
@@ -714,7 +714,7 @@ func _on_soul_absorbed(_souls_taken: int, heal: float) -> void:
 	_show_absorb_result("Absorbed +%d HP" % int(round(heal)))
 
 func _on_soul_offered(_souls_given: int, _value: int) -> void:
-	_show_absorb_result("Given to Kagari")
+	_show_absorb_result(CharacterRegistry.companion_text("Given to Kagari"))
 
 func _on_soul_absorb_lost(_reason: String) -> void:
 	_show_absorb_result("Absorb broken")

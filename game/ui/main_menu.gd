@@ -50,6 +50,8 @@ var chapter_line: Label
 var veyr_continue_button: Button
 var veyr_replay_button: Button
 var _veyr_new_game_plus_offered: bool = false
+## Fighter select is open to choose who plays New Game+.
+var _picking_campaign_fighter := false
 var garden_continue_button: Button
 var garden_replay_button: Button
 ## Shown only when the Garden save cannot be read.
@@ -108,6 +110,13 @@ func _ready() -> void:
 		_on_play()
 	else:
 		_title_choice().grab_focus.call_deferred()
+		_announce_kagari()
+
+## Told once, here for a save that was past map VIII before she could be earned (or quit on the way out of it).
+func _announce_kagari() -> void:
+	var notice := AshKagariNotice.open_on(self)
+	if notice != null:
+		notice.dismissed.connect(func() -> void: _title_choice().grab_focus())
 
 func _title_choice() -> Button:
 	if _part_i_complete:
@@ -681,11 +690,34 @@ func _default_chapter_button() -> Button:
 
 func _on_veyr_replay() -> void:
 	_prepare_campaign()
-	var entered := CampaignBook.start_new_game_plus() if _veyr_new_game_plus_offered else CampaignBook.replay_saved_veyr()
-	if not entered:
+	if _veyr_new_game_plus_offered:
+		# Nothing is written until the fighter is confirmed.
+		_picking_campaign_fighter = true
+		chapter_box.visible = false
+		_footer.visible = false
+		character_select.open(PlaytestSession.Mode.PLAY, "NEW GAME+  ·  CHOOSE YOUR FIGHTER")
+		return
+	if not CampaignBook.replay_saved_veyr():
 		veyr_replay_button.text = "SAVE ERROR  /  RETRY"
 		return
 	_start_chapter(VeyrChapter.ID)
+
+func _start_new_game_plus(fighter: StringName) -> void:
+	if not CampaignBook.start_new_game_plus() or not CharacterRegistry.set_campaign_fighter(fighter):
+		character_select.visible = false
+		_show_chapters_again()
+		veyr_replay_button.text = "SAVE ERROR  /  RETRY"
+		return
+	character_select.visible = false
+	_picking_campaign_fighter = false
+	_start_chapter(VeyrChapter.ID)
+
+func _show_chapters_again() -> void:
+	_picking_campaign_fighter = false
+	chapter_box.visible = true
+	_footer.visible = true
+	_refresh_chapters()
+	veyr_replay_button.grab_focus()
 
 func _on_garden_continue() -> void:
 	_prepare_campaign()
@@ -797,6 +829,9 @@ func open_character_select(mode: int) -> void:
 	character_select.open(mode)
 
 func _on_character_confirmed(id: StringName) -> void:
+	if _picking_campaign_fighter:
+		_start_new_game_plus(id)
+		return
 	_pending_character_id = id
 	VowRun.set_picked([])
 	_run_loadout_confirmed = false
@@ -877,6 +912,9 @@ func _valid_run_loadout(ids: Array) -> bool:
 	return saved_ids == expected
 
 func _on_select_closed() -> void:
+	if _picking_campaign_fighter:
+		_show_chapters_again()
+		return
 	_box.visible = true
 	_footer.visible = true
 	var return_button := play_button

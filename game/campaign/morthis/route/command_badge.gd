@@ -54,7 +54,7 @@ func _ready() -> void:
 	_cap.set_border_width_all(1)
 	_cap.set_corner_radius_all(3)
 	_eyebrow = _make_label("Speaker", 11, AshUiTheme.GOLD)
-	_eyebrow.text = "KAGARI"
+	_eyebrow.text = CharacterRegistry.companion_text("KAGARI")
 	_title = _make_label("Command", 17, AshUiTheme.INK)
 	_sub = _make_label("Status", 12, DIM)
 	_time = _make_label("Remaining", 13, AshUiTheme.GOLD)
@@ -117,7 +117,7 @@ func _refresh() -> void:
 	var show_reason: bool = blocked or (_reason == "WAIT FOR ZONE" and phase in ["warn", "spent", "recharge"])
 	var closing: bool = phase == "spent" and _reason == "WAIT FOR ZONE"
 	_title.text = _context_title if phase == "context" else ("Closing" if closing else copy[0])
-	_sub.text = _reason if show_reason or phase == "context" else copy[1]
+	_sub.text = _reason if show_reason or phase == "context" else CharacterRegistry.companion_text(copy[1])
 	_sub.add_theme_color_override("font_color", AshUiTheme.GOLD if show_reason else DIM)
 	_time.text = "%.1f s" % _seconds if (phase in TIMED or phase == "context") and _seconds > 0.0 else ""
 	_key.text = _hint if (phase in ACTIONS or phase == "context") and not blocked else ""

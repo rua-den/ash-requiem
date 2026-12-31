@@ -173,7 +173,7 @@ func _update_objective(foot: Vector3) -> void:
 	elif boss.plates_left == 0:
 		_objective.text = "The shell is gone   ·   Subdue Bragor"
 	elif boss.chain_available():
-		_objective.text = "CHAIN LOOSE   ·   Kagari can catch the hammer now"
+		_objective.text = CharacterRegistry.companion_text("CHAIN LOOSE   ·   Kagari can catch the hammer now")
 	elif boss.seam_open():
 		_objective.text = "OPEN SEAM   ·   Heavy, or three quick hits"
 	else:
@@ -295,7 +295,7 @@ func recover_fall(body: Node3D) -> void:
 
 func include_earlier_maps(summary: Dictionary) -> void:
 	if summary.get("outcome") == "DEFEAT":
-		summary["defeat_tip"] = "The shell is gone. Watch Bragor's hammer swing. Dodge, then strike." if is_instance_valid(boss) and boss.plates_left == 0 else "Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain."
+		summary["defeat_tip"] = "The shell is gone. Watch Bragor's hammer swing. Dodge, then strike." if is_instance_valid(boss) and boss.plates_left == 0 else CharacterRegistry.companion_text("Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain.")
 
 
 func _companion_status(foot: Vector3) -> void:

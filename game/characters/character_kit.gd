@@ -16,6 +16,8 @@ var player: Node
 var cooldown_left := 0.0
 var cooldown_total := 0.0
 var times_used := 0
+## A campaign companion owns the ability button: the kit's own ability is off and hidden from the HUD.
+var ability_yielded := false
 var _enemies: Array = []
 var _scan_tick := 0
 var _hit_counts: Dictionary = {}
@@ -58,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	if _scan_tick % ENEMY_RESCAN_TICKS == 1:
 		_rescan_enemies()
 	_track_enemies()
-	if def != null and def.has_ability() and not _input_gated() and Input.is_action_just_pressed(ACTION):
+	if def != null and def.has_ability() and not ability_yielded and not _input_gated() and Input.is_action_just_pressed(ACTION):
 		trigger_ability()
 	_tick(delta)
 
@@ -70,7 +72,7 @@ func _input_gated() -> bool:
 
 ## Attempts the ability. Returns true when it fired (cooldown then starts).
 func trigger_ability() -> bool:
-	if def == null or not def.has_ability():
+	if def == null or not def.has_ability() or ability_yielded:
 		return false
 	if player == null or bool(player.call("is_dead")):
 		return false
@@ -101,7 +103,7 @@ func get_hud_data() -> Dictionary:
 	return {
 		"id": def.id if def != null else &"",
 		"character": def.display_name if def != null else "",
-		"has_ability": def != null and def.has_ability(),
+		"has_ability": def != null and def.has_ability() and not ability_yielded,
 		"ability_name": def.ability_name if def != null else "",
 		"cooldown_ratio": cooldown_ratio(),
 		"cooldown_left": cooldown_left,

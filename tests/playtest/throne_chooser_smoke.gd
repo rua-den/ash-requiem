@@ -18,6 +18,7 @@ func _run() -> void:
 	legacy.set_value(SkinRegistry.SECTION, "ronin", "ronin_chibi")
 	legacy.set_value(SkinRegistry.UNLOCK_SECTION, "ashcroft_plate", true)
 	_check(legacy.save(CharacterRegistry.config_path) == OK, "fixture retains old Kane skin preferences")
+	CharacterRegistry.mark_kagari_announced() # the one-time notice has its own smoke
 	var saved := ThroneChapter.save_path
 	ThroneChapter.save_path = "user://throne-chooser-%d.cfg" % Time.get_ticks_usec()
 	var menu: Variant = Menu.instantiate()
@@ -131,7 +132,7 @@ func _check_failed_publication() -> void:
 
 func _enter_new_game_plus(chapter_paths: Array[String]) -> void:
 	var other_saves: Dictionary[String, String] = {}
-	for path: String in chapter_paths.slice(1) + [ThroneChapter.save_path, CharacterRegistry.config_path]:
+	for path: String in chapter_paths.slice(1) + [ThroneChapter.save_path]:
 		other_saves[path] = FileAccess.get_sha256(path)
 	var previous := Run.new(VeyrChapter.save_path)
 	_check(previous.load_save() == OK, "previous Veyr run was preserved before entry")
@@ -148,6 +149,11 @@ func _enter_new_game_plus(chapter_paths: Array[String]) -> void:
 		and "Restart Veyr with earned rewards" in menu.chapter_line.text,
 		"focused New Game+ button explains the restart and retained rewards")
 	await _gui_key(KEY_ENTER)
+	var select: CharacterSelect = menu.character_select
+	_check(select.visible and Run.new(VeyrChapter.save_path).load_save() == OK and not CampaignBook.new_game_plus_active(),
+		"New Game+ asks who plays before it writes")
+	await _gui_key(KEY_ENTER) # pick the focused Kane card
+	await _gui_key(KEY_ENTER) # Continue
 	var intro := await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE)
 	var cold := Run.new(VeyrChapter.save_path)
 	_check(intro != null and PlaytestSession.is_campaign() and cold.load_save() == OK

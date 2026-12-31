@@ -1,6 +1,7 @@
 class_name AshCompanionKagari
 extends Node3D
-## Kagari at Kane's side in Morthis (plan 2.2, 2.3 and 5). She holds, pulls and shoots knots; she never deals damage
+## Kagari at Kane's side in Morthis (plan 2.2, 2.3 and 5). When Kagari is the player (New Game+), Kane wears this role
+## with the same mechanics, so no chapter has two of her. She holds, pulls and shoots knots; she never deals damage
 ## and earns Kane nothing. She is not in `arena.grunts`, has no body, hurtbox or collider and no physics of her own:
 ## the route steps her with step(delta). Time is the Garden clock (logical ticks), so pause stops her and True Issen
 ## slows her. No RNG. `arena` is anything with `player` and `grunts`.
@@ -13,6 +14,7 @@ signal arrow_landed(at: Vector3)
 const Sound := preload("res://game/campaign/morthis/sound.gd")
 const SCENE_PATH := "res://game/campaign/morthis/companion/companion.tscn"
 const BODY := preload("res://game/campaign/garden/boss/kagari_body.tscn")
+const KANE_BODY := preload("res://game/campaign/morthis/companion/kane_body.tscn")
 const TUNING := preload("res://game/campaign/morthis/companion/companion_tuning.tres")
 const ACTION := &"character_ability"
 const EDGE_WINDOW_TICKS := 8
@@ -44,7 +46,8 @@ var _recharge_started := false
 ## Ordinary bodies she is holding: body -> its stable_id when she took it.
 var _held: Dictionary = {}
 
-var _body: AshGardenKagariBody
+## Either companion body: both answer present(pose, progress, jog_rate).
+var _body: Node3D
 var _fx: Node3D
 var _pose := &"idle"
 var _pose_age := 0.0
@@ -74,9 +77,19 @@ static func spawn(arena: Node3D, at: Vector3) -> AshCompanionKagari:
 
 func _ready() -> void:
 	CharacterKit.ensure_action()
-	_body = BODY.instantiate() as AshGardenKagariBody
-	add_child(_body)
-	_body.set_demon(false)
+	var player: Node = _player()
+	if player != null and player.get_meta("character_id", &"") == CharacterRegistry.DEV_FIGHTER_ID:
+		_body = KANE_BODY.instantiate() as Node3D
+		add_child(_body)
+	else:
+		var kagari := BODY.instantiate() as AshGardenKagariBody
+		_body = kagari
+		add_child(kagari)
+		kagari.set_demon(false)
+	# The companion's command takes the ability button, so the player's own ability stands down.
+	var kit: CharacterKit = CharacterRegistry.current_kit(player) if player != null else null
+	if kit != null:
+		kit.ability_yielded = true
 	_body.position.y = BODY_HEIGHT  # the rig hangs its feet this far under its origin
 	_build_look()
 	_light_her_edge()
@@ -569,30 +582,30 @@ func _set_pose(pose: StringName) -> void:
 func _present_body() -> void:
 	match _pose:
 		&"cast":
-			_body.present(&"cast", _pose_age / CAST_TICKS)
+			_body.call(&"present", &"cast", _pose_age / CAST_TICKS)
 			if _pose_age >= CAST_TICKS:
 				_set_pose(&"idle")
 		&"whip":
 			if _pose_age < WHIP_WINDUP_TICKS:
-				_body.present(&"arc_windup", _pose_age / WHIP_WINDUP_TICKS)
+				_body.call(&"present", &"arc_windup", _pose_age / WHIP_WINDUP_TICKS)
 			else:
-				_body.present(&"arc_swing", (_pose_age - WHIP_WINDUP_TICKS) / (WHIP_TICKS - WHIP_WINDUP_TICKS))
+				_body.call(&"present", &"arc_swing", (_pose_age - WHIP_WINDUP_TICKS) / (WHIP_TICKS - WHIP_WINDUP_TICKS))
 			if _pose_age >= WHIP_TICKS:
 				_set_pose(&"idle")
 		&"draw":
-			_body.present(&"draw", _pose_age / DRAW_TICKS)
+			_body.call(&"present", &"draw", _pose_age / DRAW_TICKS)
 			if _pose_age >= DRAW_TICKS:
 				_set_pose(&"loose")
 		&"loose":
-			_body.present(&"loose", _pose_age / LOOSE_TICKS)
+			_body.call(&"present", &"loose", _pose_age / LOOSE_TICKS)
 			if _pose_age >= LOOSE_TICKS:
 				_set_pose(&"idle")
 		&"run":
-			_body.present(&"run", 0.0, _jog_rate)
+			_body.call(&"present", &"run", 0.0, _jog_rate)
 		&"walk":
-			_body.present(&"walk", 0.0)
+			_body.call(&"present", &"walk", 0.0)
 		_:
-			_body.present(&"idle", 0.0)
+			_body.call(&"present", &"idle", 0.0)
 
 # ---- arrows ------------------------------------------------------------------
 
@@ -640,14 +653,17 @@ func _arrow_node() -> Node3D:
 # ---- presentation ------------------------------------------------------------
 
 ## An ivory-gold edge on her, the demon's rim in her own colour: her dark clothes keep a silhouette on a dark floor.
+## Kane's model carries its own rim, so he gets only a thin edge and keeps his face overlay.
 func _light_her_edge() -> void:
+	var kane := _body is AshCompanionKaneBody
 	var rim := ShaderMaterial.new()
 	rim.shader = AshGardenKagariBody.RIM_SHADER
 	rim.set_shader_parameter(&"rim_color", GOLD)
-	rim.set_shader_parameter(&"power", 2.2)
-	rim.set_shader_parameter(&"strength", 1.1)
+	rim.set_shader_parameter(&"power", 4.5 if kane else 2.2)
+	rim.set_shader_parameter(&"strength", 0.35 if kane else 1.1)
 	for mesh: Node in _body.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).material_overlay = rim
+		if not kane or (mesh as MeshInstance3D).material_overlay == null:
+			(mesh as MeshInstance3D).material_overlay = rim
 
 func _build_look() -> void:
 	_fx = Node3D.new()
