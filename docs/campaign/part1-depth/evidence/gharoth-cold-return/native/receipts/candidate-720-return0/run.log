@@ -1,0 +1,137 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+OK actual project scene
+OK focusable CAMPAIGN
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-31_10-08-19.jsonl
+OK normal title Continue VI
+COLD_ENTRY {"age":0.0,"attempt":0,"bits":0,"cart_running":false,"cp":"M8_GROVE","credits":0,"cuts":[],"flights":0,"guards":{"0":{"dead":false,"hp":60.0,"id":378393337489,"max_hp":60.0,"pos":"(-2.984089, 0.0, -21.44031)","registered":true,"state":"approach"},"1":{"dead":false,"hp":60.0,"id":379500633811,"max_hp":60.0,"pos":"(1.985425, 0.0, -23.44081)","registered":true,"state":"approach"}},"hp":120.0,"ids":[0,1],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.903333, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092","t":0}
+OK earned room2 guard/road entry matches fixture scope
+OK load does not mint credits or write save
+OK unrepaired cold does not restart cart
+OK no pre-entry damage
+OK capture ordinary settings fixed in isolated HOME
+VI_FRAME_DIMENSIONS 00-entry expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 00-entry
+OK native frame 00-entry
+VI_FRAME 00-entry (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.903333, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0
+OK RESTORE_UNPAID_ORIGINAL_IDS
+VI_FRAME_DIMENSIONS 06-guard-tell expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 06-guard-tell
+OK native frame 06-guard-tell
+VI_FRAME 06-guard-tell (1280, 720) root=(1280, 720) window=(1280, 720) t=45 paused=false pos=(0.0, 0.901, -26.01281) age=0.0 HP=120.0 bits=0 scale=1.0
+VI_FRAME_DIMENSIONS 05-return-gate expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 05-return-gate
+OK native frame 05-return-gate
+VI_FRAME 05-return-gate (1280, 720) root=(1280, 720) window=(1280, 720) t=46 paused=false pos=(0.0, 0.901, -25.93614) age=0.0 HP=120.0 bits=0 scale=1.0
+VI_FRAME_DIMENSIONS 07-first-paid expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 07-first-paid
+OK native frame 07-first-paid
+VI_FRAME 07-first-paid (1280, 720) root=(1280, 720) window=(1280, 720) t=208 paused=false pos=(0.853646, 0.901, -25.21055) age=0.0 HP=80.0 bits=2 scale=1.0
+OK one payment per missing ID
+VI_FRAME_DIMENSIONS 10-cleared expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 10-cleared
+OK native frame 10-cleared
+VI_FRAME 10-cleared (1280, 720) root=(1280, 720) window=(1280, 720) t=340 paused=false pos=(-0.70594, 0.901, -25.67212) age=0.0 HP=80.0 bits=3 scale=1.0
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+OK one payment per missing ID
+VI_FRAME_DIMENSIONS 11-shelf expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 11-shelf
+OK native frame 11-shelf
+VI_FRAME 11-shelf (1280, 720) root=(1280, 720) window=(1280, 720) t=450 paused=false pos=(-6.007593, 0.901, -28.95315) age=0.0 HP=80.0 bits=3 scale=1.0
+OK quiet shelf read after repair and both earned credits
+VI_FRAME_DIMENSIONS 12-read expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 12-read
+OK native frame 12-read
+VI_FRAME 12-read (1280, 720) root=(1280, 720) window=(1280, 720) t=451 paused=false pos=(-6.061385, 0.901, -28.97939) age=0.0 HP=80.0 bits=3 scale=1.0
+OK shelf read not repeated
+OK shelf grants no extra kill
+VI_SUBTITLE {"line":"A torn strap, an empty bowl. One sack left.","speaker":"KANE","t":511}
+VI_FRAME_DIMENSIONS 13-shelf-subtitle expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 13-shelf-subtitle
+OK native frame 13-shelf-subtitle
+VI_FRAME 13-shelf-subtitle (1280, 720) root=(1280, 720) window=(1280, 720) t=511 paused=false pos=(-6.180556, 0.901, -29.03753) age=0.0 HP=80.0 bits=3 scale=1.0
+VI_RESIZE_REQUEST target=(1920, 1080) previous_root=(1280, 720) previous_window=(1280, 720)
+VI_RESIZE_SETTLED target=(1920, 1080) root=(1920, 1080) window=(1920, 1080) wait=1
+OK paused native window changes to alternate supported dimensions
+VI_FRAME_DIMENSIONS 30-resize-alternate expected=(1920, 1080) root=(1920, 1080) window=(1920, 1080) image=(1920, 1080)
+OK native frame dimensions 30-resize-alternate
+OK native frame 30-resize-alternate
+VI_FRAME 30-resize-alternate (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=511 paused=true pos=(-6.180556, 0.901, -29.03753) age=0.0 HP=80.0 bits=3 scale=1.0
+OK paused resize keeps gameplay state, save, HP, cart timer, credits, position and subtitle
+VI_RESIZE_REQUEST target=(1280, 720) previous_root=(1920, 1080) previous_window=(1920, 1080)
+VI_RESIZE_SETTLED target=(1280, 720) root=(1280, 720) window=(1280, 720) wait=1
+OK paused native window restores capture dimensions
+VI_FRAME_DIMENSIONS 31-resize-restored expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 31-resize-restored
+OK native frame 31-resize-restored
+VI_FRAME 31-resize-restored (1280, 720) root=(1280, 720) window=(1280, 720) t=511 paused=true pos=(-6.180556, 0.901, -29.03753) age=0.0 HP=80.0 bits=3 scale=1.0
+OK paused restore keeps identical route state and save
+VI_RESIZE (1280, 720) -> (1920, 1080) -> (1280, 720) verified=true
+OK earlier bytes unchanged veyr_r03.cfg
+OK earlier bytes unchanged garden_r01.cfg
+OK earlier bytes unchanged morthis_r01.cfg
+OK earlier bytes unchanged bragor_r01.cfg
+OK earlier bytes unchanged nerissa_r01.cfg
+COLD_RETURN_DONE action=return errors=0 {"age":0.0,"attempt":0,"bits":3,"cart_running":false,"cp":"M8_STATION","credits":2,"cuts":[],"flights":0,"guards":{},"hp":80.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(-6.180556, 0.901, -29.03753)","ration_offer":false,"ration_read":true,"road":true,"rooms":2,"runtime_kills":2,"save_error":0,"seal":false,"slot_sha":"8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6","t":511}

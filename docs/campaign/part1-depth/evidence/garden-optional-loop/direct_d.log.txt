@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   normal chapter filenames and isolated HOME
+STEP ok   authenticated earned predecessor
+STEP ok   pinned authentic Garden cold save
+STEP ok   expected cold checkpoint
+STEP ok   real Garden Continue
+PLAYTEST_LOG /workspace/scratch/7b9f8a40c05e/ash-stage-d-garden/.agent-work/garden-loop/run-174857/direct-d/part1-harness/playtest_logs/session_2026-12-31_17-49-29.jsonl
+STEP ok   normal map IV and sole Vesper
+STEP ok   cold load doesn't mutate Garden save
+STEP ok   actual cold checkpoint spawn
+GROUP D1 try 1 at 5.7 s hp=120
+GROUP D2 try 1 at 17.1 s hp=120
+GROUP D3 try 1 at 26.1 s hp=120
+USE T06 at 35.3 s
+GROUP 08c try 1 at 41.9 s hp=120
+USE winch at 55.2 s
+GROUP 08d try 1 at 60.3 s hp=120
+GROUP 09 try 1 at 79.3 s hp=106
+STEP ok   the rebirth starts with the boss write holding it
+STEP ok   the rebirth ends (watch, beats [0, 1, 2, 3])
+STEP ok   Results shows after the rebirth
+STEP ok   final Results is up
+STEP ok   after Results: chooser shows the Garden Complete (Complete)
+STEP ok   after Results: Garden CONTINUE is not offered
+STEP ok   after Results: Garden REPLAY is offered
+STEP ok   earned Seal II and completed rebirth
+STEP ok   all four rebirth beats observed and I bytes unchanged
+GARDEN_CHAIN_RESULT ok=true i=98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b ii=abc80f4dde64698331ad47e6c22c111568493170ff853c17283974fd21615fdc beats=[0, 1, 2, 3]
+STEP ok   pool court, winch and fountain approach
+STEP ok   only intended branch(es) cleared
+STEP ok   T06 only through east branch
+GARDEN_BOT_DONE profile=standard branch=D n1=false seed=1 VICTORY sim=130.2 deaths=0 

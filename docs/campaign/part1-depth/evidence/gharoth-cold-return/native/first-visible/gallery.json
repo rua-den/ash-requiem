@@ -1,0 +1,320 @@
+{
+  "candidate_revision": "f5cf894f00855eebbeee7b221f56031cec0c1e9d",
+  "candidate_tree": "a9aa614705d13f871b02d625a7ef09c69832655e",
+  "prior_runtime_capture_revision": "6ae6809c612f46ec0fea3e6884b0e10d4691a782",
+  "prior_runtime_capture_tree": "c524c11236c949ebeeb991b26f11ee1a7755cf2f",
+  "product_diff_paths": [],
+  "all_diff_paths": [
+    "tests/tools/gharoth_cold_return/README.md",
+    "tests/tools/gharoth_cold_return/cold_return.gd"
+  ],
+  "red_revision": "f57b6267195f8b91f36fcd244a733ded307a8e9b",
+  "red_tree": "18f4762b0c1a979807c585e1e99e6ff5a4e4af04",
+  "workflow_run_id": 52948005898,
+  "artifact_id": 18323565812,
+  "archive_bytes": 52650334,
+  "archive_sha256": "f66c00c544846029bc5e8bb6615d54aacfdc288c25231ec41e79a1232eb1d226",
+  "original_png_count": 36,
+  "original_hash_and_dimensions_verified": 36,
+  "loading_cover_count": 14,
+  "visible_gameplay_count": 22,
+  "encoding": "WebP quality 84, method 6; unmodified dimensions; no image content editing other than encoding",
+  "repaired_pixel_pairs": [
+    {
+      "candidate": "candidate-720-repaired0/frames/00-entry.png",
+      "red": "red-720-repaired0/frames/00-entry.png",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "actual_gameplay": false,
+      "pixels_equal": true,
+      "candidate_png_sha256": "86d0aa92c2e3e8b8e4606300e0e65de8d1ad7661c93ab268ecabe614cb11855e",
+      "red_png_sha256": "86d0aa92c2e3e8b8e4606300e0e65de8d1ad7661c93ab268ecabe614cb11855e"
+    },
+    {
+      "candidate": "candidate-720-repaired0/frames/01-first-visible.png",
+      "red": "red-720-repaired0/frames/01-first-visible.png",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "6df17b59fdecba3fe3985083088fc72be452ae3e4a2df9742c5babfecf025e20",
+      "red_png_sha256": "6df17b59fdecba3fe3985083088fc72be452ae3e4a2df9742c5babfecf025e20"
+    },
+    {
+      "candidate": "candidate-720-repaired0/frames/30-resize-alternate.png",
+      "red": "red-720-repaired0/frames/30-resize-alternate.png",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710",
+      "red_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710"
+    },
+    {
+      "candidate": "candidate-720-repaired0/frames/31-resize-restored.png",
+      "red": "red-720-repaired0/frames/31-resize-restored.png",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad",
+      "red_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad"
+    },
+    {
+      "candidate": "candidate-1080-repaired0/frames/00-entry.png",
+      "red": "red-1080-repaired0/frames/00-entry.png",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "actual_gameplay": false,
+      "pixels_equal": true,
+      "candidate_png_sha256": "76eb4670ea565fd8b3ef1e1b6c94562e36fd8bd7b3a506c14188c50cd955a690",
+      "red_png_sha256": "76eb4670ea565fd8b3ef1e1b6c94562e36fd8bd7b3a506c14188c50cd955a690"
+    },
+    {
+      "candidate": "candidate-1080-repaired0/frames/01-first-visible.png",
+      "red": "red-1080-repaired0/frames/01-first-visible.png",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "d4cc6fc13f28d1fa501d184c97c8d7e7ac4e609c742ee27ac06d64c1077ab666",
+      "red_png_sha256": "d4cc6fc13f28d1fa501d184c97c8d7e7ac4e609c742ee27ac06d64c1077ab666"
+    },
+    {
+      "candidate": "candidate-1080-repaired0/frames/30-resize-alternate.png",
+      "red": "red-1080-repaired0/frames/30-resize-alternate.png",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad",
+      "red_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad"
+    },
+    {
+      "candidate": "candidate-1080-repaired0/frames/31-resize-restored.png",
+      "red": "red-1080-repaired0/frames/31-resize-restored.png",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "actual_gameplay": true,
+      "pixels_equal": true,
+      "candidate_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710",
+      "red_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710"
+    }
+  ],
+  "frames": [
+    {
+      "file": "candidate-720-visible0.webp",
+      "source": "candidate-720-visible0/frames/01-first-visible.png",
+      "original_png_sha256": "07df7e0eaf76e5dbf9661d1ee5c52634de67ba17e067f4535d33bcc96dbc080f",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "262a11b52b6b581c68fc6e67622e7a17ff8ffdbbe1625eb0cbadf805157e345a",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-720-visible1.webp",
+      "source": "candidate-720-visible1/frames/01-first-visible.png",
+      "original_png_sha256": "6aa758ef62234382044805a35de3dff145ed3c90a6298dbbcb10501c219a4849",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "c37b95a1aba3555ee991e9a53d0cb867df6846c5628dc5c1fd39e1f848824eb4",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=1 scale=1.0"
+    },
+    {
+      "file": "candidate-720-visible2.webp",
+      "source": "candidate-720-visible2/frames/01-first-visible.png",
+      "original_png_sha256": "b46160372db83def38c80f7faa044a36a0f08cebbff93c5f7107e39f4a639880",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "c5f255bc0c3ef9465e8103ba85ac9fdf4a75e6ce8c7411c35112a4b03fc8f11f",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=2 scale=1.0"
+    },
+    {
+      "file": "candidate-720-visible3.webp",
+      "source": "candidate-720-visible3/frames/01-first-visible.png",
+      "original_png_sha256": "2405422b1ea8289497e505d3e5f77d73c8e33e8d26d2d64ff7c65989ddc23c1b",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "6d2731292b72a4d0b3a0f7bff112ca03cfcf774f9e88808d890b2404420d188c",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "candidate-720-repaired0.webp",
+      "source": "candidate-720-repaired0/frames/01-first-visible.png",
+      "original_png_sha256": "6df17b59fdecba3fe3985083088fc72be452ae3e4a2df9742c5babfecf025e20",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "d1e8971df0f0e8f0186850138baa3ba5c5ea781413e7a89d054341e0f31ac458",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "red-720-focus0.webp",
+      "source": "red-720-focus0/frames/01-first-visible.png",
+      "original_png_sha256": "2405422b1ea8289497e505d3e5f77d73c8e33e8d26d2d64ff7c65989ddc23c1b",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "6d2731292b72a4d0b3a0f7bff112ca03cfcf774f9e88808d890b2404420d188c",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "red-720-repaired0.webp",
+      "source": "red-720-repaired0/frames/01-first-visible.png",
+      "original_png_sha256": "6df17b59fdecba3fe3985083088fc72be452ae3e4a2df9742c5babfecf025e20",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "d1e8971df0f0e8f0186850138baa3ba5c5ea781413e7a89d054341e0f31ac458",
+      "frame_receipt": "VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-720-repaired-30-resize-alternate.webp",
+      "source": "candidate-720-repaired0/frames/30-resize-alternate.png",
+      "original_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "2b7f4f30d763da388fa7fec8d31c163eefe0b3114c3fedbcdc9d27356073a2aa",
+      "frame_receipt": "VI_FRAME 30-resize-alternate (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-720-repaired-31-resize-restored.webp",
+      "source": "candidate-720-repaired0/frames/31-resize-restored.png",
+      "original_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "3917ca5bef42f90718d954b9ea4004e9bd965e1e3732e2c45add8367ad3c463e",
+      "frame_receipt": "VI_FRAME 31-resize-restored (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-visible0.webp",
+      "source": "candidate-1080-visible0/frames/01-first-visible.png",
+      "original_png_sha256": "c7da87bf1be97856c02effe64d3644ee417cf4049abf4ec8253e5f2335cd922a",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "e02282646a252229d3fb9be474ead29f689799b26f50e782162846ea00c93281",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-visible1.webp",
+      "source": "candidate-1080-visible1/frames/01-first-visible.png",
+      "original_png_sha256": "31d5c485e6bb70a77f04c77ae0c55f895a11951d85057d99da180d045e7666f9",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "92c1767cb3f1ae6251a66a73e3e371a13e17cfcec9e13302e81a24510a648c63",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=1 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-visible2.webp",
+      "source": "candidate-1080-visible2/frames/01-first-visible.png",
+      "original_png_sha256": "d047bfeca401d93f28a20d5c1e26359bc2d6b3ac166a88c5685bc89213d798f2",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "af03489169f3a872959584bfa685d72a6abe6d6323947ab485a5ebde02ff483c",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=2 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-visible3.webp",
+      "source": "candidate-1080-visible3/frames/01-first-visible.png",
+      "original_png_sha256": "12a0221fc0f8cef3e7a95ca7cd8a9aca59f30cd82e24ea0c10ea0db7f52fe0da",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "f47be31018c07540422aa6da5b63aeaa446795b752d02547a61732ee64224754",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-repaired0.webp",
+      "source": "candidate-1080-repaired0/frames/01-first-visible.png",
+      "original_png_sha256": "d4cc6fc13f28d1fa501d184c97c8d7e7ac4e609c742ee27ac06d64c1077ab666",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "35fd24af8f10db68c8c1d910935ebf589eefd93ae156475b30943491ce9cf602",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "red-1080-focus0.webp",
+      "source": "red-1080-focus0/frames/01-first-visible.png",
+      "original_png_sha256": "12a0221fc0f8cef3e7a95ca7cd8a9aca59f30cd82e24ea0c10ea0db7f52fe0da",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "f47be31018c07540422aa6da5b63aeaa446795b752d02547a61732ee64224754",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "red-1080-repaired0.webp",
+      "source": "red-1080-repaired0/frames/01-first-visible.png",
+      "original_png_sha256": "d4cc6fc13f28d1fa501d184c97c8d7e7ac4e609c742ee27ac06d64c1077ab666",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "35fd24af8f10db68c8c1d910935ebf589eefd93ae156475b30943491ce9cf602",
+      "frame_receipt": "VI_FRAME 01-first-visible (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=false pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-repaired-30-resize-alternate.webp",
+      "source": "candidate-1080-repaired0/frames/30-resize-alternate.png",
+      "original_png_sha256": "8b9615d91a60ec3f366fe677812e212899fdec0467b422a998db0e941a2882ad",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "3917ca5bef42f90718d954b9ea4004e9bd965e1e3732e2c45add8367ad3c463e",
+      "frame_receipt": "VI_FRAME 30-resize-alternate (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "candidate-1080-repaired-31-resize-restored.webp",
+      "source": "candidate-1080-repaired0/frames/31-resize-restored.png",
+      "original_png_sha256": "f9bd4b00298d78be3883f0a9a1bafaaa6bce342e708f142a741213d395095710",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "2b7f4f30d763da388fa7fec8d31c163eefe0b3114c3fedbcdc9d27356073a2aa",
+      "frame_receipt": "VI_FRAME 31-resize-restored (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0"
+    }
+  ]
+}

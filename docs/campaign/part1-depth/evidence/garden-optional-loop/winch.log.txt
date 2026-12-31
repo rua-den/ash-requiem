@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   normal chapter filenames and isolated HOME
+STEP ok   authenticated earned predecessor
+STEP ok   pinned authentic Garden cold save
+STEP ok   expected cold checkpoint
+STEP ok   real Garden Continue
+PLAYTEST_LOG /workspace/scratch/7b9f8a40c05e/ash-stage-d-garden/.agent-work/garden-loop/run-174857/winch/part1-harness/playtest_logs/session_2026-12-31_17-49-44.jsonl
+STEP ok   normal map IV and sole Vesper
+STEP ok   cold load doesn't mutate Garden save
+STEP ok   actual cold checkpoint spawn
+GROUP U1 try 1 at 6.3 s hp=120
+GROUP U2 try 1 at 17.0 s hp=120
+GROUP U3 try 1 at 29.3 s hp=120
+GROUP 08c try 1 at 47.4 s hp=120
+USE winch at 60.7 s
+LOOP_MARK {"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","U1","U2","U3","08c"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(3.16593, 4.900999, -86.65186)","hp":120.0,"mark":"winch","stride":193.48544972809,"tick":3644,"winch":true}
+STEP ok   earned stop winch and I unchanged
+LOOP_CHECKPOINT {"chain_verified":true,"checkpoint":"M4_POOL","deaths":0,"distance":193.48544972809,"falls":0,"garden_sha":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","group_order":["U1","U2","U3","08c"],"i_sha":"98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b","interactions":["winch"],"journey_failures":[],"marks":[{"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","U1","U2","U3","08c"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(3.16593, 4.900999, -86.65186)","hp":120.0,"mark":"winch","stride":193.48544972809,"tick":3644,"winch":true}],"mode":"winch","outcome":"CHECKPOINT","ticks":3645}

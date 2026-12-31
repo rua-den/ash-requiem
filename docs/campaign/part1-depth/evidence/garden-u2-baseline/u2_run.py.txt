@@ -1,0 +1,17 @@
+import pathlib, json, hashlib, shutil, subprocess, os, time,sys
+r=pathlib.Path('.agent-work/garden-loop/run-174857').resolve()
+out=r/('u2-'+time.strftime('%H%M%S'));out.mkdir()
+first='98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b';fork='64452d47d4232eb873c851e4feba869c6cb674cec33362c5c256676b56f403cb'
+repo=pathlib.Path.cwd()
+for tactic in sys.argv[1:] or ['caster','lancer']:
+ home=out/tactic;shutil.copytree(r/'fork',home)
+ scratch=home/'part1-harness';prev=scratch/'garden.json';prev.rename(scratch/'fork.json');report=scratch/'garden.json'
+ env={**os.environ,'HOME':str(home),'XDG_DATA_HOME':str(home),'XDG_CACHE_HOME':str(out/'cache'),'XDG_CONFIG_HOME':str(home/'config'),'ASH_PART1_TEST_HOME':str(home)}
+ cmd=['godot','--headless','--single-threaded-scene','--fixed-fps','60','--audio-driver','Dummy','--path',str(repo),'--script','res://.agent-work/garden-loop/u2.gd','--','mode=direct_u','branch=U','seed=1','n1=0',f'tactic={tactic}',f'out={report}',f'scratch={scratch}',f'expected_i={first}',f'expected_cp={fork}']
+ log=out/(tactic+'.log');print('START',tactic,flush=True)
+ with log.open('w') as f: code=subprocess.run(cmd,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=120).returncode
+ assert hashlib.sha256((home/'godot/app_userdata/ASH REQUIEM/veyr_r03.cfg').read_bytes()).hexdigest()==first
+ body=log.read_text();print('DONE',tactic,code,'SCRIPT_ERRORS',body.count('SCRIPT ERROR'),flush=True)
+ if code or 'SCRIPT ERROR' in body or not report.exists():break
+ d=json.loads(report.read_text());s=d['marks'][0];print('SUMMARY','tactic',s['tactic'],'ticks',s['ticks'],'HP',s['hp_start'],s['hp_end'],'bolts',s['bolts'],'phase',s['phase'],flush=True);(out/(tactic+'.json')).write_text(json.dumps(d,indent=2))
+print('OUTPUT',out,flush=True)

@@ -1,0 +1,146 @@
+{
+  "candidate_revision": "6ae6809c612f46ec0fea3e6884b0e10d4691a782",
+  "candidate_tree": "c524c11236c949ebeeb991b26f11ee1a7755cf2f",
+  "red_revision": "f57b6267195f8b91f36fcd244a733ded307a8e9b",
+  "red_tree": "18f4762b0c1a979807c585e1e99e6ff5a4e4af04",
+  "workflow_run_id": 52944976214,
+  "archive_bytes": 90745607,
+  "archive_sha256": "570856ea46f4b2b9450ebf21cf98b1173b0d8d661afdfa25c9d9a1c97bf7c8c0",
+  "original_png_count": 60,
+  "original_hashes_and_dimensions_reverified": 60,
+  "encoding": "WebP quality 84, method 6; native dimensions retained, unedited pixel content before encoding",
+  "frames": [
+    {
+      "file": "return-720-tell.webp",
+      "source": "candidate-720-return0/frames/06-guard-tell.png",
+      "original_png_sha256": "f5d7b84d51c169e7779afc595b5b3527e91c1dbf523599a9a939fd6a895f74a8",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "9467d7bb30c2bb2ea2ed259fe9081d48b11cb7e0bb84958917598cf3ebf47f07",
+      "frame_receipt": "VI_FRAME 06-guard-tell (1280, 720) root=(1280, 720) window=(1280, 720) t=45 paused=false pos=(0.0, 0.901, -26.01281) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "return-720-first-paid.webp",
+      "source": "candidate-720-return0/frames/07-first-paid.png",
+      "original_png_sha256": "ab64b8e2d800a9e7c121734b911458c12165e355353f321f9aea7e9086b96af9",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "1957a4f88aadac1e453f4bb26181d331d63ce5ff181477b4a3257881aeb71c49",
+      "frame_receipt": "VI_FRAME 07-first-paid (1280, 720) root=(1280, 720) window=(1280, 720) t=208 paused=false pos=(0.853646, 0.901, -25.21055) age=0.0 HP=80.0 bits=2 scale=1.0"
+    },
+    {
+      "file": "return-720-cleared.webp",
+      "source": "candidate-720-return0/frames/10-cleared.png",
+      "original_png_sha256": "aa8019116d593811d39cfe97df8c8f7106361a235bfe8622926c7884b178f651",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "1f3eebba903b52184ac09a7a646debca9f4feb81ef601f63255eade14629a6bb",
+      "frame_receipt": "VI_FRAME 10-cleared (1280, 720) root=(1280, 720) window=(1280, 720) t=340 paused=false pos=(-0.70594, 0.901, -25.67212) age=0.0 HP=80.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "return-720-read.webp",
+      "source": "candidate-720-return0/frames/12-read.png",
+      "original_png_sha256": "65e012786651b75bfc5c20dd6c948463fb83221a24b1755a16d38db43daec474",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "f2799963a89a0d48c8fddcf6eb1c23b26c91f6147ab187a975191c63f9aec0d2",
+      "frame_receipt": "VI_FRAME 12-read (1280, 720) root=(1280, 720) window=(1280, 720) t=451 paused=false pos=(-6.061385, 0.901, -28.97939) age=0.0 HP=80.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "return-1080-tell.webp",
+      "source": "candidate-1080-return0/frames/06-guard-tell.png",
+      "original_png_sha256": "03c88de35bc526eef1214d6526713f85bca5588f9fe97eb67f32460b7d69f6dd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "52cb00c8ab15c0764645c449daf9fee93e5db8d1ea90b950b4cafa658e78f2cc",
+      "frame_receipt": "VI_FRAME 06-guard-tell (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=45 paused=false pos=(0.0, 0.901, -26.01281) age=0.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "return-1080-read.webp",
+      "source": "candidate-1080-return0/frames/12-read.png",
+      "original_png_sha256": "665d43709dd3b34f5d780bb6e625b1349357a225bc40f366fc762c40f71263c0",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "bf3321f39b51970b6af512b21be529c15fa4abd73f6bb13aa11cfdd434e1fb0e",
+      "frame_receipt": "VI_FRAME 12-read (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=451 paused=false pos=(-6.061385, 0.901, -28.97939) age=0.0 HP=80.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "return-resize-1080.webp",
+      "source": "candidate-720-return0/frames/30-resize-alternate.png",
+      "original_png_sha256": "2d6a100a0f39b9960432df68f133b2be143fdaabe68c8e72ed1bf29d44a937dd",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "97752c085b8dc5719be215b3cd2f269563c820bb345c6d882a8ed65ca90aac61",
+      "frame_receipt": "VI_FRAME 30-resize-alternate (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=511 paused=true pos=(-6.180556, 0.901, -29.03753) age=0.0 HP=80.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "return-restored-720.webp",
+      "source": "candidate-720-return0/frames/31-resize-restored.png",
+      "original_png_sha256": "36144d9a5a7264f1e56c617a397e953a86eb2034d12cd278592e94c96b40565c",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "eef716e6b373d92ec52e703f041bbe35b1c6ffcdc3640130b8b01ea7c878772c",
+      "frame_receipt": "VI_FRAME 31-resize-restored (1280, 720) root=(1280, 720) window=(1280, 720) t=511 paused=true pos=(-6.180556, 0.901, -29.03753) age=0.0 HP=80.0 bits=3 scale=1.0"
+    },
+    {
+      "file": "east-720-settled.webp",
+      "source": "candidate-720-east0/frames/31-resize-restored.png",
+      "original_png_sha256": "2e7fc09d1ff44e9ec7192a720a277cea1c187100f024f7b0ca9a5a476d2d80ef",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "b0fe574466a5f4a480fc295c6e3222490268b5dc9b8e18786a9b15217c2a8f9a",
+      "frame_receipt": "VI_FRAME 31-resize-restored (1280, 720) root=(1280, 720) window=(1280, 720) t=95 paused=true pos=(3.677665, 0.901, -32.14286) age=1.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "east-1080-alternate.webp",
+      "source": "candidate-720-east0/frames/30-resize-alternate.png",
+      "original_png_sha256": "9b06b0b6517aa052491d08f4b50834f30fc3cf654d9d3dca2f0b84d30e1c1d9f",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "d1e1764af2428d9cea5ed669c2d1dd909e95009e05f15e5017112289fecfa329",
+      "frame_receipt": "VI_FRAME 30-resize-alternate (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=95 paused=true pos=(3.677665, 0.901, -32.14286) age=1.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "west-720-alternate.webp",
+      "source": "candidate-1080-west0/frames/30-resize-alternate.png",
+      "original_png_sha256": "382f33289a96b78de77ea5a1a53ccdb50213bcdae53583c34822e0fbcf931b54",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "webp_sha256": "2530433ff5120db807308e88c5f2f9103b731664369a225a3a6f15bd0f8b9841",
+      "frame_receipt": "VI_FRAME 30-resize-alternate (1280, 720) root=(1280, 720) window=(1280, 720) t=128 paused=true pos=(-6.207668, 0.901, -32.14286) age=1.0 HP=120.0 bits=0 scale=1.0"
+    },
+    {
+      "file": "west-1080-settled.webp",
+      "source": "candidate-1080-west0/frames/31-resize-restored.png",
+      "original_png_sha256": "e54740f64d5f7cb9050b1cc04150d7ca5e034acc474abcc0d8c002d5c0e03d19",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "webp_sha256": "950c11c6577917bfe853711b35e20c46f54a97c6f5c0536a5109502c10865f3c",
+      "frame_receipt": "VI_FRAME 31-resize-restored (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=128 paused=true pos=(-6.207668, 0.901, -32.14286) age=1.0 HP=120.0 bits=0 scale=1.0"
+    }
+  ]
+}

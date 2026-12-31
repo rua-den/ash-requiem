@@ -79,6 +79,10 @@ func start() -> void:
 	_repair_hint.hide()
 	_arena.player.died.connect(_repair_hint.hide)
 	_mount_late_badge(_arena)
+	# The wheel checkpoint may be earned before the original guards are paid.
+	# Restore only those missing on unrepaired cold entry, before the player sees the road.
+	if run.rooms == 2 and not run.road:
+		_spawn_guards()
 	if run.rooms >= 3:
 		layout.show_cart(S.CART_START+Vector3(5,0,0),null,true)
 	if run.chapter_complete: _end = 0.5

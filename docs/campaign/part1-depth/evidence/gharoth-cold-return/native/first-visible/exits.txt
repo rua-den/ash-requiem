@@ -1,0 +1,14 @@
+candidate-720-visible0 exit=0
+candidate-720-visible1 exit=0
+candidate-720-visible2 exit=0
+candidate-720-visible3 exit=0
+candidate-720-repaired0 exit=0
+candidate-1080-visible0 exit=0
+candidate-1080-visible1 exit=0
+candidate-1080-visible2 exit=0
+candidate-1080-visible3 exit=0
+candidate-1080-repaired0 exit=0
+red-720-focus0 exit=1
+red-720-repaired0 exit=0
+red-1080-focus0 exit=1
+red-1080-repaired0 exit=0

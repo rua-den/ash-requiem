@@ -1,0 +1,57 @@
+{
+  "baseline": "814f941d9a234f875ea30cfa7707db95f9183d78",
+  "tree": "b6bf9dadd48a2c37dff50aba7be2c62e94ccd049",
+  "probe_sha256": "c241ffc0fc4bf22b7b0ec3dcc6bb8a38d79c719c6c39d9975d88704a21d80448",
+  "driver_sha256": "53a1784528b80bc8a7cc20992d0e1e35e55d470b55e4acee6335aad19db56abc",
+  "cases": {
+    "0": {
+      "expected_ids": [
+        0,
+        1
+      ],
+      "native_ids": [],
+      "actual_failures": [
+        "FAIL RESTORE_UNPAID_ORIGINAL_IDS"
+      ],
+      "hp": 120.0,
+      "same_vi_sha": true,
+      "receipt_sha": "96097ceb146e782c6079b7e931b22f7e7f16551b38a3afc8762f63fa373b5cc3",
+      "log_sha": "d6d9d96bbf0066b2308b1b63878e2d9247997b798c023d72502bb43b072c2820"
+    },
+    "1": {
+      "expected_ids": [
+        1
+      ],
+      "native_ids": [],
+      "actual_failures": [
+        "FAIL RESTORE_UNPAID_ORIGINAL_IDS"
+      ],
+      "hp": 120.0,
+      "same_vi_sha": true,
+      "receipt_sha": "e94f1b31cb0aea6368e0f42114b0755d947f6b3bc6e6944d9326f8d6bf984bfe",
+      "log_sha": "20c17d09481a59b9ad0d89ff4c1ae9ded549c299d1965889b627ad7bcfe94871"
+    },
+    "2": {
+      "expected_ids": [
+        0
+      ],
+      "native_ids": [],
+      "actual_failures": [
+        "FAIL RESTORE_UNPAID_ORIGINAL_IDS"
+      ],
+      "hp": 120.0,
+      "same_vi_sha": true,
+      "receipt_sha": "357e9150e7d786325c9f81ea47e5ec83356681ea7c4cb244385d1c610b907b36",
+      "log_sha": "ada7d901618c31ce1bf76bacacd2c0891ea5d16824d3a3b0c3d264f2c02ec5b7"
+    },
+    "3": {
+      "expected_ids": [],
+      "native_ids": [],
+      "actual_failures": [],
+      "hp": 120.0,
+      "same_vi_sha": true,
+      "receipt_sha": "2da81f5cca0f80a60020cf803a058b1c5cd89ffb0c56ad79cf106ba8f4106284",
+      "log_sha": "18d755d8a91e13d1ce79d0478e75e10d9b2855f18dc877a3b5b15b99dc9de463"
+    }
+  }
+}

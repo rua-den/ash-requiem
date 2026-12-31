@@ -1,0 +1,95 @@
+{
+	"action": "focus",
+	"end": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 1,
+		"cart_running": false,
+		"cp": "M8_GROVE",
+		"credits": 1,
+		"cuts": [],
+		"flights": 0,
+		"guards": {
+			"1": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 376480734941,
+				"max_hp": 60.0,
+				"pos": "(1.927127, 0.0, -23.60405)",
+				"registered": true,
+				"state": "approach"
+			}
+		},
+		"hp": 120.0,
+		"ids": [
+			1
+		],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(0.0, 0.9, -29.0)",
+		"ration_offer": false,
+		"ration_read": false,
+		"road": false,
+		"rooms": 2,
+		"runtime_kills": 0,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "b8131dfd466c55455af1a0386b3efb0f2396a55f0e11affe9690aa1fdab92a13",
+		"t": 0
+	},
+	"errors": 0,
+	"fault_restored": false,
+	"initial": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 1,
+		"cart_running": false,
+		"cp": "M8_GROVE",
+		"credits": 1,
+		"cuts": [],
+		"flights": 0,
+		"guards": {
+			"1": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 376480734941,
+				"max_hp": 60.0,
+				"pos": "(1.927127, 0.0, -23.60405)",
+				"registered": true,
+				"state": "approach"
+			}
+		},
+		"hp": 120.0,
+		"ids": [
+			1
+		],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(0.0, 0.9, -29.0)",
+		"ration_offer": false,
+		"ration_read": false,
+		"road": false,
+		"rooms": 2,
+		"runtime_kills": 0,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "b8131dfd466c55455af1a0386b3efb0f2396a55f0e11affe9690aa1fdab92a13",
+		"t": 0
+	},
+	"initial_sha": "b8131dfd466c55455af1a0386b3efb0f2396a55f0e11affe9690aa1fdab92a13",
+	"new_paid_ids": [],
+	"prior_sha": {
+		"bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+		"garden_r01.cfg": "040fc4a51c1833c5c65a9c1d2ec1ab5840e1608cc723855815abc5c731b8c449",
+		"morthis_r01.cfg": "95724338d68a30f55203d518b73a5cfbd7847aa421ea05cc797cf22102c27fb7",
+		"nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+		"veyr_r03.cfg": "814f3864e4bffe47f73efe6d8976e74fef41078a2ccdfb2b5367f9e3c7fd2162"
+	},
+	"ration_at": -1,
+	"retry_observed": false,
+	"seed": "3",
+	"setup": "authentic",
+	"timeline": []
+}

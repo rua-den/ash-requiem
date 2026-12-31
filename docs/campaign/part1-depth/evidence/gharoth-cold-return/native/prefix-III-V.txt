@@ -1,0 +1,3 @@
+MORTHIS_CHAIN_RESULT ok=true i=4a23ae23e7f2ea182832fb556dcfab3a5b1adc3900edb64b5360b1b5cea7058f ii=fb5e16c75d170e00d468777853977d1ee08ac88c6a21d24d95e426e6ac202f5b iii=d1ff621e58a8b566cb4033e3791242b3c99acfc58c1ca2ca0e8abe17b807a619 beats=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] entered_iv=true
+IV_V_HANDOFF ticks=2018 beats=[0, 1, 2, 3, 4, 5, 6] errors=0
+V_VI_HANDOFF ticks=1801 beats=[0, 1, 2, 3, 4, 5, 6] errors=0

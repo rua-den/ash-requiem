@@ -1,0 +1,53 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+OK actual project scene
+OK focusable CAMPAIGN
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-31_10-31-41.jsonl
+OK normal title Continue VI
+COLD_ENTRY {"age":1.0,"attempt":1,"bits":0,"cart_running":true,"cp":"M8_STATION","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(-3.9, 0.903333, -34.0)","ration_offer":false,"ration_read":false,"road":true,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"afc265a122333d298fe0c8efb3b720131afd461d13f96ea94d2b2e6237f0b52e","t":0}
+OK earned room2 guard/road entry matches fixture scope
+OK load does not mint credits or write save
+OK no pre-entry damage
+OK capture ordinary settings fixed in isolated HOME
+VI_READY_OVERLAY visible=true process=55 physics=56 registered_original_ids=[]
+VI_FRAME_DIMENSIONS 00-entry expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 00-entry
+OK native frame 00-entry
+VI_FRAME 00-entry (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(-3.9, 0.903333, -34.0) age=1.0 HP=120.0 bits=0 scale=1.0
+OK RESTORE_UNPAID_ORIGINAL_IDS
+OK focus-visible requires actual native capture
+VI_VISIBLE_ENTRY {"cover_visible":false,"held_keys":{},"idle_focus":true,"physics_since_ready":9,"process_since_ready":9,"state":{"age":10.0,"attempt":1,"bits":0,"cart_running":true,"cp":"M8_STATION","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(-3.9, 0.9, -34.0)","ration_offer":false,"ration_read":false,"road":true,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"afc265a122333d298fe0c8efb3b720131afd461d13f96ea94d2b2e6237f0b52e","t":0}}
+VI_FRAME_DIMENSIONS 01-first-visible expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 01-first-visible
+OK native frame 01-first-visible
+VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0
+OK actual hidden loading cover and native first visible entry
+OK no-input visible entry preserves original guard roster, credit, HP and save
+OK no movement/combat input during first visible entry control
+VI_RESIZE_REQUEST target=(1920, 1080) previous_root=(1280, 720) previous_window=(1280, 720)
+VI_RESIZE_SETTLED target=(1920, 1080) root=(1920, 1080) window=(1920, 1080) wait=1
+OK paused native window changes to alternate supported dimensions
+VI_FRAME_DIMENSIONS 30-resize-alternate expected=(1920, 1080) root=(1920, 1080) window=(1920, 1080) image=(1920, 1080)
+OK native frame dimensions 30-resize-alternate
+OK native frame 30-resize-alternate
+VI_FRAME 30-resize-alternate (1920, 1080) root=(1920, 1080) window=(1920, 1080) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0
+OK paused resize keeps gameplay state, save, HP, cart timer, credits, position and subtitle
+VI_RESIZE_REQUEST target=(1280, 720) previous_root=(1920, 1080) previous_window=(1920, 1080)
+VI_RESIZE_SETTLED target=(1280, 720) root=(1280, 720) window=(1280, 720) wait=1
+OK paused native window restores capture dimensions
+VI_FRAME_DIMENSIONS 31-resize-restored expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 31-resize-restored
+OK native frame 31-resize-restored
+VI_FRAME 31-resize-restored (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=true pos=(-3.9, 0.9, -34.0) age=10.0 HP=120.0 bits=0 scale=1.0
+OK paused restore keeps identical route state and save
+VI_RESIZE (1280, 720) -> (1920, 1080) -> (1280, 720) verified=true
+OK earlier bytes unchanged veyr_r03.cfg
+OK earlier bytes unchanged garden_r01.cfg
+OK earlier bytes unchanged morthis_r01.cfg
+OK earlier bytes unchanged bragor_r01.cfg
+OK earlier bytes unchanged nerissa_r01.cfg
+COLD_RETURN_DONE action=focus-visible errors=0 {"age":10.0,"attempt":1,"bits":0,"cart_running":true,"cp":"M8_STATION","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(-3.9, 0.9, -34.0)","ration_offer":false,"ration_read":false,"road":true,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"afc265a122333d298fe0c8efb3b720131afd461d13f96ea94d2b2e6237f0b52e","t":0}

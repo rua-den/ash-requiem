@@ -1,0 +1,51 @@
+"""Run only with assigned Godot slot. All native games are serial, never seed Garden state."""
+import os, subprocess, shutil, pathlib, time, json, hashlib, sys
+work=pathlib.Path(__file__).resolve().parent
+repo=work.parents[1]
+out=work/('run-'+time.strftime('%H%M%S'));out.mkdir()
+ud=pathlib.Path('godot/app_userdata/ASH REQUIEM')
+first='98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b'
+def H(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def env(home):
+    return {**os.environ,'HOME':str(home),'XDG_DATA_HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),
+            'XDG_CACHE_HOME':str(out/'cache'),'ASH_PART1_TEST_HOME':str(home)}
+def clone(src,name):
+    home=out/name;shutil.copytree(src,home)
+    (home/'.ash-part1-test').touch()
+    p=home/'part1-harness';p.mkdir(exist_ok=True)
+    # Old report is copied into destination only as metadata; never overwrite it.
+    r=p/'garden.json'
+    if r.exists():r.rename(p/('predecessor-'+json.loads(r.read_text()).get('mode','unknown')+'-garden.json'))
+    return home
+def run(home, mode, branch, expected=None):
+    scratch=home/'part1-harness';report=scratch/'garden.json';assert not report.exists()
+    args=['godot','--headless','--single-threaded-scene','--fixed-fps','60','--audio-driver','Dummy','--path',str(repo),
+          '--script','res://.agent-work/garden-loop/probe.gd','--',f'mode={mode}',f'branch={branch}','seed=1','n1=0','profile=standard','weapon=katana','absorb=1',f'out={report}',f'scratch={scratch}',f'expected_i={first}']
+    if expected:args += [f'expected_cp={expected}']
+    log=out/(mode+'.log')
+    print('START',mode,home,flush=True)
+    with log.open('w') as f:
+        code=subprocess.run(args,env=env(home),stdout=f,stderr=subprocess.STDOUT,timeout=900).returncode
+    assert H(home/ud/'veyr_r03.cfg')==first,'Veyr mutated'
+    body=log.read_text()
+    if code or 'SCRIPT ERROR' in body or not report.exists():
+        print('FAIL',mode,code,log,flush=True);sys.exit(1)
+    result=json.loads(report.read_text())
+    if not result.get('chain_verified') or result.get('journey_failures'):
+        print('FAIL',mode,result.get('journey_failures'),log,flush=True);sys.exit(1)
+    (out/(mode+'.json')).write_text(json.dumps(result,indent=2))
+    print('DONE',mode,'outcome',result.get('outcome'),'ticks',result.get('ticks',result.get('sim_s')),'distance',result.get('distance'),'SHA',H(home/ud/'garden_r01.cfg'),flush=True)
+    return H(home/ud/'garden_r01.cfg')
+if 'import' in sys.argv:
+    home=out/'import-home';home.mkdir()
+    with (out/'import.log').open('w') as f:
+        assert subprocess.run(['godot','--headless','--path',str(repo),'--import'],env=env(home),stdout=f,stderr=subprocess.STDOUT,timeout=300).returncode==0
+home=clone(work/'base','fork');assert not (home/ud/'garden_r01.cfg').exists()
+fork=run(home,'fork','U')
+assert H(home/ud/'garden_r01.cfg')==fork
+u=clone(home,'direct-u');run(u,'direct_u','U',fork)
+d=clone(home,'direct-d');run(d,'direct_d','D',fork)
+w=clone(home,'winch');winch=run(w,'winch','U',fork)
+l=clone(w,'loop');loop=run(l,'loop','U',winch)
+r=clone(l,'repeat');run(r,'repeat','U',loop)
+print('DONE all, output',out,flush=True)

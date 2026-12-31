@@ -1,0 +1,13 @@
+# Independent exact-candidate native qualification (partial, canonical pending)
+
+- Tested remote revision: `6ae6809c612f46ec0fea3e6884b0e10d4691a782`; tree `c524c11236c949ebeeb991b26f11ee1a7755cf2f`. Godot 4.8 Standard, Linux headless, isolated immutable export and fresh profiles.
+- Independent frozen campaign journey: **15/15 PASS**, actual nine-region journey; receipt SHA256 `908e483fb1af3ca4bc46451005a9282498767ffe7cb20b1ec81ac6184f6eccf8`.
+- Focused native cold restoration: **27/27 PASS** using eight genuine preps from newly earned I–V, no VI fixture injection. Both direct directions, repaired idle/continue, fault/recovery, death/Retry, partial credits, exactly-once ration. Separate actual cold-to-VII journey: guard receipts, skip road, physical arrow, keeper/VI seal, all six ending beats, real VII CTA, I–V unchanged.
+- Focus receipt SHA256 `40bbbb36728770c5ac579f475985f6ab16c558945c3dbe56d5de162c22d64c55`.
+- [Raw independent evidence ZIP](VI_EXACT_INDEPENDENT_NATIVE.zip): 111,140 bytes, SHA256 `f072d8c8b8bffdb77915b7d828801a5be6c5e54ba73039a50dd348dfb499c024`; 91 verified payloads, no save profiles. Includes logs/receipts and manifest. Archive SHA and ZIP CRC verified.
+- Independent QA compared later test-only revision `f5cf894f00855eebbeee7b221f56031cec0c1e9d` against `6ae6809`: only test observer and README; no production, canonical fixture or frozen journey driver changes. Native first-visible tests on this later observer are separately reported. No claim that the earlier runtime QA executed the later observer.
+- Canonical 271 running independently; not asserted here. This is a checkpoint, not a release GO.
+
+## Final independent QA
+
+Canonical **271/271 PASS**, exact same immutable runtime and canonical definitions, all distinct expected smoke names and unit runner, all exit 0 and script_errors 0; serial 1451 seconds. All 12 Gharoth smokes passed, new structural cold smoke 5.8 seconds. Raw canonical log SHA256 `f3ed57188602eafe9f4890df28b3bccd184dd30685bfc3968812faa5a9abaabb`; canonical receipt SHA256 `ad79991f880f032e650dafa848dd412e2106c98c46aa9fc72a2ac45726459572`. Validator PASS. Final **[combined independent QA ZIP](VI_EXACT_INDEPENDENT_QA.zip)**, 114,685 B, SHA256 `4f4350a4de0276a3619696211f3af86ee13ad3bdc1e8197ce81c05a4501bf6ac`, 93/93 payload hashes verified; no save profiles. Independent technical SHIP. See separate [native supplemental visual GO](../native/first-visible/README.md) and [Windows export](../native/windows-export/README.md). The latter is a Linux cross-export, not Windows runtime execution. Delegated OC + Advisor scoped GO, not owner or human acceptance.

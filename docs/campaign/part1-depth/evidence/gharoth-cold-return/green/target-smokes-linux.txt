@@ -1,0 +1,8 @@
+PASS  campaign_interact_smoke    exit=0    script_errors=0     4.4s
+PASS  gharoth_cold_guard_restore_smoke exit=0    script_errors=0     6.2s
+PASS  gharoth_course_smoke       exit=0    script_errors=0     5.7s
+PASS  gharoth_ration_route_smoke exit=0    script_errors=0     6.8s
+PASS  gharoth_road_priority_smoke exit=0    script_errors=0     9.6s
+PASS  gharoth_rules_smoke        exit=0    script_errors=0     5.2s
+
+6/6 passed  (jobs=1, wall 38s)

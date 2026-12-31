@@ -1,0 +1,2 @@
+VEYR_FRESH_PASS mode=fresh seed=1 maps=[1, 2] films=[0, 1] fights=["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "04a", "04b", "04c", "05a", "05b", "05c", "05d", "05e", "06"] actors_seen=34 hit_receipts=163 boss_hits=24 travel_m=505.1 deaths=0 ticks=11395 input={ 4194309: 3, 68: 111, 87: 75, 74: 215, 65: 66, 83: 58, 75: 18, 76: 10, 67: 13, 70: 7, 71: 4 } Garden=CONTINUE TO THE GARDEN
+GARDEN_CHAIN_RESULT ok=true i=374f9bc3069cf36fbf3450b8a1e7e6860a167aac1cdb9b43da1d6c50a091d68a ii=f3e6343b7abc3fd3c91d0d486abcb5adca00b6f83b1d31d0ca16908c86ebd9e0 beats=[0, 1, 2, 3]

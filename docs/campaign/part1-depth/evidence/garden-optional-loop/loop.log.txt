@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   normal chapter filenames and isolated HOME
+STEP ok   authenticated earned predecessor
+STEP ok   pinned authentic Garden cold save
+STEP ok   expected cold checkpoint
+STEP ok   cold winch open, east untouched
+STEP ok   real Garden Continue
+PLAYTEST_LOG /workspace/scratch/7b9f8a40c05e/ash-stage-d-garden/.agent-work/garden-loop/run-174857/loop/part1-harness/playtest_logs/session_2026-12-31_17-49-52.jsonl
+STEP ok   normal map IV and sole Vesper
+STEP ok   cold load doesn't mutate Garden save
+STEP ok   actual cold checkpoint spawn
+STEP ok   east exit genuinely closed after west route
+LOOP_MARK {"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(9.450507, 4.900999, -87.88551)","hp":120.0,"mark":"reverse-entry-start","stride":9.47465174738318,"tick":149,"winch":true}
+LOOP_MARK {"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(9.682296, 4.900413, -85.47005)","hp":120.0,"mark":"reverse-entry-stop","stride":11.9658026853576,"tick":249,"winch":true}
+STEP ok   100 physical approach ticks: D_exit blocks back entry, no combat/save
+LOOP_MARK {"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(0.149088, 3.901, -24.59207)","hp":120.0,"mark":"return-fork","stride":89.493358712527,"tick":1289,"winch":true}
+STEP ok   physical shortcut reached entrance before D
+GROUP D1 try 1 at 26.9 s hp=120
+GROUP D2 try 1 at 38.4 s hp=120
+GROUP D3 try 1 at 47.3 s hp=120
+USE T06 at 56.5 s
+LOOP_MARK {"checkpoint":"M4_POOL","chests":["T06"],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3","D1","D2","D3"],"digest":"7234356da30536ac0afb3b0def99f381993d9ff414e9702fd361dd2b94ae745a","foot":"(12.51909, 0.900999, -72.90737)","hp":120.0,"mark":"T06","stride":200.035579226795,"tick":3390,"winch":true}
+STEP ok   earned stop T06 and I unchanged
+LOOP_CHECKPOINT {"chain_verified":true,"checkpoint":"M4_POOL","deaths":0,"distance":200.035579226795,"falls":0,"garden_sha":"7234356da30536ac0afb3b0def99f381993d9ff414e9702fd361dd2b94ae745a","group_order":["D1","D2","D3"],"i_sha":"98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b","interactions":["T06"],"journey_failures":[],"marks":[{"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(9.450507, 4.900999, -87.88551)","hp":120.0,"mark":"reverse-entry-start","stride":9.47465174738318,"tick":149,"winch":true},{"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(9.682296, 4.900413, -85.47005)","hp":120.0,"mark":"reverse-entry-stop","stride":11.9658026853576,"tick":249,"winch":true},{"checkpoint":"M4_POOL","chests":[],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3"],"digest":"913cecc3847482b0e4a09d829665f800209fa9d181eed7b4ae0a00f77c756394","foot":"(0.149088, 3.901, -24.59207)","hp":120.0,"mark":"return-fork","stride":89.493358712527,"tick":1289,"winch":true},{"checkpoint":"M4_POOL","chests":["T06"],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","U1","U2","U3","D1","D2","D3"],"digest":"7234356da30536ac0afb3b0def99f381993d9ff414e9702fd361dd2b94ae745a","foot":"(12.51909, 0.900999, -72.90737)","hp":120.0,"mark":"T06","stride":200.035579226795,"tick":3390,"winch":true}],"mode":"loop","outcome":"CHECKPOINT","ticks":3391}

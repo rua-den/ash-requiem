@@ -1,0 +1,393 @@
+{
+	"cut": {
+		"age": 225.0,
+		"attempt": 1,
+		"bits": 1,
+		"cart": "(0.0, 0.0, -20.56818)",
+		"cp": "M8_CART",
+		"credits": 1,
+		"cuts": [
+			"first"
+		],
+		"escape": 0.0,
+		"guards": {
+			"1": [
+				501135445923,
+				14.0,
+				"windup",
+				"(-1.90469, 0.0, -20.14003)"
+			]
+		},
+		"hp": 120.0,
+		"misses": 0,
+		"pos": "(-0.846543, 0.901, -19.29552)",
+		"rooms": 1,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": 9,
+		"save": 0,
+		"tick": 530
+	},
+	"entry": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 0,
+		"cart": "(0.0, 0.0, 0.0)",
+		"cp": "M8_BRANCH",
+		"credits": 0,
+		"cuts": [],
+		"escape": 0.0,
+		"guards": {},
+		"hp": 120.0,
+		"misses": 0,
+		"pos": "(0.0, 0.9, 0.0)",
+		"rooms": 0,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": -1,
+		"save": 0,
+		"tick": 0
+	},
+	"errors": 0,
+	"i_v_hashes": {
+		"bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+		"garden_r01.cfg": "040fc4a51c1833c5c65a9c1d2ec1ab5840e1608cc723855815abc5c731b8c449",
+		"morthis_r01.cfg": "95724338d68a30f55203d518b73a5cfbd7847aa421ea05cc797cf22102c27fb7",
+		"nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+		"veyr_r03.cfg": "814f3864e4bffe47f73efe6d8976e74fef41078a2ccdfb2b5367f9e3c7fd2162"
+	},
+	"i_v_unchanged": true,
+	"inputs": {
+		"D": 14,
+		"G": 1,
+		"J": 10,
+		"L": 1,
+		"S": 1,
+		"W": 6
+	},
+	"mode": "PrepFlank",
+	"road": {
+		"age": 225.0,
+		"attempt": 1,
+		"bits": 1,
+		"cart": "(3.0, 0.0, -19.56818)",
+		"cp": "M8_STATION",
+		"credits": 1,
+		"cuts": [],
+		"escape": 55.0,
+		"guards": {
+			"1": [
+				501135445923,
+				14.0,
+				"close",
+				"(-2.267745, 0.0, -21.65198)"
+			]
+		},
+		"hp": 100.0,
+		"misses": 0,
+		"pos": "(-4.147938, 0.901, -26.15427)",
+		"rooms": 2,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": 9,
+		"save": 0,
+		"tick": 704
+	},
+	"room2_tick": 586,
+	"seed": "3",
+	"start": {
+		"age": 1.0,
+		"attempt": 1,
+		"bits": 0,
+		"cart": "(0.0, 0.0, -19.00697)",
+		"cp": "M8_CART",
+		"credits": 0,
+		"cuts": [],
+		"escape": 0.0,
+		"guards": {
+			"0": [
+				500028149245,
+				60.0,
+				"approach",
+				"(-3.0, 0.0, -21.4)"
+			],
+			"1": [
+				501135445923,
+				60.0,
+				"approach",
+				"(2.0, 0.0, -23.4)"
+			]
+		},
+		"hp": 120.0,
+		"misses": 0,
+		"pos": "(-5.303168, 0.901, -14.13625)",
+		"rooms": 1,
+		"root": "(0.8, 0.7, -19.7)",
+		"root_serial": -1,
+		"save": 0,
+		"tick": 307
+	},
+	"trace": [
+		{
+			"kind": "bits",
+			"state": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart": "(0.0, 0.0, 0.0)",
+				"cp": "M8_BRANCH",
+				"credits": 0,
+				"cuts": [],
+				"escape": 0.0,
+				"guards": {},
+				"hp": 120.0,
+				"misses": 0,
+				"pos": "(0.0, 0.9, 0.0)",
+				"rooms": 0,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": -1,
+				"save": 0,
+				"tick": 0
+			}
+		},
+		{
+			"guard": "(-3.0, 0.0, -21.4)",
+			"hp": 60.0,
+			"id": 0,
+			"kind": "spawn",
+			"tick": 307
+		},
+		{
+			"guard": "(2.0, 0.0, -23.4)",
+			"hp": 60.0,
+			"id": 1,
+			"kind": "spawn",
+			"tick": 307
+		},
+		{
+			"age": 55.0,
+			"bits": 0,
+			"id": 0,
+			"kane": "(-4.408483, 0.901, -17.89507)",
+			"kind": "first_threat",
+			"pos": "(-3.845948, 0.0, -19.26499)",
+			"tick": 361
+		},
+		{
+			"age": 61.0,
+			"bits": 0,
+			"hp": 48.0,
+			"id": 0,
+			"kind": "guard_hit",
+			"serial": 3,
+			"style": "light_opener_hit",
+			"tick": 366
+		},
+		{
+			"age": 77.0,
+			"bits": 0,
+			"hp": 34.0,
+			"id": 0,
+			"kind": "guard_hit",
+			"serial": 4,
+			"style": "light_follow_hit",
+			"tick": 382
+		},
+		{
+			"age": 98.0,
+			"bits": 0,
+			"hp": 14.0,
+			"id": 0,
+			"kind": "guard_hit",
+			"serial": 5,
+			"style": "light_finish_hit",
+			"tick": 403
+		},
+		{
+			"age": 135.0,
+			"bits": 0,
+			"hp": 2.0,
+			"id": 0,
+			"kind": "guard_hit",
+			"serial": 6,
+			"style": "light_opener_hit",
+			"tick": 440
+		},
+		{
+			"age": 135.0,
+			"bits": 0,
+			"hp": 48.0,
+			"id": 1,
+			"kind": "guard_hit",
+			"serial": 6,
+			"style": "light_opener_hit",
+			"tick": 440
+		},
+		{
+			"age": 151.0,
+			"bits": 0,
+			"hp": 0.0,
+			"id": 0,
+			"kind": "guard_hit",
+			"serial": 7,
+			"style": "light_follow_hit",
+			"tick": 456
+		},
+		{
+			"age": 151.0,
+			"bits": 1,
+			"hp": 34.0,
+			"id": 1,
+			"kind": "guard_hit",
+			"serial": 7,
+			"style": "light_follow_hit",
+			"tick": 456
+		},
+		{
+			"kind": "bits",
+			"state": {
+				"age": 151.0,
+				"attempt": 1,
+				"bits": 1,
+				"cart": "(0.0, 0.0, -20.05242)",
+				"cp": "M8_CART",
+				"credits": 1,
+				"cuts": [],
+				"escape": 0.0,
+				"guards": {
+					"1": [
+						501135445923,
+						34.0,
+						"hitstun",
+						"(-2.362159, 0.0, -19.85754)"
+					]
+				},
+				"hp": 120.0,
+				"misses": 0,
+				"pos": "(-3.928767, 0.901, -19.02667)",
+				"rooms": 1,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": -1,
+				"save": 0,
+				"tick": 457
+			}
+		},
+		{
+			"age": 172.0,
+			"bits": 1,
+			"hp": 14.0,
+			"id": 1,
+			"kind": "guard_hit",
+			"serial": 8,
+			"style": "light_finish_hit",
+			"tick": 477
+		},
+		{
+			"age": 207.0,
+			"bits": 1,
+			"id": 1,
+			"kane": "(-1.743543, 0.901, -19.29552)",
+			"kind": "first_threat",
+			"pos": "(-1.90469, 0.0, -20.14003)",
+			"tick": 513
+		},
+		{
+			"kind": "root_hit",
+			"serial": 9,
+			"state": {
+				"age": 225.0,
+				"attempt": 1,
+				"bits": 1,
+				"cart": "(0.0, 0.0, -20.56818)",
+				"cp": "M8_CART",
+				"credits": 1,
+				"cuts": [
+					"first"
+				],
+				"escape": 0.0,
+				"guards": {
+					"1": [
+						501135445923,
+						14.0,
+						"windup",
+						"(-1.90469, 0.0, -20.14003)"
+					]
+				},
+				"hp": 120.0,
+				"misses": 0,
+				"pos": "(-0.846543, 0.901, -19.29552)",
+				"rooms": 1,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": 9,
+				"save": 0,
+				"tick": 530
+			},
+			"tick": 530
+		},
+		{
+			"age": 225.0,
+			"attack": "grunt_active",
+			"bits": 1,
+			"damage": 20.0,
+			"hp": 100.0,
+			"kind": "player_damage",
+			"outcome": "hit",
+			"tick": 554
+		},
+		{
+			"kind": "road",
+			"state": {
+				"age": 225.0,
+				"attempt": 1,
+				"bits": 1,
+				"cart": "(3.0, 0.0, -19.56818)",
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"escape": 55.0,
+				"guards": {
+					"1": [
+						501135445923,
+						14.0,
+						"recovery",
+						"(-1.90469, 0.0, -20.14003)"
+					]
+				},
+				"hp": 100.0,
+				"misses": 0,
+				"pos": "(-0.429694, 0.901, -18.96283)",
+				"rooms": 2,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": 9,
+				"save": 0,
+				"tick": 586
+			}
+		},
+		{
+			"kind": "warm_road_start",
+			"state": {
+				"age": 225.0,
+				"attempt": 1,
+				"bits": 1,
+				"cart": "(3.0, 0.0, -19.56818)",
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"escape": 55.0,
+				"guards": {
+					"1": [
+						501135445923,
+						14.0,
+						"recovery",
+						"(-1.90469, 0.0, -20.14003)"
+					]
+				},
+				"hp": 100.0,
+				"misses": 0,
+				"pos": "(-0.429694, 0.901, -18.96283)",
+				"rooms": 2,
+				"root": "(0.8, 0.7, -19.7)",
+				"root_serial": 9,
+				"save": 0,
+				"tick": 586
+			}
+		}
+	]
+}

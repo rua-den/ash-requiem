@@ -1,0 +1,763 @@
+{
+	"action": "return",
+	"end": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 3,
+		"cart_running": false,
+		"cp": "M8_STATION",
+		"credits": 2,
+		"cuts": [],
+		"flights": 0,
+		"guards": {},
+		"hp": 80.0,
+		"ids": [],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(-6.120532, 0.901, -29.09806)",
+		"ration_offer": false,
+		"ration_read": true,
+		"road": true,
+		"rooms": 2,
+		"runtime_kills": 2,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+		"t": 510
+	},
+	"errors": 0,
+	"fault_restored": false,
+	"initial": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 0,
+		"cart_running": false,
+		"cp": "M8_GROVE",
+		"credits": 0,
+		"cuts": [],
+		"flights": 0,
+		"guards": {
+			"0": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 376480734941,
+				"max_hp": 60.0,
+				"pos": "(-2.920447, 0.0, -21.60153)",
+				"registered": true,
+				"state": "approach"
+			},
+			"1": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 377588031263,
+				"max_hp": 60.0,
+				"pos": "(1.927127, 0.0, -23.60405)",
+				"registered": true,
+				"state": "approach"
+			}
+		},
+		"hp": 120.0,
+		"ids": [
+			0,
+			1
+		],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(0.0, 0.9, -29.0)",
+		"ration_offer": false,
+		"ration_read": false,
+		"road": false,
+		"rooms": 2,
+		"runtime_kills": 0,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+		"t": 0
+	},
+	"initial_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+	"new_paid_ids": [
+		202,
+		201
+	],
+	"prior_sha": {
+		"bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+		"garden_r01.cfg": "040fc4a51c1833c5c65a9c1d2ec1ab5840e1608cc723855815abc5c731b8c449",
+		"morthis_r01.cfg": "95724338d68a30f55203d518b73a5cfbd7847aa421ea05cc797cf22102c27fb7",
+		"nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+		"veyr_r03.cfg": "814f3864e4bffe47f73efe6d8976e74fef41078a2ccdfb2b5367f9e3c7fd2162"
+	},
+	"ration_at": 450,
+	"retry_observed": false,
+	"seed": "3",
+	"setup": "authentic",
+	"timeline": [
+		{
+			"hp": 60.0,
+			"index": 0,
+			"kind": "guard",
+			"pos": "(-2.920447, 0.0, -21.60153)",
+			"t": 0
+		},
+		{
+			"hp": 60.0,
+			"index": 1,
+			"kind": "guard",
+			"pos": "(1.927127, 0.0, -23.60405)",
+			"t": 0
+		},
+		{
+			"kind": "state",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-2.920447, 0.0, -21.60153)",
+						"registered": true,
+						"state": "approach"
+					},
+					"1": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 377588031263,
+						"max_hp": 60.0,
+						"pos": "(1.927127, 0.0, -23.60405)",
+						"registered": true,
+						"state": "approach"
+					}
+				},
+				"hp": 120.0,
+				"ids": [
+					0,
+					1
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.0, 0.9, -29.0)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+				"t": 0
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-2.920447, 0.0, -21.60153)",
+						"registered": true,
+						"state": "approach"
+					},
+					"1": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 377588031263,
+						"max_hp": 60.0,
+						"pos": "(1.927127, 0.0, -23.60405)",
+						"registered": true,
+						"state": "approach"
+					}
+				},
+				"hp": 120.0,
+				"ids": [
+					0,
+					1
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.0, 0.9, -29.0)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+				"t": 0
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-1.979596, 0.0, -23.69299)",
+						"registered": true,
+						"state": "circle"
+					},
+					"1": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 377588031263,
+						"max_hp": 60.0,
+						"pos": "(1.136593, 0.0, -25.12901)",
+						"registered": true,
+						"state": "windup"
+					}
+				},
+				"hp": 120.0,
+				"ids": [
+					0,
+					1
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.246662, 0.901, -25.5417)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+				"t": 60
+			}
+		},
+		{
+			"damage": 20.0,
+			"hp": 100.0,
+			"kind": "damage",
+			"outcome": "hit",
+			"t": 83
+		},
+		{
+			"hp": 48.0,
+			"index": 1,
+			"kind": "contact",
+			"serial": 1,
+			"style": "light_opener_hit",
+			"t": 116
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-2.163804, 0.0, -25.34912)",
+						"registered": true,
+						"state": "circle"
+					},
+					"1": {
+						"dead": false,
+						"hp": 48.0,
+						"id": 377588031263,
+						"max_hp": 60.0,
+						"pos": "(1.145603, 0.0, -25.12467)",
+						"registered": true,
+						"state": "hitstun"
+					}
+				},
+				"hp": 100.0,
+				"ids": [
+					0,
+					1
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.57959, 0.901, -25.39721)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+				"t": 120
+			}
+		},
+		{
+			"hp": 34.0,
+			"index": 1,
+			"kind": "contact",
+			"serial": 2,
+			"style": "light_follow_hit",
+			"t": 132
+		},
+		{
+			"hp": 14.0,
+			"index": 1,
+			"kind": "contact",
+			"serial": 3,
+			"style": "light_finish_hit",
+			"t": 153
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 0,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 0,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-0.674093, 0.0, -25.62432)",
+						"registered": true,
+						"state": "windup"
+					},
+					"1": {
+						"dead": false,
+						"hp": 14.0,
+						"id": 377588031263,
+						"max_hp": 60.0,
+						"pos": "(1.659173, 0.0, -24.8774)",
+						"registered": true,
+						"state": "hitstun"
+					}
+				},
+				"hp": 100.0,
+				"ids": [
+					0,
+					1
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.822089, 0.901, -25.22811)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092",
+				"t": 180
+			}
+		},
+		{
+			"hp": 2.0,
+			"index": 1,
+			"kind": "contact",
+			"serial": 4,
+			"style": "light_opener_hit",
+			"t": 190
+		},
+		{
+			"damage": 20.0,
+			"hp": 80.0,
+			"kind": "damage",
+			"outcome": "hit",
+			"t": 206
+		},
+		{
+			"hp": 0.0,
+			"index": 1,
+			"kind": "contact",
+			"serial": 5,
+			"style": "light_follow_hit",
+			"t": 206
+		},
+		{
+			"bits": 2,
+			"id": 202,
+			"kills": 1,
+			"kind": "paid",
+			"t": 206
+		},
+		{
+			"kind": "state",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 2,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-0.674093, 0.0, -25.62432)",
+						"registered": true,
+						"state": "active"
+					}
+				},
+				"hp": 80.0,
+				"ids": [
+					0
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.845089, 0.901, -25.22811)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 1,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+				"t": 207
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 2,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-0.674093, 0.0, -25.62432)",
+						"registered": true,
+						"state": "recovery"
+					}
+				},
+				"hp": 80.0,
+				"ids": [
+					0
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(1.374075, 0.901, -25.67186)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 1,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+				"t": 240
+			}
+		},
+		{
+			"hp": 46.0,
+			"index": 0,
+			"kind": "contact",
+			"serial": 7,
+			"style": "light_follow_hit",
+			"t": 253
+		},
+		{
+			"hp": 26.0,
+			"index": 0,
+			"kind": "contact",
+			"serial": 8,
+			"style": "light_finish_hit",
+			"t": 285
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 2,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 26.0,
+						"id": 376480734941,
+						"max_hp": 60.0,
+						"pos": "(-1.445391, 0.0, -25.93044)",
+						"registered": true,
+						"state": "hitstun"
+					}
+				},
+				"hp": 80.0,
+				"ids": [
+					0
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.263594, 0.901, -25.69766)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 1,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+				"t": 300
+			}
+		},
+		{
+			"hp": 14.0,
+			"index": 0,
+			"kind": "contact",
+			"serial": 9,
+			"style": "light_opener_hit",
+			"t": 322
+		},
+		{
+			"hp": 0.0,
+			"index": 0,
+			"kind": "contact",
+			"serial": 10,
+			"style": "light_follow_hit",
+			"t": 338
+		},
+		{
+			"bits": 3,
+			"id": 201,
+			"kills": 2,
+			"kind": "paid",
+			"t": 338
+		},
+		{
+			"kind": "state",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-0.71974, 0.901, -25.69766)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "541c5c3a549f8540fe43da97e6a3b80b1952e3ba8a4ed0e871fcd9ec1e97f329",
+				"t": 339
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-1.262832, 0.901, -25.88276)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "541c5c3a549f8540fe43da97e6a3b80b1952e3ba8a4ed0e871fcd9ec1e97f329",
+				"t": 360
+			}
+		},
+		{
+			"kind": "state",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_STATION",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-2.972578, 0.901, -27.28763)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": true,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+				"t": 400
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_STATION",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-4.142913, 0.901, -28.16397)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": true,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+				"t": 420
+			}
+		},
+		{
+			"kind": "state",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_STATION",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-6.046319, 0.901, -29.03792)",
+				"ration_offer": false,
+				"ration_read": true,
+				"road": true,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+				"t": 450
+			}
+		},
+		{
+			"kind": "sample",
+			"value": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 3,
+				"cart_running": false,
+				"cp": "M8_STATION",
+				"credits": 2,
+				"cuts": [],
+				"flights": 0,
+				"guards": {},
+				"hp": 80.0,
+				"ids": [],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(-6.120532, 0.901, -29.09806)",
+				"ration_offer": false,
+				"ration_read": true,
+				"road": true,
+				"rooms": 2,
+				"runtime_kills": 2,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "8fc6bdebaca1ccdb755f4bafc2f9665ae9d496ce2122f30294fb3170e4a81ab6",
+				"t": 480
+			}
+		}
+	]
+}

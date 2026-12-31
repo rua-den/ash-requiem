@@ -1,0 +1,116 @@
+extends "res://.agent-work/garden-loop/probe.gd"
+## Actual U2 encounter from common earned M4_FORK; normal combat, no delay to manufacture a bolt.
+var tactic := "caster"
+var bolt_rows: Dictionary={}
+var hit_rows: Array[Dictionary]=[]
+var stages: Array[Dictionary]=[]
+var damage_rows: Array[Dictionary]=[]
+var last_phase := -1
+var u2_start := -1
+var u2_hp := -1.0
+var baseline_cp := ""
+
+func _initialize() -> void:
+	for arg:String in OS.get_cmdline_user_args():
+		if arg.begins_with("tactic="):
+			tactic=arg.get_slice("=",1)
+	super()
+
+func _target()->Node3D:
+	if is_instance_valid(_arena) and _route.run.active_group=="U2":
+		var first: Node3D
+		var best:=INF
+		for enemy:Node3D in _arena.grunts:
+			if enemy.is_dead():
+				continue
+			var preferred:bool=enemy is AshCaster if tactic=="caster" else enemy is AshLancer
+			if preferred and _flat(enemy.global_position).length()<best:
+				best=_flat(enemy.global_position).length()
+				first=enemy
+		if first!=null:
+			return first
+	return super()
+
+func _observe()->void:
+	super()
+	var run:Variant=_route.run
+	if run.active_group!="U2":
+		return
+	if u2_start<0:
+		u2_start=_tick
+		u2_hp=_player.health
+		baseline_cp=FileAccess.get_sha256(GardenChapter.save_path)
+	var zone:Variant=_route.field._zone
+	if is_instance_valid(zone) and zone.phase!=last_phase:
+		last_phase=zone.phase
+		var phase_row:Dictionary={"t":_tick-u2_start,"phase":zone.phase,"age":zone.age_ticks,"foot":str(_player.motor.global_position)}
+		stages.append(phase_row)
+		print("U2_PHASE ",JSON.stringify(phase_row))
+	var live:Dictionary={}
+	for child:Node in _arena.get_children():
+		if not child is AshCasterBolt:
+			continue
+		var bolt:AshCasterBolt=child
+		var id:int=bolt.get_instance_id()
+		var held:bool=AshGardenStillZone.is_held(bolt)
+		live[id]=true
+		if not bolt_rows.has(id):
+			bolt_rows[id]={"id":id,"birth":_tick-u2_start,"owner":bolt._caster_id,"velocity":str(bolt.velocity),"held":-1,"release":-1,"gone":-1,"life_stable":true,"pos_stable":true,"heading_stable":true}
+		var row:Dictionary=bolt_rows[id]
+		if held and row.held<0:
+			row.held=_tick-u2_start
+			row.held_life=bolt.life
+			row.held_pos=bolt.global_position
+			row.held_velocity=bolt.velocity
+			row.held_foot=str(_player.motor.global_position)
+			print("U2_HELD ",id," t=",row.held," pos=",row.held_pos," life=",row.held_life," foot=",row.held_foot)
+		elif held:
+			row.life_stable=row.life_stable and is_equal_approx(float(row.held_life),bolt.life)
+			row.pos_stable=row.pos_stable and bolt.global_position.is_equal_approx(row.held_pos)
+			row.heading_stable=row.heading_stable and bolt.velocity.is_equal_approx(row.held_velocity)
+		elif row.held>=0 and row.release<0:
+			row.release=_tick-u2_start
+			row.release_pos=bolt.global_position
+			row.release_life=bolt.life
+			row.heading_stable=row.heading_stable and bolt.velocity.is_equal_approx(row.held_velocity)
+			print("U2_RELEASE ",id," t=",row.release," pos=",row.release_pos," heading=",bolt.velocity," life=",bolt.life)
+		if not held and row.release>=0 and not row.has("after_release"):
+			if bolt.global_position.distance_to(row.held_pos)>.02:
+				row.after_release=bolt.global_position
+	for id:Variant in bolt_rows:
+		var row:Dictionary=bolt_rows[id]
+		if not live.has(id) and row.gone<0:
+			row.gone=_tick-u2_start
+	# Receiver last event under actual combat, distinct accepted attack serial, native HP.
+	for enemy:Node3D in _arena.grunts:
+		if not enemy.has_meta("garden_actor"):
+			continue
+		var rec:HitReceiver=enemy.get_node_or_null("HitReceiver")
+		if rec==null or rec.hit_count==0:
+			continue
+		var actor:String=str(enemy.get_meta("garden_actor"))
+		var ev:Dictionary=rec.last_event
+		var serial:Variant=ev.get("attack_instance",-1)
+		if hit_rows.any(func(x:Dictionary)->bool:return x.actor==actor and x.hits==rec.hit_count):
+			continue
+		var row:Dictionary={"actor":actor,"kind":"caster" if enemy is AshCaster else ("lancer" if enemy is AshLancer else "other"),"t":_tick-u2_start,
+			"hits":rec.hit_count,"serial":serial,"before":ev.get("health_before"),"after":rec.health,
+			"foot":str(_player.motor.global_position),"zone_phase":zone.phase if is_instance_valid(zone) else -1}
+		hit_rows.append(row)
+		print("U2_CONTACT ",JSON.stringify(row))
+
+func _on_damaged(event:Dictionary)->void:
+	if _route != null and _route.run.active_group=="U2":
+		damage_rows.append({"t":_tick-u2_start,"attack":event.get("attack"),"damage":event.get("damage"),"outcome":event.get("outcome"),"foot":str(_player.motor.global_position)})
+	super(event)
+
+func _think()->void:
+	if _route.run.cleared_groups.has("U2") and _route.run.active_group.is_empty():
+		_release_all()
+		var report:Dictionary={"tactic":tactic,"ticks":_tick-u2_start,"hp_start":u2_hp,"hp_end":_player.health,"baseline_after_U1":baseline_cp,
+			"bolts":bolt_rows.values(),"contacts":hit_rows,"phase":stages,"damage":damage_rows}
+		print("U2_REPORT ",JSON.stringify(report))
+		observations.append(report)
+		_stop("U2_"+tactic,_route.run.cleared_groups.has("U1") and not _route.run.cleared_groups.has("U3"))
+		return
+	super()

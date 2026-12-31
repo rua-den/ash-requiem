@@ -1,0 +1,19 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK actual project scene
+OK focusable CAMPAIGN
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-31_16-41-56.jsonl
+OK normal title Continue VI
+COLD_ENTRY {"age":0.0,"attempt":0,"bits":2,"cart_running":false,"cp":"M8_GROVE","credits":1,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.9, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a","t":0}
+OK earned room2 guard/road entry matches fixture scope
+OK load does not mint credits or write save
+OK unrepaired cold does not restart cart
+OK no pre-entry damage
+FAIL RESTORE_UNPAID_ORIGINAL_IDS
+OK earlier bytes unchanged veyr_r03.cfg
+OK earlier bytes unchanged garden_r01.cfg
+OK earlier bytes unchanged morthis_r01.cfg
+OK earlier bytes unchanged bragor_r01.cfg
+OK earlier bytes unchanged nerissa_r01.cfg
+COLD_RETURN_DONE action=focus errors=1 {"age":0.0,"attempt":0,"bits":2,"cart_running":false,"cp":"M8_GROVE","credits":1,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.9, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a","t":0}

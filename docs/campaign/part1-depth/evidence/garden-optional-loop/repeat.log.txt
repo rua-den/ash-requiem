@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+STEP ok   normal chapter filenames and isolated HOME
+STEP ok   authenticated earned predecessor
+STEP ok   pinned authentic Garden cold save
+STEP ok   expected cold checkpoint
+STEP ok   cold T06 and both real branches
+STEP ok   real Garden Continue
+PLAYTEST_LOG /workspace/scratch/7b9f8a40c05e/ash-stage-d-garden/.agent-work/garden-loop/run-174857/repeat/part1-harness/playtest_logs/session_2026-12-31_17-50-00.jsonl
+STEP ok   normal map IV and sole Vesper
+STEP ok   cold load doesn't mutate Garden save
+STEP ok   actual cold checkpoint spawn
+STEP ok   cold opened reverse exit and one claimed chest
+LOOP_MARK {"checkpoint":"M4_POOL","chests":["T06"],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","D1","D2","D3","U1","U2","U3"],"digest":"7234356da30536ac0afb3b0def99f381993d9ff414e9702fd361dd2b94ae745a","foot":"(12.46579, 0.900999, -73.28412)","hp":120.0,"mark":"duplicate-T06-start","stride":25.1995483394712,"tick":407,"winch":true}
+LOOP_MARK {"checkpoint":"M4_POOL","chests":["T06"],"cleared":["07a","07b","07c","07d","07e","07f","07g","08a","08b","08c","D1","D2","D3","U1","U2","U3"],"digest":"7234356da30536ac0afb3b0def99f381993d9ff414e9702fd361dd2b94ae745a","foot":"(12.69246, 0.900999, -73.28412)","hp":120.0,"mark":"duplicate-T06-done","stride":25.4262147899717,"tick":472,"winch":true}
+STEP ok   actual duplicate G presses do not remake T06 or rewrite bytes
+GROUP 08d try 1 at 17.8 s hp=120
+GROUP 09 try 1 at 33.0 s hp=120
+STEP ok   the rebirth starts with the boss write holding it
+STEP ok   the rebirth ends (watch, beats [0, 1, 2, 3])
+STEP ok   Results shows after the rebirth
+STEP ok   final Results is up
+STEP ok   after Results: chooser shows the Garden Complete (Complete)
+STEP ok   after Results: Garden CONTINUE is not offered
+STEP ok   after Results: Garden REPLAY is offered
+STEP ok   earned Seal II and completed rebirth
+STEP ok   all four rebirth beats observed and I bytes unchanged
+GARDEN_CHAIN_RESULT ok=true i=98310caad40c5109531ba19704bfb7b5fb1dc4064de0c7506326e36a58d4839b ii=80642ee2e1d57eee7bd08f20f95e28def7fc8f6c96e4d014ec646c4377ecf25c beats=[0, 1, 2, 3]
+STEP ok   pool court, winch and fountain approach
+STEP ok   only intended branch(es) cleared
+STEP ok   T06 only through east branch
+GARDEN_BOT_DONE profile=standard branch=U n1=false seed=1 VICTORY sim=84.1 deaths=0 

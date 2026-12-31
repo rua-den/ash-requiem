@@ -1,0 +1,37 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+OK actual project scene
+OK focusable CAMPAIGN
+OK focusable CONTINUE
+PLAYTEST_LOG user://qa_playtests/session_2026-12-31_10-34-13.jsonl
+OK normal title Continue VI
+COLD_ENTRY {"age":0.0,"attempt":0,"bits":0,"cart_running":false,"cp":"M8_GROVE","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.903333, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092","t":0}
+OK earned room2 guard/road entry matches fixture scope
+OK load does not mint credits or write save
+OK unrepaired cold does not restart cart
+OK no pre-entry damage
+OK capture ordinary settings fixed in isolated HOME
+VI_READY_OVERLAY visible=true process=55 physics=56 registered_original_ids=[]
+VI_FRAME_DIMENSIONS 00-entry expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 00-entry
+OK native frame 00-entry
+VI_FRAME 00-entry (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.903333, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0
+FAIL RESTORE_UNPAID_ORIGINAL_IDS
+OK focus-visible requires actual native capture
+VI_VISIBLE_ENTRY {"cover_visible":false,"held_keys":{},"idle_focus":true,"physics_since_ready":9,"process_since_ready":9,"state":{"age":0.0,"attempt":0,"bits":0,"cart_running":false,"cp":"M8_GROVE","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.9, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092","t":0}}
+VI_FRAME_DIMENSIONS 01-first-visible expected=(1280, 720) root=(1280, 720) window=(1280, 720) image=(1280, 720)
+OK native frame dimensions 01-first-visible
+OK native frame 01-first-visible
+VI_FRAME 01-first-visible (1280, 720) root=(1280, 720) window=(1280, 720) t=0 paused=false pos=(0.0, 0.9, -29.0) age=0.0 HP=120.0 bits=0 scale=1.0
+OK actual hidden loading cover and native first visible entry
+OK no-input visible entry preserves original guard roster, credit, HP and save
+OK no movement/combat input during first visible entry control
+OK earlier bytes unchanged veyr_r03.cfg
+OK earlier bytes unchanged garden_r01.cfg
+OK earlier bytes unchanged morthis_r01.cfg
+OK earlier bytes unchanged bragor_r01.cfg
+OK earlier bytes unchanged nerissa_r01.cfg
+COLD_RETURN_DONE action=focus-visible errors=1 {"age":0.0,"attempt":0,"bits":0,"cart_running":false,"cp":"M8_GROVE","credits":0,"cuts":[],"flights":0,"guards":{},"hp":120.0,"ids":[],"landings":0,"misses":0,"pending":0,"pos":"(0.0, 0.9, -29.0)","ration_offer":false,"ration_read":false,"road":false,"rooms":2,"runtime_kills":0,"save_error":0,"seal":false,"slot_sha":"a9861bc91ade296d0034463f14a78dfc98879053fc699a0bc8f4e333fa253092","t":0}

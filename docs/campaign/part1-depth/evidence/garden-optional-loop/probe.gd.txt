@@ -1,0 +1,241 @@
+extends "res://tests/tools/part1_journey/garden_after_veyr.gd"
+## No generated Garden state. Use authentic earned Veyr only, then full native source
+## menu/keys/combat. Staged stops allow separate process recovery tests on real CP.
+var stage_mode := "fork"
+var expected_checkpoint := ""
+var stop_success := false
+var stride := 0.0
+var last_pos := Vector3.ZERO
+var pos_valid := false
+var reverse_begin := -1
+var reverse_digest := ""
+var reverse_max_z := -INF
+var duplicate_begin := -1
+var duplicate_digest := ""
+var duplicate_entitlements: Array = []
+var duplicate_pressed := 0
+var observations: Array[Dictionary] = []
+
+func _initialize() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("mode="):
+			stage_mode = arg.get_slice("=",1)
+		if arg.begins_with("expected_cp="):
+			expected_checkpoint = arg.get_slice("=",1)
+	super()
+
+func _enter_chapter() -> bool:
+	if stage_mode == "fork":
+		return await super()
+	# Same guard as organic parent, but explicitly allow a pinned, earned CP.
+	if not _check(Guard.native_paths(), "normal chapter filenames and isolated HOME"):
+		return await _abort()
+	var first := VeyrRun.new(VeyrChapter.save_path)
+	var saved := GardenChapter.peek()
+	_veyr_sha = FileAccess.get_sha256(VeyrChapter.save_path)
+	var file_hash := FileAccess.get_sha256(GardenChapter.save_path)
+	var one := _check(first.load_save() == OK and first.chapter_complete and first.outro_seen and first.has_entitlement(VeyrRun.SEAL_I) and Guard.expected("expected_i",_veyr_sha),"authenticated earned predecessor")
+	var two := _check(expected_checkpoint.length()==64 and file_hash==expected_checkpoint and saved.save_error==OK and not saved.chapter_complete and not saved.rebirth_pending,"pinned authentic Garden cold save")
+	var three := _check(saved.local_checkpoint()==("M4_FORK" if stage_mode in ["direct_u","direct_d","winch"] else "M4_POOL"),"expected cold checkpoint")
+	if not (one and two and three):
+		return await _abort()
+	if stage_mode=="loop":
+		if not _check(saved.cleared_groups.has("08c") and saved.cleared_groups.has("U3") and saved.gate_open("winch") and not saved.cleared_groups.has("D1") and not saved.opened_chests.has("T06"),"cold winch open, east untouched"):
+			return await _abort()
+	elif stage_mode=="repeat":
+		if not _check(saved.cleared_groups.has("D3") and saved.cleared_groups.has("U3") and saved.gate_open("winch") and saved.opened_chests.has("T06") and saved.has_entitlement("Garden.Chest.T06"),"cold T06 and both real branches"):
+			return await _abort()
+	var err := change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
+	if err!=OK:
+		return await _abort()
+	var menu := await _chooser()
+	var button: Button = menu.get("garden_continue_button") if menu!=null else null
+	if not _check(button!=null and button.is_visible_in_tree() and not button.disabled,"real Garden Continue"):
+		return await _abort()
+	await _accept(button)
+	await _enter_map()
+	if not _check(_problem.is_empty() and is_instance_valid(_arena) and _arena.campaign_stage==4 and _player.active_weapon().id==&"katana" and _player._slot_count()==1,"normal map IV and sole Vesper"):
+		return await _abort()
+	_check(FileAccess.get_sha256(GardenChapter.save_path)==file_hash,"cold load doesn't mutate Garden save")
+	_check(_player.motor.global_position.distance_to(_route.layout.point(saved.local_checkpoint())+Vector3.UP*.9)<.3,"actual cold checkpoint spawn")
+	return _failures.is_empty()
+
+func _plan(map: int) -> void:
+	if map!=4 or stage_mode not in ["loop","repeat"]:
+		super(map)
+		return
+	_tasks.clear()
+	var layout: Variant = _route.layout
+	if stage_mode=="loop":
+		# Attempt ordinary reverse entry from the landing (blocked D_exit).
+		_walk_task(layout.point("M4_POOL"))
+		_walk_task(Vector3(10,4,-87.6))
+		_tasks.append({"reverse_probe":true})
+		_walk_task(layout.point("M4_POOL"))
+		# This is the existing authored shortcut, followed by D from entrance.
+		for point: Vector3 in layout.path("shortcut"):
+			_walk_task(point)
+		_tasks.append({"fork_mark":true})
+		for point: Vector3 in layout.path("D"):
+			_walk_task(point)
+			if point==layout.point("T06"):
+				_tasks.append({"use":"T06"})
+	else:
+		# D3 now earned, so its other mouth is physically open. Walk from the
+		# cold pool down the ordinary terrace ribbon to the claimed reliquary.
+		var path: PackedVector3Array=layout.path("D")
+		path.reverse()
+		var travelled: Array[Vector3]=[]
+		for point: Vector3 in path:
+			travelled.append(point)
+			_walk_task(point)
+			if point==layout.point("T06"):
+				break
+		_tasks.append({"duplicate":true})
+		travelled.reverse()
+		for point: Vector3 in travelled:
+			_walk_task(point)
+		for point: Vector3 in layout.path("court"):
+			_walk_task(point)
+			if point==layout.point("09"):
+				break
+
+func _nearest_task() -> int:
+	if stage_mode in ["loop","repeat"] and _arena.campaign_stage==4:
+		return 0
+	return super()
+
+func _observe() -> void:
+	var pos: Vector3=_player.motor.global_position
+	if pos_valid:
+		var travelled:=Vector2(pos.x-last_pos.x,pos.z-last_pos.z).length()
+		if travelled<1.0:
+			stride+=travelled
+	last_pos=pos
+	pos_valid=true
+	super()
+
+func _note(mark: String) -> void:
+	var run: Variant=_route.run
+	var row: Dictionary={"mark":mark,"tick":_tick,"foot":str(_player.motor.global_position),"hp":_player.health,
+		"cleared":run.cleared_groups.keys(),"chests":run.opened_chests.keys(),"winch":run.gate_open("winch"),
+		"checkpoint":run.local_checkpoint(),"digest":FileAccess.get_sha256(GardenChapter.save_path),"stride":stride}
+	observations.append(row)
+	print("LOOP_MARK ",JSON.stringify(row))
+
+func _think() -> void:
+	var run: Variant=_route.run
+	if stage_mode=="fork" and run.local_checkpoint()=="M4_FORK" and run.active_group.is_empty():
+		_stop("fork", not run.cleared_groups.has("U1") and not run.cleared_groups.has("D1"))
+		return
+	if stage_mode=="winch" and run.gate_open("winch"):
+		_stop("winch",run.cleared_groups.has("08c") and run.cleared_groups.has("U3") and not run.cleared_groups.has("D1") and not run.opened_chests.has("T06"))
+		return
+	if stage_mode=="loop" and run.opened_chests.has("T06"):
+		_stop("T06",run.cleared_groups.has("D3") and run.cleared_groups.has("U3") and run.has_entitlement("Garden.Chest.T06") and not run.cleared_groups.has("08d"))
+		return
+	super()
+
+func _stop(label:String,ok:bool) -> void:
+	_release_all()
+	_note(label)
+	stop_success=_check(ok and FileAccess.get_sha256(VeyrChapter.save_path)==_veyr_sha,"earned stop "+label+" and I unchanged")
+	_problem="checkpoint stop" if stop_success else "invalid checkpoint stop"
+
+func _travel() -> void:
+	if _task<_tasks.size():
+		var task: Dictionary=_tasks[_task]
+		if task.has("reverse_probe"):
+			_reverse_probe()
+			return
+		if task.has("duplicate"):
+			_duplicate()
+			return
+		if task.has("fork_mark"):
+			_note("return-fork")
+			var run: Variant=_route.run
+			if not _check(_flat(_route.layout.point("M4_FORK")).length()<1.0 and not run.cleared_groups.has("D1") and run.active_group.is_empty(),"physical shortcut reached entrance before D"):
+				_problem="not a real return to fork"
+			_task+=1
+			return
+	super()
+
+func _reverse_probe() -> void:
+	var run: Variant=_route.run
+	if reverse_begin<0:
+		reverse_begin=_tick
+		reverse_digest=FileAccess.get_sha256(GardenChapter.save_path)
+		_check(_route._bars["D_exit"].closed and not run.cleared_groups.has("D3"),"east exit genuinely closed after west route")
+		_note("reverse-entry-start")
+	var pos: Vector3=_player.motor.global_position
+	reverse_max_z=maxf(reverse_max_z,pos.z)
+	if _tick-reverse_begin<100:
+		_steer(Vector3.BACK)
+		return
+	_steer(Vector3.ZERO)
+	_note("reverse-entry-stop")
+	var ok: bool=reverse_max_z<-84.75 and reverse_max_z>-86.6 and run.active_group.is_empty() and not run.cleared_groups.has("D1") and FileAccess.get_sha256(GardenChapter.save_path)==reverse_digest
+	if not _check(ok,"100 physical approach ticks: D_exit blocks back entry, no combat/save"):
+		_problem="reverse gate failed or bot failed to reach gate"
+	_task+=1
+
+func _duplicate() -> void:
+	var run: Variant=_route.run
+	if duplicate_begin<0:
+		if _flat(_route.layout.point("T06")).length()>1.0:
+			_walk_toward(_flat(_route.layout.point("T06")))
+			return
+		_duplicate_begin_now(run)
+	_steer(Vector3.ZERO)
+	var elapsed:=_tick-duplicate_begin
+	if elapsed in [5,35]:
+		_interact_key(true)
+		duplicate_pressed+=1
+	if elapsed in [9,39]:
+		_interact_key(false)
+	if elapsed>=65:
+		_note("duplicate-T06-done")
+		var ok: bool=duplicate_pressed==2 and FileAccess.get_sha256(GardenChapter.save_path)==duplicate_digest and run._entitlements.keys()==duplicate_entitlements and run.opened_chests.has("T06") and run.active_group.is_empty()
+		if not _check(ok,"actual duplicate G presses do not remake T06 or rewrite bytes"):
+			_problem="duplicate issue"
+		_task+=1
+
+func _duplicate_begin_now(run:Variant)->void:
+	duplicate_begin=_tick
+	duplicate_digest=FileAccess.get_sha256(GardenChapter.save_path)
+	duplicate_entitlements=run._entitlements.keys()
+	_check(not _route._bars["D_exit"].closed and run.opened_chests.has("T06"),"cold opened reverse exit and one claimed chest")
+	_note("duplicate-T06-start")
+
+func _die()->void:
+	if stage_mode in ["loop","repeat"]:
+		_deaths+=1
+		_problem="died on optional route; preserve honest failure"
+		_release_all()
+		return
+	await super()
+
+func _finish_run() -> void:
+	if stop_success:
+		var saved:=GardenChapter.peek()
+		var result:Dictionary={"mode":stage_mode,"outcome":"CHECKPOINT","checkpoint":saved.local_checkpoint(),"garden_sha":FileAccess.get_sha256(GardenChapter.save_path),
+			"i_sha":FileAccess.get_sha256(VeyrChapter.save_path),"chain_verified":_failures.is_empty(),"journey_failures":_failures,"marks":observations,
+			"ticks":_tick,"distance":stride,"group_order":_order,"interactions":_interactions,"deaths":_deaths,"falls":_falls}
+		_write(result)
+		print("LOOP_CHECKPOINT ",JSON.stringify(result))
+		quit(0 if _failures.is_empty() else 1)
+		return
+	await super()
+
+func _after_run(result:Dictionary)->void:
+	await super(result)
+	var saved:=GardenChapter.peek()
+	if stage_mode in ["direct_u","direct_d","repeat"] and result.outcome=="VICTORY":
+		_check(saved.cleared_groups.has("08c") and saved.cleared_groups.has("08d") and saved.gate_open("winch"),"pool court, winch and fountain approach")
+		_check(saved.cleared_groups.has("U3")== (stage_mode!="direct_d") and saved.cleared_groups.has("D3")== (stage_mode!="direct_u"),"only intended branch(es) cleared")
+		_check(saved.opened_chests.has("T06")== (stage_mode!="direct_u"),"T06 only through east branch")
+	result["mode"]=stage_mode
+	result["distance"]=stride
+	result["marks"]=observations
+	result["chain_verified"]=_failures.is_empty()
+	result["journey_failures"]=_failures.duplicate()

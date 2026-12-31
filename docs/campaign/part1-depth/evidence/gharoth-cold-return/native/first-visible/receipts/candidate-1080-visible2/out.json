@@ -1,0 +1,151 @@
+{
+	"action": "focus-visible",
+	"capture": {
+		"alternate_size": "(1280, 720)",
+		"frames": [
+			"00-entry",
+			"01-first-visible"
+		],
+		"ready_cover_present": true,
+		"resize_verified": false,
+		"size": "(1920, 1080)",
+		"subtitle_sample": {},
+		"visible_entry": {
+			"cover_visible": false,
+			"held_keys": {},
+			"idle_focus": true,
+			"physics_since_ready": 9,
+			"process_since_ready": 9,
+			"state": {
+				"age": 0.0,
+				"attempt": 0,
+				"bits": 2,
+				"cart_running": false,
+				"cp": "M8_GROVE",
+				"credits": 1,
+				"cuts": [],
+				"flights": 0,
+				"guards": {
+					"0": {
+						"dead": false,
+						"hp": 60.0,
+						"id": 378527555224,
+						"max_hp": 60.0,
+						"pos": "(-2.840894, 0.0, -21.80306)",
+						"registered": true,
+						"state": "approach"
+					}
+				},
+				"hp": 120.0,
+				"ids": [
+					0
+				],
+				"landings": 0,
+				"misses": 0,
+				"pending": 0,
+				"pos": "(0.0, 0.9, -29.0)",
+				"ration_offer": false,
+				"ration_read": false,
+				"road": false,
+				"rooms": 2,
+				"runtime_kills": 0,
+				"save_error": 0,
+				"seal": false,
+				"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+				"t": 0
+			}
+		}
+	},
+	"end": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 2,
+		"cart_running": false,
+		"cp": "M8_GROVE",
+		"credits": 1,
+		"cuts": [],
+		"flights": 0,
+		"guards": {
+			"0": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 378527555224,
+				"max_hp": 60.0,
+				"pos": "(-2.840894, 0.0, -21.80306)",
+				"registered": true,
+				"state": "approach"
+			}
+		},
+		"hp": 120.0,
+		"ids": [
+			0
+		],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(0.0, 0.9, -29.0)",
+		"ration_offer": false,
+		"ration_read": false,
+		"road": false,
+		"rooms": 2,
+		"runtime_kills": 0,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+		"t": 0
+	},
+	"errors": 0,
+	"fault_restored": false,
+	"initial": {
+		"age": 0.0,
+		"attempt": 0,
+		"bits": 2,
+		"cart_running": false,
+		"cp": "M8_GROVE",
+		"credits": 1,
+		"cuts": [],
+		"flights": 0,
+		"guards": {
+			"0": {
+				"dead": false,
+				"hp": 60.0,
+				"id": 378527555224,
+				"max_hp": 60.0,
+				"pos": "(-2.984089, 0.0, -21.44031)",
+				"registered": true,
+				"state": "approach"
+			}
+		},
+		"hp": 120.0,
+		"ids": [
+			0
+		],
+		"landings": 0,
+		"misses": 0,
+		"pending": 0,
+		"pos": "(0.0, 0.903333, -29.0)",
+		"ration_offer": false,
+		"ration_read": false,
+		"road": false,
+		"rooms": 2,
+		"runtime_kills": 0,
+		"save_error": 0,
+		"seal": false,
+		"slot_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+		"t": 0
+	},
+	"initial_sha": "5ec8c978917b13f4f1949a6e3c753efb08d108824f3a01a08a6af32b1b10d10a",
+	"new_paid_ids": [],
+	"prior_sha": {
+		"bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+		"garden_r01.cfg": "f3e6343b7abc3fd3c91d0d486abcb5adca00b6f83b1d31d0ca16908c86ebd9e0",
+		"morthis_r01.cfg": "027025eb51e532e4cf92c2d8e829d1d4ceede0320d612231eacef994afc750ce",
+		"nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+		"veyr_r03.cfg": "374f9bc3069cf36fbf3450b8a1e7e6860a167aac1cdb9b43da1d6c50a091d68a"
+	},
+	"ration_at": -1,
+	"retry_observed": false,
+	"seed": "3",
+	"setup": "authentic",
+	"timeline": []
+}
