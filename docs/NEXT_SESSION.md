@@ -1,5 +1,9 @@
 # ASH REQUIEM · tình trạng bàn giao
 
+## VFX combat · bàn giao phần dở (31/12)
+
+Hình mới cho va chạm và vệt vũ khí mới xong vòng 1, chưa vào game, chủ dự án chưa duyệt. Bắt đầu từ [bản bàn giao kèm ảnh](reviews/vfx-rework-2026-12-31/README.md). Đừng merge thẳng `lane/v2-combat` và `lane/v3-blade`.
+
 ## R09C · Chốt đợt chỉnh sàn
 
 Game `f80a9a86` trên main cục bộ, kế thừa [R09B](campaign/endgame-r01/r09b/README.md). Ván cầu V3 sáng hơn, G4 có phản chiếu cành và hoa sát hai bờ. Tro M1 và M5 mịn hơn, M3 cũng thay đổi nhẹ do dùng chung vật liệu. Vùng đo V3 vẫn tối hơn tranh, giữa hồ G4 sáng hơn tranh. Giữ nguyên camera, nhãn tương tác và luật ẩn cảnh báo đòn quái. Kết thúc đợt chỉnh sàn tại đây, chuyển sang hạng mục tiếp theo theo yêu cầu chủ dự án. Chưa tối ưu FPS.

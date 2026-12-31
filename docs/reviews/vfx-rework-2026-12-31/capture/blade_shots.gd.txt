@@ -1,0 +1,348 @@
+extends SceneTree
+## V3 review film strips: swings and hit reactions through the real gameplay camera. Staging only.
+## xvfb-run -a godot --path <project> --resolution 1280x720 --fixed-fps 60 --script <this> -- out=<dir> floor=lab set=swings|hits|floors|tells only=katana
+
+const SCRATCH := "/tmp/claude-0/s/628594992373/scratchpad/v3lane/shot_cfg"
+
+var _out := ".agent-work/previews/v3/before"
+var _floor := "lab"
+var _set := "swings"
+var _only: PackedStringArray = []
+var _arena: Node
+var _player: Node3D
+var _motor: Node3D
+var _home := Vector3.ZERO
+
+const WEAPONS := {
+	"katana": [["light", &"light_opener"], ["heavy", &"heavy_neutral"], ["finisher", &"light_finish"]],
+	"gauntlets": [["light", &"gauntlets_light_1"], ["heavy", &"gauntlets_heavy_rise_2"], ["finisher", &"gauntlets_light_4"]],
+	"twin_blades": [["light", &"twin_blades_light_1"], ["heavy", &"twin_blades_heavy_orbit"], ["finisher", &"twin_blades_light_5"]],
+	"bow": [["light", &"bow_light"], ["heavy", &"bow_heavy_2"], ["finisher", &"bow_heavy_3"]],
+	"chain_whip": [["light", &"chain_whip_light_1"], ["heavy", &"chain_whip_heavy_spin"], ["finisher", &"chain_whip_light_3"]],
+}
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		var pair := arg.split("=")
+		if pair.size() == 2:
+			match pair[0]:
+				"out": _out = pair[1]
+				"floor": _floor = pair[1]
+				"set": _set = pair[1]
+				"only": _only = pair[1].split(",")
+	call_deferred("_run")
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(_out)
+	DirAccess.make_dir_recursive_absolute(SCRATCH)
+	IsolatedUserConfig.begin("v3_shots")
+	InputSettings.config_path = SCRATCH.path_join("input.cfg")
+	CharacterRegistry.config_path = SCRATCH.path_join("character.cfg")
+	WeaponRegistry.config_path = SCRATCH.path_join("loadout.cfg")
+	SkillProfile.config_path = SCRATCH.path_join("skills.cfg")
+	RunRecords.config_path = SCRATCH.path_join("records.cfg")
+	PlaytestLogger.log_dir = SCRATCH.path_join("logs")
+	MorthisChapter.save_path = SCRATCH.path_join("morthis.cfg")
+	GardenChapter.save_path = SCRATCH.path_join("garden.cfg")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.intro_seen = true
+	PlaytestSession.fixed_seed = 1
+	root.size = Vector2i(1280, 720)
+	await _load_floor()
+	match _set:
+		"floors": await _floor_shot()
+		"swings":
+			for id: String in WEAPONS:
+				if _only.is_empty() or _only.has(id):
+					await _weapon(id)
+		"hits": await _hits()
+		"tells": await _tells()
+		"dash": await _dash()
+		"numbers": await _numbers()
+	quit(0)
+
+func _load_floor() -> void:
+	if _floor == "lab":
+		_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
+		root.add_child(_arena)
+		current_scene = _arena
+	else:
+		PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+		var scene := ""
+		match _floor:
+			"veyr":
+				CampaignBook.chapter = VeyrChapter.ID
+				VeyrChapter.for_map(1)
+				scene = VeyrChapter.MAP_ONE_SCENE
+			"garden":
+				CampaignBook.chapter = GardenChapter.ID
+				GardenChapter.reset()
+				GardenChapter.for_map(3)
+				scene = GardenChapter.MAP_THREE_SCENE
+			"morthis":
+				CampaignBook.chapter = MorthisChapter.ID
+				MorthisChapter.reset()
+				MorthisChapter.for_map(5)
+				scene = MorthisChapter.MAP_FIVE_SCENE
+		change_scene_to_file(scene)
+		for i in 600:
+			await process_frame
+			if current_scene != null and current_scene.get("ready_ok") == true:
+				break
+		_arena = current_scene
+	RenderingServer.render_loop_enabled = false
+	for i in 90:
+		await physics_frame
+	RenderingServer.render_loop_enabled = true
+	_player = _arena.get("player")
+	_motor = _player.motor
+	_arena.set("runner", null)
+	_arena.set("_wave_timer", 100000.0)
+	var route: Variant = _arena.get("_campaign_route")
+	if route != null and route is Object:
+		(_arena as Node).set_physics_process(false)
+	_home = _motor.global_position
+	if _floor == "lab":
+		_home = Vector3(0, _motor.global_position.y, 0)
+	CharacterRegistry.apply_to(_player, &"ronin")
+
+func _floor_shot() -> void:
+	await _reset([])
+	await _wait(30)
+	var img := await _grab()
+	img.save_png(_out.path_join("floor_%s.png" % _floor))
+	print("PICTURE floor ", _floor)
+
+func _wait(n: int) -> void:
+	# llvmpipe renders slowly: only the frames that are grabbed (and the two before them) are drawn.
+	for i in n:
+		RenderingServer.render_loop_enabled = n <= 4 or i >= n - 2
+		await process_frame
+		_player.health = _player.max_health
+		_player.set("_invuln_left", 100000)
+
+func _reset(spec: Array, facing := Vector3(1, 0, -0.35)) -> Array:
+	for g in (_arena.get("grunts") as Array).duplicate():
+		if is_instance_valid(g):
+			_arena.despawn_enemy(g)
+	_arena.set("_wave_timer", 100000.0)
+	_motor.global_position = _home
+	_motor.velocity = Vector3.ZERO
+	_motor.facing = facing.normalized()
+	_motor.reset_physics_interpolation()
+	var foes: Array = []
+	for s: Array in spec:
+		var at: Vector3 = Vector3(_home.x, 0.0 if _floor == "lab" else _home.y - 0.91, _home.z) + (s[1] as Vector3)
+		var g: Node3D = _arena.spawn_enemy(s[0], at)
+		g.set("practice_dummy", true)
+		foes.append(g)
+	await _wait(70)
+	_motor.global_position = _home
+	_motor.facing = facing.normalized()
+	await _wait(2)
+	return foes
+
+func _grab() -> Image:
+	RenderingServer.render_loop_enabled = true
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+func _screen_of(world: Vector3) -> Vector2i:
+	var cam := root.get_camera_3d()
+	var p := cam.unproject_position(world)
+	var win := Vector2(root.get_texture().get_size())
+	var vis := root.get_visible_rect().size
+	return Vector2i(p * win / vis)
+
+func _crop(img: Image, center: Vector2i, size: Vector2i) -> Image:
+	var origin := center - size / 2
+	origin = origin.clamp(Vector2i.ZERO, img.get_size() - size)
+	return img.get_region(Rect2i(origin, size))
+
+## Blits `frames` (full images) into a grid sheet, cropping `crop` around `center` and scaling to `cell`.
+func _sheet(frames: Array, centers: Array, crop: Vector2i, cell: Vector2i, cols: int) -> Image:
+	var rows := int(ceil(float(frames.size()) / cols))
+	var sheet := Image.create(cell.x * cols, cell.y * rows, false, (frames[0] as Image).get_format())
+	sheet.fill(Color(1, 0, 1))
+	for i in frames.size():
+		var part := _crop(frames[i], centers[i], crop)
+		if part.get_size() != cell:
+			part.resize(cell.x, cell.y, Image.INTERPOLATE_CUBIC)
+		sheet.blit_rect(part, Rect2i(Vector2i.ZERO, cell - Vector2i(2, 2)), Vector2i(cell.x * (i % cols), cell.y * (i / cols)))
+	return sheet
+
+func _weapon(id: String) -> void:
+	_player.set_loadout(WeaponRegistry.build_loadout([StringName(id)]))
+	await _wait(10)
+	var wide := id == "chain_whip" or id == "bow"
+	var crop2 := Vector2i(300, 230) if wide else Vector2i(220, 180)
+	var crop1 := Vector2i(520, 360) if wide else Vector2i(400, 320)
+	var real_rows: Array = []
+	var zoom_rows: Array = []
+	for entry: Array in WEAPONS[id]:
+		await _reset([])
+		var action_id: StringName = entry[1]
+		if not _player.action_runner.force_start(action_id):
+			push_warning("cannot start %s" % action_id)
+			continue
+		var action: CombatAction = _player.action_runner.current_action
+		var start := int(floor(action.startup_seconds * 60.0))
+		await _wait(maxi(start - 2, 0))
+		var frames: Array = []
+		var centers: Array = []
+		var count := 12
+		var stride := 1
+		if action_id == &"twin_blades_heavy_orbit":
+			stride = 4
+		for i in count:
+			await _wait(stride)
+			frames.append(await _grab())
+			if OS.has_environment("V3_TRAIL_DEBUG"):
+				var trail: Node = _player.find_children("*", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return n is SwordTrail)[0]
+				var rows: Array = []
+				for k in trail._used:
+					var r = trail._ribbons[k]
+					rows.append("%s n=%d vis=%s emit=%s tip=%s" % [r.tip.name if r.tip != null else "null", r.node.count, r.node.visible, r.emitting, r.tip.global_position.snappedf(0.01) if r.tip != null else ""])
+				print(entry[0], " f", i, " ", rows)
+			var shift := Vector3.ZERO
+			if wide:
+				shift = _motor.facing * (2.2 if id == "chain_whip" and entry[0] != "heavy" else 1.0 if id == "bow" else 0.0)
+			centers.append(_screen_of(_motor.global_position + shift))
+		zoom_rows.append(_sheet(frames, centers, crop2, crop2 * 2, 6))
+		real_rows.append(_sheet(frames, centers, crop1, crop1, 6))
+		await _wait(50)
+	_stack(zoom_rows, "%s_%s_2x.png" % [_floor, id])
+	_stack(real_rows, "%s_%s_real.png" % [_floor, id])
+
+func _stack(rows: Array, file: String) -> void:
+	if rows.is_empty():
+		return
+	var w: int = (rows[0] as Image).get_width()
+	var h := 0
+	for r: Image in rows:
+		h += r.get_height() + 6
+	var sheet := Image.create(w, h, false, (rows[0] as Image).get_format())
+	sheet.fill(Color(0.6, 0.1, 0.6))
+	var y := 0
+	for r: Image in rows:
+		sheet.blit_rect(r, Rect2i(Vector2i.ZERO, r.get_size()), Vector2i(0, y))
+		y += r.get_height() + 6
+	sheet.save_png(_out.path_join(file))
+	print("PICTURE ", file)
+
+func _strike(foe: Node3D, amount: float, style: StringName, serial: int) -> void:
+	foe.get_node("HitReceiver").apply_damage({"damage": amount, "style_event": style, "attack_instance": serial})
+
+## Hit reactions on the three body kinds, light then heavy, consecutive frames.
+func _hits() -> void:
+	var serial := 9000
+	for kind: StringName in [&"grunt", &"elite", &"caster"]:
+		if not _only.is_empty() and not _only.has(String(kind)):
+			continue
+		var rows: Array = []
+		var real_rows: Array = []
+		for hit: Array in [["light", 4.0, &"light_opener_hit"], ["heavy", 6.0, &"air_finisher_hit"]]:
+			var foes := await _reset([[kind, Vector3(1.4, 0, -0.5)]])
+			await _wait(60)
+			var foe: Node3D = foes[0]
+			var frames: Array = [await _grab()]
+			serial += 1
+			_strike(foe, hit[1], hit[2], serial)
+			for i in 7:
+				await _wait(1)
+				frames.append(await _grab())
+			var centers: Array = []
+			for i in frames.size():
+				centers.append(_screen_of(foe.global_position + Vector3(0, 1.1, 0)))
+			rows.append(_sheet(frames, centers, Vector2i(150, 170), Vector2i(300, 340), 8))
+			real_rows.append(_sheet(frames, centers, Vector2i(220, 220), Vector2i(220, 220), 8))
+		_stack(rows, "%s_hit_%s_2x.png" % [_floor, kind])
+		_stack(real_rows, "%s_hit_%s_real.png" % [_floor, kind])
+
+## Freezes an enemy in each telegraph state, then hits it during the wind-up.
+func _tells() -> void:
+	for kind: StringName in [&"grunt", &"elite", &"caster"]:
+		if not _only.is_empty() and not _only.has(String(kind)):
+			continue
+		var frames: Array = []
+		var real: Array = []
+		var centers: Array = []
+		var foes := await _reset([[kind, Vector3(1.6, 0, -0.5)]])
+		var foe: Node3D = foes[0]
+		await _wait(40)
+		foe.set_physics_process(false)
+		var states: GDScript = foe.get_script()
+		var windup: int = (states.get_script_constant_map().get("State", {}) as Dictionary).get("WINDUP", -1)
+		var active: int = (states.get_script_constant_map().get("State", {}) as Dictionary).get("ACTIVE", -1)
+		if windup < 0:
+			var base: GDScript = states.get_base_script()
+			windup = base.get_script_constant_map()["State"]["WINDUP"]
+			active = base.get_script_constant_map()["State"]["ACTIVE"]
+		var length: float = foe.tuning.windup_seconds
+		if foe.get("_windup_len") != null:
+			foe.set("_windup_len", length)
+		var tele: Node = null
+		for n in foe.find_children("*", "Node3D", true, false):
+			if n is AshAttackTelegraph:
+				tele = n
+		# idle, early wind-up, late wind-up, cue, strike
+		for shot: Array in [[-1, 0.0], [windup, 0.25], [windup, 0.6], [windup, 0.97], [active, 1.0]]:
+			if shot[0] >= 0:
+				foe.set("state", shot[0])
+				foe.set("_timer", length * float(shot[1]))
+			if foe.has_method("_apply_visuals"):
+				if kind == &"caster":
+					foe.call("_apply_visuals", 0.0)
+				else:
+					foe.call("_apply_visuals")
+			if tele != null:
+				tele.visible = shot[0] == windup
+				if shot[0] == windup:
+					tele.set_progress(shot[1], shot[1] > 0.9)
+			await _wait(2)
+			frames.append(await _grab())
+		# Struck during wind-up and during the cue.
+		for late in [0.6, 0.97]:
+			foe.set("state", windup)
+			foe.set("_timer", length * late)
+			var look: AshEnemyBodyPresenter = foe.get("_look")
+			look.play_hit_flash(true)
+			if kind == &"caster":
+				foe.call("_apply_visuals", 0.0)
+			else:
+				foe.call("_apply_visuals")
+			await _wait(1)
+			frames.append(await _grab())
+			look.reset()
+			await _wait(2)
+		for i in frames.size():
+			centers.append(_screen_of(foe.global_position + Vector3(0, 1.5, 0)))
+		_stack([_sheet(frames, centers, Vector2i(170, 210), Vector2i(340, 420), 7)], "%s_tell_%s_2x.png" % [_floor, kind])
+		_stack([_sheet(frames, centers, Vector2i(200, 240), Vector2i(200, 240), 7)], "%s_tell_%s_real.png" % [_floor, kind])
+
+func _dash() -> void:
+	_player.set_loadout(WeaponRegistry.build_loadout([&"katana"]))
+	await _reset([])
+	var frames: Array = []
+	var centers: Array = []
+	_player.call("_start_dodge", Vector3(1, 0, -0.35).normalized())
+	for i in 12:
+		await _wait(2)
+		frames.append(await _grab())
+		centers.append(_screen_of(_motor.global_position - _motor.facing * 1.0))
+	_stack([_sheet(frames, centers, Vector2i(360, 240), Vector2i(480, 320), 4)], "%s_dodge.png" % _floor)
+
+func _numbers() -> void:
+	var foes := await _reset([[&"grunt", Vector3(1.6, 0, -0.5)], [&"elite", Vector3(3.0, 0, 1.8)], [&"caster", Vector3(-2.2, 0, -1.6)]])
+	await _wait(50)
+	var frames: Array = []
+	_strike(foes[0], 12.0, &"light_opener_hit", 9501)
+	_strike(foes[1], 38.0, &"air_finisher_hit", 9502)
+	await _wait(3)
+	AshDamageNumber.spawn(_arena, foes[2].global_position + Vector3(0, 2.4, 0), 164.0, true, Color(0, 0, 0, 0), true)
+	var centers: Array = []
+	for wait_n: int in [2, 6, 12, 18]:
+		await _wait(wait_n)
+		frames.append(await _grab())
+		centers.append(_screen_of(_motor.global_position + Vector3(0.8, 0.5, 0)))
+	_stack([_sheet(frames, centers, Vector2i(640, 400), Vector2i(640, 400), 2)], "%s_numbers.png" % _floor)

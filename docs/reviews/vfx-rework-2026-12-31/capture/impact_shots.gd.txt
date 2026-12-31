@@ -1,0 +1,223 @@
+extends SceneTree
+## Staged film strips of every combat effect through the game camera. Staging only, nothing shipped.
+## xvfb-run -a godot --path <tree> --resolution 1280x720 --fixed-fps 60 --script <this> -- out=<dir> floor=lab only=light,heavy
+
+const FRAMES: Array[int] = [0, 2, 4, 8, 14, 24, 40, 60]
+const CROP := Vector2i(600, 440)
+const ALL: Array[String] = ["light", "heavy", "finisher", "slam", "launch", "guard", "block", "issen", "trueissen", "kill", "rank", "dodge"]
+const EXTRA: Array[String] = ["snap", "rise", "toll", "subdual", "pull", "arrow", "stop", "shatter", "cleave", "charge", "bell", "bslam", "forge", "lash", "blank", "loose"]
+
+var _out := ".agent-work/previews/v2/test"
+var _floor := "lab"
+var _only: PackedStringArray = []
+var _zoom := 10.0
+var _arena: Node
+var _player: Node3D
+var _motor: Node3D
+var _foes: Array = []
+var _origin := Vector3.ZERO
+var _frames_req: Array[int] = []
+var _scratch := "/tmp/claude-0/s/628594992373/scratchpad/shot_cfg"
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		var pair := arg.split("=")
+		if pair.size() == 2:
+			match pair[0]:
+				"out": _out = pair[1]
+				"floor": _floor = pair[1]
+				"only": _only = pair[1].split(",")
+				"zoom": _zoom = float(pair[1])
+				"effects": set_meta("effects", int(pair[1]))
+	call_deferred("_run")
+
+func _run() -> void:
+	IsolatedUserConfig.begin("v2_shots")
+	InputSettings.config_path = _scratch.path_join("input.cfg")
+	CharacterRegistry.config_path = _scratch.path_join("character.cfg")
+	WeaponRegistry.config_path = _scratch.path_join("loadout.cfg")
+	SkillProfile.config_path = _scratch.path_join("skills.cfg")
+	RunRecords.config_path = _scratch.path_join("records.cfg")
+	PlaytestLogger.log_dir = _scratch.path_join("logs")
+	MorthisChapter.save_path = _scratch.path_join("morthis.cfg")
+	GardenChapter.save_path = _scratch.path_join("garden.cfg")
+	DirAccess.make_dir_recursive_absolute(_scratch)
+	DirAccess.make_dir_recursive_absolute(_out)
+	PlaytestSession.intro_seen = true
+	PlaytestSession.fixed_seed = 1
+	root.size = Vector2i(1280, 720)
+	if has_meta("effects"):
+		GameSettings.set_effects_level(get_meta("effects"))
+	await _load_floor()
+	var names: Array[String] = ALL.duplicate()
+	if not _only.is_empty():
+		names.assign(Array(_only))
+	for shot: String in names:
+		await _shot(shot)
+	quit(0)
+
+func _load_floor() -> void:
+	if _floor == "lab":
+		PlaytestSession.mode = PlaytestSession.Mode.PLAY
+		_arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
+		root.add_child(_arena)
+		current_scene = _arena
+		for i in 90:
+			await physics_frame
+	else:
+		PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+		var scene: String
+		if _floor == "morthis":
+			MorthisChapter.reset()
+			CampaignBook.chapter = MorthisChapter.ID
+			MorthisChapter.for_map(5)
+			scene = MorthisChapter.MAP_FIVE_SCENE
+		else:
+			GardenChapter.reset()
+			CampaignBook.chapter = GardenChapter.ID
+			GardenChapter.for_map(3)
+			scene = GardenChapter.MAP_THREE_SCENE
+		change_scene_to_file(scene)
+		for i in 900:
+			await process_frame
+			if current_scene != null and current_scene.get("ready_ok") == true:
+				break
+		_arena = current_scene
+		for i in 90:
+			await physics_frame
+	_player = _arena.get("player")
+	_motor = _player.motor
+	_arena.set("runner", null)
+	_arena.set("_wave_timer", 100000.0)
+	_arena.camera_rig.set_zoom_target(_zoom)
+	_origin = _motor.global_position
+	if _floor == "lab":
+		_origin = Vector3(0, _motor.global_position.y, 0)
+	print("floor ", _floor, " origin ", _origin)
+
+func _clear() -> void:
+	for g in (_arena.get("grunts") as Array).duplicate():
+		if is_instance_valid(g):
+			_arena.despawn_enemy(g)
+	_foes.clear()
+
+func _reset() -> void:
+	_clear()
+	_arena.set("_wave_timer", 100000.0)
+	_motor.global_position = _origin
+	_motor.velocity = Vector3.ZERO
+	_motor.facing = Vector3(1, 0, -1).normalized()
+	var floor_y := _origin.y - 0.91
+	for spec in [[&"grunt", Vector3(1.6, 0, -1.6)], [&"grunt", Vector3(3.8, 0, 0.4)]]:
+		var at: Vector3 = _origin + spec[1]
+		at.y = floor_y if _floor != "lab" else 0.0
+		var g: Node3D = _arena.spawn_enemy(spec[0], at)
+		g.set("practice_dummy", true)
+		_foes.append(g)
+	for i in 110:
+		await process_frame
+		_player.health = _player.max_health
+
+func _fx() -> AshCombatFx:
+	return AshCombatFx.find(_arena)
+
+func _grab(focus: Vector3) -> Image:
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	var cam := root.get_camera_3d()
+	var c := Vector2i(cam.unproject_position(focus))
+	c.x = clampi(c.x - CROP.x / 2, 0, 1280 - CROP.x)
+	c.y = clampi(c.y - CROP.y / 2, 0, 720 - CROP.y)
+	return img.get_region(Rect2i(c, CROP))
+
+func _strip(name: String, focus: Vector3) -> void:
+	var imgs: Array[Image] = []
+	var last := 0
+	# The crop is fixed at contact so frames compare.
+	var cam := root.get_camera_3d()
+	for f: int in FRAMES:
+		for i in f - last:
+			await process_frame
+			_player.health = _player.max_health
+		last = f
+		imgs.append(await _grab(focus))
+	var sheet := Image.create(CROP.x * 4 + 6, CROP.y * 2 + 2, false, imgs[0].get_format())
+	sheet.fill(Color(0, 0, 0))
+	for i in imgs.size():
+		sheet.blit_rect(imgs[i], Rect2i(Vector2i.ZERO, CROP), Vector2i((CROP.x + 2) * (i % 4), (CROP.y + 2) * (i / 4)))
+	sheet.save_png(_out.path_join("%s_%s.png" % [_floor, name]))
+	print("PICTURE ", _out.path_join("%s_%s.png" % [_floor, name]))
+
+func _shot(name: String) -> void:
+	await _reset()
+	var foe: Node3D = _foes[0]
+	var ground := _motor.global_position - Vector3(0, 0.91, 0)
+	var target := foe.global_position
+	var mid := (ground + target) * 0.5 + Vector3(0, 0.9, 0)
+	var away := (target - _motor.global_position)
+	away.y = 0.0
+	away = away.normalized()
+	match name:
+		"light":
+			foe.get_node("HitReceiver").apply_damage({"damage": 6.0, "style_event": &"light_opener_hit", "attack_instance": 9010})
+		"heavy":
+			foe.get_node("HitReceiver").apply_damage({"damage": 14.0, "style_event": &"heavy_hit", "knockback_speed_mps": 4.0, "attack_instance": 9001})
+		"finisher":
+			foe.get_node("HitReceiver").apply_damage({"damage": 18.0, "style_event": &"heavy_finish_hit", "knockback_speed_mps": 5.0, "attack_instance": 9004})
+		"slam":
+			_player.aerial_event.emit(&"slam_land", {"hits": 1, "position": _motor.global_position, "pitch": 90.0})
+			foe.get_node("HitReceiver").apply_damage({"damage": 10.0, "style_event": &"slam_hit", "attack_instance": 9002})
+			mid = ground + Vector3(0, 0.5, 0)
+		"launch":
+			_player.aerial_event.emit(&"launcher", {"position": _motor.global_position})
+		"guard":
+			_player.damaged.emit({"outcome": "perfect_guard"})
+		"block":
+			_player.damaged.emit({"outcome": "guard"})
+		"issen", "trueissen":
+			var kind := "true" if name == "trueissen" else "issen"
+			foe.receive_issen(kind, {"damage": 999.0, "posture": 100.0})
+			_player.issen_performed.emit(kind, foe)
+		"kill":
+			foe.get_node("HitReceiver").apply_damage({"damage": 999.0, "style_event": &"light_finish_hit", "attack_instance": 9003})
+		"rank":
+			_fx().rank_up(4)
+			mid = ground + Vector3(0, 0.9, 0)
+		"dodge":
+			_player.call("_start_dodge", Vector3(1, 0, 0))
+			mid = ground + Vector3(0.8, 0.9, 0)
+		"snap":
+			_fx().string_snap(target + Vector3(0, 0.4, 0), target + Vector3(0, 4.0, 0))
+		"rise":
+			_fx().puppet_rise(Vector3(target.x, ground.y, target.z))
+		"toll":
+			var at := Vector3(target.x, ground.y, target.z)
+			_fx().toll(at, 4.0, at + Vector3.UP * 3.0)
+		"subdual":
+			_fx().subdual(Vector3(target.x, ground.y, target.z))
+		"pull":
+			_fx().pull(ground + Vector3(4, 0, -3), ground + Vector3(0.5, 0, -2))
+		"arrow":
+			_fx().arrow_lands(target + Vector3(0, 0.4, 0), _motor.global_position)
+		"stop":
+			_fx().time_stops(Vector3(target.x, ground.y, target.z), 3.0)
+		"shatter":
+			_fx().time_shatters(Vector3(target.x, ground.y, target.z), 3.0)
+		"cleave":
+			AshBossFx.cleave(_fx().pool, Vector3(target.x, ground.y, target.z), away, true)
+		"charge":
+			AshBossFx.charge(_fx().pool, Vector3(target.x, ground.y, target.z), away)
+		"bell":
+			AshBossFx.bell(_fx().pool, Vector3(target.x, ground.y, target.z), 4.0)
+		"bslam":
+			AshBossFx.slam(_fx().pool, ground, away, 6.0)
+		"forge":
+			AshBossFx.forge_channel(_fx().pool, Vector3(target.x, ground.y, target.z), Vector3.RIGHT, 6.0)
+		"lash":
+			AshBossFx.lash(_fx().pool, Vector3(target.x, ground.y, target.z), -away, 1.2, 3.4, 150.0, false)
+			mid = ground + Vector3(0, 0.9, 0)
+		"blank":
+			AshBossFx.point_blank(_fx().pool, Vector3(target.x, ground.y, target.z), 2.6)
+		"loose":
+			AshBossFx.loose(_fx().pool, target + Vector3(0, 0.4, 0), -away)
+	await _strip(name, mid)
