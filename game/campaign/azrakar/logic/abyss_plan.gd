@@ -2,7 +2,7 @@ extends RefCounted
 ## The abyss road and the landing footprint on its last floor. Coordinates in metres, Y up.
 ## These points do not move anyone, decide protection, or alter the surrendered state.
 
-const PILLARS := Vector3(0.0, 0.0, -6.0)
+const PILLARS := Vector3(0.25, 0.0, -8.0)
 const SLAB := Vector3(0.0, 0.0, -19.0)
 const RETURN_LADDER := Vector3(5.0, 0.0, -23.0)
 const GATE_POST := Vector3(0.0, 0.0, -31.0)
