@@ -66,13 +66,29 @@ func _run() -> void:
 			and is_zero_approx(bounds.end.z), "wake geometry reaches the pre-damage footprint along the actual offset")
 		_check(bounds.size.x > 0.1 and bounds.size.y > 0.0 and bounds.size.y < 0.25,
 			"wake is a low mesh with nonzero width and relief")
-		var full_width: float = wake.scale.x
-		await _steps(12)
-		_check(_wake_visible() and wake.scale.x < full_width
-			and AshGardenShape.flat(wake.to_global(Vector3(0.0, 0.0, bounds.position.z))).is_equal_approx(AshGardenShape.flat(impact)),
-			"wake collapses sideways during recovery while the impact endpoint stays pinned")
-		await _steps(RECOVERY_TICKS - 12)
-		_check(_echo._after == 0.0 and not _wake_visible(), "wake ends with the original recovery")
+		var contact_mesh: Mesh = wake.mesh
+		var crest: StandardMaterial3D = wake.get_active_material(0) as StandardMaterial3D
+		_check(crest != null and is_equal_approx(crest.albedo_color.a, 1.0), "connected wake reads at full strength on impact")
+		await _steps(2)
+		_check(_wake_visible() and wake.scale.y < 1.0 and crest != null
+			and crest.albedo_color.a > 0.0 and crest.albedo_color.a < 1.0,
+			"the crest starts folding and fading at the same ground position")
+		await _steps(3)
+		var foam: StandardMaterial3D
+		if wake.mesh.get_surface_count() > 1:
+			foam = wake.get_active_material(1) as StandardMaterial3D
+		_check(_wake_visible() and crest != null and is_zero_approx(crest.albedo_color.a)
+			and foam != null and foam.albedo_color.a > 0.0 and foam.albedo_color.a < 1.0,
+			"only separated fading foam remains five ticks after impact")
+		_check(wake.mesh == contact_mesh and wake.scale.x == 1.0 and wake.scale.z == 1.0
+			and AshGardenShape.flat(wake.global_position).is_equal_approx(wake_at)
+			and AshGardenShape.flat(wake.to_global(Vector3(0.0, 0.0, bounds.position.z))).is_equal_approx(wake_end),
+			"wake and foam stay pinned without moving or rebuilding the mesh")
+		await _steps(6)
+		_check(_echo._after == RECOVERY_TICKS - 11 and not _wake_visible(),
+			"all wake feedback ends eleven ticks after impact during the original recovery")
+		await _steps(RECOVERY_TICKS - 11)
+		_check(_echo._after == 0.0 and not _wake_visible(), "wake stays gone when the original recovery ends")
 
 	await _stage_resolution()
 	hp = input_target.health

@@ -3,6 +3,8 @@ extends Node3D
 ## The player's first echo is harmless; the tower echo strikes along the old soldier's blade.
 const RULES := preload("res://game/campaign/nerissa/logic/tide_rules.tres")
 const RECOVERY_TICKS := 23.0
+const WAKE_CREST_TICKS := 5.0
+const WAKE_FOAM_TICKS := 11.0
 const WAKE_SURFACE_HEIGHT := 0.028
 # Each crest sample holds progress, lateral offset, signed thickness and lifted height in metres
 # (progress runs from the commitment to the actual contact).
@@ -58,7 +60,8 @@ var _heavy := false
 var _pool: MeshInstance3D
 var _reflection: Node3D
 var _wake: MeshInstance3D
-var _wake_material: StandardMaterial3D
+var _wake_crest_material: StandardMaterial3D
+var _wake_foam_material: StandardMaterial3D
 
 
 func setup(player: Node) -> void:
@@ -91,10 +94,11 @@ func setup(player: Node) -> void:
 		fragment.position = Vector3(shard.x, 0.0, shard.y)
 		fragment.scale = Vector3(shard.z, 0.08, shard.w)
 		_reflection.add_child(fragment)
-	_wake_material = AshGardenShape.material(Color.WHITE)
-	_wake_material.vertex_color_use_as_albedo = true
-	_wake_material.vertex_color_is_srgb = true
-	_wake = AshGardenShape.instance(null, _wake_material)
+	_wake_crest_material = AshGardenShape.material(Color.WHITE)
+	_wake_crest_material.vertex_color_use_as_albedo = true
+	_wake_crest_material.vertex_color_is_srgb = true
+	_wake_foam_material = _wake_crest_material.duplicate() as StandardMaterial3D
+	_wake = AshGardenShape.instance(null, null)
 	_wake.name = "EchoHitWake"
 	_wake.hide()
 	_reflection.add_sibling(_wake)
@@ -115,8 +119,7 @@ func step(delta: float, danger: bool) -> void:
 			if _reflection.visible:
 				_reflection.scale = Vector3(remaining, 1.0, remaining)
 			if _wake.visible:
-				_wake.scale = Vector3(lerpf(0.30, 1.0, remaining), remaining, 1.0)
-				_wake_material.albedo_color.a = smoothstep(0.0, 0.85, remaining)
+				_fold_hit_wake()
 	if _life >= 0.0:
 		_life -= ticks
 		soldier.swing(_heavy,_strike_fraction()*clampf(1.0-_life/_delay,0,1))
@@ -191,6 +194,7 @@ func _show_hit_wake(impact: Vector3) -> void:
 
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(_wake_crest_material)
 	var previous := PackedVector3Array()
 	for sample: Vector3 in TROUGH:
 		var z: float = lerpf(rear, front, sample.x)
@@ -204,21 +208,38 @@ func _show_hit_wake(impact: Vector3) -> void:
 		previous = row
 	_add_crest(surface, LEADING_CREST, rear, front, width)
 	_add_crest(surface, TRAILING_CREST, rear, front, width)
+	var mesh: ArrayMesh = surface.commit()
+
+	var foam := SurfaceTool.new()
+	foam.begin(Mesh.PRIMITIVE_TRIANGLES)
+	foam.set_material(_wake_foam_material)
 	for flake: Vector4 in FOAM_SHAPES:
 		var base := Vector3(flake.y * width, 0.023, lerpf(rear, front, flake.x))
 		var tip := Vector3((flake.y + flake.z) * width, 0.028, lerpf(rear, front, flake.x + flake.w))
 		var edge := Vector3(flake.y * width, 0.011, lerpf(rear, front, flake.x + flake.w * 0.66))
-		_wake_vertex(surface, base, Color("75929b22"))
-		_wake_vertex(surface, tip, Color("b8d6d5c8"))
-		_wake_vertex(surface, edge, Color("5b848d22"))
+		_wake_vertex(foam, base, Color("75929b22"))
+		_wake_vertex(foam, tip, Color("b8d6d5c8"))
+		_wake_vertex(foam, edge, Color("5b848d22"))
 
-	_wake.mesh = surface.commit()
+	_wake.mesh = foam.commit(mesh)
 	_wake.global_position = last_origin + Vector3.UP * WAKE_SURFACE_HEIGHT
 	_wake.rotation.y = AshGardenShape.yaw_of(direction)
 	_wake.scale = Vector3.ONE
-	_wake_material.albedo_color = Color.WHITE
+	_wake_crest_material.albedo_color = Color.WHITE
+	_wake_foam_material.albedo_color = Color.WHITE
 	_wake.reset_physics_interpolation()
 	_wake.show()
+
+func _fold_hit_wake() -> void:
+	var age: float = RECOVERY_TICKS - _after
+	if age >= WAKE_FOAM_TICKS:
+		hide_hit_wake()
+		return
+	# The crest settles vertically. Ground coordinates stay fixed as the isolated foam fades.
+	var crest_left: float = 1.0 - smoothstep(0.0, WAKE_CREST_TICKS, age)
+	_wake.scale.y = lerpf(0.10, 1.0, crest_left)
+	_wake_crest_material.albedo_color.a = crest_left
+	_wake_foam_material.albedo_color.a = 1.0 - smoothstep(1.0, WAKE_FOAM_TICKS, age)
 
 func _add_crest(surface: SurfaceTool, profile: Array[Vector4], rear: float, front: float, width: float) -> void:
 	var previous := PackedVector3Array()
