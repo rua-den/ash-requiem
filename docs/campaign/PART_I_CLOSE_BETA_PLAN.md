@@ -67,16 +67,25 @@ Song song được (không đụng file nhau): Kagari gate; sửa `README-PLAY.t
 
 **Để sau:** Mastery có UI/tác dụng, Kagari đồng hành toàn game, Difficulty cho tốc độ/telegraph/recovery, rematch ở Hub, Corruption (R06), dọn `PROJECT_STATUS.json`/`STATUS.md`.
 
-## Tiến độ (cập nhật trong lúc làm)
+## Tiến độ — 2027-01-01, xong đợt này
 
-Đã gộp vào `main` (tới `bcf062af`): hook usage và luật smoke; đợt 1 (finisher, heavy nối đòn, buffer, lực đẩy, đòn yếu); đợt 2 (token tấn công thứ hai, cặp quái, kháng/nhược, mini-boss IV, Demon Energy + Ultimate, dodge); đợt 3 (trận phụ IV–VII, bug trạm gác, save Veyr, style, logger); Kagari; chọn vũ khí story; trang Feedback & Logs, nhãn beta, mời tutorial, README, `docs/SAVE_FORMATS.md`; bug roi Mars và hai trận boss kẹt.
+Phần "Đợt 1–4" và bảng "Câu hỏi" bên dưới là plan lúc duyệt; trạng thái thật ở mục này.
 
-Còn lại, theo thứ tự:
-- [ ] Lane sửa cuối: dáng katana lúc hitstop, J sớm trong orbit, gauntlets lao hai lần, Ultimate trên từng boss, bảng phím.
-- [ ] Review `ash-review` trên `6a1d8a48..bcf062af`.
-- [ ] **Full smoke** trên `main` cuối.
-- [ ] Version 0.9.0, build zip dev và thử `--beta`.
-- [ ] Dọn worktree đã gộp.
+**Đã vào `main`:** hook usage và luật smoke; finisher, heavy nối đòn, buffer, lực đẩy, đòn yếu; hai lượt tấn công, cặp quái, kháng/nhược, mini-boss IV, Demon Energy + Ultimate, hoàn dodge; trận phụ IV–VII; chọn vũ khí story; Kagari + preset "Windows Beta" (`build_windows.py --beta`); Feedback & Logs, nhãn beta, mời tutorial, `docs/SAVE_FORMATS.md`; bug trạm gác, save Veyr, style, logger, roi Mars, boss kẹt, README-PLAY; version 0.9.0.
+
+**Kiểm thử:** full smoke trên `ff3448cb` đạt 286/289. Ba cái đỏ chỉ cần sửa test (`183672cf`), chạy lại đúng ba cái đó đạt 3/3. Không chạy lại full. `ash-review` một lượt trên `6a1d8a48..bcf062af` (một blocker, đã sửa); phần gộp sau đó chưa review riêng. Build dev và beta: exe khởi động headless không lỗi. Chưa ai chơi thật, chưa thử tay cầm thật, GPU thật.
+
+**Gói build:** `build/AshRequiem-0.9.0-win64.zip` (dev, Kagari mở sẵn), `build/AshRequiem-0.9.0-beta-win64.zip` (Kagari khoá).
+
+**Chủ dự án cần xem khi playtest (số tạm):**
+- Ultimate: phím V / D-pad trái, 80 sát thương, bất tử trong lúc ra đòn. Một phát qua hết 64 máu pha cánh của Malachar, và cắt cả hai feeder của Gharoth.
+- Zoom camera trên tay cầm chuyển sang cần phải. Binding tự đặt vào V hoặc D-pad trái bị trả về mặc định.
+- Malachar: chỉ spam heavy thì pha người kết thúc trước khi vỡ posture (cần thêm một perfect guard).
+- Bot thắng 4 trận phụ gần như không mất máu: có thể quá dễ.
+- Kháng/nhược ×0,75/×1,25; brace 3 hit/1,4 s; thưởng trận phụ chỉ là một dòng lore.
+- Chơi bằng Kagari: lời thoại vẫn của Kane; từ chương III tắt Sigil Ward; chọn fighter ở New Game+ cũng đổi fighter của Lab.
+
+**Còn mở:** kênh nhận phản hồi; company/copyright của exe để trống; đổi revision hoặc tên file save sau khi phát build sẽ mất tiến trình không báo trước (`docs/SAVE_FORMATS.md`); whip dash hụt quái ở 1,8 m; Kagari chưa được chơi liền mạch cả campaign (45/51 smoke chương đạt khi ép dùng cô, trên bản trước khi gộp các lane khác); Active Skill và nâng cấp vũ khí để sau beta.
 
 ## Quyết định đã chốt (2027-01-01)
 
