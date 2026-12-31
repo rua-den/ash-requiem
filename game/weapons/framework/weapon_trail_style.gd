@@ -10,3 +10,11 @@ extends Resource
 ## True = also draw a second ribbon between trail_base_2 / trail_tip_2 (offhand blade, other fist).
 @export var secondary := false
 @export var material: Material
+
+## Selective opt-in: Mars uses the sampled texture path; every other old ribbon stays unchanged.
+@export var path_ribbon: bool = false
+## Jupiter uses its real projectile wake, not a simultaneous ribbon across the held bow.
+@export var suppress_swing: bool = false
+@export var path_width: float = 0.4
+@export var color_body: Color = Color(0.4, 0.27, 0.25)
+@export var color_accent: Color = Color(0.78, 0.26, 0.07)

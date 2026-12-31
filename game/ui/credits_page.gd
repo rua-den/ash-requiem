@@ -30,6 +30,11 @@ const SECTIONS := [
 	["MODELS, ANIMATIONS AND MATERIALS  -  CC0", [
 		"Quaternius, KayKit by Kay Lousberg, ambientCG by Lennart Demes, Poly Haven (Rico Cilliers, colormass)",
 	]],
+	["VISUAL EFFECT TEXTURES  -  MIT", [
+		"XSXB-Slash by sparklecatta-lang; modified Mars/Jupiter trail textures.",
+		"Source: https://github.com/sparklecatta-lang/XSXB-Slash",
+		"Full MIT license: THIRD_PARTY_NOTICES.md, shipped with the game.",
+	]],
 	["ENGINE", [
 		"Made with Godot Engine (MIT licence), https://godotengine.org. Full notices: THIRD_PARTY_NOTICES.md, shipped with the game.",
 	]],

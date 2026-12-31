@@ -1,73 +1,88 @@
 class_name AshArrowTrail
-extends MeshInstance3D
-## Short additive ember ribbon behind a flying arrow. Presentation only: follows its arrow, keeps the last
-## few world positions and fades them out; lingers a moment after the arrow is gone.
+extends Node3D
+## Only BowArrow calls AshArrowVisual.attach(); campaign arrows and the nocked
+## arrow use its model alone. Wake and release crescent are presentation only.
 
-const MAX_POINTS := 9
-const POINT_LIFE := 0.16
-const WIDTH := 0.05
-const SAMPLE_SPACING := 0.12
+const WAKE_SECONDS: float = 0.15
+const WAKE_WIDTH: float = 0.10
+const SNAP_SECONDS: float = 0.13
+const SNAP_POINTS: int = 9
+const SNAP_HALF_ANGLE: float = 1.15
+const SNAP_RADIUS: float = 0.34
+const ASH := Color(0.66, 0.62, 0.56)
+const IVORY := Color(0.95, 0.9, 0.8)
+const GOLD := Color(0.98, 0.76, 0.4)
+const EMBER := Color(0.88, 0.38, 0.1)
 
-var glow := 1.0
+var glow: float = 1.0
 var _arrow: Node3D
-var _points: Array[Vector3] = []
-var _ages: Array[float] = []
-var _immediate := ImmediateMesh.new()
-var _material: StandardMaterial3D
+var _wake: AshTrailRibbon
+var _snap: AshTrailRibbon
+var _clock: float = 0.0
+var _idle: float = 0.0
+var _started: bool = false
 
 func _ready() -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh = _immediate
-	_material = StandardMaterial3D.new()
-	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material.vertex_color_use_as_albedo = true
-	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material_override = _material
+	_wake = AshTrailRibbon.new()
+	_wake.name = "Wake"
+	add_child(_wake)
+	_snap = AshTrailRibbon.new()
+	_snap.name = "Snap"
+	add_child(_snap)
 
 func bind(arrow: Node3D) -> void:
 	_arrow = arrow
 
 func _process(delta: float) -> void:
-	for i in _ages.size():
-		_ages[i] += delta
-	while not _ages.is_empty() and _ages[0] > POINT_LIFE:
-		_ages.remove_at(0)
-		_points.remove_at(0)
-	if _arrow != null and is_instance_valid(_arrow):
-		var here := _arrow.global_position
-		if _points.is_empty() or _points[_points.size() - 1].distance_to(here) >= SAMPLE_SPACING:
-			_points.append(here)
-			_ages.append(0.0)
-			if _points.size() > MAX_POINTS:
-				_points.remove_at(0)
-				_ages.remove_at(0)
-	elif _points.is_empty():
+	if not is_instance_valid(_arrow):
 		queue_free()
 		return
-	_rebuild()
+	_clock += delta
+	var here: Vector3 = _arrow.global_position
+	if not _started:
+		_begin(here, -_arrow.global_basis.z)
+	var moved: bool = false
+	# Do not keep emitting from a stuck, fading or completed projectile.
+	var arrow: BowArrow = _arrow as BowArrow
+	if arrow != null and arrow.state == BowArrow.State.FLYING:
+		var before: float = _wake.dist
+		_wake.push(here, here, _clock)
+		moved = _wake.dist > before
+	_idle = 0.0 if moved else _idle + delta
+	_wake.draw(_clock, clampf(_idle / 0.06, 0.0, 1.0))
+	_snap.draw(_clock, clampf((_clock - 0.03) / 0.07, 0.0, 1.0))
 
-func _rebuild() -> void:
-	_immediate.clear_surfaces()
-	if _points.size() < 2:
-		return
-	var camera := get_viewport().get_camera_3d() if is_inside_tree() and get_viewport() != null else null
-	var view_dir := -camera.global_basis.z if camera != null else Vector3.FORWARD
-	_immediate.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in _points.size():
-		var prev := _points[maxi(i - 1, 0)]
-		var next := _points[mini(i + 1, _points.size() - 1)]
-		var along := (next - prev).normalized()
-		var side := along.cross(view_dir)
-		side = side.normalized() if side.length_squared() > 0.0001 else Vector3.UP
-		var life := 1.0 - clampf(_ages[i] / POINT_LIFE, 0.0, 1.0)
-		var width := WIDTH * glow * life
-		var color := Color(1.0, 0.55 + 0.3 * life, 0.15 + 0.35 * life, life * 0.85)
-		_immediate.surface_set_color(color)
-		_immediate.surface_add_vertex(_points[i] + side * width)
-		_immediate.surface_set_color(color)
-		_immediate.surface_add_vertex(_points[i] - side * width)
-	_immediate.surface_end()
+func _begin(origin: Vector3, forward: Vector3) -> void:
+	_started = true
+	var strength: float = clampf(glow - 1.0, 0.0, 1.0)
+	var charged: bool = glow > 1.01
+	_wake.begin(WAKE_SECONDS * (1.0 + 0.7 * strength))
+	_look(_wake, WAKE_WIDTH * (1.0 + 1.2 * strength), 0.6, GOLD if charged else IVORY, 0.55 if charged else 0.0)
+	_snap.begin(SNAP_SECONDS)
+	_look(_snap, 0.09 + 0.08 * strength, 0.2, GOLD if charged else IVORY, 0.4 if charged else 0.0)
+	var flat := Vector3(forward.x, 0.0, forward.z)
+	flat = flat.normalized() if flat.length_squared() > 0.0001 else Vector3.FORWARD
+	var radius: float = SNAP_RADIUS * (1.0 + 0.6 * strength)
+	# Fixed arc and sample ages, no gameplay RNG. Seed the ring at actual projectile release.
+	# A deliberate small time spread retains all the samples even on the first render frame.
+	for i: int in range(SNAP_POINTS):
+		var k: float = float(i) / float(SNAP_POINTS - 1)
+		var point: Vector3 = origin + flat.rotated(Vector3.UP, lerpf(-SNAP_HALF_ANGLE, SNAP_HALF_ANGLE, k)) * radius
+		_snap.push(point, point, _clock + lerpf(-0.06, 0.0, k))
+
+func _look(ribbon: AshTrailRibbon, width: float, taper: float, edge: Color, accent: float) -> void:
+	var m: ShaderMaterial = ribbon.material
+	m.set_shader_parameter(&"path_mode", 1)
+	m.set_shader_parameter(&"width_m", width)
+	m.set_shader_parameter(&"taper", taper)
+	m.set_shader_parameter(&"erode", 0.9)
+	m.set_shader_parameter(&"body_color", ASH)
+	m.set_shader_parameter(&"body_alpha", 0.6)
+	m.set_shader_parameter(&"edge_color", edge)
+	m.set_shader_parameter(&"edge_gain", 0.95)
+	m.set_shader_parameter(&"accent_color", EMBER)
+	m.set_shader_parameter(&"accent_gain", accent if GameSettings.effects_level() > 0 else 0.0)
+	# Only this per-instance visual seed; no global combat RNG use.
+	m.set_shader_parameter(&"seed", fposmod(float(get_instance_id()) * 0.0137, 1.0))

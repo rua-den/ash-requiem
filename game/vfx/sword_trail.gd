@@ -19,6 +19,20 @@ const COLOR_LIGHT := Color(0.72, 0.9, 1.0)
 const COLOR_HEAVY := Color(1.0, 0.52, 0.12)
 const COLOR_DASH := Color(0.15, 0.95, 1.0)
 
+# Selective V3 lash profile. No other swing renderer uses these parameters.
+const LASH_TAIL_S: float = 0.05
+const LASH_FINISH_S: float = 0.07
+const LASH_MIN_SPEED: float = 3.5
+const LASH_MAX_STEP_M: float = 1.6
+enum LashWeight { LIGHT, FINISHER, HEAVY, DASH }
+# Per weight: life share, body opacity, edge gain, erosion ember, width, erosion.
+const LASH_PROFILE := {
+	LashWeight.LIGHT: [0.65, 0.7, 0.75, 0.0, 0.82, 1.0],
+	LashWeight.FINISHER: [0.9, 0.85, 1.0, 0.75, 1.02, 0.9],
+	LashWeight.HEAVY: [1.0, 0.92, 1.1, 1.0, 1.16, 0.85],
+	LashWeight.DASH: [0.75, 0.72, 0.85, 0.2, 0.9, 0.95],
+}
+
 @export var base_path: NodePath = ^"Motor/ArmRig/Forearm/Sword/BladeBase"
 @export var tip_path: NodePath = ^"Motor/ArmRig/Forearm/Sword/BladeTip"
 
@@ -38,6 +52,14 @@ var _inner := RIBBON_INNER
 var _fade_out := FADE_OUT_SECONDS
 var _default_material: StandardMaterial3D
 var _second: Ribbon
+var _mars: AshTrailRibbon
+var _mars_clock: float = 0.0
+var _mars_finish: float = 1.0
+var _mars_instance: int = -1
+var _mars_emitting: bool = false
+var _mars_prev_valid: bool = false
+var _mars_tip: Vector3 = Vector3.ZERO
+var _mars_motor: Vector3 = Vector3.ZERO
 
 ## Second ribbon (offhand blade / other fist); same rules, own samples.
 class Ribbon extends RefCounted:
@@ -95,6 +117,13 @@ func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
 		tip = _player.get_node_or_null(tip_path) as Node3D
 	_base = base
 	_tip = tip
+	if style != null and style.path_ribbon:
+		if _mars == null:
+			_mars = AshTrailRibbon.new()
+			_mars.name = "MarsRibbon"
+			add_child(_mars)
+		# The parent must be visible for its GPU child, but its old fan must not draw.
+		_mesh.clear_surfaces()
 	material_override = style.material if style != null and style.material != null else _default_material
 	var want_second := style != null and style.secondary and rig != null and not rig.trail_base_2.is_empty() and not rig.trail_tip_2.is_empty()
 	if want_second:
@@ -129,12 +158,22 @@ func _clear_samples() -> void:
 	_times.clear()
 	_fade = 0.0
 	_emitting = false
+	_clear_mars()
 	visible = false
 
 func is_trail_visible() -> bool:
+	if _style != null and _style.path_ribbon:
+		return is_instance_valid(_mars) and _mars.is_visible_in_tree()
 	return visible and _fade > 0.0 and _bases.size() >= 2
 
 func _process(delta: float) -> void:
+	if _style != null:
+		if _style.path_ribbon:
+			_advance_mars(delta)
+			return
+		if _style.suppress_swing:
+			visible = false
+			return
 	if _base == null or _tip == null or _player == null:
 		return
 	var state := _read_state()
@@ -239,3 +278,101 @@ func _rebuild(bases: Array[Vector3], tips: Array[Vector3], fade: float, target: 
 		target.surface_set_color(Color(_color.r, _color.g, _color.b, alpha))
 		target.surface_add_vertex(_spline(tips, index, t))
 	target.surface_end()
+
+## The optional shader lash is independent of the old sampled fan and secondary ribbon.
+## Its own pausable seconds are presentation data; combat state is only read.
+func _clear_mars() -> void:
+	if is_instance_valid(_mars):
+		_mars.clear()
+	_mars_clock = 0.0
+	_mars_finish = 1.0
+	_mars_instance = -1
+	_mars_emitting = false
+	_mars_prev_valid = false
+
+func _advance_mars(delta: float) -> void:
+	if not is_instance_valid(_mars) or not is_instance_valid(_tip) or not is_instance_valid(_player) \
+			or not _tip.is_visible_in_tree() or _player.is_dead():
+		_clear_mars()
+		visible = false
+		return
+	if delta <= 0.0:
+		return
+	var tip: Vector3 = _tip.global_position
+	var motor: Node3D = _player.get_node_or_null(^"Motor") as Node3D
+	var motor_at: Vector3 = motor.global_position if motor != null else Vector3.ZERO
+	if not _mars_prev_valid:
+		_mars_tip = tip
+		_mars_motor = motor_at
+		_mars_prev_valid = true
+		return
+	# Keep both geometry and its local age fixed while the real melee feedback holds.
+	# Refresh only the observed tip/body positions, never their actual transforms.
+	var hitbox: MeleeHitbox = _player.get("melee_hitbox") as MeleeHitbox
+	if hitbox != null and hitbox.is_feedback_held():
+		_mars_tip = tip
+		_mars_motor = motor_at
+		return
+	var runner: Variant = _player.get("action_runner")
+	var action: CombatAction = runner.current_action if runner != null else null
+	var want: bool = false
+	if action != null:
+		var elapsed: float = float(runner.elapsed_ticks) / 60.0
+		want = elapsed >= action.startup_seconds - LEAD_IN_SECONDS \
+			and elapsed < action.startup_seconds + action.active_seconds + LASH_TAIL_S
+	var step: Vector3 = tip - _mars_tip
+	var body_step: Vector3 = motor_at - _mars_motor
+	var relative: float = (step - body_step).length()
+	want = want and relative < LASH_MAX_STEP_M and minf(step.length(), relative) / delta > LASH_MIN_SPEED
+	if _mars.count == 0 and not want:
+		_mars_clock = 0.0
+	_mars_clock += delta
+	if want and (not _mars_emitting or _mars_instance != runner.instance_id):
+		_begin_mars(action, int(runner.instance_id))
+		# The prior real tip sample makes the first rendered segment sit on its actual path.
+		_mars.push(_mars_tip, _mars_tip, _mars_clock - delta)
+	_mars_emitting = want
+	if want:
+		_mars.push(tip, tip, _mars_clock)
+		_mars_finish = 0.0
+	else:
+		_mars_finish = minf(_mars_finish + delta / LASH_FINISH_S, 1.0)
+	_mars_tip = tip
+	_mars_motor = motor_at
+	# Visibility of the child is inherited even when it is top-level.
+	visible = _mars.draw(_mars_clock, _mars_finish)
+
+func _begin_mars(action: CombatAction, instance: int) -> void:
+	_mars_instance = instance
+	var role: StringName = WeaponDef.swing_role(action)
+	var weight: LashWeight = LashWeight.LIGHT
+	var edge: Color = _style.color_light
+	if role == &"dash":
+		weight = LashWeight.DASH
+		edge = _style.color_dash
+	elif role == &"heavy":
+		weight = LashWeight.HEAVY
+		edge = _style.color_heavy
+	else:
+		var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player.has_method("active_weapon") else null
+		if WeaponDef.role_of(action) == &"finish" or (weapon != null and not weapon.light_chain.is_empty() \
+				and weapon.light_chain[-1] == action.action_id):
+			weight = LashWeight.FINISHER
+			edge = _style.color_heavy
+	var profile: Array = LASH_PROFILE[weight]
+	var level: int = GameSettings.effects_level()
+	var width_scale: float = float(profile[4])
+	_mars.begin(_style.fade_s * float(profile[0]) * (0.85 if level == 0 else 1.1 if level == 2 else 1.0))
+	var m: ShaderMaterial = _mars.material
+	m.set_shader_parameter(&"path_mode", 1)
+	m.set_shader_parameter(&"width_m", _style.path_width * width_scale * width_scale)
+	m.set_shader_parameter(&"taper", 0.45)
+	m.set_shader_parameter(&"erode", profile[5])
+	m.set_shader_parameter(&"body_alpha", float(profile[1]) * 0.7 * (0.8 if level == 0 else 1.0))
+	m.set_shader_parameter(&"edge_gain", float(profile[2]) * 0.72 * (0.85 if level == 0 else 1.0))
+	m.set_shader_parameter(&"accent_gain", float(profile[3]) * (0.0 if level == 0 else 1.25 if level == 2 else 1.0))
+	m.set_shader_parameter(&"body_color", _style.color_body)
+	m.set_shader_parameter(&"accent_color", _style.color_accent)
+	m.set_shader_parameter(&"edge_color", edge)
+	# Local arithmetic seed: never touches the global RNG or CombatAction runner.
+	m.set_shader_parameter(&"seed", fposmod(float(instance) * 0.381, 1.0))

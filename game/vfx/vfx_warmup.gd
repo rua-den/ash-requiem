@@ -113,6 +113,18 @@ func _warm_weapon_assets() -> void:
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+	# Compile the selective shader against its own real strip and nondegenerate
+	# world-space samples under the floor. A dummy generic strip cannot warm it.
+	var ribbon := AshTrailRibbon.new()
+	add_child(ribbon)
+	ribbon.begin(0.21)
+	ribbon.material.set_shader_parameter(&"path_mode", 1)
+	ribbon.material.set_shader_parameter(&"width_m", 0.2)
+	var start: Vector3 = global_position + Vector3.DOWN
+	for i: int in range(4):
+		var at: Vector3 = start + Vector3(0.24 * i, 0.0, 0.12 * i)
+		ribbon.push(at, at, float(i) * 0.025)
+	ribbon.draw(0.075, 0.0)
 
 ## Cinder Step burst, soul (idle and in-flight trail), crit reticle, ward seal and caster bolt (they free/expire on their
 ## own or with this node). World positions: all of them stay under the floor with this node.

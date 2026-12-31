@@ -59,6 +59,10 @@ func _run() -> void:
 	await _weapon(&"chain_whip")
 	var mars := trail.get_node_or_null("MarsRibbon") as MeshInstance3D
 	_check(mars != null and mars.material_override is ShaderMaterial, "Mars binds textured shader ribbon")
+	if mars != null and mars.material_override is ShaderMaterial:
+		var material := mars.material_override as ShaderMaterial
+		_check(material.get_shader_parameter("strand_tex") is Texture2D and material.get_shader_parameter("noise_tex") is Texture2D,
+			"both licensed strand and noise textures loaded into the real shader")
 	_tap(KEY_J)
 	var mars_seen := false
 	var no_legacy := true

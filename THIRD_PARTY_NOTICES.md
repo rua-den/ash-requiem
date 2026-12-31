@@ -114,3 +114,32 @@ Sound effects mix project synthesis with CC0 1.0 recordings (https://creativecom
 ## Campaign ground sheet
 
 Original generated material swatches for ASH REQUIEM. See [ground sheet provenance and usage terms](game/campaign/surfaces/PROVENANCE.md).
+
+
+## Visual effect trail textures (MIT)
+
+XSXB-Slash by sparklecatta-lang, [source at d3c23c84676118ef3b02465c0965a965376e815f](https://github.com/sparklecatta-lang/XSXB-Slash/tree/d3c23c84676118ef3b02465c0965a965376e815f).
+The modified `game/vfx/textures/trails/xsxb_strands.png` and `xsxb_noise.png` retain the MIT license.
+See `game/vfx/textures/trails/PROVENANCE.md` for source/derived hashes, transforms and generation record.
+
+MIT License
+
+Copyright (c) 2026 sparklecatta-lang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
