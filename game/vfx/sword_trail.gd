@@ -1,56 +1,67 @@
 class_name SwordTrail
 extends MeshInstance3D
 
-## Additive ribbon between the blade base and tip, sampled each render frame.
-## On while the player's current attack action is in its startup tail or active window,
-## then fades out over FADE_OUT_SECONDS. While the animation is frozen (hitstop) no new
-## samples are pushed, so the trail simply holds its shape.
+## Weapon trails of the player: one ribbon per blade or limb, drawn by vfx/shaders/blade_trail.gdshader.
+## Each render frame only records a sample into a ring buffer; a static strip mesh is bent onto the path on the GPU.
+## A stroke runs while the current attack is around its active window, follows through for TAIL_OUT seconds and then
+## erodes from the tail. While the animation is frozen (hitstop) the trail's clock slows, so it holds its shape.
+## Presentation only: reads the action runner, writes nothing.
 
-const MAX_SAMPLES := 14
-const SUBDIVISIONS := 3
-const FADE_OUT_SECONDS := 0.08
 const LEAD_IN_SECONDS := 0.02
-const MIN_SAMPLE_DELTA := 0.002
-## A sample older than this is dropped, so a blade that stops (held pose, tail of a swing) never keeps a ribbon
-## drawn along a path it left more than a few frames ago. Hitstop (~0.06-0.1 s) still holds the shape.
-const MAX_SAMPLE_AGE := 0.12
-const RIBBON_INNER := 0.45
-const COLOR_LIGHT := Color(0.72, 0.9, 1.0)
-const COLOR_HEAVY := Color(1.0, 0.52, 0.12)
-const COLOR_DASH := Color(0.15, 0.95, 1.0)
+## The arc keeps following the blade this long after the hit window closes.
+const TAIL_OUT_SECONDS := 0.05
+## Seconds the ragged nose takes to form once a stroke has ended.
+const FINISH_SECONDS := 0.07
+## A fist or whip tip draws a wake only while it moves this fast (m/s, the body's own travel taken out).
+const PATH_MIN_SPEED := 3.5
+## A wake step longer than this is a limb being re-posed, not a swing; drawing it would leave a straight beam.
+const PATH_MAX_STEP_M := 1.6
+## While the swing is held by hitstop the trail clock runs slow, so the shape holds with the blade.
+const HOLD_RATE := 0.25
+enum Weight { LIGHT, FINISHER, HEAVY, DASH }
+## Per weight: life (share of the style's fade_s), body alpha, edge gain, ember gain, width, erosion strength,
+## how far the body warms toward the edge colour.
+const PROFILE := {
+	Weight.LIGHT: [0.65, 0.7, 0.75, 0.0, 0.82, 1.0, 0.0],
+	Weight.FINISHER: [0.9, 0.85, 1.0, 0.75, 1.02, 0.9, 0.24],
+	Weight.HEAVY: [1.0, 0.92, 1.1, 1.0, 1.16, 0.85, 0.34],
+	Weight.DASH: [0.75, 0.72, 0.85, 0.2, 0.9, 0.95, 0.0],
+}
 
 @export var base_path: NodePath = ^"Motor/ArmRig/Forearm/Sword/BladeBase"
 @export var tip_path: NodePath = ^"Motor/ArmRig/Forearm/Sword/BladeTip"
 
 var _player: Node
+var _motor: Node3D
 var _base: Node3D
 var _tip: Node3D
-var _mesh := ImmediateMesh.new()
-var _bases: Array[Vector3] = []
-var _tips: Array[Vector3] = []
-var _times: Array[float] = []
-var _emitting := false
-var _fade := 0.0
-var _instance := -1
-var _color := COLOR_LIGHT
 var _style: WeaponTrailStyle
-var _inner := RIBBON_INNER
-var _fade_out := FADE_OUT_SECONDS
-var _default_material: StandardMaterial3D
+var _default_style := WeaponTrailStyle.new()
+var _ribbons: Array[Ribbon] = []
+var _used := 0
+## The offhand blade's ribbon (null for single weapons).
 var _second: Ribbon
+var _clock := 0.0
+var _motor_at := Vector3.ZERO
+var _window := false
+var _instance := -1
+var _weight := Weight.LIGHT
+var _edge := Color.WHITE
 
-## Second ribbon (offhand blade / other fist); same rules, own samples.
 class Ribbon extends RefCounted:
-	var node: MeshInstance3D
-	var mesh := ImmediateMesh.new()
+	var node: AshTrailRibbon
 	var base: Node3D
 	var tip: Node3D
-	var bases: Array[Vector3] = []
-	var tips: Array[Vector3] = []
-	var times: Array[float] = []
-	var fade := 0.0
+	var secondary := false
+	var finish := 1.0
 	var emitting := false
 	var instance := -1
+	var at := Vector3.ZERO
+
+	func clear() -> void:
+		emitting = false
+		instance = -1
+		node.clear()
 
 func _ready() -> void:
 	# Sample after the character model mounts the weapon (it runs at priority 1000), so the ribbon follows the blade
@@ -58,33 +69,23 @@ func _ready() -> void:
 	process_priority = 2000
 	top_level = true
 	global_transform = Transform3D.IDENTITY
-	mesh = _mesh
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_default_material = _make_material()
-	material_override = _default_material
 	_player = get_parent()
-	_base = _player.get_node_or_null(base_path) as Node3D
-	_tip = _player.get_node_or_null(tip_path) as Node3D
-	visible = false
+	_motor = _player.get_node_or_null(^"Motor") as Node3D
+	apply_style(null, null)
 
-static func _make_material() -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.vertex_color_use_as_albedo = true
-	return material
+## The material the VFX warmup compiles.
+static func _make_material() -> ShaderMaterial:
+	return AshTrailRibbon.make_material()
 
-## Restyles the ribbon for a weapon: colours, width, fade, material and the marker nodes inside its rig.
+## Restyles the trails for a weapon: shape, colours and the marker nodes inside its rig.
 ## style/rig null = the katana defaults (Sword/BladeBase + Sword/BladeTip).
 func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
 	_style = style
-	_inner = style.width_inner if style != null else RIBBON_INNER
-	_fade_out = maxf(style.fade_s, 0.01) if style != null else FADE_OUT_SECONDS
 	if _player == null:
 		_player = get_parent()
-	_clear_samples()
+		_motor = _player.get_node_or_null(^"Motor") as Node3D
+	var look := style if style != null else _default_style
 	var base: Node3D = null
 	var tip: Node3D = null
 	if rig != null and not rig.trail_base.is_empty() and not rig.trail_tip.is_empty():
@@ -95,144 +96,176 @@ func apply_style(style: WeaponTrailStyle, rig: WeaponRig) -> void:
 		tip = _player.get_node_or_null(tip_path) as Node3D
 	_base = base
 	_tip = tip
-	material_override = style.material if style != null and style.material != null else _default_material
-	var want_second := style != null and style.secondary and rig != null and not rig.trail_base_2.is_empty() and not rig.trail_tip_2.is_empty()
-	if want_second:
-		if _second == null:
-			_second = Ribbon.new()
-			_second.node = MeshInstance3D.new()
-			_second.node.name = "Ribbon2"
-			_second.node.top_level = true
-			_second.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_second.node.mesh = _second.mesh
-			_second.node.visible = false
-			add_child(_second.node)
-		_second.node.material_override = material_override
-		_second.base = rig.get_node_or_null(rig.trail_base_2) as Node3D
-		_second.tip = rig.get_node_or_null(rig.trail_tip_2) as Node3D
-		_second.bases.clear()
-		_second.tips.clear()
-		_second.times.clear()
-		_second.fade = 0.0
-		_second.node.visible = false
-	elif _second != null:
-		_second.base = null
-		_second.tip = null
-		_second.bases.clear()
-		_second.tips.clear()
-		_second.times.clear()
-		_second.node.visible = false
-
-func _clear_samples() -> void:
-	_bases.clear()
-	_tips.clear()
-	_times.clear()
-	_fade = 0.0
-	_emitting = false
+	_used = 0
+	_second = null
+	if look.mode != WeaponTrailStyle.Mode.NONE:
+		_bind(base, tip, false)
+		if look.secondary and rig != null and not rig.trail_base_2.is_empty() and not rig.trail_tip_2.is_empty():
+			_second = _bind(rig.get_node_or_null(rig.trail_base_2) as Node3D, rig.get_node_or_null(rig.trail_tip_2) as Node3D, true)
+		if rig != null:
+			_bind_extra(rig, look.mode)
+	for i in _ribbons.size():
+		_ribbons[i].clear()
+		if i >= _used:
+			_ribbons[i].base = null
+			_ribbons[i].tip = null
+	_window = false
 	visible = false
 
+func _bind_extra(rig: WeaponRig, mode: WeaponTrailStyle.Mode) -> void:
+	for i in rig.trail_extra.size():
+		var point := rig.get_node_or_null(rig.trail_extra[i]) as Node3D
+		if point == null:
+			continue
+		if mode == WeaponTrailStyle.Mode.STRIKE:
+			_bind(point, point, false)
+		elif mode == WeaponTrailStyle.Mode.BLADE:
+			var base := point.get_node_or_null(^"TrailBase") as Node3D
+			var tip := point.get_node_or_null(^"TrailTip") as Node3D
+			if base != null and tip != null:
+				_bind(base, tip, i % 2 == 1)
+
+func _bind(base: Node3D, tip: Node3D, secondary: bool) -> Ribbon:
+	if _used >= _ribbons.size():
+		var made := Ribbon.new()
+		made.node = AshTrailRibbon.new()
+		made.node.name = "Ribbon%d" % _ribbons.size()
+		add_child(made.node)
+		_ribbons.append(made)
+	var ribbon := _ribbons[_used]
+	_used += 1
+	ribbon.base = base
+	ribbon.tip = tip
+	ribbon.secondary = secondary
+	return ribbon
+
 func is_trail_visible() -> bool:
-	return visible and _fade > 0.0 and _bases.size() >= 2
+	for i in _used:
+		if _ribbons[i].node.visible:
+			return true
+	return false
 
 func _process(delta: float) -> void:
-	if _base == null or _tip == null or _player == null:
+	if _player == null or _used == 0 or delta <= 0.0:
 		return
-	var state := _read_state()
-	var emitting: bool = state.emitting
-	var primary := _advance(emitting, state, delta, _bases, _tips, _times, _base, _tip, _fade, _emitting, _instance, self, _mesh)
-	_fade = primary.fade
-	_emitting = emitting
-	_instance = state.instance
-	if emitting:
-		_color = state.color
-	if _second != null and _second.base != null and _second.tip != null:
-		var sec := _advance(emitting, state, delta, _second.bases, _second.tips, _second.times, _second.base, _second.tip, _second.fade, _second.emitting, _second.instance, _second.node, _second.mesh)
-		_second.fade = sec.fade
-		_second.emitting = emitting
-		_second.instance = state.instance
+	_read_state()
+	var motor_at := _motor.global_position if _motor != null else Vector3.ZERO
+	var body_step := motor_at - _motor_at
+	_motor_at = motor_at
+	var live := false
+	for i in _used:
+		live = live or _ribbons[i].node.count > 0
+	if not live:
+		_clock = 0.0 # keeps the sample times small, so they stay precise as 32-bit floats
+		if not _window:
+			visible = false
+			return
+	var hitbox := _player.get("melee_hitbox") as MeleeHitbox
+	var held := live and hitbox != null and hitbox.is_feedback_held()
+	_clock += delta * (HOLD_RATE if held else 1.0)
+	var any := false
+	for i in _used:
+		any = _advance(_ribbons[i], delta, body_step) or any
+	visible = any
 
-## One ribbon step: returns {"fade": new fade}. Arrays are mutated in place.
-func _advance(emitting: bool, state: Dictionary, delta: float, bases: Array[Vector3], tips: Array[Vector3], times: Array[float], base: Node3D, tip: Node3D, fade: float, was_emitting: bool, instance: int, node: MeshInstance3D, target: ImmediateMesh) -> Dictionary:
-	if emitting:
-		if not was_emitting or state.instance != instance:
-			bases.clear()
-			tips.clear()
-			times.clear()
-		fade = 1.0
-		_push_sample(bases, tips, times, base, tip)
-	else:
-		fade = maxf(fade - delta / _fade_out, 0.0)
-	_expire(bases, tips, times)
-	if fade <= 0.0 or bases.size() < 2:
-		if fade <= 0.0 and not bases.is_empty():
-			bases.clear()
-			tips.clear()
-			times.clear()
-		node.visible = false
-		return {"fade": fade}
-	node.visible = true
-	_rebuild(bases, tips, fade, target)
-	return {"fade": fade}
-
-func _read_state() -> Dictionary:
-	var result := {"emitting": false, "instance": -1, "color": _color}
+func _read_state() -> void:
+	_window = false
 	var runner: Variant = _player.get("action_runner")
 	if runner == null or runner.current_action == null:
-		return result
+		return
 	var action: CombatAction = runner.current_action
 	var elapsed := float(runner.elapsed_ticks) / 60.0
-	var active_start: float = action.startup_seconds
-	var active_end: float = active_start + action.active_seconds
-	result.emitting = elapsed >= active_start - LEAD_IN_SECONDS and elapsed < active_end
-	result.instance = runner.instance_id
-	var role := WeaponDef.swing_role(action)
-	var c_dash := _style.color_dash if _style != null else COLOR_DASH
-	var c_heavy := _style.color_heavy if _style != null else COLOR_HEAVY
-	var c_light := _style.color_light if _style != null else COLOR_LIGHT
-	result.color = c_dash if role == &"dash" else c_heavy if role == &"heavy" else c_light
-	return result
-
-func _push_sample(bases: Array[Vector3], tips: Array[Vector3], times: Array[float], base: Node3D, tip: Node3D) -> void:
-	var tip_pos := tip.global_position
-	# Ribbon covers only the outer blade so the arc reads as a slash, not a solid fan.
-	var base_pos := base.global_position.lerp(tip_pos, _inner)
-	if not bases.is_empty() and bases[0].distance_to(base_pos) < MIN_SAMPLE_DELTA and tips[0].distance_to(tip_pos) < MIN_SAMPLE_DELTA:
+	var start: float = action.startup_seconds
+	if elapsed < start - LEAD_IN_SECONDS or elapsed >= start + action.active_seconds + TAIL_OUT_SECONDS:
 		return
-	bases.push_front(base_pos)
-	tips.push_front(tip_pos)
-	times.push_front(Time.get_ticks_usec() / 1000000.0)
-	if bases.size() > MAX_SAMPLES:
-		bases.pop_back()
-		tips.pop_back()
-		times.pop_back()
+	_window = true
+	if runner.instance_id == _instance:
+		return
+	_instance = runner.instance_id
+	var look := _style if _style != null else _default_style
+	var role := WeaponDef.swing_role(action)
+	_edge = look.color_light
+	_weight = Weight.LIGHT
+	if role == &"dash":
+		_edge = look.color_dash
+		_weight = Weight.DASH
+	elif role == &"heavy":
+		_edge = look.color_heavy
+		_weight = Weight.HEAVY
+	elif _is_finisher(action):
+		_edge = look.color_heavy
+		_weight = Weight.FINISHER
 
-## Drops samples older than MAX_SAMPLE_AGE (oldest are at the back).
-func _expire(bases: Array[Vector3], tips: Array[Vector3], times: Array[float]) -> void:
-	var now := Time.get_ticks_usec() / 1000000.0
-	while not times.is_empty() and now - times[times.size() - 1] > MAX_SAMPLE_AGE:
-		bases.pop_back()
-		tips.pop_back()
-		times.pop_back()
+## The last hit of the equipped weapon's light chain.
+func _is_finisher(action: CombatAction) -> bool:
+	if WeaponDef.role_of(action) == &"finish":
+		return true
+	var weapon: WeaponDef = _player.call("active_weapon") as WeaponDef if _player.has_method("active_weapon") else null
+	return weapon != null and not weapon.light_chain.is_empty() and weapon.light_chain[weapon.light_chain.size() - 1] == action.action_id
 
-static func _spline(points: Array[Vector3], index: int, t: float) -> Vector3:
-	var p1 := points[index]
-	var p2 := points[index + 1]
-	var p0 := points[maxi(index - 1, 0)]
-	var p3 := points[mini(index + 2, points.size() - 1)]
-	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t)
+## Sets the uniforms that only change with a new stroke.
+func _begin_stroke(ribbon: Ribbon) -> void:
+	var look := _style if _style != null else _default_style
+	var profile: Array = PROFILE[_weight]
+	var level := GameSettings.effects_level()
+	var width_scale: float = profile[4]
+	ribbon.instance = _instance
+	ribbon.node.begin(look.fade_s * float(profile[0]) * (0.85 if level == 0 else 1.1 if level == 2 else 1.0))
+	var m := ribbon.node.material
+	var sweep := look.mode == WeaponTrailStyle.Mode.BLADE
+	m.set_shader_parameter(&"path_mode", 0 if sweep else 1)
+	m.set_shader_parameter(&"cover", clampf((1.0 - look.width_inner) * width_scale, 0.1, 0.95))
+	m.set_shader_parameter(&"width_m", look.path_width * width_scale * width_scale)
+	m.set_shader_parameter(&"taper", 0.55 if sweep else 0.45)
+	m.set_shader_parameter(&"erode", profile[5])
+	# A wake behind a limb or lash is thinner air than a blade's sweep.
+	var body_share := 1.0 if sweep else 0.7
+	m.set_shader_parameter(&"body_alpha", float(profile[1]) * body_share * (0.8 if level == 0 else 1.0))
+	m.set_shader_parameter(&"edge_gain", float(profile[2]) * (1.0 if sweep else 0.72) * (0.85 if level == 0 else 1.0))
+	m.set_shader_parameter(&"accent_gain", float(profile[3]) * (0.0 if level == 0 else 1.25 if level == 2 else 1.0))
+	var body := look.color_secondary_body if ribbon.secondary else look.color_body
+	if not ribbon.secondary and sweep:
+		body = body.lerp(_edge.darkened(0.3), float(profile[6]))
+	m.set_shader_parameter(&"body_color", body)
+	m.set_shader_parameter(&"accent_color", look.color_secondary_accent if ribbon.secondary else look.color_accent)
+	m.set_shader_parameter(&"edge_color", _edge.lerp(look.color_secondary_accent, 0.35) if ribbon.secondary else _edge)
+	m.set_shader_parameter(&"seed", fposmod(float(_instance) * 0.381 + (0.5 if ribbon.secondary else 0.0), 1.0))
 
-func _rebuild(bases: Array[Vector3], tips: Array[Vector3], fade: float, target: ImmediateMesh) -> void:
-	target.clear_surfaces()
-	var count := bases.size()
-	var steps := (count - 1) * SUBDIVISIONS
-	target.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for step in steps + 1:
-		var index := mini(step / SUBDIVISIONS, count - 2)
-		var t := float(step - index * SUBDIVISIONS) / float(SUBDIVISIONS)
-		var u := float(step) / float(steps)
-		var alpha := pow(1.0 - u, 2.2) * 0.75 * fade
-		target.surface_set_color(Color(_color.r, _color.g, _color.b, alpha * 0.3))
-		target.surface_add_vertex(_spline(bases, index, t))
-		target.surface_set_color(Color(_color.r, _color.g, _color.b, alpha))
-		target.surface_add_vertex(_spline(tips, index, t))
-	target.surface_end()
+## A path wake starts behind where the limb was a frame ago, so even a two-frame jab has a length.
+func _seed_wake(ribbon: Ribbon, tip: Vector3, delta: float, body_step: Vector3) -> void:
+	var look := _style if _style != null else _default_style
+	var back := (ribbon.at + body_step - tip).normalized() * look.path_reach
+	if not back.is_zero_approx():
+		ribbon.node.push(ribbon.at + back, ribbon.at + back, _clock - delta * 1.8)
+	ribbon.node.push(ribbon.at, ribbon.at, _clock - delta * 0.9)
+
+## One ribbon step. Returns true while it is drawn.
+func _advance(ribbon: Ribbon, delta: float, body_step: Vector3) -> bool:
+	if ribbon.tip == null or ribbon.base == null or not is_instance_valid(ribbon.tip) or not is_instance_valid(ribbon.base):
+		ribbon.clear()
+		return false
+	var tip := ribbon.tip.global_position
+	var sweep := _style == null or _style.mode == WeaponTrailStyle.Mode.BLADE
+	var want := _window and ribbon.tip.is_visible_in_tree()
+	if want and not sweep:
+		# A lash or limb only leaves a wake while it really moves: in the world (a planted foot under a lunging body
+		# does not) and relative to the body (a fist carried along by a dash does not).
+		var step := tip - ribbon.at
+		var moved := (step - body_step).length()
+		want = moved < PATH_MAX_STEP_M and minf(step.length(), moved) / delta > PATH_MIN_SPEED
+	if want and (not ribbon.emitting or ribbon.instance != _instance):
+		_begin_stroke(ribbon)
+		if not sweep:
+			_seed_wake(ribbon, tip, delta, body_step)
+	ribbon.emitting = want
+	if want:
+		var base := ribbon.base.global_position
+		var edge := tip
+		if sweep:
+			edge = base + (tip - base) * (_style.reach if _style != null else _default_style.reach)
+		ribbon.node.push(edge, base, _clock)
+		ribbon.finish = 0.0
+	else:
+		ribbon.finish = minf(ribbon.finish + delta / FINISH_SECONDS, 1.0)
+	ribbon.at = tip
+	return ribbon.node.draw(_clock, ribbon.finish)

@@ -141,6 +141,7 @@ trail_base = NodePath("Blade/TrailBase")
 trail_tip = NodePath("Blade/TrailTip")
 trail_base_2 = NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailBase")
 trail_tip_2 = NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailTip")
+trail_extra = Array[NodePath]([NodePath("../../../../OffhandMount/TwinRig/OrbitPivot/OrbitFire/TrailSpan"), NodePath("../../../../OffhandMount/TwinRig/OrbitPivot/OrbitIce/TrailSpan")])
 
 [node name="Blade" type="Node3D" parent="." unique_id=650692405]
 

@@ -6,6 +6,9 @@ extends Node3D
 @export var trail_tip: NodePath
 @export var trail_base_2: NodePath
 @export var trail_tip_2: NodePath
+## Further trail sources. STRIKE: fast points (other fist, feet) that leave their own wake. BLADE: nodes holding their
+## own TrailBase / TrailTip markers (the orbiting blades), alternating main and secondary colours.
+@export var trail_extra: Array[NodePath] = []
 
 ## Blades with authored wrist animation must not have their neutral basis replaced by the hand slot.
 func preserves_authored_grip_basis() -> bool:

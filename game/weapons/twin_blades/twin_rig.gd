@@ -37,6 +37,9 @@ func _ready() -> void:
 				_swap_blade(_held_blade)
 			else:
 				_strip_solid_echo(container as Node3D)
+	if _orbit != null:
+		for echo_name: String in ["OrbitFire", "OrbitIce"]:
+			_add_orbit_span(_orbit.get_node(echo_name) as Node3D)
 	_glows = RigGlow.collect(self)
 	for node in find_children("*", "CPUParticles3D", true, false):
 		var emitter := node as CPUParticles3D
@@ -59,12 +62,24 @@ func prepare_for_display() -> void:
 		# still open outward. Turn the display faces slightly toward the key.
 		_held_blade.rotate_object_local(Vector3.RIGHT, deg_to_rad(-12.0 if _orbit == null else 12.0))
 
-## The orbit animation still draws its fiery and frosty wake around the player.
+## The orbit draws as two blade trails (SwordTrail follows the spans below) around the player.
 ## The solid blade meshes stay in the hands throughout that move.
 func _strip_solid_echo(container: Node3D) -> void:
 	for child: Node in container.get_children():
-		if child is MeshInstance3D and child.name not in [&"HeatShimmer", &"FrostAura"]:
+		if child is MeshInstance3D:
 			child.queue_free()
+
+## Trail markers across the orbit path (radial, so the circling echo sweeps a band).
+func _add_orbit_span(echo: Node3D) -> void:
+	var out := echo.transform.basis.inverse() * echo.position.normalized()
+	var span := Node3D.new()
+	span.name = "TrailSpan"
+	echo.add_child(span)
+	for marker: Array in [["TrailBase", -0.4], ["TrailTip", 0.25]]:
+		var node := Marker3D.new()
+		node.name = String(marker[0])
+		node.position = out * float(marker[1])
+		span.add_child(node)
 
 ## Replaces the placeholder meshes under one Blade container with the falchion model; markers and particles stay.
 func _swap_blade(container: Node3D) -> void:

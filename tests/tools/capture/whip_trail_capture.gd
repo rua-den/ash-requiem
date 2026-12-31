@@ -40,7 +40,7 @@ func _run() -> void:
 		_player.set("_invuln_left", 100000)
 		await physics_frame
 	var trail := _player.get_node("SwordTrail") as SwordTrail
-	print("trail base=", trail._base, " tip=", trail._tip)
+	print("trail tip=", trail._tip)
 	# Warm-up swing first so first-use shader compiles do not skew the sampled frames.
 	_key(KEY_J, true)
 	_key(KEY_J, false)
@@ -57,7 +57,7 @@ func _run() -> void:
 		await physics_frame
 		await process_frame
 		var rn = _player.get("action_runner")
-		print("f", f, " vis=", trail.visible, " fade=", trail._fade, " samples=", trail._bases.size(), " emitting=", trail._emitting, " el=", rn.elapsed_ticks)
+		print("f", f, " vis=", trail.is_trail_visible(), " el=", rn.elapsed_ticks)
 		if trail.is_trail_visible() and shots < 6:
 			images[f] = root.get_texture().get_image()
 			shots += 1

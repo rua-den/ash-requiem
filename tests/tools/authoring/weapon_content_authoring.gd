@@ -413,6 +413,11 @@ func _build_gauntlets() -> void:
 	fist_assembly(rig, "R")
 	rig.set("trail_base", NodePath("TrailBase"))
 	rig.set("trail_tip", NodePath("TrailTip"))
+	# The other fist and both feet; the rig builds these nodes at runtime (gauntlet_rig.gd).
+	var other := "../../../../OffhandMount/GauntletRig/"
+	var limbs: Array[NodePath] = [NodePath(other + "LArm/LFore/LHand/FistModel"), NodePath(other + "GreaveL/FootShell"),
+			NodePath(other + "GreaveR/FootShell")]
+	rig.set("trail_extra", limbs)
 	var rig_scene := save_scene(rig, ROOT + dir + "/gauntlet_rig.tscn")
 	# offhand rig (left arm + fist, both greaves) under Motor/OffhandMount, mount at Motor origin
 	var off := Node3D.new()
@@ -488,12 +493,15 @@ func _build_gauntlets() -> void:
 		"gauntlets_chain_axe_kick_heavy_hit": {"posture_gain": 40.0},
 	}
 	var trail := WeaponTrailStyle.new()
-	trail.color_light = Color(1.0, 0.92, 0.6)
-	trail.color_heavy = Color(1.0, 0.55, 0.15)
-	trail.color_dash = Color(1.0, 1.0, 0.85)
-	trail.width_inner = 0.2
-	trail.fade_s = 0.1
-	trail.secondary = false
+	trail.mode = WeaponTrailStyle.Mode.STRIKE
+	trail.color_light = Color(0.86, 0.8, 0.68, 1)
+	trail.color_heavy = Color(0.95, 0.72, 0.4, 1)
+	trail.color_dash = Color(0.95, 0.9, 0.8, 1)
+	trail.color_body = Color(0.56, 0.5, 0.42, 1)
+	trail.color_accent = Color(0.85, 0.36, 0.08, 1)
+	trail.fade_s = 0.17
+	trail.path_width = 0.25
+	trail.path_reach = 0.45
 	finish_def(dir, d, trail)
 
 func gauntlet_specs() -> Array:
@@ -658,6 +666,9 @@ func _build_twin() -> void:
 	rig.set("trail_tip", NodePath("Blade/TrailTip"))
 	rig.set("trail_base_2", NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailBase"))
 	rig.set("trail_tip_2", NodePath("../../../../OffhandMount/TwinRig/LArm/LFore/LHand/Blade/TrailTip"))
+	var spans: Array[NodePath] = [NodePath("../../../../OffhandMount/TwinRig/OrbitPivot/OrbitFire/TrailSpan"),
+			NodePath("../../../../OffhandMount/TwinRig/OrbitPivot/OrbitIce/TrailSpan")]
+	rig.set("trail_extra", spans)
 	var rig_scene := save_scene(rig, ROOT + dir + "/twin_rig.tscn")
 	var off := Node3D.new()
 	off.name = "TwinRig"
@@ -735,12 +746,17 @@ func _build_twin() -> void:
 		"twin_blades_dash_attack_hit": st_both,
 	}
 	var trail := WeaponTrailStyle.new()
-	trail.color_light = Color(1.0, 0.5, 0.12)
-	trail.color_heavy = Color(0.6, 0.9, 1.0)
-	trail.color_dash = Color(1.0, 0.85, 0.6)
-	trail.width_inner = 0.35
-	trail.fade_s = 0.1
+	trail.color_light = Color(0.96, 0.9, 0.8, 1)
+	trail.color_heavy = Color(1, 0.84, 0.56, 1)
+	trail.color_dash = Color(0.96, 0.9, 0.8, 1)
+	trail.color_body = Color(0.62, 0.3, 0.16, 1)
+	trail.color_accent = Color(0.9, 0.3, 0.06, 1)
+	trail.width_inner = 0.16
+	trail.reach = 1.35
+	trail.fade_s = 0.18
 	trail.secondary = true
+	trail.color_secondary_body = Color(0.4, 0.58, 0.74, 1)
+	trail.color_secondary_accent = Color(0.42, 0.68, 0.9, 1)
 	finish_def(dir, d, trail)
 
 func twin_specs() -> Array:
@@ -895,12 +911,14 @@ func _build_whip() -> void:
 		"chain_whip_heavy_spin_hit": {"posture_gain": 14.0},
 	}
 	var trail := WeaponTrailStyle.new()
-	trail.color_light = Color(1.0, 0.38, 0.08)
-	trail.color_heavy = Color(1.0, 0.35, 0.1)
-	trail.color_dash = Color(1.0, 0.8, 0.5)
-	trail.width_inner = 0.3
-	trail.fade_s = 0.3
-	trail.secondary = false
+	trail.mode = WeaponTrailStyle.Mode.LASH
+	trail.color_light = Color(0.82, 0.72, 0.62, 1)
+	trail.color_heavy = Color(0.9, 0.6, 0.34, 1)
+	trail.color_dash = Color(0.86, 0.78, 0.68, 1)
+	trail.color_body = Color(0.4, 0.27, 0.25, 1)
+	trail.color_accent = Color(0.78, 0.26, 0.07, 1)
+	trail.fade_s = 0.21
+	trail.path_width = 0.4
 	finish_def(dir, d, trail)
 
 func whip_specs() -> Array:

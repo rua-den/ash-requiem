@@ -4,8 +4,12 @@
 
 [resource]
 script = ExtResource("1_haa2b")
-color_light = Color(1, 0.92, 0.6, 1)
-color_heavy = Color(1, 0.55, 0.15, 1)
-color_dash = Color(1, 1, 0.85, 1)
-width_inner = 0.2
-fade_s = 0.1
+mode = 1
+color_light = Color(0.86, 0.8, 0.68, 1)
+color_heavy = Color(0.95, 0.72, 0.4, 1)
+color_dash = Color(0.95, 0.9, 0.8, 1)
+color_body = Color(0.56, 0.5, 0.42, 1)
+color_accent = Color(0.85, 0.36, 0.08, 1)
+fade_s = 0.17
+path_width = 0.25
+path_reach = 0.45
