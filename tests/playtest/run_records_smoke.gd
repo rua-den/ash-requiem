@@ -327,7 +327,7 @@ func _check_settlement() -> void:
 func _check_lab_revision() -> void:
 	_wipe()
 	var revision := RunRecords.current_lab_revision()
-	_check(revision == 2, "the long Lab is on records revision 2")
+	_check(revision == 3, "the long Lab is on records revision 3")
 	var old_lab := _lab("SS", 40.0, 30)
 	var endless: Array[Dictionary] = [_endless(7, 40, 200.0), _endless(5, 30, 150.5)]  # typed, as the game wrote it
 	var cfg := ConfigFile.new()

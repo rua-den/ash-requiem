@@ -244,7 +244,7 @@ scenes = Dictionary[StringName, PackedScene]({
 &"burster": ExtResource("7_burster")
 })
 cinder_permille = 319
-records_revision = 2
+records_revision = 3
 edge_xp_permille = 680
 vigil_xp_permille = 335
 pyre_xp_permille = 240

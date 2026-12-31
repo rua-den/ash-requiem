@@ -31,7 +31,7 @@ func _run() -> void:
 		_check(root.get_visible_rect().encloses(menu._quick_resume.get_global_rect()),
 			"%s Resume remains accessible" % dimensions)
 	var old_text := menu._story_help_text
-	InputSettings.set_binding(AshCampaignInteract.ACTION, KEY_V)
+	InputSettings.set_binding(AshCampaignInteract.ACTION, KEY_B)
 	menu._refresh_quick_help()
 	await process_frame
 	_check(menu._story_help_text != old_text and menu._story_help_text.contains(AshCampaignInteract.label()),

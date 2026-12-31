@@ -390,12 +390,12 @@ func _check_skip_quit_rebind() -> void:
 	await _ticks(2)
 	_check(_labels(overlay.caps_box).has("D-Pad Down") and not _labels(overlay.caps_box).has("A"), "pad rebind shows D-Pad Down not A")
 	# a different action's rebind shows too (dodge on the dash step)
-	InputSettings.set_binding("dodge", KEY_V)
+	InputSettings.set_binding("dodge", KEY_B)
 	overlay._input(key_press)
 	director.skip_step()
 	director.skip_step()
 	_check(_id(director) == "dash", "at dash")
-	_check(_labels(overlay.caps_box).has("V") and not _labels(overlay.caps_box).has("F"), "dodge cap follows the rebind")
+	_check(_labels(overlay.caps_box).has("B") and not _labels(overlay.caps_box).has("F"), "dodge cap follows the rebind")
 
 	# unbound: says so, points to CONTROLS & SETTINGS, caps show NOT BOUND
 	InputMap.action_erase_events("heavy_attack")

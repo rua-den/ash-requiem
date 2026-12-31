@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AshDemonTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/combat/demon/demon_tuning.gd" id="1"]
+
+; TEMPORARY values for the owner to tune. The fields and their units are documented in demon_tuning.gd.
+[resource]
+script = ExtResource("1")
+max_energy = 100.0
+energy_per_style_point = 0.18
+energy_per_soul = 6.0
+min_novelty = 0.6
+startup_ticks = 27
+active_ticks = 12
+recovery_ticks = 24
+radius_m = 4.0
+damage = 80.0
+posture_gain = 70.0
+knockback_mps = 8.0
+hitstun_seconds = 0.8
+hitstop_seconds = 0.12

@@ -67,7 +67,7 @@ var _listening_pad := false
 const KEY_GROUPS := {
 	"move_up": "Movement", "move_down": "Movement", "move_left": "Movement", "move_right": "Movement",
 	"attack": "Combat", "heavy_attack": "Combat", "jump": "Combat", "launcher": "Combat", "slam": "Combat",
-	"dodge": "Combat", "guard": "Combat", "weapon_switch": "Combat", "character_ability": "Combat", "absorb_souls": "Combat",
+	"dodge": "Combat", "guard": "Combat", "weapon_switch": "Combat", "character_ability": "Combat", "ultimate": "Combat", "absorb_souls": "Combat",
 	"target_lock": "Targeting", "target_switch": "Targeting",
 }
 
@@ -83,6 +83,7 @@ const CHEAT_SHEET: Array = [
 	[&"bolt", "then", ["attack"], "After a perfect guard: Deflect counter"],
 	[&"swords", "", ["weapon_switch"], "Swap weapon, keep the combo"],
 	[&"flame", "", ["character_ability"], "Character ability"],
+	[&"star", "", ["ultimate"], "Ultimate when Demon Energy is full"],
 	[&"target", "", ["target_lock"], "Lock on"],
 	[&"skull", "", [], "Fill an elite's posture, Issen to execute"],
 ]
