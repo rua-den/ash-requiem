@@ -10,7 +10,7 @@ const ROOTS := {
 	FLANK: Vector3(3.0, 0.85, -45.0),
 	HIGH: Vector3(-3.6, 3.0, -47.0),
 }
-const COMMAND_LEDGE := Vector3(-3.6, 0.0, -42.2)
+const COMMAND_LEDGE := Vector3(-5.2, 0.0, -39.5)
 const CART_START := Vector3(-2.0, 0.0, -34.0)
 const CART_END := Vector3(-2.0, 0.0, -46.0)
 const DEMO := Vector3(0.0, 0.0, -6.0)
