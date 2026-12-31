@@ -6,11 +6,13 @@ const Mercy:=preload("res://game/campaign/azrakar/boss/mercy.gd")
 const Keeper:=preload("res://game/campaign/azrakar/boss/keeper.gd")
 const Her:=preload("res://game/campaign/azrakar/route/rear_guard.gd")
 const Story:=preload("res://game/campaign/azrakar/story/azrakar_story.gd")
+const HeldPost:=preload("res://game/campaign/azrakar/route/held_post.gd")
 const BODY:=preload("res://game/campaign/azrakar/boss/azrakar.tscn")
 var layout:=Floor.new()
 var hands:=Hands.new()
 var mercy:=Mercy.new()
 var companion:=Her.new()
+var post:HeldPost
 var subs:=AshCampaignSubtitles.new()
 var run:AzrakarChapter.Run
 var boss:Keeper
@@ -27,6 +29,7 @@ var _seed:=0
 func _init(arena:Node3D,_stage:int)->void:
 	_arena=arena
 	run=AzrakarChapter.for_map()
+	post=HeldPost.new(arena)
 func encounter_from(_base:AshEncounterDef)->AshEncounterDef:
 	var enc:=AshEncounterDef.new()
 	enc.id=AzrakarChapter.ID
@@ -118,6 +121,9 @@ func advance(delta:float)->void:
 		3:
 			_hint.text="Step beneath the palm   /   Hold Guard [%s] until the soldier is clear" % AshTutorialKeys.both("guard")
 			mercy.advance(delta)
+	# The held post lies off the road, between the slab and the surrender fight.
+	var post_hint:String=post.advance(at,use,run.rooms in [1,2] and not is_instance_valid(boss))
+	if post_hint!="": _hint.text=post_hint
 	if _event!=&"":
 		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 	elif _end<0: _companion_status()
@@ -216,7 +222,11 @@ func _show_ending()->void:
 func cleared()->bool: return run.chapter_complete
 func unique_kills()->int: return 0
 func local_checkpoint()->String: return run.local_checkpoint()
+func note_death(body:Node)->Dictionary: return post.note_death(body)
 func recover_fall(body:Node3D)->void:
+	if post.owns(body):
+		post.recover(body)
+		return
 	body.global_position=S.YIELDING_BOSS
 	body.reset_physics_interpolation()
 

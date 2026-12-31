@@ -2,6 +2,7 @@ extends RefCounted
 ## The suspended road's cut faces, terraces and fossil bed. Only the old road is playable.
 
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
+const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const STONE := &"stone"
 const DEEP := &"base"
 const RIM := Color("615b54")
@@ -42,6 +43,9 @@ static func _rim(batch: RefCounted, frame: Transform3D, side: float, length: flo
 		if chip < chips:
 			z += rng.randf_range(-0.41, 0.41) * nominal_step
 		var here := _profile(side, z, rng)
+		# Rock hidden by the held post is still built, into a batch nobody commits, so the rest keeps its shape.
+		var at_z: float = (frame * here[0]).z
+		var into: RefCounted = Batch.new() if side < 0.0 and frame.basis == Basis.IDENTITY and _under_shelf(at_z, nominal_step) else batch
 		for band: int in RIM_BEDS.size():
 			var quad := PackedVector3Array([previous[band], previous[band + 1], here[band + 1], here[band]])
 			if side < 0.0:
@@ -51,12 +55,16 @@ static func _rim(batch: RefCounted, frame: Transform3D, side: float, length: flo
 				base[point] += Vector3(-side * 0.16, -0.12, 0)
 			quad.append_array(base)
 			var tint := RIM_BEDS[band].lerp(SHALE, rng.randf_range(0.02, 0.20))
-			batch.prism(DEEP, frame * quad, tint)
+			into.prism(DEEP, frame * quad, tint)
 		if rng.randf() < 0.38:
 			var at: Vector3 = frame * here[2]
 			var size := Vector3(rng.randf_range(0.26, 0.57), rng.randf_range(0.30, 0.73), rng.randf_range(0.28, 0.83))
-			batch.clump(DEEP, at, size, BASALT.lightened(0.10), rng)
+			into.clump(DEEP, at, size, BASALT.lightened(0.10), rng)
 		previous = here
+
+
+static func _under_shelf(z: float, reach: float) -> bool:
+	return z - reach < Plan.SHELF.end.y and z + reach > Plan.SHELF.position.y
 
 
 static func _profile(side: float, z: float, rng: RandomNumberGenerator) -> PackedVector3Array:
@@ -92,13 +100,14 @@ static func _fossil_bed(batch: RefCounted, side: float, rng: RandomNumberGenerat
 		var inner := Vector3(side * rng.randf_range(11.1, 12.9), -3.16, z)
 		var height := rng.randf_range(4.2, 6.9) if side < 0.0 else rng.randf_range(1.79, 3.0)
 		var flesh := FOSSIL.lerp(SHALE, rng.randf_range(0.38, 0.61))
-		_column(batch, STONE, inner, height, rng.randf_range(0.7, 1.13), -side * 0.89, flesh, rng)
+		var into: RefCounted = Batch.new() if side < 0.0 and _under_shelf(z, 1.6) else batch
+		_column(into, STONE, inner, height, rng.randf_range(0.7, 1.13), -side * 0.89, flesh, rng)
 		if row % 3 == 1:
 			var fallen := inner + Vector3(side * 1.67, 0.16, -2.33)
-			batch.clump(DEEP, fallen, Vector3(1.8, 0.56, 1.51), SEAM, rng)
+			into.clump(DEEP, fallen, Vector3(1.8, 0.56, 1.51), SEAM, rng)
 			for rib: int in 3:
 				var foot := fallen + Vector3(side * (-0.7 + rib * 0.71), 0.13, -0.67)
-				_fossil_rib(batch, foot, side, rng.randf_range(1.0, 1.84), flesh)
+				_fossil_rib(into, foot, side, rng.randf_range(1.0, 1.84), flesh)
 
 
 static func _fossil_rib(batch: RefCounted, foot: Vector3, side: float, height: float, tint: Color) -> void:

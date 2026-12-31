@@ -5,6 +5,7 @@ const HeroLight := preload("res://game/campaign/garden/art/garden_hero_light.gd"
 const MercyFigures := preload("res://game/campaign/azrakar/art/mercy_figures.gd")
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Chasm := preload("res://game/campaign/azrakar/art/abyss_chasm.gd")
+const Post := preload("res://game/campaign/azrakar/art/post_look.gd")
 const SOIL := preload("res://game/campaign/azrakar/art/abyss_floor.gdshader")
 const ROCK := preload("res://game/campaign/azrakar/art/abyss_rock.gdshader")
 const STONE := &"stone"
@@ -40,6 +41,7 @@ static func dress(layout: Node3D) -> void:
 			_dress_solid(props, child as StaticBody3D, sediment, rng)
 	props.commit(art, {STONE: rock})
 	Chasm.dress(art, rock)
+	Post.dress(art, rock)
 	_mist(art, rock)
 	_dust(art, "AshRising", Vector3(-2.2, 0.19, -6), Vector3(2.2, 0.17, 1.5), 22, 0.95)
 	for z: float in [-4.4, -22.1, -39.8]:
@@ -56,9 +58,9 @@ static func _dress_solid(batch: RefCounted, solid: StaticBody3D, sediment: Mater
 	for child: Node in solid.get_children():
 		if child is MeshInstance3D:
 			var view := child as MeshInstance3D
-			if is_pillar or label in ["Cliff-1", "Cliff1", "Rear"]:
+			if is_pillar or label in ["Cliff-1", "Cliff-1South", "Cliff1", "Rear"] or label.begins_with("PostEdge"):
 				view.hide()
-			elif label in ["AshStone", "CrownDoor", "Rib"]:
+			elif label in ["AshStone", "CrownDoor", "Rib", "Shelf"]:
 				view.material_override = sediment
 
 

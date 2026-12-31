@@ -33,7 +33,7 @@ static func make(parent: Node3D, faces: Node3D) -> void:
 	for index: int in 4:
 		var shield := MeshInstance3D.new()
 		shield.name = "SplitVeyrShield"
-		shield.mesh = _shield_face()
+		shield.mesh = shield_face()
 		shield.material_override = material
 		shield.rotation.z = [-0.12, 0.13, -0.09, 0.19][index]
 		faces.add_child(shield, true)
@@ -65,7 +65,7 @@ static func _carve_tur(b: RefCounted) -> void:
 	b.limb(&"base", Vector3(0, 2.16, 0.59), Vector3(0, 2.00, 0.65), 0.052, 0.072, HORN.darkened(0.20), 5)
 	b.limb(&"base", Vector3(-0.37, 1.81, 0.49), Vector3(0.24, 1.20, 0.50), 0.067, 0.070, BORDER.lightened(0.13), 5)
 
-static func _shield_face() -> ArrayMesh:
+static func shield_face() -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for index: int in 48:

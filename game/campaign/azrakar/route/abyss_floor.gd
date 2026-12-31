@@ -11,7 +11,11 @@ var slots := Node3D.new()
 
 func build() -> void:
 	_solid("AshStone",Vector3(0,-0.28,-25),Vector3(16,0.56,60))
-	for s: int in [-1,1]: _solid("Cliff"+str(s),Vector3(8.18*s,1,-25),Vector3(0.35,2,60))
+	_solid("Cliff1",Vector3(8.18,1,-25),Vector3(0.35,2,60))
+	# The west edge opens once, onto the shelf of the cohort's held post.
+	_edge("Cliff-1",5.0,Plan.SHELF_MOUTH.y)
+	_edge("Cliff-1South",Plan.SHELF_MOUTH.x,-55.0)
+	_shelf()
 	_solid("Rear",Vector3(0,1,5),Vector3(16,2,0.2))
 	_solid("CrownDoor",Vector3(0,1,-55),Vector3(16,2,0.3))
 	for z: float in [-4.7,-11.5,-20.5,-27.7,-39.8,-49.5]:
@@ -39,6 +43,17 @@ func build() -> void:
 		ring.position=Vector3(cos(a)*1.6,2.0+sin(a)*1.42,0)
 	Look.dress(self)
 
+func _edge(id:String,near:float,far:float)->void:
+	_solid(id,Vector3(-8.18,1,(near+far)*0.5),Vector3(0.35,2,near-far))
+func _shelf()->void:
+	var area := Plan.SHELF
+	var mid := area.get_center()
+	# The road floor already ends at -8; the shelf starts exactly there.
+	var width := -8.0-area.position.x
+	_solid("Shelf",Vector3(area.position.x+width*0.5,-0.28,mid.y),Vector3(width,0.56,area.size.y))
+	_solid("PostEdgeWest",Vector3(area.position.x-0.18,1,mid.y),Vector3(0.35,2,area.size.y))
+	for z: float in [area.position.y-0.18,area.end.y+0.18]:
+		_solid("PostEdge",Vector3(area.position.x+width*0.5,1,z),Vector3(width,2,0.35))
 func _solid(id:String,at:Vector3,size:Vector3)->void:
 	var body := StaticBody3D.new()
 	body.name=id

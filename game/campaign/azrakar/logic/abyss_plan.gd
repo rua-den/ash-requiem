@@ -10,6 +10,17 @@ const SURRENDER_ORIGIN := Vector3(0.0, 0.0, -42.0)
 const YIELDING_BOSS := Vector3(0.0, 0.0, -47.0)
 const SOCKET_GATE := Vector3(0.0, 0.0, -52.0)
 
+## Optional shelf off the west side of the slab road: the cohort's held post. Rect in (x, z).
+const SHELF := Rect2(-16.0, -25.0, 7.9, 12.0)
+## The gap in the west edge of the road, z from far to near.
+const SHELF_MOUTH := Vector2(-19.4, -14.6)
+## Walking past this x wakes the pair; walking back past SHELF_LEAVE stands them down.
+const SHELF_ENTER := -9.2
+const SHELF_LEAVE := -6.0
+const POST_CHAIN := Vector3(-12.2, 0.0, -18.8)
+const POST_SPEAR := Vector3(-13.8, 0.0, -22.2)
+const POST_LADDER := Vector3(-10.9, 0.0, -13.9)
+
 ## The palm heel touches down first. The fingers project toward a DIFFERENT, unarmed soldier.
 static func impact_point(side: int) -> Vector3:
 	return _across(side, 2.35, -43.3)
