@@ -1,0 +1,32 @@
+red.log:AZRAKAR_PILLARS DIRECT seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(0.0, 0.901, -9.728344) hp=120.0→120.0 ticks=156 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS WEST seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS EAST seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS AFTER_LIFT seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS DODGE seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS DIRECT seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(0.0, 0.901, -9.728344) hp=120.0→120.0 ticks=156 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS WEST seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS EAST seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS AFTER_LIFT seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS DODGE seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS DIRECT seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(0.0, 0.901, -9.728344) hp=120.0→120.0 ticks=156 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS WEST seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS EAST seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS AFTER_LIFT seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+red.log:AZRAKAR_PILLARS DODGE seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=0
+red.log:azrakar_pillars_crossing_smoke checks=75 failures=3 ["DIRECT seed 0 takes exactly one 8 HP planted palm hit", "DIRECT seed 1 takes exactly one 8 HP planted palm hit", "DIRECT seed 2 takes exactly one 8 HP planted palm hit"]
+green.log:AZRAKAR_PILLARS DIRECT seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(-0.016765, 0.901, -9.716202) hp=120.0→112.0 ticks=168 checkpoint=M10_SLAB contacts=1
+green.log:AZRAKAR_PILLARS WEST seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS EAST seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS AFTER_LIFT seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS DODGE seed 0 entry=(0.0, 0.9, 0.0) pair=0 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=1
+green.log:AZRAKAR_PILLARS DIRECT seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(-0.016765, 0.901, -9.716202) hp=120.0→112.0 ticks=168 checkpoint=M10_SLAB contacts=1
+green.log:AZRAKAR_PILLARS WEST seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS EAST seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS AFTER_LIFT seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS DODGE seed 1 entry=(0.0, 0.9, 0.0) pair=1 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=1
+green.log:AZRAKAR_PILLARS DIRECT seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(-0.016765, 0.901, -9.716202) hp=120.0→112.0 ticks=168 checkpoint=M10_SLAB contacts=1
+green.log:AZRAKAR_PILLARS WEST seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(-3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS EAST seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(3.573344, 0.901, -9.16822) hp=120.0→120.0 ticks=175 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS AFTER_LIFT seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(2.385307, 0.901, -8.740314) hp=120.0→120.0 ticks=168 checkpoint=M10_SLAB contacts=0
+green.log:AZRAKAR_PILLARS DODGE seed 2 entry=(0.0, 0.9, 0.0) pair=2 strikes=1 strike_at=(0.0, 0.901, -10.27501) hp=120.0→120.0 ticks=149 checkpoint=M10_SLAB contacts=1
+green.log:azrakar_pillars_crossing_smoke checks=75 failures=0 []
