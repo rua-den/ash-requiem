@@ -85,6 +85,18 @@ func _run() -> void:
 				freeze_checked = true
 	_check(mars_seen and no_legacy, "normal Mars light draws one textured ribbon, not duplicate additive fan")
 	_check(mars_seen and freeze_checked and mars != null and not mars.visible, "Mars clears after its light attack")
+	# Above 60 FPS some render frames carry no new physics pose; the lash must survive them.
+	await _settle(40)
+	_tap(KEY_J)
+	var longest := 0
+	for i: int in range(70):
+		await _tick()
+		if mars != null:
+			longest = maxi(longest, int(mars.get("count")))
+		for j: int in range(2):
+			trail._advance_mars(1.0 / 180.0)
+	_check(longest > 4, "Mars keeps its lash across render frames without a physics tick (longest=%d)" % longest)
+	await _settle(40)
 	await _weapon(&"katana")
 	_tap(KEY_J)
 	var legacy_seen := false
