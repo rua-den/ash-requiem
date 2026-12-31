@@ -166,6 +166,8 @@ func _failed_write_and_retry() -> void:
 	await _frames(3)
 	_pad(JOY_BUTTON_DPAD_DOWN, false)
 	var cold: ThroneChapter.Run = ThroneChapter.peek()
+	# The duel's Style rank reaches the run's stats through the arena's wiring; this fixture skips the duel.
+	_arena.stats.observe_style({"rank_index": 3, "rank": "A", "best_combo": 4})
 	_check(_route.commands == 1 and cold.ending_pending and cold.withdrawal_ordered and cold.cradle_released
 		and _route._hint.text == "Withdrawal ordered", "only a fresh pad retry saves one order and shows its receipt")
 
@@ -176,6 +178,16 @@ func _check_ending() -> void:
 	_keyboard(KEY_ESCAPE, true)
 	await _frames(2)
 	_keyboard(KEY_ESCAPE, false)
+	await _frames(20)
+	var card: Array = current_scene.find_children("*", "Label", true, false).filter(func(label: Label) -> bool:
+		return label.text.contains("Chapter Style A") and label.is_visible_in_tree())
+	_check(current_scene.scene_file_path == ThroneChapter.ENDING and card.size() == 1,
+		"the finale shows its chapter Style rank after the epilogue")
+	var home_buttons: Array = current_scene.find_children("*", "Button", true, false).filter(func(button: Button) -> bool:
+		return button.text == "Return to title")
+	_check(home_buttons.size() == 1 and root.gui_get_focus_owner() == home_buttons[0], "one focused way home")
+	if not home_buttons.is_empty():
+		home_buttons[0].pressed.emit()
 	await _frames(20)
 	ThroneChapter.reset()
 	_check(current_scene != null and current_scene.scene_file_path == PlaytestSession.MENU_SCENE

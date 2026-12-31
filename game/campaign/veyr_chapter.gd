@@ -55,6 +55,15 @@ static func _replay_saved(new_game_plus: bool = false) -> bool:
 	run = saved
 	return true
 
+## A save that exists and cannot be read or understood. Reads only.
+static func unreadable() -> bool:
+	return Run.new(save_path).load_save() not in [OK, ERR_FILE_NOT_FOUND]
+
+## Only on the player's explicit choice: renames an unreadable save so a new run can start.
+static func set_aside_unreadable_save() -> bool:
+	reset_opening()
+	return Run.new(save_path).set_aside_unreadable_save()
+
 static func for_map(stage: int) -> Run:
 	# F6 never overwrites a real save. Map II can be previewed independently.
 	if run == null or run.current_map != stage:

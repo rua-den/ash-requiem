@@ -5,6 +5,9 @@ extends Node
 # On Windows: %APPDATA%/Godot/app_userdata/ASH REQUIEM/playtest_logs/
 
 const LOG_DIR := "user://playtest_logs"
+## Private session files kept in the log folder, the new one included; older ones are deleted. The Git-visible
+## copies under docs/playtests are never removed by the game.
+const KEEP_LOGS := 50
 const REPO_LOG_DIR := "docs/playtests"
 ## Rows are buffered and written in one batch this often (and at once for FLUSH_EVENTS), so an abrupt kill loses
 ## at most about this much. The repo file is reopened to verify growth only for VERIFY_EVENTS.
@@ -122,6 +125,7 @@ func _ready() -> void:
 		_serial += 1
 		log_path = "%s/session_%s_%d.jsonl" % [log_dir, stamp, _serial]
 	_file = FileAccess.open(log_path, FileAccess.WRITE)
+	_rotate(log_path.get_file())
 	_t0_usec = Time.get_ticks_usec()
 	if wants_repo_log():
 		_begin_repo_log(stamp)
@@ -131,7 +135,8 @@ func _ready() -> void:
 		mode = "campaign"
 	var header := {"event": "session_start", "mode": mode, "session_kind": _session_kind(),
 		"godot": Engine.get_version_info().get("string", ""), "os": OS.get_name(), "max_fps": Engine.max_fps,
-		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", "")}
+		"physics_ticks": Engine.physics_ticks_per_second, "game_version": ProjectSettings.get_setting("application/config/version", ""),
+		"difficulty": String(AshDifficulty.current().id)}
 	# Campaign maps: 1-2 are Veyr's, 3-4 the Garden's.
 	if PlaytestSession.is_campaign() and arena != null:
 		header["chapter"] = String(CampaignBook.chapter)
@@ -155,6 +160,16 @@ func _ready() -> void:
 	flush_now()
 	if _repo_file != null:
 		print("PLAYTEST_REPO_LOG %s" % repo_log_path)
+
+## The names start with the date and time, so name order is age order.
+static func _rotate(current: String) -> void:
+	var sessions: Array[String] = []
+	for file_name: String in DirAccess.get_files_at(log_dir):
+		if file_name != current and file_name.begins_with("session_") and file_name.ends_with(".jsonl"):
+			sessions.append(file_name)
+	sessions.sort()
+	for index: int in maxi(0, sessions.size() - (KEEP_LOGS - 1)):
+		DirAccess.remove_absolute(log_dir.path_join(sessions[index]))
 
 ## Mode alone cannot tell The Lab from Endless (both log mode "play"), nor Tutorial from Training.
 static func _session_kind() -> String:

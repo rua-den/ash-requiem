@@ -34,6 +34,13 @@ func read() -> Dictionary:
 	_publish(source)
 	return record
 
+## Renames the copy read() would use, keeping it. Only for a save the run has refused.
+func set_aside() -> Error:
+	var source: String = _path if FileAccess.file_exists(_path) else _newest(_staged_files())
+	if source.is_empty():
+		return ERR_FILE_NOT_FOUND
+	return DirAccess.rename_absolute(source, "%s.unreadable-%d-%d" % [source, Time.get_unix_time_from_system(), Time.get_ticks_usec()])
+
 func _staged_files() -> PackedStringArray:
 	var found := PackedStringArray()
 	var folder: String = _path.get_base_dir()
