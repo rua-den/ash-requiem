@@ -23,10 +23,7 @@ func _run() -> void:
 		for key: Key in [KEY_J, KEY_K]:
 			var move := "light" if key == KEY_J else "heavy"
 			_check(await _hits_grunt(id, key), "%s %s hits a grunt %.1f m ahead" % [id, move, TOUCH])
-			# Gauntlets' tap heavy lunges twice (charge and release) past a knot, which is not an enemy and blocks no
-			# lunge: it is measured from a step further out.
-			var gap := 1.0 if id == &"gauntlets" and key == KEY_K else TOUCH
-			_check(await _hits_knot(id, key, -gap), "%s %s touches a knot %.1f m ahead" % [id, move, gap])
+			_check(await _hits_knot(id, key, -TOUCH), "%s %s touches a knot %.1f m ahead" % [id, move, TOUCH])
 	_check(not await _hits_knot(&"chain_whip", KEY_J, TOUCH), "whip light leaves a knot %.1f m behind alone" % TOUCH)
 	var whip := WeaponRegistry.get_def(&"chain_whip")
 	var lash: float = whip.find_action(whip.neutral_heavy_id).payload[&"damage"]

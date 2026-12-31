@@ -537,6 +537,8 @@ func _combat_aim_and_lunge(action: CombatAction, instance: int, raw: Vector3) ->
 	var weapon := _def()
 	if weapon != null:
 		lunge *= weapon.lunge_scale
+		if action.action_id == weapon.charge_action_id:
+			lunge = 0.0 # the windup stays put; the released swing carries the one step
 	var grapple := aim.has_target and weapon != null and weapon.grapple_action_ids.has(action.action_id)
 	if grapple and aim.target_distance <= action.arc_min_distance:
 		_reach_hold_instance = instance

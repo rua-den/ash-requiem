@@ -70,6 +70,36 @@ func _sword_on_hand(tag: String) -> void:
 	var expected := model.palm_position(false) if tag in ["katana", "chain_whip"] else model.hand_attachment.global_position + grip
 	_check(sword.global_position.distance_to(expected) < 0.02, "%s weapon mount follows hand anchor (%.3f m off)" % [tag, sword.global_position.distance_to(expected)])
 
+## A blow connects on the first active tick and hitstop holds that pose: it must be the clip's strike frame,
+## not wherever playback had run on to.
+func _hitstop_holds_the_strike(animator: SuperheroAnimator, model: SuperheroCharacterModel) -> void:
+	_player.reset_player()
+	_player.motor.velocity = Vector3.ZERO
+	await _frames(20)
+	var director := AshGruntDirector.new()
+	root.add_child(director)
+	var grunt: Node3D = (load("res://game/enemy/grunt.tscn") as PackedScene).instantiate()
+	root.add_child(grunt)
+	grunt.global_position = _player.motor.global_position * Vector3(1, 0, 1) + _player.motor.facing * 1.4
+	grunt.setup(_player, director, 700, 5000.0)
+	grunt.set_physics_process(false)
+	_player.set_target_candidates([grunt])
+	_tap(KEY_J)
+	var held := false
+	for i in 40:
+		await physics_frame
+		if _player.melee_hitbox.is_feedback_held():
+			held = true
+			break
+	await physics_frame
+	var ap: AnimationPlayer = model.animation_player
+	var frac := ap.current_animation_position / maxf(ap.current_animation_length, 0.001)
+	_check(held and animator.current_clip == "Sword_Attack" and absf(frac - float(SuperheroAnimator.SWORD[1])) < 0.005,
+		"hitstop holds the strike frame (%s at %.3f)" % [animator.current_clip, frac])
+	grunt.queue_free()
+	director.queue_free()
+	await _frames(2)
+
 func _run() -> void:
 	CharacterRegistry.config_path = CFG
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
@@ -149,7 +179,7 @@ func _run() -> void:
 			swing = animator.current_clip
 			break
 	_check(swing == "Sword_Attack", "light attack swings Sword_Attack (%s)" % swing)
-	# Strike-fraction retiming: mid active window the clip sits at its strike fraction.
+	# Strike-fraction retiming: on the first active tick the clip sits at its strike fraction.
 	var runner: ActionRunner = _player.action_runner
 	var action: CombatAction = runner.current_action
 	var struck := false
@@ -158,15 +188,16 @@ func _run() -> void:
 		if runner.current_action == null:
 			break
 		var snap: Dictionary = runner.snapshot()
-		var strike_t := action.startup_seconds + action.active_seconds * 0.5
-		if absf(float(snap.get("elapsed_seconds", 0.0)) - strike_t) < 0.02:
+		var strike_t := ceilf(action.startup_seconds * 60.0 - 1e-6) / 60.0
+		if absf(float(snap.get("elapsed_seconds", 0.0)) - strike_t) < 0.005:
 			var length := model.animation_player.get_animation("Sword_Attack").length
 			var frac := model.animation_player.current_animation_position / length
-			_check(absf(frac - float(SuperheroAnimator.SWORD[1])) < 0.08, "strike frame lines up with the active window (%.2f)" % frac)
+			_check(absf(frac - float(SuperheroAnimator.SWORD[1])) < 0.08, "strike frame lines up with the first active tick (%.2f)" % frac)
 			struck = true
 			break
 	_check(struck, "sampled the strike moment")
 	await _frames(60)
+	await _hitstop_holds_the_strike(animator, model)
 	_player.reset_player()
 	await _frames(10)
 	_key(KEY_L, true)

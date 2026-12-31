@@ -207,6 +207,16 @@ func _test_resistances() -> void:
 	lancer.receiver.apply_damage({"damage": 10.0, "style_event": "gauntlets_light_1_hit"})
 	lancer._physics_process(1.0 / 60.0)
 	_check(lancer.is_dead(), "a weakness finishes what the raw blow would not")
+	# The log and Results count the health really lost, not the event's figure from before the matchup.
+	lancer.reset_for_reuse()
+	var logger := PlaytestLogger.new()
+	logger.bind_hit_source(lancer)
+	for row: Array in [["chain_whip_light_1_hit", 7.5], ["gauntlets_light_1_hit", 20.0]]:
+		lancer.receiver.apply_damage({"damage": 10.0, "style_event": row[0]})
+		lancer._physics_process(1.0 / 60.0)
+		_check(is_equal_approx(float(logger._stats["damage_dealt"]), row[1]),
+			"%s leaves %.1f damage logged (%.1f)" % [row[0], row[1], float(logger._stats["damage_dealt"])])
+	logger.free()
 	await _close()
 
 

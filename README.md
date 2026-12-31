@@ -45,7 +45,8 @@ All bindings can be changed in **Controls & Settings**. `F1` shows the controls 
 | Target lock / switch | Q / E | Right stick click / D-pad right |
 | Weapon switch | Tab | RB |
 | Ability / companion | U | Y |
-| Camera zoom out / in | = / - | Back / D-pad left |
+| Ultimate (full Demon Energy) | V | D-pad left |
+| Camera zoom out / in | = / - | Right stick down / up |
 | Campaign interact | G | D-pad down |
 
 ## Saves and logs

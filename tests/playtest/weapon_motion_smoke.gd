@@ -62,6 +62,18 @@ func _light_lunge(weapon: StringName) -> float:
 	moved.y = 0.0
 	return moved.dot(facing)
 
+## Forward metres of a whole tapped heavy with the grunts out of the way (the charge and its release).
+func _tap_heavy_step(weapon: StringName) -> float:
+	_equip(weapon)
+	await _reset_player()
+	_grunts_away()
+	var facing: Vector3 = (_player.motor.facing * Vector3(1, 0, 1)).normalized()
+	var start: Vector3 = _player.motor.global_position
+	_key(KEY_K, true)
+	_key(KEY_K, false)
+	await _frames(45)
+	return (_player.motor.global_position - start).dot(facing)
+
 ## Horizontal distance (m) covered in the active phase of a Twin Blades heavy with the stick held.
 func _orbit_drift() -> float:
 	_equip(&"twin_blades")
@@ -93,6 +105,9 @@ func _run() -> void:
 	print("bow forward m=%.3f katana forward m=%.3f" % [bow, katana])
 	_check(bow < 0.1, "a bow shot does not move the player toward the enemy")
 	_check(katana > 0.25, "a katana swing still lunges (control)")
+	var step := await _tap_heavy_step(&"gauntlets")
+	print("gauntlet tap heavy forward m=%.3f" % step)
+	_check(step > 0.5 and step < 0.9, "a gauntlet tap heavy lunges once, not on the windup and again on the release")
 	var drift := await _orbit_drift()
 	print("orbit drift m=%.3f" % drift)
 	_check(drift > 0.3, "the held stick moves the player during the Twin Blades heavy orbit")

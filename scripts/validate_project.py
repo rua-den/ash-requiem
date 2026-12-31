@@ -35,6 +35,23 @@ def check(status: dict, charter: str) -> list[str]:
     return errors
 
 
+def check_release_readme() -> list[str]:
+    """The Windows zips carry a controls sheet built from the game's files; a binding it cannot read stops the build."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_windows
+
+    errors: list[str] = []
+    for beta in (False, True):
+        try:
+            text = build_windows.readme_text("0", beta)
+        except SystemExit as exc:
+            return [f"build_windows.py cannot write README-PLAY: {exc}"]
+        for needed in ("ultimate", "R-stick up", "R-stick down", "FEEDBACK & LOGS"):
+            if needed not in text:
+                errors.append(f"README-PLAY (beta={beta}) does not mention {needed!r}")
+    return errors
+
+
 def self_test() -> int:
     good = {"goal_id": "G", "active_phase": "P1", "phases": {"P1": "IN_PROGRESS"},
             "features": {"P1-F01": "IN_PROGRESS", "P2-F01": "READY", "P1-F02": "PLANNED"},
@@ -64,7 +81,7 @@ def main() -> int:
         print(f"ERROR: docs/PROJECT_STATUS.json unreadable: {exc}")
         return 1
     charter = (ROOT / "docs" / "PROJECT_CHARTER.md").read_text(encoding="utf-8")
-    errors = check(status, charter)
+    errors = check(status, charter) + check_release_readme()
     for line in errors:
         print(f"ERROR: {line}")
     print("OK" if not errors else f"FAILED: {len(errors)} error(s)")

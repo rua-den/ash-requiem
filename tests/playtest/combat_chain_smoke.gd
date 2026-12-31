@@ -131,6 +131,7 @@ func _held_press() -> void:
 		_key(InputSettings.current_key("guard"), false)
 		await _frames(60)
 		_check(runner.current_action == null or runner.current_action_id != &"light_opener", "%s: no late swing afterwards" % how)
+	await _early_press_outlasts_long_moves()
 	# A press older than the hold limit does not fire.
 	runner = await _equip(&"gauntlets")
 	runner.hold_ticks = 24
@@ -140,7 +141,31 @@ func _held_press() -> void:
 	await _frames(30)
 	_check(runner.get_buffered_action() == &"" and String(runner.last_decision.get("reason", "")) == "buffer_expired",
 		"a press older than the hold limit expires (%s)" % runner.last_decision.get("reason", ""))
-	runner.hold_ticks = 60
+
+## A press on the first tick of any move outlasts the wait for its window, hitstop included.
+func _early_press_outlasts_long_moves() -> void:
+	for id in WEAPONS:
+		var runner := await _equip(id)
+		for action in runner.actions:
+			if action.queue_windows.is_empty() or action.follow_up_ids.is_empty():
+				continue
+			var wait := _ticks(action.queue_windows[0].x) + action.hit_windows.size() * _ticks(float(action.payload.get(&"hitstop_seconds", 0.0)))
+			_check(wait < runner.hold_ticks, "%s: %s opens %d ticks in, inside the %d-tick hold" % [id, action.action_id, wait, runner.hold_ticks])
+	# The longest one for real: the twin blades orbit, freezing on each of its four hits.
+	var orbit := await _equip(&"twin_blades")
+	orbit.force_start(&"twin_blades_heavy_orbit")
+	await _frames(1)
+	_tap(KEY_J)
+	var freezes := 0
+	for i in 100:
+		if orbit.current_action_id != &"twin_blades_heavy_orbit":
+			break
+		if freezes < 4 and orbit.elapsed_ticks >= 12 + freezes * 12:
+			freezes += 1
+			_player.melee_hitbox.local_hitstop.request(0.05, Engine.get_physics_frames())
+		await physics_frame
+	_check(freezes == 4 and orbit.current_action_id == &"twin_blades_light_1",
+		"a Light pressed early in the frozen orbit still follows it (%s after %d freezes)" % [orbit.current_action_id, freezes])
 
 ## Mashing cannot loop for ever: at most `max_chain_restarts` follow-ups back into the opener before the runner
 ## has to finish a move and start again from neutral.
