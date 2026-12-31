@@ -73,13 +73,13 @@ static func unlock(id: StringName) -> bool:
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(UNLOCK_SECTION, String(id), true)
-	return cfg.save(CharacterRegistry.config_path) == OK
+	return UserConfig.save(cfg, CharacterRegistry.config_path) == OK
 
 static func lock(id: StringName) -> void:
 	var cfg := _load_cfg()
 	if cfg.has_section_key(UNLOCK_SECTION, String(id)):
 		cfg.erase_section_key(UNLOCK_SECTION, String(id))
-		cfg.save(CharacterRegistry.config_path)
+		UserConfig.save(cfg, CharacterRegistry.config_path)
 
 ## A hidden or invalid saved skin falls back to the class default without rewriting the save.
 static func selected_id(def: CharacterDef) -> StringName:
@@ -91,7 +91,7 @@ static func select(def: CharacterDef, skin_id: StringName) -> bool:
 		return false
 	var cfg := _load_cfg()
 	cfg.set_value(SECTION, String(def.id), String(skin_id))
-	return cfg.save(CharacterRegistry.config_path) == OK
+	return UserConfig.save(cfg, CharacterRegistry.config_path) == OK
 
 ## The skin that will actually be worn: the persisted one when unlocked, else the class default.
 static func resolve(def: CharacterDef) -> SkinDef:

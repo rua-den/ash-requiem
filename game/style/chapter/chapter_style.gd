@@ -114,6 +114,10 @@ static func _ranks(values: Dictionary, key_type: int) -> bool:
 	return true
 
 static func _write(state: Dictionary) -> void:
-	var error: Error = Store.new(save_path, SECTION, REVISION).write(state)
+	var store := Store.new(save_path, SECTION, REVISION)
+	# A file this build cannot read (another revision, damaged) read as empty above: keep it before replacing it.
+	if FileAccess.file_exists(save_path) and store.read().error != OK:
+		UserConfig.back_up(save_path)
+	var error: Error = store.write(state)
 	if error != OK:
 		push_warning("Could not save the chapter Style rank (error %d)." % error)

@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const MenuKit := preload("res://game/ui/menu_kit.gd")
 const Hud := preload("res://game/ui/playtest_hud.gd")
+const BuildLabel := preload("res://game/ui/build_label.gd")
 const HELP_WIDTH := 1000.0
 const HELP_FONT_SIZE := 20
 ## Heavy enough that the arena, the lock marker and the controls strip do not read through the buttons.
@@ -63,7 +64,7 @@ func _ready() -> void:
 	box.add_child(kicker_row)
 	kicker_row.add_child(AshIcon.make(&"flame", MARK_SIZE, AshUiTheme.EMBER))
 	var kicker := Label.new()
-	kicker.text = AshUiTheme.spaced("combat lab")
+	kicker.text = AshUiTheme.spaced(BuildLabel.pause_kicker())
 	kicker.add_theme_font_size_override("font_size", 13)
 	kicker.add_theme_color_override("font_color", AshUiTheme.EMBER)
 	kicker_row.add_child(kicker)

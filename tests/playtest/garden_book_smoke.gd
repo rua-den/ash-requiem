@@ -41,6 +41,7 @@ func _run() -> void:
 	PlaytestSession.intro_seen = true
 	PlaytestSession.fixed_seed = 5
 	IsolatedUserConfig.begin("garden_book")
+	GameSettings.set_tutorial_offered(true) # Campaign goes straight in; beta_polish_smoke covers the first-start offer
 	PlaytestLogger.log_dir = "user://iso_garden_book_logs"
 	_setup("garden_book")
 	_stand_ins()

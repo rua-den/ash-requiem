@@ -178,7 +178,7 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, "presets", presets)
 	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target):
 		var stored := _read(target)
-		if (stored == null or stored._dropped_presets) and not _back_up(target):
+		if (stored == null or stored._dropped_presets) and not UserConfig.back_up(target):
 			return ERR_CANT_CREATE
 	return UserConfig.save(cfg, target)
 
@@ -243,15 +243,3 @@ static func _is_build(value: Variant) -> bool:
 		if typeof(key) != TYPE_STRING or typeof((value as Dictionary)[key]) != TYPE_STRING:
 			return false
 	return true
-
-## Copies `path` to the first free backup name; a backup with the same bytes already counts.
-static func _back_up(path: String) -> bool:
-	var bytes := FileAccess.get_file_as_bytes(path)
-	var number := 1
-	var backup := path + ".bak"
-	while FileAccess.file_exists(backup):
-		if FileAccess.get_file_as_bytes(backup) == bytes:
-			return true
-		number += 1
-		backup = "%s.bak%d" % [path, number]
-	return DirAccess.copy_absolute(path, backup) == OK
