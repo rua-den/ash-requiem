@@ -98,6 +98,7 @@ func setup(player: Node) -> void:
 	_wake.name = "EchoHitWake"
 	_wake.hide()
 	_reflection.add_sibling(_wake)
+	_player.died.connect(hide_hit_wake)
 
 func step(delta: float, danger: bool) -> void:
 	var ticks := AshGardenClock.ticks(delta)
@@ -108,7 +109,7 @@ func step(delta: float, danger: bool) -> void:
 		if _after <= 0.0:
 			soldier.pose_idle()
 			_reflection.hide()
-			_wake.hide()
+			hide_hit_wake()
 		else:
 			var remaining: float = _after / RECOVERY_TICKS
 			if _reflection.visible:
@@ -134,7 +135,7 @@ func step(delta: float, danger: bool) -> void:
 		return
 	var motor: Node3D = _player.motor
 	_reflection.hide()
-	_wake.hide()
+	hide_hit_wake()
 	last_action = id
 	recorded += 1
 	_heavy = id.contains("heavy") or id.contains("slam")
@@ -176,7 +177,8 @@ func _resolve() -> void:
 			"attacker_id":7500,"attack":"nerissa_echo_"+last_action}))
 		if result == "hit":
 			harmful_hits += 1
-			_show_hit_wake(Vector3(impact.x, last_origin.y, impact.z))
+			if not _player.is_dead():
+				_show_hit_wake(Vector3(impact.x, last_origin.y, impact.z))
 
 func _show_hit_wake(impact: Vector3) -> void:
 	var offset: Vector3 = impact - last_origin
@@ -251,9 +253,12 @@ func _wake_vertex(surface: SurfaceTool, at: Vector3, tint: Color) -> void:
 	surface.set_color(tint)
 	surface.add_vertex(at)
 
+func hide_hit_wake() -> void:
+	_wake.hide()
+
 func clear() -> void:
 	_show_damage = false
 	_life = -1.0
 	_reflection.hide()
-	_wake.hide()
+	hide_hit_wake()
 	hide()
