@@ -1,0 +1,16 @@
+FAIL WEST return opener contacts the real archer exactly once
+NERISSA_TOWER_RETURN WEST anchor=(-2.0, 0.0, -21.0) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(-3.171887, 0.901, -18.28221) exit_heading=(-0.707107, 0.0, -0.707107) along=0.68509864807129 across=-2.02977609634399 player_hp=120.0→120.0 archer_hp=55.0→55.0 contacts=0 return_instance=3 arrow_held_at_resolution=true
+NERISSA_TOWER_RETURN EAST anchor=(-2.0, 0.0, -21.0) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(0.887665, 0.901, -18.28221) exit_heading=(0.707107, 0.0, -0.707107) along=0.68509864807129 across=2.02977609634399 player_hp=120.0→120.0 archer_hp=55.0→55.0 contacts=0 return_instance=3 arrow_held_at_resolution=true
+NERISSA_TOWER_RETURN INLINE anchor=(-2.0, 0.0, -21.0) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(-1.142111, 0.901, -19.41355) exit_heading=(0.0, 0.0, -1.0) along=1.81643486022949 across=-0.0 player_hp=120.0→111.0 archer_hp=55.0→55.0 contacts=0 return_instance=0 arrow_held_at_resolution=true
+nerissa_tower_return_smoke checks=29 failures=1 ["WEST return opener contacts the real archer exactly once"]
+NERISSA_TOWER_RETURN WEST anchor=(-3.3, 0.0, -20.7) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(-3.171887, 0.901, -18.28221) exit_heading=(-0.707107, 0.0, -0.707107) along=0.68509864807129 across=-2.02977609634399 player_hp=120.0→120.0 archer_hp=55.0→43.0 contacts=1 return_instance=3 arrow_held_at_resolution=true
+NERISSA_TOWER_RETURN EAST anchor=(-3.3, 0.0, -20.7) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(0.887665, 0.901, -18.28221) exit_heading=(0.707107, 0.0, -0.707107) along=0.68509864807129 across=2.02977609634399 player_hp=120.0→120.0 archer_hp=55.0→55.0 contacts=0 return_instance=3 arrow_held_at_resolution=true
+NERISSA_TOWER_RETURN INLINE anchor=(-3.3, 0.0, -20.7) origin=(-1.142111, 0.0, -17.59711) heading=(0.0, 0.0, -1.0) exit=(-1.142111, 0.901, -19.41355) exit_heading=(0.0, 0.0, -1.0) along=1.81643486022949 across=-0.0 player_hp=120.0→111.0 archer_hp=55.0→55.0 contacts=0 return_instance=0 arrow_held_at_resolution=true
+nerissa_tower_return_smoke checks=29 failures=0 []
+PASS  nerissa_art_smoke          exit=0    script_errors=0     1.4s
+PASS  nerissa_pilot_echo_smoke   exit=0    script_errors=0     6.2s
+PASS  nerissa_rules_smoke        exit=0    script_errors=0     7.4s
+PASS  nerissa_story_smoke        exit=0    script_errors=0     1.2s
+PASS  nerissa_tower_return_smoke exit=0    script_errors=0     8.6s
+
+5/5 passed  (jobs=1, wall 25s)
