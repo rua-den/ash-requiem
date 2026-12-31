@@ -147,7 +147,21 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, REVISION_KEY, _newer_lab.get("revision", current_lab_revision()))
 	cfg.set_value(SECTION, BOARD_LAB, _newer_lab.get("rows", lab))
 	cfg.set_value(SECTION, BOARD_ENDLESS, endless)
+	_keep_dropped_boards(target)
 	return UserConfig.save(cfg, target)
+
+## A file of another version, or with a Lab board from an older revision, loads with boards missing. It is copied
+## aside before this save replaces it.
+static func _keep_dropped_boards(path: String) -> void:
+	var old := ConfigFile.new()
+	if UserConfig.is_blocked(path) or old.load(path) != OK:
+		return
+	var version: Variant = old.get_value(SECTION, "version", -1)
+	var revision: Variant = old.get_value(SECTION, REVISION_KEY, 1)
+	var current: bool = (version is int or version is float) and version == VERSION
+	var older: bool = (revision is int or revision is float) and revision < current_lab_revision()
+	if not current or older:
+		UserConfig.back_up(path)
 
 ## An unusable envelope gives empty boards; inside v1, keep all valid rows of either board.
 static func load_records(path: String = "") -> RunRecords:

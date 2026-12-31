@@ -100,6 +100,7 @@ func _chapter_hint_fits(results: AshResultsScreen, expected: String) -> bool:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	IsolatedUserConfig.begin("veyr_campaign")
+	GameSettings.set_tutorial_offered(true) # Campaign goes straight in; beta_polish_smoke covers the first-start offer
 	VeyrChapter.save_path = "user://iso_veyr_campaign_%d.cfg" % OS.get_process_id()
 	_records_path = RunRecords.config_path
 	RunRecords.config_path = "user://iso_veyr_campaign_records.cfg"

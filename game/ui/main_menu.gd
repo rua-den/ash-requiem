@@ -2,6 +2,9 @@ extends Control
 ## Main menu presentation and isolated session routing.
 
 const MenuKit := preload("res://game/ui/menu_kit.gd")
+const MenuDialog := preload("res://game/ui/menu_dialog.gd")
+const FeedbackPage := preload("res://game/ui/feedback_page.gd")
+const BuildLabel := preload("res://game/ui/build_label.gd")
 const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
@@ -14,6 +17,8 @@ const COLUMN_TOP := -297.0
 const COLUMN_BOTTOM := 273.0
 const DESCRIPTION_FONT_SIZE := 14
 const DESCRIPTION_META := &"menu_description"
+const FEEDBACK_SIZE := Vector2(230.0, 32.0)
+const INVITE_WIDTH := 620.0
 
 var play_button: Button
 var buttons: Array[Button] = []
@@ -43,6 +48,13 @@ var tutorial_button: Button
 var new_tag: Label
 ## Key-cap hints on the left and the version tag on the right; hidden together with the column.
 var _footer: Control
+## FEEDBACK & LOGS sits in the footer so the column keeps its height; the ring is the column plus this button.
+var feedback_button: Button
+var _title_ring: Array[Button] = []
+## Built on first use.
+var feedback_page: FeedbackPage
+## Offered once, on the first Campaign start of a player who has not done the tutorial.
+var tutorial_invite: MenuDialog
 ## Chapter chooser behind CAMPAIGN once the Garden is available. Built on first use, so the title screen is
 ## untouched until then; its buttons are not part of `buttons`.
 var chapter_box: VBoxContainer
@@ -236,7 +248,9 @@ func _build_menu() -> void:
 	description_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_line.custom_minimum_size.y = 36.0 # reserve two lines; focus changes never move the menu
 	_build_footer()
-	_link_ring(buttons)
+	_title_ring = buttons.duplicate()
+	_title_ring.append(feedback_button)
+	_link_ring(_title_ring)
 
 ## Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
 func _link_ring(ring: Array[Button]) -> void:
@@ -283,7 +297,7 @@ func _describe_focused() -> void:
 	if not is_inside_tree():
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	if focused != null and buttons.has(focused):
+	if focused != null and _title_ring.has(focused):
 		_describe(focused.get_meta(DESCRIPTION_META))
 
 ## Key-cap hints bottom left, a quiet version tag bottom right.
@@ -297,7 +311,7 @@ func _build_footer() -> void:
 	footer.anchor_top = 1.0
 	footer.anchor_bottom = 1.0
 	footer.offset_top = -42.0
-	footer.offset_bottom = -16.0
+	footer.offset_bottom = -10.0
 	_footer = footer
 	MenuKit.hint(footer, [InputSettings.get_binding_text("move_up"), InputSettings.get_binding_text("move_down")], "MOVE")
 	MenuKit.hint(footer, [InputSettings.get_binding_text("attack"), "Enter"], "SELECT")
@@ -305,9 +319,21 @@ func _build_footer() -> void:
 	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spring)
-	var version := _label(footer, "v%s  ·  DEVELOPMENT BUILD" % str(ProjectSettings.get_setting("application/config/version", "")), 14, MUTED)
+	_add_feedback_button(footer)
+	var version := _label(footer, "v%s  ·  %s" % [str(ProjectSettings.get_setting("application/config/version", "")), BuildLabel.title_tag()], 14, MUTED)
 	version.modulate.a = 1.0
 	version.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+func _add_feedback_button(footer: Control) -> void:
+	var description := "Where the logs are, and what to check before you send them."
+	feedback_button = MenuKit.make_button("FEEDBACK & LOGS", "", &"scroll", DESCRIPTION_FONT_SIZE)
+	feedback_button.custom_minimum_size = FEEDBACK_SIZE
+	feedback_button.set_meta(DESCRIPTION_META, description)
+	feedback_button.pressed.connect(_on_feedback)
+	feedback_button.focus_entered.connect(_describe.bind(description))
+	feedback_button.mouse_entered.connect(_describe.bind(description))
+	feedback_button.mouse_exited.connect(_describe_focused)
+	footer.add_child(feedback_button)
 
 func _add_new_tag(button: Button) -> void:
 	new_tag = Label.new()
@@ -345,7 +371,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
-	var list := _chapter_ring if _chapters_open() else buttons
+	var list := _chapter_ring if _chapters_open() else _title_ring
 	if focused == null or not list.has(focused):
 		if _chapters_open():
 			_default_chapter_button().grab_focus()
@@ -378,7 +404,7 @@ func _input(event: InputEvent) -> void:
 	if not accept:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	var list := _chapter_ring if _chapters_open() else buttons
+	var list := _chapter_ring if _chapters_open() else _title_ring
 	if focused == null or not list.has(focused) or focused.disabled:
 		return
 	_accept_latched = true
@@ -398,8 +424,52 @@ func _on_campaign() -> void:
 	# An unreadable Veyr save opens the chooser too: it holds the way to set the file aside.
 	if VeyrChapter.unreadable() or CampaignBook.garden_available() or CampaignBook.morthis_available() or not AshLateChapters.unlocked_entries().is_empty() or GateStatus.reached_last_region():
 		_open_chapters()
+	elif _offers_tutorial():
+		_open_tutorial_invite()
 	else:
 		_resume_veyr(campaign_button)
+
+## A first Campaign start: no Veyr save yet, the tutorial not finished and the offer not answered before.
+func _offers_tutorial() -> bool:
+	return not GameSettings.tutorial_completed() and not GameSettings.tutorial_offered() \
+		and VeyrChapter.Run.new(VeyrChapter.save_path).load_save() == ERR_FILE_NOT_FOUND
+
+func _open_tutorial_invite() -> void:
+	if tutorial_invite == null:
+		tutorial_invite = MenuDialog.new("first time here", "Learn the blade first?", INVITE_WIDTH)
+		tutorial_invite.add_line("The tutorial teaches every button, one step at a time. You can leave it from the pause menu, and it stays on the title screen.")
+		tutorial_invite.add_choice("PLAY THE TUTORIAL", &"book", _answer_invite.bind(true))
+		tutorial_invite.add_choice("SKIP, START THE CAMPAIGN", &"play", _answer_invite.bind(false))
+		tutorial_invite.add_choice("BACK", &"back", _close_invite)
+		tutorial_invite.cancelled.connect(_close_invite)
+		add_child(tutorial_invite)
+	tutorial_invite.open()
+
+func _answer_invite(tutorial: bool) -> void:
+	if not tutorial_invite.visible:
+		return
+	tutorial_invite.visible = false
+	GameSettings.set_tutorial_offered(true)
+	if tutorial:
+		_on_tutorial()
+		return
+	campaign_button.grab_focus()
+	_resume_veyr(campaign_button)
+
+func _close_invite() -> void:
+	tutorial_invite.visible = false
+	campaign_button.grab_focus()
+
+func _on_feedback() -> void:
+	if feedback_page == null:
+		feedback_page = FeedbackPage.new()
+		feedback_page.cancelled.connect(_close_feedback)
+		add_child(feedback_page)
+	feedback_page.open()
+
+func _close_feedback() -> void:
+	feedback_page.visible = false
+	feedback_button.grab_focus()
 
 ## Campaign is Kane's story, not a saved Lab fighter/loadout selection.
 func _prepare_campaign() -> void:
@@ -430,6 +500,7 @@ func _open_chapters() -> void:
 	if chapter_box == null:
 		_build_chapters()
 	_box.visible = false
+	feedback_button.visible = false
 	chapter_box.visible = true
 	_refresh_chapters()
 	_default_chapter_button().grab_focus()
@@ -460,6 +531,7 @@ func _activate_chapter(button: Button, callback: Callable) -> void:
 func _close_chapters() -> void:
 	chapter_box.visible = false
 	_box.visible = true
+	feedback_button.visible = true
 	campaign_button.grab_focus()
 
 func _build_chapters() -> void:

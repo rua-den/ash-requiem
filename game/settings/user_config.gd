@@ -35,4 +35,20 @@ static func save(cfg: ConfigFile, path: String) -> int:
 			push_warning("UserConfig: refused to write real user config '%s' in test mode (redirect config_path, see IsolatedUserConfig)" % path)
 			print("UserConfig: BLOCKED write to real user config ", path)
 		return ERR_UNAUTHORIZED
+	# A file that no longer parses (cut short, hand-edited) is kept beside the one that replaces it.
+	if FileAccess.file_exists(path) and ConfigFile.new().load(path) != OK:
+		back_up(path)
 	return cfg.save(path)
+
+## Copies `path` to the first free backup name ("<path>.bak", ".bak2", ...). A backup with the same bytes already
+## counts. False when no copy could be made.
+static func back_up(path: String) -> bool:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var number := 1
+	var backup := path + ".bak"
+	while FileAccess.file_exists(backup):
+		if FileAccess.get_file_as_bytes(backup) == bytes:
+			return true
+		number += 1
+		backup = "%s.bak%d" % [path, number]
+	return DirAccess.copy_absolute(path, backup) == OK

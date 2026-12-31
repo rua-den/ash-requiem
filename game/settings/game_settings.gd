@@ -153,6 +153,13 @@ static func tutorial_completed() -> bool:
 static func set_tutorial_completed(on: bool) -> void:
 	_store("tutorial_completed", on)
 
+## The title screen offers the tutorial once, on the first Campaign start.
+static func tutorial_offered() -> bool:
+	return _flag(_cached("tutorial_offered", false), false)
+
+static func set_tutorial_offered(on: bool) -> void:
+	_store("tutorial_offered", on)
+
 # --- screen / resolution helpers ------------------------------------------
 
 static func screen_size() -> Vector2i:
