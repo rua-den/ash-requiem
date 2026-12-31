@@ -46,6 +46,11 @@ var _chapter_name: Label
 var _chapter_receipt: Label
 var _chapter_time_note: Label
 var _chapter_combat_note: Label
+## The won chapter's Style Rank and the best one kept (`stats["chapter_style"]`); hidden otherwise.
+var _chapter_style_row: HBoxContainer
+var _chapter_rank_label: Label
+var _chapter_best_label: Label
+var _chapter_new_best: Label
 var _chapter := false
 var _wait_for_release := false
 var _defeat := false
@@ -203,8 +208,11 @@ func show_results(stats: Dictionary) -> void:
 	# Stylish-action feedback still matters. An actual Style/Combo observation is a quiet
 	# secondary note, not a reward or a score gate. The count can include an earlier cleared map.
 	var combo := int(stats.get("max_combo", 0))
-	_chapter_combat_note.visible = chapter and (combo > 0 or rank != "D")
-	_chapter_combat_note.text = "Counted combat:  Style %s   ·   Best combo %d" % [rank, combo]
+	var graded := _show_chapter_style(stats.get("chapter_style", {}) as Dictionary if chapter and not defeat else {})
+	# A graded chapter shows one Style rank, so the note keeps to the combo.
+	_chapter_combat_note.visible = chapter and (combo > 0 or (rank != "D" and not graded))
+	_chapter_combat_note.text = "Counted combat:  Best combo %d" % combo if graded \
+		else "Counted combat:  Style %s   ·   Best combo %d" % [rank, combo]
 	_defeat_reason_row.visible = defeat
 	_defeat_tip_row.visible = defeat
 	_defeat_reason_label.visible = defeat
@@ -324,6 +332,18 @@ func _show_best(record: Dictionary) -> void:
 	best_row.visible = text != ""
 	best_label.text = text
 	new_best_label.visible = best_row.visible and bool(record.get("is_new_best", false))
+
+## `result` = {rank, best, is_new_best} of a won chapter, or empty. True when the row shows.
+func _show_chapter_style(result: Dictionary) -> bool:
+	_chapter_style_row.visible = not result.is_empty()
+	if result.is_empty():
+		return false
+	var rank := String(result.get("rank", "D"))
+	_chapter_rank_label.text = rank
+	_chapter_rank_label.add_theme_color_override("font_color", (RANK_LOOK.get(rank, RANK_LOOK["D"]) as Array)[0])
+	_chapter_best_label.text = "BEST %s" % String(result.get("best", rank))
+	_chapter_new_best.visible = bool(result.get("is_new_best", false))
+	return true
 
 ## Cinders and Mastery from a settled run (`stats["economy"]`).
 ## `vows` = the ids of the Vows taken this run (empty without any): shown as chips with the multiplier they paid.
@@ -645,6 +665,21 @@ func _build_once() -> void:
 	_chapter_receipt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_chapter_receipt.visible = false
 	titles.add_child(_chapter_receipt)
+	_chapter_style_row = HBoxContainer.new()
+	_chapter_style_row.name = "ChapterStyleRow"
+	_chapter_style_row.add_theme_constant_override("separation", 10)
+	_chapter_style_row.visible = false
+	titles.add_child(_chapter_style_row)
+	_chapter_style_row.add_child(ICON.make(&"star", 22.0, AshUiTheme.GOLD))
+	_chapter_style_row.add_child(_label("CHAPTER STYLE", 14, AshUiTheme.MUTED))
+	_chapter_rank_label = _label("", 44, AshUiTheme.GOLD, true)
+	_chapter_style_row.add_child(_chapter_rank_label)
+	_chapter_best_label = _label("", 18, AshUiTheme.INK)
+	_chapter_style_row.add_child(_chapter_best_label)
+	_chapter_new_best = _label("NEW BEST", 13, AshUiTheme.GOLD)
+	_chapter_new_best.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_chapter_new_best.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
+	_chapter_style_row.add_child(_chapter_new_best)
 	_defeat_reason_row = HBoxContainer.new()
 	_defeat_reason_row.add_theme_constant_override("separation", 8)
 	_defeat_reason_row.visible = false

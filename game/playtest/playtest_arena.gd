@@ -13,6 +13,7 @@ const StyleWiring := preload("res://game/playtest/arena_style_wiring.gd")
 const Roster := preload("res://game/playtest/arena_roster.gd")
 const Waves := preload("res://game/playtest/arena_waves.gd")
 const CampaignRoute := preload("res://game/campaign/campaign_route.gd")
+const ChapterStyle := preload("res://game/style/chapter/chapter_style.gd")
 const LabRange := preload("res://game/playtest/arena_lab_range.gd")
 
 const FLOOR_SIZE := 24.0
@@ -45,6 +46,7 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 ## 1-2 are Veyr's maps, 3-4 the Garden's, 5 Morthis, 6 the Foundry, 7 Mirror Lake.
 @export_range(0, 11) var campaign_stage := 0
 var _campaign_route: CampaignRoute
+var _chapter_style: ChapterStyle
 
 var player: Node3D
 var director: Node
@@ -268,6 +270,8 @@ func _ready() -> void:
 	if _campaign_route != null:
 		_campaign_route.arm_interaction()
 		_campaign_route.start()
+		_chapter_style = ChapterStyle.new(CampaignBook.chapter, campaign_stage, _campaign_route.get("run"), stats)
+		add_child(_chapter_style)
 	elif training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()
 		add_child(tutorial)
@@ -567,6 +571,8 @@ func _present_results_deferred() -> void:
 	var tree := get_tree()
 	await tree.process_frame
 	_flush_settlement()
+	if _chapter_style != null:
+		_chapter_style.settle(_last_summary)
 	await tree.process_frame
 	if is_inside_tree() and results != null:
 		results.show_results(_last_summary)
