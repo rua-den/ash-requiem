@@ -67,6 +67,17 @@ Song song được (không đụng file nhau): Kagari gate; sửa `README-PLAY.t
 
 **Để sau:** Mastery có UI/tác dụng, Kagari đồng hành toàn game, Difficulty cho tốc độ/telegraph/recovery, rematch ở Hub, Corruption (R06), dọn `PROJECT_STATUS.json`/`STATUS.md`.
 
+## Tiến độ (cập nhật trong lúc làm)
+
+Đã gộp vào `main` (tới `bcf062af`): hook usage và luật smoke; đợt 1 (finisher, heavy nối đòn, buffer, lực đẩy, đòn yếu); đợt 2 (token tấn công thứ hai, cặp quái, kháng/nhược, mini-boss IV, Demon Energy + Ultimate, dodge); đợt 3 (trận phụ IV–VII, bug trạm gác, save Veyr, style, logger); Kagari; chọn vũ khí story; trang Feedback & Logs, nhãn beta, mời tutorial, README, `docs/SAVE_FORMATS.md`; bug roi Mars và hai trận boss kẹt.
+
+Còn lại, theo thứ tự:
+- [ ] Lane sửa cuối: dáng katana lúc hitstop, J sớm trong orbit, gauntlets lao hai lần, Ultimate trên từng boss, bảng phím.
+- [ ] Review `ash-review` trên `6a1d8a48..bcf062af`.
+- [ ] **Full smoke** trên `main` cuối.
+- [ ] Version 0.9.0, build zip dev và thử `--beta`.
+- [ ] Dọn worktree đã gộp.
+
 ## Quyết định đã chốt (2027-01-01)
 
 - Q1 duyệt đồ thị cancel. Q2 True Issen giữ dodge, sửa contract. Q5 chấp nhận thời lượng hiện tại, ưu tiên chất lượng. Q6 Kagari mở bằng cờ dev không ghi Cinders/record.
