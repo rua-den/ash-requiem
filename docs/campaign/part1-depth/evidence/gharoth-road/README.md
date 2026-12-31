@@ -33,3 +33,5 @@ The alt2 records cover branch and station saves, bypass, cold resumption and def
 With the same seek-and-retry policy on both headless builds, live west changed from high/wheel 152/150 to 154/163, cold from 121/113 to 123/131. East native travel to the exposed keeper increased from 15.80 to 17.66 m, largely after landing on the way to the flank. The wagon was safe at 167 on both.
 
 Independent QA SHIP, Designer visual GO and delegated OC + Advisor GO for cf04d07100cce72dfb05cbb63b0302dee576989e. This records a delegated review. No personal owner viewing or human timing is implied.
+
+[Mid-run resize frames](resize.jpg) on the same candidate show VI 720p to 1080p (top) and VIII 1080p to 720p (bottom). VI retained the 155/167 cut order and entered VII after all six beats. VIII reached the slab on tick 170 with full health. Prior saves stayed intact. Title focus and pointer, simulated pad Back, keyboard Escape and pause input isolation are covered separately by the canonical menu and pause smokes.

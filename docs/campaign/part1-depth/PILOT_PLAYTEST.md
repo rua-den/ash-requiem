@@ -13,9 +13,9 @@ Record an anonymous session code, exact build, platform and device, difficulty a
 | III · Morthis | Record the well choice and first Bell Court summons. | Did anyone in the court look familiar? |
 | IV · Bragor | Note which side of the stock bed the player takes, companion movement and optional tray use. | What influenced the path you took? |
 | V · Nerissa | Compare staying in the attack line with leaving it. Record a skipped shore without forcing a repeat. | What determined where the old sword landed? |
-| VI · Gharoth | Record road repair, first feeder, cart stops, timeout and any change of priority. | When did you think the cart was safe? |
+| VI · Gharoth | Record road repair, command attempts at the marks, first feeder, attached stops, timeout and any change of priority. | When did you think the cart was safe? |
 | VII · Nocthar | Note what the player watches before committing to a target and whether they inspect the case. | What convinced you which body was real? |
-| VIII · Azrakar | Record the first Guard release relative to the soldier leaving. Note any retry. | What did you think was still unfinished after surrender? |
+| VIII · Azrakar | Note the first turn or dodge relative to hand lift, first contact, then Guard release relative to the soldier leaving. Note any retry. | What did you think was still unfinished after surrender? |
 | Throne | Record how the player turns from the crown to the ranks and issues the order. Keep the ending uninterrupted. | When did the army begin withdrawing? |
 
 ## Record and interpret
