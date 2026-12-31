@@ -26,6 +26,8 @@ ENGINE_NOTICES = "GODOT_ENGINE_NOTICES.txt"  # written by scripts/generate_engin
 NOT_ASSETS = (".gd", ".gdc", ".uid", ".tscn", ".tres", ".scn", ".gdshader", ".gdshaderinc")
 # pattern, document that records it, text that must be in that document, short basis
 RECORDS = [
+    ("game/campaign/surfaces/ground_sheet.png", "game/campaign/surfaces/PROVENANCE.md", "OpenAI ImageGen, 2026-12-29",
+     "original generated project swatches (provider terms recorded)"),
     ("game/vfx/textures/trails/xsxb_strands.png", "game/vfx/textures/trails/PROVENANCE.md", "Licence: MIT",
      "XSXB-Slash (MIT; full release notices)"),
     ("game/vfx/textures/trails/xsxb_noise.png", "game/vfx/textures/trails/PROVENANCE.md", "Licence: MIT",
