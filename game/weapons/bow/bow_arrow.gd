@@ -52,6 +52,8 @@ static func spawn(parent: Node, origin: Vector3, launch_velocity: Vector3, shot:
 	parent.add_child(arrow)
 	arrow.global_position = origin
 	arrow._orient()
+	# Presentation snapshots the actual launch after the original transform.
+	AshArrowVisual.begin_launch(arrow, index == 0)
 	return arrow
 
 func _ready() -> void:

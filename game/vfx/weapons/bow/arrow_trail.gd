@@ -39,10 +39,12 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_arrow):
 		queue_free()
 		return
+	# A projectile can already have flown several physics steps before this
+	# render callback. Never infer the release location from that later pose.
+	if not _started:
+		return
 	_clock += delta
 	var here: Vector3 = _arrow.global_position
-	if not _started:
-		_begin(here, -_arrow.global_basis.z)
 	var moved: bool = false
 	# Do not keep emitting from a stuck, fading or completed projectile.
 	var arrow: BowArrow = _arrow as BowArrow
@@ -54,12 +56,18 @@ func _process(delta: float) -> void:
 	_wake.draw(_clock, clampf(_idle / 0.06, 0.0, 1.0))
 	_snap.draw(_clock, clampf((_clock - 0.03) / 0.07, 0.0, 1.0))
 
-func _begin(origin: Vector3, forward: Vector3) -> void:
+## Launch is captured synchronously after the arrow's spawn transform.
+## Every projectile has a wake; only the first arrow owns the release crescent.
+func begin_launch(origin: Vector3, forward: Vector3, show_release: bool) -> void:
+	if _started:
+		return
 	_started = true
 	var strength: float = clampf(glow - 1.0, 0.0, 1.0)
 	var charged: bool = glow > 1.01
 	_wake.begin(WAKE_SECONDS * (1.0 + 0.7 * strength))
 	_look(_wake, WAKE_WIDTH * (1.0 + 1.2 * strength), 0.6, GOLD if charged else IVORY, 0.55 if charged else 0.0)
+	if not show_release:
+		return
 	_snap.begin(SNAP_SECONDS)
 	_look(_snap, 0.09 + 0.08 * strength, 0.2, GOLD if charged else IVORY, 0.4 if charged else 0.0)
 	var flat := Vector3(forward.x, 0.0, forward.z)

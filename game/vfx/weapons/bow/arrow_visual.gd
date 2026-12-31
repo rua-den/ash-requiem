@@ -31,6 +31,13 @@ static func attach(arrow: Node3D, glow := 1.0) -> Node3D:
 	trail.bind(arrow)
 	return root
 
+## Called only after BowArrow.spawn has placed and oriented the real projectile.
+## Read its original world launch once; one muzzle crescent belongs to each volley.
+static func begin_launch(arrow: Node3D, show_release: bool) -> void:
+	var trail: AshArrowTrail = arrow.get_node_or_null("Trail") as AshArrowTrail
+	if trail != null:
+		trail.begin_launch(arrow.global_position, -arrow.global_basis.z, show_release)
+
 ## The arrow body alone (steel broadhead, shaft, three fletching vanes), centred on the origin, head toward -Z.
 ## Wrapped in a Node3D so callers can scale it for the fade or re-orient it (the bow's nocked arrow).
 static func model_node() -> Node3D:
