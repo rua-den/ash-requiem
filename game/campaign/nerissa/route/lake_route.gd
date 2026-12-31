@@ -7,6 +7,7 @@ const Story := preload("res://game/campaign/nerissa/story/nerissa_story.gd")
 const RealBody := preload("res://game/campaign/nerissa/boss/nerissa.gd")
 const Archer := preload("res://game/campaign/nerissa/boss/tower_archer.gd")
 const ARCHER := preload("res://game/campaign/nerissa/boss/tower_archer.tscn")
+const ARCHER_ANCHOR := Vector3(-3.3, 0.0, -20.7)
 const MASK := preload("res://game/campaign/nerissa/boss/nerissa.tscn")
 const Memory := preload("res://game/campaign/nerissa/route/survivor_memory.gd")
 var memory := Memory.new()
@@ -118,7 +119,7 @@ func advance(delta: float) -> void:
 		if at.z <= -15.0 and not is_instance_valid(archer):
 			_say(&"tower")
 			_arena.wave = 1
-			archer = _arena._spawn_grunt(ARCHER,Vector3(-2,0,-21)) as Archer
+			archer = _arena._spawn_grunt(ARCHER,ARCHER_ANCHOR) as Archer
 			archer.set_meta(&"veyr_ground",0.0)
 			archer.hold_next = func() -> bool: return echo._life > 0
 	elif run.rooms == 2:
@@ -223,7 +224,7 @@ func local_checkpoint() -> String:
 	return run.local_checkpoint()
 
 func recover_fall(body: Node3D) -> void:
-	body.global_position = Vector3(-2,0,-21) if body == archer else trial.mask_spot()
+	body.global_position = ARCHER_ANCHOR if body == archer else trial.mask_spot()
 	body.set_meta(&"veyr_ground",0.0)
 	body.reset_physics_interpolation()
 
