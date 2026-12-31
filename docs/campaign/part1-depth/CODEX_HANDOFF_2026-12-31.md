@@ -97,3 +97,13 @@ Continue from main 5454f59c370e737b1b397de4c2243445a22282fd. The earlier pending
 ## Stage D · Tower trial
 
 The owner delegated selection of the next Part I increment to OC and Advisor. [Nerissa tower packet](NERISSA_TOWER_PACKET.md) proposes converting a practiced sidestep into one immediate return. Candidate 5cd54de31224c3c9a056665bd194bd0fb38036ce from main 5454f59c. RED failed only west contact, GREEN 29/29 and 5/5 focused. Independent code QA SHIP. Native work uses .agent-work/d-pairs.sh, d-final.py, d-proof.py, d-verify.sh and d-suite.sh. The first capture launched during import and a redundant lane render were excluded. Keep only two Godot jobs and check actual active processes before starting. Visual, journey and canonical gates remain pending at this checkpoint. The User agent is a screenshot-based simulation. Do not place it in the blank human session log.
+
+## Stage D · Nerissa tower released · 12:31 ICT
+
+Start from main e6f4de9ede9c0cd127d524c77b72a71df98817e1 or newer. First Stage D increment released. The previous pending entry is historical. [Ledger](CODEX_PART_I_PROGRESS.md) · [Gallery and traces](evidence/nerissa-tower/README.md) · [15-step post-merge journey](evidence/nerissa-tower/main-journey.json).
+
+- 5cd54de3 and the merge agree outside documentation. Independent QA SHIP, Designer GO, delegated OC and Advisor GO. No personal owner viewing. RED isolated a west miss, GREEN 29/29, focused 5/5, canonical 268/268 on Linux, FINAL_VERIFIED on both revisions.
+- Only the archer anchor changed. The west step can buy an immediate 12-damage return. The east step keeps separation. The original line still costs 9 HP. Pressing later on the old build could already land both attacks. The native read supports a specific spacing choice.
+- Separate User agent viewed actual frame sequences, picked actions and read outcomes. A separate simulated controller approximated the choices. It was difficult to identify the damage source in stills. Preserve the blank human log. No first-play duration, Windows execution, physical controller, performance or owner taste acceptance. Keep R06, Part II, shared systems, saves, ADRs and locked decisions untouched.
+- Process correction for future sessions. During candidate preparation an optional Dev render overlapped the control and an import for about six seconds. OC stopped the extra render. Its output and the earlier launch during import were excluded. Confirm actual running jobs and release each slot before starting more. The clean canonical used two jobs.
+- Linux-exported Win64 ZIP 5cd54de3 integrity checked. SHA-256 11269600dccc18b0c24065b7ce90385c157539fdac57e0c06c1a984b81851e0b. No detached implementation worktree remains.
