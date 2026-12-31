@@ -1,0 +1,19 @@
+VI_ENTRY rooms=0 guard=0 road=false pos=(0.0, 0.903333, 0.0)
+VI_ROOM 0 0 pos=(0.0, 0.903333, 0.0) guards=0 road=false hp=120.0
+VI_ATTEMPT 0 0 misses=0 cuts={  } hp=120.0
+VI_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) HP=120.0 cuts={  } attempts=0 guard=0
+VI_ROOM 183 1 pos=(0.330216, 0.901, -7.283545) guards=0 road=false hp=120.0
+VI_ATTEMPT 280 1 misses=0 cuts={  } hp=120.0
+VI_CUTS 338 [&"first"] pos=(-0.136097, 0.901, -18.24553) guards=0
+VI_ROOM 393 2 pos=(-1.243897, 0.901, -19.22188) guards=0 road=false hp=120.0
+VI_CUTS 393 [] pos=(-1.243897, 0.901, -19.22188) guards=0
+VI_GUARD 458 1 credits=1
+VI_GUARD 603 3 credits=2
+MARK start elapsed=0 distance=0.0 cuts=[] active=1.0 pause=0.0 pos=(-5.453436, 0.901, -32.00629) Kagari=(-7.544873, 0.0, -30.83827)
+VI_ATTEMPT 799 2 misses=0 cuts={  } hp=100.0
+MARK pressed elapsed=103 distance=7.71557533740997 cuts=[] active=104.0 pause=0.0 pos=(-5.064528, 0.901, -39.51415) Kagari=(-7.324762, 0.0, -36.41304)
+VI_PROGRESS 1200 room=2 pos=(-5.153643, 0.901, -41.68073) HP=100.0 cuts={  } attempts=2 guard=3
+VI_ATTEMPT 1638 3 misses=1 cuts={  } hp=100.0
+VI_PROGRESS 2400 room=2 pos=(-5.200734, 0.901, -41.69413) HP=100.0 cuts={  } attempts=3 guard=3
+VI_ATTEMPT 2478 4 misses=2 cuts={  } hp=100.0
+FAIL stalled

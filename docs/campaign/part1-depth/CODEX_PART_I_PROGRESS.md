@@ -30,3 +30,15 @@ The dated Dot handoff describes the pre-release snapshot. For subsequent work us
 Candidate 04fd1b444716822bbfa156919d0443949a9060fd moved the strike anchor only. One direct hit costs 8 HP. Changing direction after lift avoids it without waiting or spending a dodge. Both banks remain safe. Independent QA SHIP, Designer GO and delegated OC + Advisor visual GO. No personal owner review implied.
 
 Linux Godot 4.8 focused RED then 75/75, fresh journey 15/15 and canonical 266/266 with two jobs on a clean candidate archive. All 3,754 tracked files matched before import. Only import sidecars changed during execution. The first suite stopped during a workspace interruption and is excluded. Windows ZIP exported on Linux. No Windows execution or timing claim.
+
+## Stage C · The first cut at Gharoth
+
+[Road packet](GHAROTH_ROAD_PACKET.md) · [Paired gallery, route traces and final journey](evidence/gharoth-road/README.md)
+
+HOLD d730a306. Repeated commands concealed a rejected single press. On cf04d07100cce72dfb05cbb63b0302dee576989e, crossing the west marks and pressing once lets Kagari hit first while Kane keeps moving. The wagon stays tethered with slack for 12 ticks live and 9 from a cold station. East still releases the wheel at 99 and saves the wagon at 167. The east wheel-first sequence takes 30 more ticks to expose the keeper. No changes to command range, shot physics, rewards, save or combat contracts.
+
+Linux Godot 4.8 focused RED then 42/42, prior course and tow 2/2, validation, 15-step fresh journey and canonical 267/267 on two jobs. The clean archive matched all 3,791 tracked files. Only import sidecars changed in the suite. Independent QA SHIP, Designer visual GO and delegated OC + Advisor GO. No owner viewing implied. The Win64 ZIP exported on Linux passed archive integrity checks. Windows execution and physical controller play remain untested here.
+
+## Handoff after the paired trials
+
+These two follow-ups complete the bounded [Stage C review](STAGE_C_CAMPAIGN_REVIEW.md) on the original nine pilots. Start future work from the latest main. Do not reapply the held coordinate. Keep the [first-play sheet](PILOT_PLAYTEST.md) and blank log separate from automated evidence. Record whether players discover the shot without repeated commands, notice the tether and change their line at the first falling pair. Revisit the chapter time hypotheses once first plays can be observed. The timing convention, human duration and Stage E acceptance remain open. No R06 or Part II work is included.
