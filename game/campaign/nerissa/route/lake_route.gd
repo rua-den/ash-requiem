@@ -173,6 +173,7 @@ func note_death(body: Node) -> Dictionary:
 	if body != archer or run.rooms != 1 or not archer.is_dead():
 		return {"accepted":false,"soul_awarded":false}
 	if not run.clear_archer():
+		echo.hide_hit_wake()
 		archer.set_physics_process(false)
 		_pending = archer
 		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
