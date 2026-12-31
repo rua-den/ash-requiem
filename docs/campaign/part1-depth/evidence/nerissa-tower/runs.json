@@ -1,0 +1,2680 @@
+[
+  {
+    "run": "tower0-west",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "f382b39f52f266b6f925d8a964b25b8e021d2b47ee62b03b8eb241fa5952111f",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.267111, 0.901, -18.20522) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-3.040877, 0.901, -18.22832) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-3.107976, 0.901, -18.25142) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-3.171887, 0.901, -18.28221) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(-3.225788, 0.901, -18.30818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(-3.464675, 0.901, -18.54707) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 545 2 (-2.037844, 0.901, -20.90427) seal=false",
+      "V_ATTEMPT 827 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.074529, 0.901, -38.59054) hp=99.0",
+      "V_ATTEMPT 1124 2 side=-1 pHP=99.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1419 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1583 distance=86.9093907652423 failures=[] sides=[1, -1, 1] openings=[889, 1184, 1479] windows_landed=[1, 2, 3] hits=[899, 1205, 1489, 1506, 1530, 1567] shots=2 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1583 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 30.332,
+        "tick": 402,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 30.513,
+        "tick": 478,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower0-west-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "393e7b28cc1815212be4fd01e7c454cf1d6860457f17a2fbbd456d76e444862d",
+        "png_sha256": "e7bc98aa3639fa705cbfb7d6d426a30605318d580ccdc561497304e1bf1fa24b"
+      },
+      {
+        "name": "tower0-west-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "5d402f2d9a9241cf4c11a276dd1c28db75534ffe0f907110d79bcc6d7152dbee",
+        "png_sha256": "d8579491f4f5aabf6b822e7fa9cc6d1b0b551c8ba19a741aded6288c37839ae3"
+      },
+      {
+        "name": "tower0-west-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "3eb8b6c4cf5ce10bc2fdcd2780e67d883f8df0ce5d21d759ed1f7f3f57eb85e4",
+        "png_sha256": "d5e5980ae7ffec9adcc6c30f5b7b8def9ec36ee9980688d1cc236f8d0301de66"
+      },
+      {
+        "name": "tower0-west-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "4f460f45ecd568b463094b7ba4eb50661fb5e28f63a0c4a296756b9f467c8711",
+        "png_sha256": "bf9cbb9b406be674b02fac423b6391c7baf51c75aa38d5bb93288dc5e820a470"
+      },
+      {
+        "name": "tower0-west-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "2eed86d46dd576fda1a049fc1a997cdbb22f43b2b0e1f1f6c9a2b6acc049b5bf",
+        "png_sha256": "d2c03a3d008ceedd4309cd8e3fc566bfa7aeb453f997ac8c8434f7f7a4cdfb08"
+      },
+      {
+        "name": "tower0-west-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "64dffad102cb9e97dc9a05d836e6980fc44ff5790ae3daf600291d251b65bac7",
+        "png_sha256": "5511156acfa3c7a8861269ae9ffdf0e1b9706d72bdae00c5ed1171a40a9e0a86"
+      },
+      {
+        "name": "tower0-west-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "3de44112671acf1cd598a284415b1ef55fb887063f4abfc51765421966a7f06c",
+        "png_sha256": "0bfab218685b8fb0cc19d9c02075361c0136e14ac7d8208798e2fda2c0d98df2"
+      }
+    ]
+  },
+  {
+    "run": "tower0-east",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "b006c7e1cbda4a14e4bc0ca252c2603d7db934592e4b1960963890a9d219b089",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.017111, 0.901, -18.20522) yaw=(0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(0.756655, 0.901, -18.22832) yaw=(0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(0.823755, 0.901, -18.25142) yaw=(0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(0.887665, 0.901, -18.28221) yaw=(0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(0.941566, 0.901, -18.30818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(1.180454, 0.901, -18.54707) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 528 2 (-2.839286, 0.901, -21.73255) seal=false",
+      "V_ATTEMPT 804 1 side=1 pHP=111.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(1.504615, 0.901, -38.05094) hp=111.0",
+      "V_ATTEMPT 1101 2 side=-1 pHP=111.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1396 3 side=1 pHP=111.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1585 distance=87.9653590121306 failures=[] sides=[1, -1, 1] openings=[866, 1161, 1456] windows_landed=[1, 2, 3] hits=[887, 1171, 1477, 1531] shots=1 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1585 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_light_follow",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 37.093,
+        "tick": 476,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower0-east-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "393e7b28cc1815212be4fd01e7c454cf1d6860457f17a2fbbd456d76e444862d",
+        "png_sha256": "e7bc98aa3639fa705cbfb7d6d426a30605318d580ccdc561497304e1bf1fa24b"
+      },
+      {
+        "name": "tower0-east-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "aa3b533ede4a77911982ba170de3f3dbcc6bf2c97ba6bd09390d62885b5c0505",
+        "png_sha256": "9346cb201fc5890b8f746644f36afabeea8c59083157d6d39707f38acb124b06"
+      },
+      {
+        "name": "tower0-east-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "7b94084cde84305afc7680f92859b71c048cf254cb624f66a382ef0d20ed6955",
+        "png_sha256": "b2d07480d38b8e258521daf0776e99b779c02a525e925d9f8d8b9593adb7d218"
+      },
+      {
+        "name": "tower0-east-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "3eb97b616b046dc702b3b513b362efce6f29979b4c63e2cbd82fd3f0ceecba25",
+        "png_sha256": "572a6a80e86492137e494c021d20b80879fa6a8d50d90ac5a442691156be9b1a"
+      },
+      {
+        "name": "tower0-east-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "d5ca1678ad70f4a6ae9f6a11600a10d18dff27e24de0efc2d5fac48afd7eed7c",
+        "png_sha256": "affc3522867292d19a9f1739524f5a45539a4f2d8f91c983432a4bb841a38c35"
+      },
+      {
+        "name": "tower0-east-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "c1257f52c87aaa300d961e7bf092a33a4d17c124b429bfe6b2deb1a3e8f4c8bc",
+        "png_sha256": "c8d175451259db18dd0d0216b7aaad649d030ddc1a762ee3f0b0a66ead757fe7"
+      },
+      {
+        "name": "tower0-east-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "3de44112671acf1cd598a284415b1ef55fb887063f4abfc51765421966a7f06c",
+        "png_sha256": "0bfab218685b8fb0cc19d9c02075361c0136e14ac7d8208798e2fda2c0d98df2"
+      }
+    ]
+  },
+  {
+    "run": "tower0-stay",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "b89f8abc481d2cd515c708ec58924377c8e6b7ddd7faab92d10c1541537dac12",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-1.142111, 0.901, -18.27189) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 47 t=352 at=(-1.142111, 0.901, -18.33856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 52 t=357 at=(-1.142111, 0.901, -18.6719) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 57 t=362 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 66 t=371 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 76 t=381 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "V_ROOM 525 2 (-2.02416, 0.901, -21.05021) seal=false",
+      "V_ATTEMPT 805 1 side=1 pHP=90.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(1.485526, 0.901, -37.99674) hp=90.0",
+      "V_ATTEMPT 1102 2 side=-1 pHP=90.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1397 3 side=1 pHP=90.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1561 distance=84.4748840304092 failures=[] sides=[1, -1, 1] openings=[867, 1162, 1457] windows_landed=[1, 2, 3] hits=[877, 1183, 1467, 1484, 1508, 1545] shots=2 echo_count=3 echo_hits=2 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1561 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 31.333,
+        "tick": 350,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:heavy_neutral",
+        "t": 35.95,
+        "tick": 402,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 90.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 36.199,
+        "tick": 473,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower0-stay-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "393e7b28cc1815212be4fd01e7c454cf1d6860457f17a2fbbd456d76e444862d",
+        "png_sha256": "e7bc98aa3639fa705cbfb7d6d426a30605318d580ccdc561497304e1bf1fa24b"
+      },
+      {
+        "name": "tower0-stay-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "2e8d4f24676b4c9468dab880414d9ffb8f9e5563d104a9b61ac8d9aacfa6088a",
+        "png_sha256": "8dcfac9e964f8e9e8fa89c373fd7c9f550f3b8c3f1c408c54b66daf9c8da640a"
+      },
+      {
+        "name": "tower0-stay-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "8b1472a952d19087702f35db264c4673413e638cd5d1179dc8e554aa53b53d30",
+        "png_sha256": "077d3283ff2ca313d8aaec4d2fc6a0cd9edcfcfb6e7873c8a2206a437efd1717"
+      },
+      {
+        "name": "tower0-stay-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "26ce596670bce313b287b2c2a526910666c8772a8d7ccc383d62f1a606d1eb1a",
+        "png_sha256": "1bf3a2e2e981b2fff0ec7dc85cb09ec1c63feec3e42e250e162b7a951144235e"
+      },
+      {
+        "name": "tower0-stay-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "691518e1e1e7045de42204a88473668beb77b3b665de0c074f5c368d6d3a66d6",
+        "png_sha256": "863a1877b6b4fb912e4b19103003261b74086d02a1f89ecf8744e4b003ce77e2"
+      },
+      {
+        "name": "tower0-stay-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "e0cf4220130ac50e14239b01f8f92f9f4c947a8a021c11482f2400a36f7cf972",
+        "png_sha256": "19e30a2cef4d0e94ed431d5ccd7f87519550470a7d9c7e478274f0e00cf35555"
+      },
+      {
+        "name": "tower0-stay-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "3de44112671acf1cd598a284415b1ef55fb887063f4abfc51765421966a7f06c",
+        "png_sha256": "0bfab218685b8fb0cc19d9c02075361c0136e14ac7d8208798e2fda2c0d98df2"
+      }
+    ]
+  },
+  {
+    "run": "tower0wide-west",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "91b923ff5dc5a7dbfed8f523306a94f3f5fff84d988374b361ec42bccc3091fb",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.267111, 0.901, -18.20522) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-3.040877, 0.901, -18.22832) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-3.107976, 0.901, -18.25142) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-3.171887, 0.901, -18.28221) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(-3.225788, 0.901, -18.30818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(-3.464675, 0.901, -18.54707) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(-3.655784, 0.901, -18.73818) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 545 2 (-2.037844, 0.901, -20.90427) seal=false",
+      "V_ATTEMPT 827 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.074529, 0.901, -38.59054) hp=99.0",
+      "V_ATTEMPT 1124 2 side=-1 pHP=99.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1419 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1583 distance=86.9093907652423 failures=[] sides=[1, -1, 1] openings=[889, 1184, 1479] windows_landed=[1, 2, 3] hits=[899, 1205, 1489, 1506, 1530, 1567] shots=2 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1583 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 47.385,
+        "tick": 402,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 47.663,
+        "tick": 478,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower0wide-west-action-2.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "9b0e13c8c1a42ce80b1de6666e967142eda596d8fb470f188fd542d1d8e9318b",
+        "png_sha256": "57bc0f12e63cea8d06e60cdbfd7be9ca6a0dc84e9d06a06453d68ab75b2d3824"
+      },
+      {
+        "name": "tower0wide-west-action-20.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "0ecd8072cd57cb14fe24d213b8ad8da840ad1963f935f6633834c4ace75f843a",
+        "png_sha256": "c8f5f80318644c4509de0cbf27036bfa2cfd908be2284339cd048b678a18828f"
+      },
+      {
+        "name": "tower0wide-west-action-46.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "5b0fa23c2d9ee883ed8731dd34667c36ba5e8ac50ea6d2ebed433caac2de74da",
+        "png_sha256": "5b7b19cfe367fb10086d62d998bc4bf89c5d1b68b2d7d207e32ff279c7570531"
+      },
+      {
+        "name": "tower0wide-west-action-52.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "c00b7b80239d365c153308caa3c767e031f3b30451f0d13f10ee6e72cab81b99",
+        "png_sha256": "0d0e5c5d9e56bce21ea1f466854eb4415958379f9ffd4a7f0d611ae1b6d9c337"
+      },
+      {
+        "name": "tower0wide-west-action-57.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "faf31be0daa5f8b6867b4e988fec1c1ca8b3376d92829e3b6fc304ab8716bf30",
+        "png_sha256": "408a87cdc0137af97bfef2d464d7456eef8ef780cbe9b9ac3ef07eb30cb420ca"
+      },
+      {
+        "name": "tower0wide-west-action-66.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "51e06fbb8283fa1fbbb3e0286b8af696ca80f1f7678cddf96c7b73dd966cad73",
+        "png_sha256": "39d188c587a8379733fc475f252cfb4cba01eb09347c9c51dae73012fc2e1ff5"
+      },
+      {
+        "name": "tower0wide-west-action-spawn.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "28ee9f3a26426e8127d66e2e293db59d30dd91dfc063dbbe513746fcdff9c5e0",
+        "png_sha256": "a9d306fe57fd9ec38940c814715e90dc07fb9abb37ecec505f3bfbac82c140ca"
+      }
+    ]
+  },
+  {
+    "run": "tower0normal-plain",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "bca4a959a3984bc14a39344dab9a9245619c6bf4929daa4684aa4f4d59d4fd36",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.903333, 0.0) seal=false",
+      "V_PROGRESS 0 room=0 phase=0 pos=(0.0, 0.903333, 0.0) hp=120.0",
+      "V_ROOM 151 1 (-0.07699, 0.901, -11.08201) seal=false",
+      "PROBE spawn t=204 at=(-0.123184, 0.901, -15.12622) yaw=(-0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "V_ROOM 364 2 (-1.961758, 0.901, -20.9958) seal=false",
+      "V_ATTEMPT 645 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_ATTEMPT 940 2 side=-1 pHP=120.0 bossHP=93.0 passes=1 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(-4.251667, 0.901, -41.0) hp=120.0",
+      "V_ATTEMPT 1235 3 side=1 pHP=120.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1399 distance=82.5491630756296 failures=[] sides=[1, -1, 1] openings=[705, 1000, 1295] windows_landed=[1, 2, 3] hits=[715, 1021, 1305, 1322, 1346, 1383] shots=1 echo_count=1 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1399 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [],
+    "frames": [
+      {
+        "name": "tower0normal-plain-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "e8a5549db6faf4b2f6df60c64aee95e17d42844bfcaea738b2ae812bbfcfcb2b",
+        "png_sha256": "495470b3d7e66696fff134d2832128ec2eca331dce1a6326468164efeb88eb28"
+      }
+    ]
+  },
+  {
+    "run": "tower1-west",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "c5f7d0f8ac6511711489310f1ea691ce53d47d1c483b14d7766f129adc41c143",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.267111, 0.901, -18.20522) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-3.040877, 0.901, -18.22832) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-3.107976, 0.901, -18.25142) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-3.171887, 0.901, -18.28221) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(-3.225788, 0.901, -18.30818) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(-3.236265, 0.901, -18.64586) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 484 2 (-2.34392, 0.901, -21.12966) seal=false",
+      "V_ATTEMPT 772 1 side=1 pHP=108.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.62076, 0.901, -37.17376) hp=108.0",
+      "V_ATTEMPT 1069 2 side=-1 pHP=108.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1364 3 side=1 pHP=108.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1553 distance=86.6239174418151 failures=[] sides=[1, -1, 1] openings=[834, 1129, 1424] windows_landed=[1, 2, 3] hits=[855, 1139, 1445, 1499] shots=1 echo_count=3 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1553 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 38.239,
+        "tick": 399,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower1-west-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "017b9284f1a0e64b5abc0d671ea999f19e5675a03765ff3ac15eec1ff86a40a7",
+        "png_sha256": "2e47a42b7890eb970ca08838c55e82c097b8842dd94eb7e3ed6cfc5fbda68c8f"
+      },
+      {
+        "name": "tower1-west-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "67f5e86f03086f0438d99b06ad8d31778c6378e1e246d9375b5d713648b22acb",
+        "png_sha256": "9a050c960261e945f78be5b779f7199a9664b78420016ddb311af2249bf62be2"
+      },
+      {
+        "name": "tower1-west-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "a0a232e1ac3ba52007fc335475fba2a95fc2ccdf4572649f5117a0076921390f",
+        "png_sha256": "84abf4e3ecb2ee80252b8a481609291824532611b2f05f9fa17718a89aed43aa"
+      },
+      {
+        "name": "tower1-west-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "20bf37a401204764552e22602c7f039f92fab2b624c1fd56d1fffd68ed069f7a",
+        "png_sha256": "d5332575017ee8dea772f28685eb72c27b2ce54948a268bbe7f098c5b107f691"
+      },
+      {
+        "name": "tower1-west-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "4b8e193caa95dee686f3594848bfdafe5f18c214a4f6c9186e73558a49aa5962",
+        "png_sha256": "44f467d7e385cfba9c2c4eb5c4da79d36ac3698a7c238abc1397df15c38cb5b6"
+      },
+      {
+        "name": "tower1-west-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "ccfbcbb8263c3f2f07621f40bb50bc9d76bf88aab9059a0938b94fed93484824",
+        "png_sha256": "bd604061a35b24a86d6b84d74ebd857c1bba5bd7066327574e54b1a7a9ab2163"
+      },
+      {
+        "name": "tower1-west-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "aff5c138e1d74c6954fe7d26933412ac797e3eb2c603cd2f19d4ffc60ce7b8d2",
+        "png_sha256": "03d7b354b4df6ee09aa2c1254e048f6f193865c728b47b4a5283b7012bd0eaa1"
+      }
+    ]
+  },
+  {
+    "run": "tower1-east",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "38f99b91733216c0565ebba875058427053182354ec2c1cde88b7283f760525f",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.017111, 0.901, -18.20522) yaw=(0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(0.756655, 0.901, -18.22832) yaw=(0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(0.823755, 0.901, -18.25142) yaw=(0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(0.887665, 0.901, -18.28221) yaw=(0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(0.941566, 0.901, -18.30818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(1.180454, 0.901, -18.54707) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 623 2 (-3.061657, 0.901, -21.03652) seal=false",
+      "V_ATTEMPT 909 1 side=1 pHP=87.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(4.282993, 0.901, -40.79844) hp=87.0",
+      "V_ATTEMPT 1205 2 side=-1 pHP=87.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1500 3 side=1 pHP=87.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1689 distance=90.5966418981552 failures=[] sides=[1, -1, 1] openings=[970, 1265, 1560] windows_landed=[1, 2, 3] hits=[991, 1275, 1581, 1635] shots=2 echo_count=4 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1689 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "move",
+        "t": 37.667,
+        "tick": 410,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 37.898,
+        "tick": 499,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 87.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 38.054,
+        "tick": 556,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower1-east-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "017b9284f1a0e64b5abc0d671ea999f19e5675a03765ff3ac15eec1ff86a40a7",
+        "png_sha256": "2e47a42b7890eb970ca08838c55e82c097b8842dd94eb7e3ed6cfc5fbda68c8f"
+      },
+      {
+        "name": "tower1-east-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "ff2bf0760218e60cb5fdbdd8c618a2f4a4a7a565b67215086b51ad15515ec6c1",
+        "png_sha256": "2f6d6dbf710d5f8dd237cc6deb36c0348b10218ea030c813548b332708093e17"
+      },
+      {
+        "name": "tower1-east-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "46ff1b875c166953639c9909784e376c4cfe2eef6c4f5c3509e4fe722b91997b",
+        "png_sha256": "972e39573f1b3c92fb65e68157581ed84702ec881b6d15270e5b890d696098c4"
+      },
+      {
+        "name": "tower1-east-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "fdd90f6ca7fe8f99978f3f53a866e1a61d0d87d3de3d5d4a0bdc1b6623cfb9fc",
+        "png_sha256": "845c5a6eb2e7bb2c75b01d17be65b5c402bec554ec3edc3be462432a88782ffb"
+      },
+      {
+        "name": "tower1-east-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "45402a05d982a0eca1f45abdf5a45c8dbc81eb1fa7e55451a8c9a22f772ec25d",
+        "png_sha256": "b78450c09c0f46180220e3de70023b3f7ad41e1d88f0c8860a58c2a3cc57019a"
+      },
+      {
+        "name": "tower1-east-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "bf8921c007d0ff6bdf12d061ceaebc9c63941ddfcf41b105e6077606ed86eefe",
+        "png_sha256": "4160cd96230882c491375cd55e1fc8b07dc491b0ebd7277914d5cac76ffca142"
+      },
+      {
+        "name": "tower1-east-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "aff5c138e1d74c6954fe7d26933412ac797e3eb2c603cd2f19d4ffc60ce7b8d2",
+        "png_sha256": "03d7b354b4df6ee09aa2c1254e048f6f193865c728b47b4a5283b7012bd0eaa1"
+      }
+    ]
+  },
+  {
+    "run": "tower1-stay",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "14f6ab23e624b88347cac01b4e4c500704d2e1d32ac0deddcfcc9c9ff27617fb",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-1.142111, 0.901, -18.27189) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 47 t=352 at=(-1.142111, 0.901, -18.33856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 52 t=357 at=(-1.142111, 0.901, -18.6719) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 57 t=362 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 66 t=371 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 76 t=381 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "V_ROOM 536 2 (-3.075465, 0.901, -20.49496) seal=false",
+      "V_ATTEMPT 829 1 side=1 pHP=90.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.290361, 0.901, -38.86761) hp=90.0",
+      "V_ATTEMPT 1127 2 side=-1 pHP=90.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1422 3 side=1 pHP=90.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1611 distance=85.5406591241481 failures=[] sides=[1, -1, 1] openings=[892, 1187, 1482] windows_landed=[1, 2, 3] hits=[913, 1197, 1503, 1557] shots=1 echo_count=3 echo_hits=2 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1611 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 31.148,
+        "tick": 350,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:heavy_neutral",
+        "t": 35.241,
+        "tick": 403,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 90.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 35.438,
+        "tick": 469,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower1-stay-action-2.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "017b9284f1a0e64b5abc0d671ea999f19e5675a03765ff3ac15eec1ff86a40a7",
+        "png_sha256": "2e47a42b7890eb970ca08838c55e82c097b8842dd94eb7e3ed6cfc5fbda68c8f"
+      },
+      {
+        "name": "tower1-stay-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "5f1063d7ad69a48ab862e6d76bff4f35110f586ad1ca711eb95a4ad8324fb5e9",
+        "png_sha256": "b8741852a2e356081fca885b4bc1ed481efcb4658c67628e59cfd8d2f3f0dcfd"
+      },
+      {
+        "name": "tower1-stay-action-46.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "c58b43786c554c8300f8f128e6931d64292eec9ab8ee8afdbdd42bab5ce97f97",
+        "png_sha256": "f60c55aae1b467d2e297a2acbd620a77566818a76412496b084980a9cf7beb96"
+      },
+      {
+        "name": "tower1-stay-action-52.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "609b50eaf04162e46ea3a93cd75ee533cf811f5c7e77ec851dda05f91dc2a57a",
+        "png_sha256": "92cc77e06341218c8fc985a278c93f597644605f79c1462183b7101686e2f57a"
+      },
+      {
+        "name": "tower1-stay-action-57.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "6c1e397c2e7885bfe2b5e56fccf751a6f5347bf658543544022b33afae666b86",
+        "png_sha256": "2f975955104786b39437b34ffb29e33308cb55898e977b8b795f466f319c49da"
+      },
+      {
+        "name": "tower1-stay-action-66.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "c6990925dd4a36815ad5fbf669bc306b3b1a49a5d0acce5546ac88d4b0c49902",
+        "png_sha256": "570cb37e17c9caa614786449522123ffacb6c5ddabf68a3c059f24c426edd5a4"
+      },
+      {
+        "name": "tower1-stay-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "aff5c138e1d74c6954fe7d26933412ac797e3eb2c603cd2f19d4ffc60ce7b8d2",
+        "png_sha256": "03d7b354b4df6ee09aa2c1254e048f6f193865c728b47b4a5283b7012bd0eaa1"
+      }
+    ]
+  },
+  {
+    "run": "tower1wide-west",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "3edf39f9bc2f090698c5c2c1b7cf1cb46b3cad379ae3ad684e7750f55dc5fe30",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.267111, 0.901, -18.20522) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-3.040877, 0.901, -18.22832) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-3.107976, 0.901, -18.25142) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-3.171887, 0.901, -18.28221) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(-3.225788, 0.901, -18.30818) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(-3.236265, 0.901, -18.64586) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 484 2 (-2.34392, 0.901, -21.12966) seal=false",
+      "V_ATTEMPT 772 1 side=1 pHP=108.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.62076, 0.901, -37.17376) hp=108.0",
+      "V_ATTEMPT 1069 2 side=-1 pHP=108.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1364 3 side=1 pHP=108.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1553 distance=86.6239174418151 failures=[] sides=[1, -1, 1] openings=[834, 1129, 1424] windows_landed=[1, 2, 3] hits=[855, 1139, 1445, 1499] shots=1 echo_count=3 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1553 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 38.023,
+        "tick": 399,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "tower1wide-west-action-2.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "b415c73cfc33bf10bf85957dcca7ca49986b3db6380b2d2fe2c59bfda4cdf4a3",
+        "png_sha256": "6de6a9f33b56e1b7b7a726ad7753e24369050ec6867c57ed4e5d2dae6a2ab4c0"
+      },
+      {
+        "name": "tower1wide-west-action-20.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "9ad07f038288d3d83bc9ceeb084a567ffba19aabf1c56d059a39a30ee69e1465",
+        "png_sha256": "35a72b991d8d441ad450255e208339f42277451841f78f2a48501a30c68bf19d"
+      },
+      {
+        "name": "tower1wide-west-action-46.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "0d74bd840fbbe29a0b864377095a413aace4bc558a1fa8171944fa23d0a9af3f",
+        "png_sha256": "241058a2985a7aa2644d842236bb0760847b0d29754d57dc271a883ad96b46fd"
+      },
+      {
+        "name": "tower1wide-west-action-52.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "43fc87adefc8ee57e29282f6838da5501b5862d7be485023e47f725afff1e0d8",
+        "png_sha256": "4b202626ec5d95bd5af6b1888f13bfc13401a1dadf048b875fe4b98ae0de5cf2"
+      },
+      {
+        "name": "tower1wide-west-action-57.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "02a2af9074e2e9c667d58385816aa9b44207f0cd0ec52bbf9c7a37bf6681c5f8",
+        "png_sha256": "bd956051bc39ec32d276db57bfc27457beaf257185dd00d998eea270c4dc9a9c"
+      },
+      {
+        "name": "tower1wide-west-action-66.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "a30764f540b672c2aa26f1daa47ed6758deb2fa2d12e942eee40e8dfc2dfe13f",
+        "png_sha256": "c13c1668378736cbe5ea013b4b1f6ec796bbde128787a90b0b6c511a47700ed5"
+      },
+      {
+        "name": "tower1wide-west-action-spawn.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "d0f4ee62aac51b76535602f632c4b25a6dad0e56044309d34ed18faeec6fade3",
+        "png_sha256": "61b973f992114b476a7a64b3f0410e9092b5dc7a4b3bb2226504e2d2d47237bd"
+      }
+    ]
+  },
+  {
+    "run": "tower1normal-plain",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "4834981a535f88e5b34185e1a24618ee92ccf499fe3ef4b38e0e6dae751f2c51",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.903333, 0.0) seal=false",
+      "V_PROGRESS 0 room=0 phase=0 pos=(0.0, 0.903333, 0.0) hp=120.0",
+      "V_ROOM 151 1 (-0.07699, 0.901, -11.08201) seal=false",
+      "PROBE spawn t=204 at=(-0.123184, 0.901, -15.12622) yaw=(-0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "V_ROOM 367 2 (-3.329522, 0.901, -20.66903) seal=false",
+      "V_ATTEMPT 659 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_ATTEMPT 955 2 side=-1 pHP=120.0 bossHP=77.0 passes=1 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=1 pos=(-3.135, 0.901, -41.0) hp=120.0",
+      "V_ATTEMPT 1250 3 side=1 pHP=120.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1439 distance=83.5983242471702 failures=[] sides=[1, -1, 1] openings=[720, 1015, 1310] windows_landed=[1, 2, 3] hits=[741, 1025, 1331, 1385] shots=1 echo_count=1 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1439 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [],
+    "frames": [
+      {
+        "name": "tower1normal-plain-action-spawn.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "0f1c3b74b88aeee5f6f0caa2ec2e2ad74b932930714eca477332f903ff02adf7",
+        "png_sha256": "4c228044e251ac1b1b55fa30223881d1c9d3a7376f9185d1c94df206d7dae668"
+      }
+    ]
+  },
+  {
+    "run": "dbase-play",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "d9b23d323ff1ff67af799f3edc43aab04a559b8d88dd53787cd1f1f3fa377134",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.903333, 0.0) seal=false",
+      "SHOT 6 pos=(0.0, 0.9, 0.0) hp=120.0 phase=0 life=-1.0 harmful=false hits=0",
+      "SHOT 38 pos=(0.0, 0.901, -0.608108) hp=120.0 phase=0 life=17.0 harmful=false hits=0",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "SHOT 65 pos=(0.0, 0.901, -0.983108) hp=120.0 phase=0 life=-1.0 harmful=false hits=0",
+      "SHOT 180 pos=(0.0, 0.901, -9.799786) hp=120.0 phase=0 life=-1.0 harmful=false hits=0",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "SHOT 255 pos=(-0.123184, 0.901, -15.49877) hp=120.0 phase=0 life=-1.0 harmful=false hits=0",
+      "SHOT 292 pos=(-0.723706, 0.901, -18.08669) hp=120.0 phase=0 life=-1.0 harmful=false hits=0",
+      "SHOT 321 pos=(-1.378477, 0.901, -19.6312) hp=120.0 phase=0 life=42.0 harmful=true hits=0",
+      "SHOT 350 pos=(-1.690769, 0.901, -20.25922) hp=120.0 phase=0 life=13.0 harmful=true hits=0",
+      "SHOT 370 pos=(-2.101586, 0.901, -21.47623) hp=111.0 phase=0 life=-1.0 harmful=true hits=1",
+      "SHOT 390 pos=(-2.101586, 0.901, -21.47623) hp=111.0 phase=0 life=-1.0 harmful=true hits=1",
+      "SHOT 414 pos=(-1.947343, 0.901, -21.18073) hp=99.0 phase=0 life=-1.0 harmful=true hits=1",
+      "SHOT 442 pos=(-1.854797, 0.901, -21.5951) hp=99.0 phase=0 life=43.0 harmful=true hits=1",
+      "SHOT 466 pos=(-1.862674, 0.901, -22.34556) hp=99.0 phase=0 life=19.0 harmful=true hits=1",
+      "V_ROOM 467 2 (-1.863799, 0.901, -22.4262) seal=false",
+      "SHOT 510 pos=(-1.863799, 0.901, -24.87117) hp=99.0 phase=0 life=-1.0 harmful=false hits=1",
+      "SHOT 610 pos=(-1.863799, 0.901, -32.53778) hp=99.0 phase=0 life=-1.0 harmful=false hits=1",
+      "SHOT 705 pos=(-0.678154, 0.901, -39.3301) hp=99.0 phase=0 life=-1.0 harmful=false hits=1",
+      "V_ATTEMPT 723 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "SHOT 730 pos=(-0.217372, 0.901, -40.98978) hp=99.0 phase=2 life=-1.0 harmful=false hits=1",
+      "SHOT 748 pos=(-0.217372, 0.901, -41.19248) hp=99.0 phase=2 life=-1.0 harmful=false hits=1",
+      "V_ATTEMPT 755 2 side=-1 pHP=99.0 bossHP=105.0 passes=0 bad=[\"reflection\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "SHOT 765 pos=(0.0, 0.900625, -41.0) hp=99.0 phase=1 life=-1.0 harmful=false hits=1",
+      "SHOT 790 pos=(0.0, 0.900625, -41.0) hp=99.0 phase=1 life=-1.0 harmful=false hits=1",
+      "SHOT 860 pos=(0.0, 0.900625, -41.0) hp=99.0 phase=1 life=-1.0 harmful=false hits=1",
+      "V_ATTEMPT 955 3 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[\"reflection\", \"waited\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "SHOT 978 pos=(-1.448334, 0.901, -41.0) hp=99.0 phase=1 life=-1.0 harmful=false hits=1",
+      "V_PROGRESS 1000 room=2 phase=1 pos=(-3.135, 0.901, -41.0) hp=99.0",
+      "V_ATTEMPT 1032 4 side=-1 pHP=99.0 bossHP=105.0 passes=0 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "SHOT 1045 pos=(-0.681667, 0.901, -41.0) hp=99.0 phase=1 life=-1.0 harmful=false hits=1",
+      "SHOT 1086 pos=(-3.911666, 0.901, -41.0) hp=99.0 phase=3 life=-1.0 harmful=false hits=1",
+      "SHOT 1100 pos=(-4.251667, 0.901, -41.0) hp=99.0 phase=4 life=-1.0 harmful=false hits=1",
+      "SHOT 1130 pos=(-4.163278, 0.901, -40.91161) hp=99.0 phase=4 life=-1.0 harmful=false hits=1",
+      "V_ATTEMPT 1327 5 side=1 pHP=99.0 bossHP=77.0 passes=1 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "V_ATTEMPT 1622 6 side=-1 pHP=99.0 bossHP=65.0 passes=2 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK wrong strike/idle/wrong gap all reset",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1811 distance=91.2304813340306 failures=[\"reflection\", \"waited\", \"closed_edge\"] sides=[1, -1, 1, -1, 1, -1] openings=[1092, 1387, 1682] windows_landed=[1, 2, 3] hits=[1113, 1397, 1703, 1757] shots=1 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1811 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_heavy_neutral",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 50.764,
+        "tick": 362,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 52.964,
+        "tick": 409,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "dbase-play-0038.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "949e3167ddb035c8a56a9fad9e1751eeb39de17de0f1445259b3424582b82819",
+        "png_sha256": "c598be6a3380d416eaa14fa5082cb062c4124b67f19f21d06ce6c050e18f3de9"
+      },
+      {
+        "name": "dbase-play-0065.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "30533acf57950ad0b254a052dad3c40a0e4b86c289305872f8c23029fe8e4bad",
+        "png_sha256": "339c9754aa9ff962f27aed4c001a7a30eca97ef47caf739a26586d8a0e75b4a6"
+      },
+      {
+        "name": "dbase-play-0255.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "d8d3b3482b28288beabebdf267be38ab6ab30935b35ca68281a44cc288e89a42",
+        "png_sha256": "a8ad82cedb23c7df302ced5990e1f6bfeb57acad31bfa48f18afc96dd9e865f1"
+      },
+      {
+        "name": "dbase-play-0321.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "98bb131aafc7e62c2f404cc0fda78a9565eb9da5879634ae07f979adefa89557",
+        "png_sha256": "ad9d7080e987897009b1b44770cacaca30139584510273cebd440f786a65c3b3"
+      },
+      {
+        "name": "dbase-play-0350.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "4654fbe0487b80d4479556cb1ab63e0d30a20791ebdf5e708b4b26c7a9719a66",
+        "png_sha256": "284a1375808d526209c1d181a0de032c73fc65556d6cb4aa84ebc8568f3337ed"
+      },
+      {
+        "name": "dbase-play-0370.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "f613c58f84a2402c6eee9b10011dcc32226cec0e0c2823a025fe1bc57f417413",
+        "png_sha256": "befbd47cba2db294fad847e2a18db34f3ce3e29559c4420cb6c819fa80e27e06"
+      },
+      {
+        "name": "dbase-play-0414.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "14f86a447060bf1cbe83c6c80674154579affda68707c39d622a1621e8514dc7",
+        "png_sha256": "6e9500100eb32d5d231c36d667b3a93b385c1077de446de272f84de8922bcaf8"
+      }
+    ]
+  },
+  {
+    "run": "proxy0-reader",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "622ef627042fd1ab159f3f74be618299f36c051ebb991fd38cb95327961022ce",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.903333, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "PROBE 0 t=314 at=(-1.37812, 0.901, -19.5023) yaw=(-0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 20 t=334 at=(-1.626623, 0.901, -20.13418) yaw=(-0.395988, 0.0, -0.918256) act=light_opener hp=120.0 target=43.0 origin=(-1.385819, 0.0, -19.57578) dir=(-0.395988, 0.0, -0.918256) life=26.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 45 t=359 at=(-1.626623, 0.901, -20.13418) yaw=(-0.395988, 0.0, -0.918256) act= hp=120.0 target=43.0 origin=(-1.385819, 0.0, -19.57578) dir=(-0.395988, 0.0, -0.918256) life=1.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 60 t=374 at=(-1.415429, 0.901, -19.64445) yaw=(-0.395988, 0.0, -0.918256) act= hp=108.0 target=43.0 origin=(-1.385819, 0.0, -19.57578) dir=(-0.395988, 0.0, -0.918256) life=-1.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 99 t=413 at=(0.259236, 0.901, -21.31909) yaw=(0.707107, 0.0, -0.707107) act= hp=108.0 target=43.0 origin=(-1.385819, 0.0, -19.57578) dir=(-0.395988, 0.0, -0.918256) life=-1.0 danger=false hit=0 broken=false shots=1",
+      "V_ROOM 528 2 (-2.897917, 0.901, -20.86937) seal=false",
+      "V_ATTEMPT 815 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(1.697086, 0.901, -38.24369) hp=99.0",
+      "V_ATTEMPT 1112 2 side=-1 pHP=99.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1407 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1571 distance=88.9623432774097 failures=[] sides=[1, -1, 1] openings=[877, 1172, 1467] windows_landed=[1, 2, 3] hits=[887, 1193, 1477, 1494, 1518, 1555] shots=2 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1571 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 31.513,
+        "tick": 363,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 33.825,
+        "tick": 476,
+        "unblockable": false
+      }
+    ],
+    "frames": [
+      {
+        "name": "proxy0-reader-action-0.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "f8ba54fb4f7063be804713bbad6e53e379af140775a8d57e5c3b537b153e00f8",
+        "png_sha256": "d82db59d57aa2acf8da455f010caa82f37cb542a7ccf807edf007579900822c7"
+      },
+      {
+        "name": "proxy0-reader-action-20.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "caf58df46f27ba10b4fa166e337f823a82f742e031070a569ae271b1f8a8574a",
+        "png_sha256": "d3f3ff5c147cb85d961d70d59d521d991d671ef08c78d9c863c99bc2635fa155"
+      },
+      {
+        "name": "proxy0-reader-action-45.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "9e66ac3ddd9e78c6572b48e191e733c7072008089773d045cd045459a17532f7",
+        "png_sha256": "bcf0a8de306e907cbdb17101a374b9abd72f4d4bdddc3e4a9f5daffcda592940"
+      },
+      {
+        "name": "proxy0-reader-action-60.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "a7eec0f89d13c8b793e4e66f6b52a1c96659c7543a3df85c0309aae93ea73dcb",
+        "png_sha256": "b6e6a0f3a5b097379f65ccd97247ba68a0c5ad377f1a33f20597a37d9a4f153c"
+      },
+      {
+        "name": "proxy0-reader-action-99.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "69ffded6dacb998e6b698409cc40465895a65f62e55c958f1e188bd683e6b693",
+        "png_sha256": "c9c6855344e9c08e7fa89510bcba9c1cc5a2d9a2643369092d5c4fc4c919e9fd"
+      }
+    ]
+  },
+  {
+    "run": "dhead-west",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "1957ac4c4db92056b5ed730607dfb4c522cb206000713164d4ee9a1f07a82c07",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.267111, 0.901, -18.20522) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-3.040877, 0.901, -18.22832) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-3.107976, 0.901, -18.25142) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-3.171887, 0.901, -18.28221) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(-3.225788, 0.901, -18.30818) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(-3.236265, 0.901, -18.64586) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(-3.244647, 0.901, -18.916) yaw=(-0.031013, 0.0, -0.999519) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 484 2 (-2.34392, 0.901, -21.12966) seal=false",
+      "V_ATTEMPT 772 1 side=1 pHP=108.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.62076, 0.901, -37.17376) hp=108.0",
+      "V_ATTEMPT 1069 2 side=-1 pHP=108.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1364 3 side=1 pHP=108.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1553 distance=86.6239174418151 failures=[] sides=[1, -1, 1] openings=[834, 1129, 1424] windows_landed=[1, 2, 3] hits=[855, 1139, 1445, 1499] shots=1 echo_count=3 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1553 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 0.797,
+        "tick": 403,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dhead-east",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "bd45dff7f6edb440a019695ff3c7d7c6f42f0ee82d4257bf3a1a08c723e3bcb1",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.017111, 0.901, -18.20522) yaw=(0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(0.756655, 0.901, -18.22832) yaw=(0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(0.823755, 0.901, -18.25142) yaw=(0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(0.887665, 0.901, -18.28221) yaw=(0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=352 at=(0.941566, 0.901, -18.30818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=357 at=(1.180454, 0.901, -18.54707) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=362 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=371 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=381 at=(1.371564, 0.901, -18.73818) yaw=(0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 623 2 (-3.061657, 0.901, -21.03652) seal=false",
+      "V_ATTEMPT 909 1 side=1 pHP=87.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(4.282993, 0.901, -40.79844) hp=87.0",
+      "V_ATTEMPT 1205 2 side=-1 pHP=87.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1500 3 side=1 pHP=87.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1689 distance=90.5966418981552 failures=[] sides=[1, -1, 1] openings=[970, 1265, 1560] windows_landed=[1, 2, 3] hits=[991, 1275, 1581, 1635] shots=2 echo_count=4 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1689 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "move",
+        "t": 1.01,
+        "tick": 414,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 1.199,
+        "tick": 503,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 87.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 1.311,
+        "tick": 560,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dhead-stay",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "5569427a312c329cba6435e4ad74d32a753be4cda5d6d7868b27675fdbc14eb9",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=305 at=(-1.142111, 0.901, -17.53156) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=306 at=(-1.142111, 0.901, -17.59711) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=307 at=(-1.142111, 0.901, -17.66468) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=325 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=349 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=350 at=(-1.142111, 0.901, -18.20522) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=351 at=(-1.142111, 0.901, -18.27189) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 47 t=352 at=(-1.142111, 0.901, -18.33856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 52 t=357 at=(-1.142111, 0.901, -18.6719) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 57 t=362 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 66 t=371 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "PROBE 76 t=381 at=(-1.142111, 0.901, -18.73856) yaw=(0.0, 0.0, -1.0) act= hp=111.0 target=55.0 origin=(-1.142111, 0.0, -17.59711) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=1 broken=false shots=1",
+      "V_ROOM 536 2 (-3.075465, 0.901, -20.49496) seal=false",
+      "V_ATTEMPT 829 1 side=1 pHP=90.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.290361, 0.901, -38.86761) hp=90.0",
+      "V_ATTEMPT 1127 2 side=-1 pHP=90.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1422 3 side=1 pHP=90.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1611 distance=85.5406591241481 failures=[] sides=[1, -1, 1] openings=[892, 1187, 1482] windows_landed=[1, 2, 3] hits=[913, 1197, 1503, 1557] shots=1 echo_count=3 echo_hits=2 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1611 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 0.905,
+        "tick": 354,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:heavy_neutral",
+        "t": 1.145,
+        "tick": 407,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 90.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 1.335,
+        "tick": 473,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dhead-plain",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "c5fd3a37fa7cfdb82543e12f214eecaa6eb59947886cac42af215eacebd99cd4",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "V_PROGRESS 0 room=0 phase=0 pos=(0.0, 0.9, 0.0) hp=120.0",
+      "V_ROOM 150 1 (-0.07699, 0.901, -11.07646) seal=false",
+      "PROBE spawn t=203 at=(-0.123184, 0.901, -15.12066) yaw=(-0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "V_ROOM 360 2 (-3.246648, 0.901, -20.97199) seal=false",
+      "V_ATTEMPT 655 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_ATTEMPT 953 2 side=-1 pHP=120.0 bossHP=77.0 passes=1 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=3 pos=(-3.341998, 0.901, -40.97186) hp=120.0",
+      "V_ATTEMPT 1248 3 side=1 pHP=120.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1437 distance=83.5147547349334 failures=[] sides=[1, -1, 1] openings=[718, 1013, 1308] windows_landed=[1, 2, 3] hits=[739, 1023, 1329, 1383] shots=1 echo_count=1 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1437 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [],
+    "frames": []
+  },
+  {
+    "run": "dhead-reader",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "ab7e9ce3c306263065b8063605e3cfb00bbd3c0bd05bd27db4e51368fc294376",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "PROBE spawn t=250 at=(-0.123184, 0.901, -15.11544) yaw=(-0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 0 t=317 at=(-2.659869, 0.901, -19.20134) yaw=(-0.544639, 0.0, -0.838671) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 20 t=337 at=(-2.933275, 0.901, -19.82297) yaw=(-0.385774, 0.0, -0.922593) act=light_opener hp=120.0 target=43.0 origin=(-2.698683, 0.0, -19.26193) dir=(-0.385774, 0.0, -0.922593) life=26.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 45 t=362 at=(-2.933275, 0.901, -19.82297) yaw=(-0.385774, 0.0, -0.922593) act= hp=120.0 target=43.0 origin=(-2.698683, 0.0, -19.26193) dir=(-0.385774, 0.0, -0.922593) life=1.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 60 t=377 at=(-2.710359, 0.901, -19.33846) yaw=(-0.385774, 0.0, -0.922593) act= hp=108.0 target=43.0 origin=(-2.698683, 0.0, -19.26193) dir=(-0.385774, 0.0, -0.922593) life=-1.0 danger=false hit=0 broken=false shots=1",
+      "PROBE 99 t=416 at=(-0.87306, 0.901, -21.17573) yaw=(0.707107, 0.0, -0.707107) act= hp=108.0 target=43.0 origin=(-2.698683, 0.0, -19.26193) dir=(-0.385774, 0.0, -0.922593) life=-1.0 danger=false hit=0 broken=false shots=1",
+      "V_ROOM 534 2 (-3.406738, 0.901, -20.78107) seal=false",
+      "V_ATTEMPT 825 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.031957, 0.901, -38.53924) hp=99.0",
+      "V_ATTEMPT 1120 2 side=-1 pHP=99.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1415 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1579 distance=88.9228560207412 failures=[] sides=[1, -1, 1] openings=[885, 1180, 1475] windows_landed=[1, 2, 3] hits=[895, 1201, 1485, 1502, 1526, 1563] shots=2 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1579 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 1.005,
+        "tick": 367,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 1.234,
+        "tick": 486,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dcold-save-tower",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "038ce95bec1b78d4ff96e3157843ecd993c7837a63a832360bfbdd1c53d9d238",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "OK first tower checkpoint without a kill",
+      "COLD_CP M7_TOWER"
+    ],
+    "damage": [],
+    "frames": []
+  },
+  {
+    "run": "dcold-from-tower",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "b2f0d0b37fb1adb420fd0e030e5f9d80ea36ee26e616643c1e944a3ce9cb8747",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=1 pos=(-1.0, 0.9, -12.0) earned=false",
+      "OK actual cold tower",
+      "V_ROOM 0 1 (-1.0, 0.9, -12.0) seal=false",
+      "V_PROGRESS 0 room=1 phase=0 pos=(-1.0, 0.9, -12.0) hp=120.0",
+      "PROBE spawn t=46 at=(-1.0, 0.901, -15.13501) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, 0.0) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "OK first cold stroke harmless",
+      "V_ROOM 198 2 (-3.287915, 0.901, -20.95748) seal=false",
+      "V_ATTEMPT 494 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_ATTEMPT 791 2 side=-1 pHP=120.0 bossHP=77.0 passes=1 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(-0.890942, 0.901, -37.63931) hp=120.0",
+      "V_ATTEMPT 1086 3 side=1 pHP=120.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1275 distance=71.3043392139953 failures=[] sides=[1, -1, 1] openings=[556, 851, 1146] windows_landed=[1, 2, 3] hits=[577, 861, 1167, 1221] shots=0 echo_count=1 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1275 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [],
+    "frames": []
+  },
+  {
+    "run": "checkpoint",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "222adef79deacbcb4205cfeb48c4d9347d27072f6de1e18d5a8e7d374f6a223b",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "V_ROOM 470 2 (-3.154968, 0.901, -22.04244) seal=false",
+      "OK silenced actual archer and no Seal V",
+      "OK no optional inspection required",
+      "OK no simultaneously harmful echo + live arrow in real tower fight",
+      "V_CHECKPOINT 470 pos=(-3.154968, 0.901, -22.04244) distance=24.1304112961516 echo=3 echo_hits=1 arrows=1 overlap_ticks=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_heavy_neutral",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 0.935,
+        "tick": 369,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 1.046,
+        "tick": 416,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "resume",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "bb09717b158540fac4f9cc3d13d3f61a7ca495bf9950b05dac1f556ebc34601f",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=2 pos=(0.0, 0.9, -29.0) earned=false",
+      "OK V cold mirror checkpoint",
+      "V_ROOM 0 2 (0.0, 0.9, -29.0) seal=false",
+      "V_PROGRESS 0 room=2 phase=0 pos=(0.0, 0.9, -29.0) hp=120.0",
+      "V_ATTEMPT 155 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_ATTEMPT 187 2 side=-1 pHP=120.0 bossHP=105.0 passes=0 bad=[\"reflection\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "V_ATTEMPT 387 3 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[\"reflection\", \"waited\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "V_ATTEMPT 464 4 side=-1 pHP=120.0 bossHP=105.0 passes=0 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "OK local miss preserves HP, boss HP and save",
+      "V_ATTEMPT 759 5 side=1 pHP=120.0 bossHP=77.0 passes=1 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.036761, 0.901, -36.70332) hp=120.0",
+      "V_ATTEMPT 1054 6 side=-1 pHP=120.0 bossHP=65.0 passes=2 bad=[\"reflection\", \"waited\", \"closed_edge\"]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK wrong strike/idle/wrong gap all reset",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1243 distance=60.1510007409379 failures=[\"reflection\", \"waited\", \"closed_edge\"] sides=[1, -1, 1, -1, 1, -1] openings=[524, 819, 1114] windows_landed=[1, 2, 3] hits=[545, 829, 1135, 1189] shots=0 echo_count=0 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1243 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_heavy_neutral",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 0.935,
+        "tick": 369,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 1.046,
+        "tick": 416,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "inspect",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "6583aa178cbd1c65800ada49801e7a88df7619af7083900e300b93794e0abbba",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "V_ROOM 470 2 (-3.154968, 0.901, -22.04244) seal=false",
+      "OK optional memory inspect with real key, no extra reward or gate",
+      "V_MEMORY 507 pos=(-4.832366, 0.901, -22.67932)",
+      "V_ATTEMPT 772 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.465064, 0.901, -36.97122) hp=99.0",
+      "V_ATTEMPT 1066 2 side=-1 pHP=99.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1361 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1525 distance=86.4021135922521 failures=[] sides=[1, -1, 1] openings=[831, 1126, 1421] windows_landed=[1, 2, 3] hits=[841, 1147, 1431, 1448, 1472, 1509] shots=1 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1525 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_heavy_neutral",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 0.871,
+        "tick": 369,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 0.984,
+        "tick": 416,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "defeat",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "8009c6d49a4f99426e6af98cfe88dc5028622d380de595d7fec0e1ccf29d0b4f",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "V_ROOM 197 1 (-0.07699, 0.901, -11.07123) seal=false",
+      "OK real defeat at tower before kill",
+      "V_DEFEAT 1441 pos=(2.324873, 0.901, -11.21331) cp=M7_TOWER",
+      "OK focusable RETRY",
+      "OK real Results Retry restores tower CP",
+      "V_ROOM 1631 2 (-3.244585, 0.901, -20.65148) seal=false",
+      "OK silenced actual archer and no Seal V",
+      "OK real defeat & Retry before archer credit",
+      "OK no simultaneously harmful echo + live arrow in real tower fight",
+      "V_CHECKPOINT 1631 pos=(-3.244585, 0.901, -20.65148) distance=29.3994217952713 echo=1 echo_hits=0 arrows=10 overlap_ticks=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 0.882,
+        "tick": 389,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 96.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 1.111,
+        "tick": 507,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 84.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 1.353,
+        "tick": 624,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 72.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 1.568,
+        "tick": 741,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 60.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 1.787,
+        "tick": 858,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 48.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 2.021,
+        "tick": 976,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 36.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 2.217,
+        "tick": 1093,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 24.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 2.39,
+        "tick": 1210,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 12.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 2.582,
+        "tick": 1328,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 0.0,
+        "outcome": "hit",
+        "state_before": "idle",
+        "t": 2.762,
+        "tick": 1445,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "write-fail",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "6df5c9eb986779c3128d7f3f5fafebdbe19680d4fdaf9e27daca22658456b183",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK private staging write fault installed",
+      "OK private staging write fault installed",
+      "V_ROOM 0 0 (0.0, 0.9, 0.0) seal=false",
+      "OK first actual committed stroke physically echoes without HP loss",
+      "OK save failure cannot cross tower gate or advance durable progress",
+      "OK private staging write fault cleared",
+      "OK private staging write fault cleared",
+      "V_ROOM 242 1 (-0.874093, 0.901, -12.86891) seal=false",
+      "V_ROOM 500 2 (-2.629887, 0.901, -21.24403) seal=false",
+      "OK silenced actual archer and no Seal V",
+      "OK blocked save recovered",
+      "OK no simultaneously harmful echo + live arrow in real tower fight",
+      "V_CHECKPOINT 500 pos=(-2.629887, 0.901, -21.24403) distance=23.1904681366868 echo=3 echo_hits=1 arrows=1 overlap_ticks=0"
+    ],
+    "damage": [
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 111.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 1.02,
+        "tick": 380,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 1.128,
+        "tick": 435,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "ux",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "cc8e7d348530742aa3f217c57e959f17d1691195aff88b327d8ff2f51eb00e5d",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.903333, 0.0) earned=false",
+      "OK real F1 opens focused guide",
+      "OK guide freezes movement/time/save",
+      "OK resize and focus (1280, 720)",
+      "OK resize and focus (1920, 1080)",
+      "OK resize and focus (1280, 720)",
+      "OK actual pointer Resume exits",
+      "OK actual simulated pad Start pause focus",
+      "OK sim pad Back closes no action leak"
+    ],
+    "damage": [],
+    "frames": [
+      {
+        "name": "ux-guide-1280.jpg",
+        "size": [
+          1280,
+          720
+        ],
+        "sha256": "c5078506d0bec462ec4eac580e2632363fdfe21d8617e02e44d8617a136e2d8b",
+        "png_sha256": "1df74e38675a9c5b1dc36a4bb7236236a6c012c869a0b16d91ef368d71aa40a2"
+      },
+      {
+        "name": "ux-guide-1920.jpg",
+        "size": [
+          1920,
+          1080
+        ],
+        "sha256": "bb53d33d9deac105df4401c0a9a62c8a9f4826c0430e5b1f495dee52990cf51e",
+        "png_sha256": "040bef9e97fc86f337671db46ccbdce5c86b7bea042c957d0d62c0d829a7913b"
+      }
+    ]
+  },
+  {
+    "run": "dv0-17.32-west",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "2209194f153471f90d793d0ebc28a124453b6bb34c6d80b041ee0fd6bd0f51cf",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=303 at=(-1.142111, 0.901, -17.37823) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=304 at=(-1.142111, 0.901, -17.44378) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=305 at=(-1.142111, 0.901, -17.51135) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=323 at=(-1.267111, 0.901, -18.05189) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=347 at=(-3.040877, 0.901, -18.07499) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=348 at=(-3.107976, 0.901, -18.09808) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=349 at=(-3.171887, 0.901, -18.12888) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=350 at=(-3.225788, 0.901, -18.15485) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=355 at=(-3.464675, 0.901, -18.39374) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=360 at=(-3.655784, 0.901, -18.58485) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=369 at=(-3.655784, 0.901, -18.58485) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=379 at=(-3.655784, 0.901, -18.58485) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 582 2 (-1.408921, 0.901, -21.31812) seal=false",
+      "V_ATTEMPT 851 1 side=1 pHP=87.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(2.465836, 0.901, -39.00244) hp=87.0",
+      "V_ATTEMPT 1147 2 side=-1 pHP=87.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1442 3 side=1 pHP=87.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1631 distance=88.040158146061 failures=[] sides=[1, -1, 1] openings=[912, 1207, 1502] windows_landed=[1, 2, 3] hits=[933, 1217, 1523, 1577] shots=2 echo_count=4 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1631 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 0.712,
+        "tick": 404,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_heavy_neutral",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:light_opener",
+        "t": 0.859,
+        "tick": 480,
+        "unblockable": false
+      },
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 87.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 0.984,
+        "tick": 544,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dv0-17.62-west",
+    "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "7bc8908238002a15680a125182c5562e581344d55fc2e0c107daddbc59a03816",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=307 at=(-1.142111, 0.901, -17.68489) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=308 at=(-1.142111, 0.901, -17.75044) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=309 at=(-1.142111, 0.901, -17.81801) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=327 at=(-1.167111, 0.901, -18.35855) yaw=(-0.406737, 0.0, -0.913545) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=351 at=(-2.810877, 0.901, -18.38165) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=352 at=(-2.877976, 0.901, -18.40475) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=353 at=(-2.941887, 0.901, -18.43554) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=0",
+      "PROBE 47 t=354 at=(-2.995788, 0.901, -18.46152) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=0",
+      "PROBE 52 t=359 at=(-3.234675, 0.901, -18.7004) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=0",
+      "PROBE 57 t=364 at=(-3.425785, 0.901, -18.89151) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=31.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=0",
+      "PROBE 66 t=373 at=(-3.425785, 0.901, -18.89151) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=31.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=0",
+      "PROBE 76 t=383 at=(-3.425785, 0.901, -18.89151) yaw=(-0.707107, 0.0, -0.707107) act=light_opener hp=120.0 target=31.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=0",
+      "V_ROOM 474 2 (-1.257327, 0.901, -21.17413) seal=false",
+      "V_ATTEMPT 760 1 side=1 pHP=120.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(0.151211, 0.901, -36.57941) hp=120.0",
+      "V_ATTEMPT 1056 2 side=-1 pHP=120.0 bossHP=93.0 passes=1 bad=[]",
+      "V_ATTEMPT 1351 3 side=1 pHP=120.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1515 distance=86.0998244892107 failures=[] sides=[1, -1, 1] openings=[821, 1116, 1411] windows_landed=[1, 2, 3] hits=[831, 1137, 1421, 1438, 1462, 1499] shots=0 echo_count=3 echo_hits=0 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1515 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [],
+    "frames": []
+  },
+  {
+    "run": "dv1-17.32-west",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "96a85448571976ecc6066b2329e3ff958cf7e7d086f39ded126b39dbccad825a",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=303 at=(-1.142111, 0.901, -17.37823) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=304 at=(-1.142111, 0.901, -17.44378) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=305 at=(-1.142111, 0.901, -17.51135) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=323 at=(-1.267111, 0.901, -18.05189) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=347 at=(-3.040877, 0.901, -18.07499) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=348 at=(-3.107976, 0.901, -18.09808) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=349 at=(-3.171887, 0.901, -18.12888) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=350 at=(-3.225788, 0.901, -18.15485) yaw=(-0.029146, 0.0, -0.999575) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=355 at=(-3.235634, 0.901, -18.49255) yaw=(-0.029146, 0.0, -0.999575) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=360 at=(-3.243512, 0.901, -18.7627) yaw=(-0.029146, 0.0, -0.999575) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=369 at=(-3.243512, 0.901, -18.7627) yaw=(-0.029146, 0.0, -0.999575) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=379 at=(-3.243512, 0.901, -18.7627) yaw=(-0.029146, 0.0, -0.999575) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.44378) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 504 2 (-3.001913, 0.901, -20.87413) seal=false",
+      "V_ATTEMPT 788 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(1.044145, 0.901, -37.56749) hp=99.0",
+      "V_ATTEMPT 1085 2 side=-1 pHP=99.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1380 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1569 distance=86.675583879929 failures=[] sides=[1, -1, 1] openings=[850, 1145, 1440] windows_landed=[1, 2, 3] hits=[871, 1155, 1461, 1515] shots=1 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1569 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:light_follow",
+        "t": 1.054,
+        "tick": 402,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_focus",
+        "t": 1.196,
+        "tick": 467,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  },
+  {
+    "run": "dv1-17.62-west",
+    "revision": "5cd54de31224c3c9a056665bd194bd0fb38036ce",
+    "prior": {
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "log_sha256": "cc97f42d57a762de4042dec58c08da4f173d2599c16b3a08aab054383f294cd5",
+    "trace": [
+      "OK project title",
+      "OK focusable CAMPAIGN",
+      "OK earned prior unlock shows real V row",
+      "OK focusable CONTINUE",
+      "OK normal route enters stage 7",
+      "V_ENTRY room=0 pos=(0.0, 0.9, 0.0) earned=false",
+      "OK rehearsal clear",
+      "V_ROOM 273 1 (-1.142111, 0.901, -15.07824) seal=false",
+      "PROBE spawn t=273 at=(-1.142111, 0.901, -15.07824) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE start t=307 at=(-1.142111, 0.901, -17.68489) yaw=(0.0, 0.0, -1.0) act= hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 1 t=308 at=(-1.142111, 0.901, -17.75044) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(0.0, 0.0, -4.120554) dir=(0.0, 0.0, -1.0) life=-1.0 danger=false hit=0 broken=false shots=0",
+      "PROBE 2 t=309 at=(-1.142111, 0.901, -17.81801) yaw=(0.0, 0.0, -1.0) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=44.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 20 t=327 at=(-1.267111, 0.901, -18.35855) yaw=(-0.866025, 0.0, -0.5) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=26.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 44 t=351 at=(-3.040877, 0.901, -18.38165) yaw=(-0.913545, 0.0, -0.406737) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=2.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 45 t=352 at=(-3.107976, 0.901, -18.40475) yaw=(-0.809017, 0.0, -0.587785) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=1.0 danger=true hit=0 broken=false shots=0",
+      "PROBE 46 t=353 at=(-3.171887, 0.901, -18.43554) yaw=(-0.707107, 0.0, -0.707107) act= hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 47 t=354 at=(-3.225788, 0.901, -18.46152) yaw=(-0.033135, 0.0, -0.999451) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 52 t=359 at=(-3.236981, 0.901, -18.79916) yaw=(-0.033135, 0.0, -0.999451) act=light_opener hp=120.0 target=55.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 57 t=364 at=(-3.245936, 0.901, -19.06928) yaw=(-0.033135, 0.0, -0.999451) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 66 t=373 at=(-3.245936, 0.901, -19.06928) yaw=(-0.033135, 0.0, -0.999451) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=true shots=1",
+      "PROBE 76 t=383 at=(-3.245936, 0.901, -19.06928) yaw=(-0.033135, 0.0, -0.999451) act=light_opener hp=120.0 target=43.0 origin=(-1.142111, 0.0, -17.75044) dir=(0.0, 0.0, -1.0) life=-1.0 danger=true hit=0 broken=false shots=1",
+      "V_ROOM 530 2 (-3.148488, 0.901, -21.26447) seal=false",
+      "V_ATTEMPT 814 1 side=1 pHP=99.0 bossHP=105.0 passes=0 bad=[]",
+      "V_PROGRESS 1000 room=2 phase=4 pos=(1.810846, 0.901, -38.54213) hp=99.0",
+      "V_ATTEMPT 1113 2 side=-1 pHP=99.0 bossHP=77.0 passes=1 bad=[]",
+      "V_ATTEMPT 1408 3 side=1 pHP=99.0 bossHP=65.0 passes=2 bad=[]",
+      "OK Seal V only after real subdual",
+      "OK archer only credited",
+      "OK three actual hand crossings and three distinct windows taking real damage",
+      "OK mask subdued after EXPOSED",
+      "OK no simultaneously hurtful echo + arrow",
+      "NERISSA_DONE ticks=1597 distance=87.7433962305076 failures=[] sides=[1, -1, 1] openings=[878, 1173, 1468] windows_landed=[1, 2, 3] hits=[899, 1183, 1489, 1543] shots=1 echo_count=3 echo_hits=1 errs=0",
+      "OK actual V ending fully watched before Results",
+      "OK real V Results offer VI",
+      "OK focusable CONTINUE TO THE FLESH FOREST",
+      "OK actual Nerissa Results enters VI",
+      "V_VI_HANDOFF ticks=1597 beats=[0, 1, 2, 3, 4, 5, 6] errors=0"
+    ],
+    "damage": [
+      {
+        "attack": "garden_arrow",
+        "attacker": 201,
+        "damage": 12.0,
+        "event": "player_damaged",
+        "hp_after": 108.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 0.912,
+        "tick": 404,
+        "unblockable": false
+      },
+      {
+        "attack": "nerissa_echo_light_opener",
+        "attacker": 7500,
+        "damage": 9.0,
+        "event": "player_damaged",
+        "hp_after": 99.0,
+        "outcome": "hit",
+        "state_before": "attack:katana_heavy_sweep_spin",
+        "t": 1.054,
+        "tick": 471,
+        "unblockable": false
+      }
+    ],
+    "frames": []
+  }
+]
