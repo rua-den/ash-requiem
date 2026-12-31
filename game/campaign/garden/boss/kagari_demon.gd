@@ -101,7 +101,7 @@ func setup(player: Node, _director: Variant, p_stable_id: int, arena_radius := 0
 
 func _ready() -> void:
 	receiver.receiver_id = stable_id
-	receiver.max_health = tuning.max_health
+	receiver.max_health = tuning.max_health * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 	receiver.enable_reactions()
 	_gates().floor_health = _floor_of(phase)
@@ -121,7 +121,7 @@ func _gates() -> AshGardenKagariReceiver:
 
 ## The health this phase cannot go below.
 func _floor_of(p_phase: int) -> float:
-	return tuning.gate_health[p_phase - 1] if p_phase <= tuning.gate_health.size() else 0.0
+	return tuning.gate_health[p_phase - 1] * AshDifficulty.enemy_hp() if p_phase <= tuning.gate_health.size() else 0.0
 
 ## Demon form at `size` (default: tuning.demon_scale) or her human form at 1.0. Moves the hurt sphere and the marks.
 func set_demon(demon: bool, size := 0.0) -> void:

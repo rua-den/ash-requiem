@@ -45,7 +45,7 @@ var lesson_t := 0.0
 func setup(player: Node,seed_value: int) -> void:
 	_player = player
 	_seed = seed_value
-	pool.max_health = 145.0
+	pool.max_health = 145.0 * AshDifficulty.enemy_hp()
 	pool.receiver_id = RECEIVER_ID
 	pool.team_id = 2
 	add_child(pool)

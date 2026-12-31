@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AshDifficultyTable" load_steps=6 format=3]
+
+; PROVISIONAL numbers (R01-06 / R05-07): the owner has not decided them. Normal must stay exactly 1.0 / 1.0.
+
+[ext_resource type="Script" path="res://game/settings/difficulty/difficulty_table.gd" id="1"]
+[ext_resource type="Script" path="res://game/settings/difficulty/difficulty_level.gd" id="2"]
+
+[sub_resource type="Resource" id="story"]
+script = ExtResource("2")
+id = &"story"
+title = "Story"
+description = "Enemies have less health and hit softer."
+enemy_hp = 0.75
+enemy_damage = 0.6
+
+[sub_resource type="Resource" id="normal"]
+script = ExtResource("2")
+id = &"normal"
+title = "Normal"
+description = "The intended fight."
+enemy_hp = 1.0
+enemy_damage = 1.0
+
+[sub_resource type="Resource" id="hard"]
+script = ExtResource("2")
+id = &"hard"
+title = "Hard"
+description = "Enemies have more health and hit harder."
+enemy_hp = 1.25
+enemy_damage = 1.4
+
+[resource]
+script = ExtResource("1")
+status = "PROVISIONAL: numbers not yet decided by the owner"
+levels = Array[ExtResource("2")]([SubResource("story"), SubResource("normal"), SubResource("hard")])

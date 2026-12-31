@@ -84,10 +84,10 @@ func _ready() -> void:
 	hurtbox = $Hurtbox as Hurtbox
 	receiver.receiver_id = stable_id
 	receiver.team_id = 2
-	receiver.max_health = tuning.max_health
+	receiver.max_health = tuning.max_health * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 	receiver.enable_reactions()
-	_gates().floor_health = tuning.gate_health
+	_gates().floor_health = tuning.gate_health * AshDifficulty.enemy_hp()
 	_gates().floor_reached.connect(_on_floor)
 	_gates().strung = is_protected
 	_gates().connect(&"refused", _on_refused)

@@ -80,6 +80,7 @@ func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_rad
 func _ready() -> void:
 	if receiver != null:
 		receiver.team_id = 2
+		AshDifficulty.scale_receiver(receiver)
 		if receiver.receiver_id <= 0:
 			receiver.receiver_id = stable_id
 		receiver.enable_reactions()

@@ -15,7 +15,7 @@ var _age := 0.0
 
 func _ready() -> void:
 	super._ready()
-	receiver.max_health = MAX_HEALTH
+	receiver.max_health = MAX_HEALTH * AshDifficulty.enemy_hp()
 	receiver.reset_health()
 	_build_spool()
 

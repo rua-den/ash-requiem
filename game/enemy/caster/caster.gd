@@ -80,6 +80,7 @@ func _ready() -> void:
 		receiver.team_id = 2
 		receiver.max_health = tuning.max_health
 		receiver.reset_health()
+		AshDifficulty.scale_receiver(receiver)
 		if receiver.receiver_id <= 0:
 			receiver.receiver_id = stable_id
 		receiver.enable_reactions()

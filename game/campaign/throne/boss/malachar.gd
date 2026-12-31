@@ -21,7 +21,7 @@ func _physics_process(delta:float)->void:
 	if submitted or transferring: return
 	if not winged:
 		super._physics_process(delta)
-		if receiver.health<=Guarded.STONE_HEALTH and not transferring:
+		if receiver.health<=Guarded.stone_health() and not transferring:
 			transferring=true
 			_end_attack()
 			if _director!=null: _director.unregister(self)
@@ -39,8 +39,8 @@ func _on_hit(event:Dictionary)->void:
 	# Keep that human phase's multiplier but never let it consume the stone phase
 	# or report a premature death (including the immediate Issen return path).
 	super._on_hit(event)
-	if not winged and receiver.health<Guarded.STONE_HEALTH:
-		receiver.health=Guarded.STONE_HEALTH
+	if not winged and receiver.health<Guarded.stone_health():
+		receiver.health=Guarded.stone_health()
 		_update_hp_bar()
 func set_wings()->void:
 	_end_attack()
@@ -48,7 +48,7 @@ func set_wings()->void:
 	transferring=false
 	winged=true
 	open=false
-	receiver.health=Guarded.STONE_HEALTH
+	receiver.health=Guarded.stone_health()
 	# A cold wings checkpoint also uses this transition: read the authoritative HP.
 	_update_hp_bar()
 	# The stone phase has only the local ward opening. Do not present the

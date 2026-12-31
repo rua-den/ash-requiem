@@ -613,7 +613,7 @@ func get_state_label() -> String:
 func receive_enemy_attack(attack: Dictionary) -> String:
 	if _dead:
 		return "ignored"
-	var damage := maxf(float(attack.get("damage", 0.0)), 0.0)
+	var damage := maxf(float(attack.get("damage", 0.0)), 0.0) * AshDifficulty.enemy_damage()
 	var attacker_position: Vector3 = attack.get("attacker_position", Vector3.INF) if attack.get("attacker_position") is Vector3 else Vector3.INF
 	var outcome := "hit"
 	var unblockable := bool(attack.get("unblockable", false))
