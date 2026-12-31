@@ -32,3 +32,10 @@ extends Resource
 @export var turn_rate := 10.0
 @export var yank_seconds := 0.2
 @export var yank_stun := 0.45
+## Counterplay for a grunt held in flinch: this many flinching hits in a row make it brace. 0 = never.
+@export var brace_after_hits := 0
+## Seconds without a flinch that start the count over.
+@export var flinch_reset_seconds := 1.0
+## While braced, light hits still damage but no longer stop it, so its next attack gets out. Heavy, launch and the
+## rest still interrupt.
+@export var brace_seconds := 1.4

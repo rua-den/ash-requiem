@@ -191,6 +191,10 @@ func _ready() -> void:
 				_pool.prewarm(_caster_scene, _variety.pool_size(&"caster"))
 	player = player_scene.instantiate()
 	add_child(player)
+	if encounter != null and _campaign_route == null:
+		# Built after the player so these kinds still tick after them, as a body built on spawn does (dodge timing).
+		for kind: StringName in encounter.scenes:
+			_pool.prewarm(encounter.scenes[kind], encounter.pool_size(kind))
 	var motor := player.get_node_or_null("Motor") as Node3D
 	if _campaign_route != null:
 		_last_safe = _campaign_route.place_player(motor)

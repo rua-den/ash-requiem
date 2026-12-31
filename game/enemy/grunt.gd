@@ -49,6 +49,10 @@ var air := AshAirborneBody.new()
 var _airborne := AshEnemyAirborne.new(air)
 var _yank_time := 0.0
 var _yank_vec := Vector3.ZERO
+## Flinching hits in a row, the time since the last one, and what is left of the brace they earn (tuning).
+var _flinch_count := 0
+var _flinch_gap := 0.0
+var _brace_left := 0.0
 ## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
 var recycler := Callable()
 var _hurt_layer := 0
@@ -188,6 +192,7 @@ func stagger(seconds: float) -> void:
 	if state == State.DEAD:
 		return
 	_end_attack()
+	_end_brace()
 	_look.flash = 0.0
 	if air.airborne:
 		# Knocked out of the air: the fall and the knockdown get-up are the stun. Only the air states move the body down.
@@ -240,6 +245,8 @@ func _step_prologue(raw_delta: float) -> float:
 		delta *= status.speed_scale() # chill slows movement and windup timers alike
 	_look.decay(_look_decay_delta(raw_delta, delta))
 	air.tick_timers(delta)
+	_flinch_gap += delta
+	_brace_left = maxf(_brace_left - delta, 0.0)
 	if state == State.AIRBORNE or state == State.GETUP:
 		_tick_air(delta)
 		_present_tick()
@@ -284,6 +291,7 @@ func _physics_process(delta: float) -> void:
 			if _timer >= _windup_len:
 				state = State.ACTIVE
 				_timer = 0.0
+				_brace_left = 0.0 # the blow it braced for is out
 				if telegraph != null and telegraph.has_method("set_strike"):
 					telegraph.set_strike()
 				_strike(target, dist)
@@ -351,15 +359,19 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 		_close_time += delta
 		if dist > tuning.close_range:
 			move = dir * tuning.approach_speed
-		if dist <= tuning.attack_start_range:
+		var string_next: bool = _director != null and _director.get_wave() >= 2 and (attacks_started + 1 + stable_id) % 2 == 0
+		var punish := dist <= tuning.attack_start_range and _player_is_committed(dist)
+		var windup := tuning.punish_windup_seconds if punish else tuning.windup_seconds
+		# In range but another blow is due at the same moment: hold here and start a beat later.
+		if dist <= tuning.attack_start_range and _slot_free(_planned_blows(windup, string_next)):
 			state = State.WINDUP
 			_timer = 0.0
 			attacks_started += 1
 			_strike_idx = 1
-			_is_string = _director != null and _director.get_wave() >= 2 and (attacks_started + stable_id) % 2 == 0
+			_is_string = string_next
 			last_was_string = _is_string
-			last_was_punish = _player_is_committed(dist)
-			_windup_len = tuning.punish_windup_seconds if last_was_punish else tuning.windup_seconds
+			last_was_punish = punish
+			_windup_len = windup
 			last_windup_seconds = _windup_len
 			_update_telegraph(0.0)
 			attack_telegraphed.emit(self, _windup_len)
@@ -367,6 +379,50 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			_end_attack()
 			state = State.CIRCLE
 	return move
+
+## Seconds from a windup of this length starting now to each blow it brings.
+func _planned_blows(windup: float, is_string: bool) -> Array[float]:
+	var out: Array[float] = [windup]
+	if is_string:
+		out.append(windup + tuning.active_seconds + tuning.string_link_seconds + tuning.string_windup_seconds)
+	return out
+
+## Seconds until each blow this body is already committed to (the director spaces attack turns by these).
+func committed_blows() -> Array[float]:
+	var out: Array[float] = []
+	var second := tuning.string_link_seconds + tuning.string_windup_seconds
+	match state:
+		State.WINDUP:
+			out = _planned_blows(_windup_len - _timer, _is_string and _strike_idx == 1)
+		State.ACTIVE:
+			if _is_string and _strike_idx == 1:
+				out = [tuning.active_seconds - _timer + second]
+		State.LINK:
+			out = [second - _timer]
+	return out
+
+func _slot_free(blows: Array[float]) -> bool:
+	return _director == null or _director.strike_slot_free(self, blows)
+
+## Only the plain grunt braces (subclasses have their own answers), and only when it could attack.
+func _can_brace() -> bool:
+	return tuning.brace_after_hits > 0 and get_script() == AshGrunt and not practice_dummy \
+		and (_director == null or _director.max_attackers > 0)
+
+func _count_flinch() -> void:
+	if not _can_brace():
+		return
+	_flinch_count = _flinch_count + 1 if _flinch_gap <= tuning.flinch_reset_seconds else 1
+	_flinch_gap = 0.0
+	if _flinch_count >= tuning.brace_after_hits:
+		_flinch_count = 0
+		_brace_left = tuning.brace_seconds
+		if _director != null:
+			_director.end_cooldown(self)
+
+func _end_brace() -> void:
+	_flinch_count = 0
+	_brace_left = 0.0
 
 func _player_is_committed(dist: float) -> bool:
 	if _player == null or dist > tuning.punish_range:
@@ -434,10 +490,15 @@ func _on_hit(event: Dictionary) -> void:
 		return
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
-	if _in_armor() and not issen and style.contains("light") and not big:
-		_on_armored_hit(event)
+	var matchup := AshResistances.settle(self, receiver, event, _player)
+	if (_in_armor() or _brace_left > 0.0) and not issen and style.contains("light") and not big:
+		var braced := _brace_left > 0.0
+		_on_armored_hit(event, matchup)
+		if braced and state != State.DEAD and status != null:
+			status.on_hit(event) # a brace only stops the flinch: burn, chill and shatter still take
 		return
 	_end_attack()
+	_brace_left = 0.0
 	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
 	if not issen:
 		_look.play_hit_flash(impact)
@@ -456,8 +517,8 @@ func _on_hit(event: Dictionary) -> void:
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.reaction_is_fatal()
 	if not issen:
-		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0))
+		AshHitTier.spawn_spark(fx_parent, hit_pos, away, Color(1.0, 0.6, 0.15) if strong_fx else Color(1.0, 0.9, 0.4), style, strong_fx, 20)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)) * matchup, strong_fx, AshResistances.cue_color(matchup, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0)), false, AshResistances.cue_word(matchup))
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:
@@ -468,7 +529,9 @@ func _on_hit(event: Dictionary) -> void:
 	if status != null:
 		status.on_hit(event)
 	if _air_hit(event, away):
+		_end_brace()
 		return
+	_count_flinch()
 	var stun := float(event.get("hitstun_seconds", 0.0))
 	if stun <= 0.0:
 		stun = tuning.default_hitstun
@@ -569,6 +632,7 @@ func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
 	var step := goal - global_position
 	step.y = 0.0
 	_end_attack()
+	_end_brace()
 	_yank_vec = step
 	_yank_time = tuning.yank_seconds
 	if air.airborne:
@@ -585,12 +649,13 @@ func _puller_position(puller: Node3D) -> Vector3:
 	var motor := puller.get_node_or_null("Motor") as Node3D
 	return (motor if motor != null else puller).global_position
 
-func _on_armored_hit(event: Dictionary) -> void:
+func _on_armored_hit(event: Dictionary, matchup := 1.0) -> void:
 	_look.armor_flash = 0.25
+	_look.armor_soft = _brace_left > 0.0
 	_look.flash = 0.0
 	var fx_parent := get_parent()
 	AshHitSpark.spawn(fx_parent, global_position + Vector3(0, 1.1, 0), Vector3.UP, Color(0.75, 0.82, 0.95), 14, 5.0)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)), false, ARMOR_COLOR)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.2, 0), float(event.get("damage", 0.0)) * matchup, false, AshResistances.cue_color(matchup, ARMOR_COLOR), false, AshResistances.cue_word(matchup))
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if receiver.reaction_is_fatal():
@@ -636,6 +701,8 @@ func reset_for_reuse() -> void:
 	_is_string = false
 	_yank_time = 0.0
 	_yank_vec = Vector3.ZERO
+	_end_brace()
+	_flinch_gap = 0.0
 	air.reset()
 	_airborne.knock = Vector3.ZERO
 	_airborne.update_marker(self)

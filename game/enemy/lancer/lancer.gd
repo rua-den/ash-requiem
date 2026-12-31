@@ -283,7 +283,8 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var target := _player_position() as Vector3
 	if dist <= t.thrust_start_range and absf(target.y - global_position.y) <= t.strike_height and _sight_clear(target) \
 			and _on_screen():
-		_begin_windup(dir)
+		if _slot_free([tuning.windup_seconds]):
+			_begin_windup(dir)
 		return Vector3.ZERO
 	return _steer(dir) * t.approach_speed
 

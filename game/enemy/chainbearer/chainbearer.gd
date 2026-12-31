@@ -237,7 +237,7 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 		return Vector3.ZERO
 	if dist > t.sweep_start_range:
 		return dir * t.approach_speed
-	if _can_sweep_at(_player_position() as Vector3):
+	if _can_sweep_at(_player_position() as Vector3) and _slot_free([_warn_seconds()]):
 		_begin_sweep(dir)
 	return Vector3.ZERO
 

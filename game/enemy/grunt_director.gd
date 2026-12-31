@@ -1,6 +1,7 @@
 class_name AshGruntDirector
 extends Node
 
+@export var tuning: AshDirectorTuning = preload("res://game/enemy/director_tuning.tres")
 @export var max_attackers := 1
 @export var min_gap_seconds := 0.4
 @export var multi_attacker_gap_seconds := 0.6
@@ -20,7 +21,7 @@ var _last_grant_time := -100.0
 
 func set_wave(n: int) -> void:
 	_wave = maxi(n, 1)
-	max_attackers = 2 if _wave >= 3 else 1
+	max_attackers = tuning.attackers(_wave)
 
 func get_wave() -> int:
 	return _wave
@@ -66,6 +67,29 @@ func request_token(grunt: Object) -> bool:
 	_last_grant_time = _time
 	_wait_since.erase(id)
 	return true
+
+## False when one of `blows` (seconds from now) would land on top of a blow another turn holder has already started
+## winding up for. Read live, so hitstop and chill are accounted for. Casters' bolts are seen in flight instead.
+func strike_slot_free(enemy: Object, blows: Array[float]) -> bool:
+	var pace := _pace(enemy)
+	for other: Variant in _holders:
+		if not is_instance_valid(other) or other == enemy or not (other as Object).has_method("committed_blows"):
+			continue
+		var other_pace := _pace(other)
+		for theirs: float in other.committed_blows():
+			for mine: float in blows:
+				if absf(mine / pace - theirs / other_pace) < tuning.min_impact_gap_seconds:
+					return false
+	return true
+
+## A chilled body's timers run slow: its blows land later than its own clock says.
+func _pace(enemy: Object) -> float:
+	var status: Variant = enemy.get("status") if enemy != null else null
+	return (status as EnemyStatus).speed_scale() if status is EnemyStatus else 1.0
+
+## A braced enemy answers at once: its wait after the interrupted attack is dropped.
+func end_cooldown(grunt: Object) -> void:
+	_cooldown_until.erase(grunt.get_instance_id())
 
 func track_bolt(bolt: Node) -> void:
 	_live_bolts.append(bolt)

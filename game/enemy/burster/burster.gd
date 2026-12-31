@@ -101,13 +101,16 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 		return super._locomotion(delta, dir, dist)
 	_close_time += delta
 	var target: Variant = _player_position()
-	if dist <= _t().fuse_start_range and strike_contains(target as Vector3):
+	var in_reach := dist <= _t().fuse_start_range and strike_contains(target as Vector3)
+	if in_reach and _slot_free([tuning.windup_seconds]):
 		_light_fuse()
 		return Vector3.ZERO
 	if _close_time > tuning.close_timeout:
 		_end_attack()
 		state = State.CIRCLE
 		return Vector3.ZERO
+	if in_reach:
+		return Vector3.ZERO # another blow is due when this one would go off: wait here
 	# Out of the burst's height: wait where it would light the fuse, never walk in underneath.
 	if target != null and dist <= _t().fuse_start_range and absf((target as Vector3).y - global_position.y) > _t().blast_height:
 		return Vector3.ZERO

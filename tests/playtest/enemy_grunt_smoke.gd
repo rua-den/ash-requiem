@@ -214,8 +214,8 @@ func _wave3_tests() -> void:
 		await _step(1)
 		most = maxi(most, dir.attacker_count())
 	_check(most == 2, "director allows 2 attackers at wave 3 (got %d)" % most)
-	var f2 := _fresh(2, 1, 1)
-	_check(f2.dir.max_attackers == 1, "wave 2 max_attackers 1")
+	var f2 := _fresh(1, 1, 1)
+	_check(f2.dir.max_attackers == 1, "wave 1 max_attackers 1")
 	f.root.queue_free()
 	f2.root.queue_free()
 

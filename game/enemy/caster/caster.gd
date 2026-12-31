@@ -434,8 +434,9 @@ func _on_hit(event: Dictionary) -> void:
 		return
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
+	var matchup := AshResistances.settle(self, receiver, event, _player)
 	if _in_armor() and style.contains("light") and not big:
-		_on_armored_hit(event)
+		_on_armored_hit(event, matchup)
 		return
 	_end_attack()
 	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
@@ -456,8 +457,8 @@ func _on_hit(event: Dictionary) -> void:
 	var hit_pos := global_position + Vector3(0, 1.1, 0)
 	var dead := receiver.reaction_is_fatal()
 	if not issen:
-		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0))
+		AshHitTier.spawn_spark(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), style, strong_fx, 20)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)) * matchup, strong_fx, AshResistances.cue_color(matchup, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0)), false, AshResistances.cue_word(matchup))
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if dead:
@@ -486,11 +487,11 @@ func _on_hit(event: Dictionary) -> void:
 func _in_armor() -> bool:
 	return state == State.WINDUP and first_attack_forced
 
-func _on_armored_hit(event: Dictionary) -> void:
+func _on_armored_hit(event: Dictionary, matchup := 1.0) -> void:
 	_look.armor_flash = 0.25
 	_look.flash = 0.0
 	AshHitSpark.spawn(get_parent(), global_position + Vector3(0, 1.1, 0), Vector3.UP, Color(0.75, 0.82, 0.95), 14, 5.0)
-	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), false, AshEnemyBodyPresenter.ARMOR_COLOR)
+	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)) * matchup, false, AshResistances.cue_color(matchup, AshEnemyBodyPresenter.ARMOR_COLOR), false, AshResistances.cue_word(matchup))
 	_update_hp_bar()
 	hit_taken.emit(self, event)
 	if receiver.reaction_is_fatal():

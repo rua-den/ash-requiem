@@ -215,7 +215,8 @@ func _on_hit(event: Dictionary) -> void:
 	var execution := style == "issen_execute"
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	var was_broken := state == State.STAGGER
-	var shown := float(event.get("damage", 0.0))
+	var matchup := AshResistances.settle(self, receiver, event, _player)
+	var shown := float(event.get("damage", 0.0)) * matchup
 	if was_broken and not execution:
 		receiver.health = maxf(receiver.health - shown, 0.0)
 		shown *= BREAK_DAMAGE_MULT
@@ -244,13 +245,13 @@ func _on_hit(event: Dictionary) -> void:
 	var hit_pos := global_position + Vector3(0, 1.4, 0)
 	if not issen:
 		var gold := was_broken or impact
-		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), 36 if strong_fx else 18, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+		AshHitTier.spawn_spark(fx_parent, hit_pos, away, Color(1.0, 0.7, 0.2) if gold else Color(1.0, 0.9, 0.5), style, strong_fx, 18)
 	var num_color := Color(0, 0, 0, 0)
 	if issen:
 		num_color = Color(1, 1, 1, 1)
 	elif was_broken:
 		num_color = Color(1.0, 0.75, 0.15, 1)
-	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, strong_fx or was_broken, num_color)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 3.0, 0), shown, strong_fx or was_broken, AshResistances.cue_color(matchup, num_color), false, AshResistances.cue_word(matchup))
 	_update_hp_bar()
 	_update_bar()
 	hit_taken.emit(self, event)
@@ -293,6 +294,39 @@ func _end_attack() -> void:
 
 func _in_armor() -> bool:
 	return false
+
+## The combo's remaining blows from a first one `first` seconds away, `count` of them.
+func _combo_blows(first: float, count: int) -> Array[float]:
+	var out: Array[float] = []
+	for i in count:
+		out.append(first + i * (tuning.active_seconds + COMBO_LINK_GAP + COMBO_LINK_WINDUP))
+	return out
+
+func _planned(kind: String) -> Array[float]:
+	match kind:
+		"sweep":
+			return [SWEEP_WINDUP]
+		"lunge":
+			return [LUNGE_WINDUP + LUNGE_DISTANCE / LUNGE_SPEED]
+	return _combo_blows(COMBO_FIRST_WINDUP, COMBO_HITS)
+
+func committed_blows() -> Array[float]:
+	var out: Array[float] = []
+	match state:
+		State.WINDUP:
+			var left := _windup_len - _timer
+			if _kind == "combo":
+				out = _combo_blows(left, COMBO_HITS - _combo_idx + 1)
+			else:
+				out = [left + (LUNGE_DISTANCE / LUNGE_SPEED if _kind == "lunge" else 0.0)]
+		State.ACTIVE:
+			if _kind == "lunge" and not _lunge_hit_done:
+				out = [_lunge_left / LUNGE_SPEED]
+			elif _kind == "combo" and _combo_idx < COMBO_HITS:
+				out = _combo_blows(tuning.active_seconds - _timer + COMBO_LINK_GAP + COMBO_LINK_WINDUP, COMBO_HITS - _combo_idx)
+		State.LINK:
+			out = _combo_blows(COMBO_LINK_GAP - _timer + COMBO_LINK_WINDUP, COMBO_HITS - _combo_idx)
+	return out
 
 func _look_decay_delta(raw_delta: float, _scaled_delta: float) -> float:
 	return raw_delta # the elite's flash and punch run on real time, not chill time
@@ -413,16 +447,19 @@ func _pick_kind(dist: float) -> void:
 func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	_close_time += delta
 	var move := Vector3.ZERO
+	var in_position := false
 	if _kind == "lunge":
-		if dist > LUNGE_MIN_DIST:
-			_begin_windup("lunge")
-			return move
-		_kind = "combo" # player closed the gap: switch to melee
-	if dist > COMBO_START_RANGE:
-		move = dir * WALK_SPEED
-	else:
+		in_position = dist > LUNGE_MIN_DIST
+		if not in_position:
+			_kind = "combo" # player closed the gap: switch to melee
+	if not in_position:
+		if dist > COMBO_START_RANGE:
+			move = dir * WALK_SPEED
+		else:
+			in_position = true
+	if in_position and _slot_free(_planned(_kind)):
 		_begin_windup(_kind)
-		return move
+		return Vector3.ZERO
 	if _close_time > tuning.close_timeout:
 		_end_attack()
 		state = State.APPROACH
