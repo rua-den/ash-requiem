@@ -31,11 +31,11 @@ light_chain = Array[StringName]([&"twin_blades_light_1", &"twin_blades_light_2",
 reach_profiles = {
 &"twin_blades_dash_attack": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0],
 &"twin_blades_heavy_orbit": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5],
-&"twin_blades_light_1": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
-&"twin_blades_light_2": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
-&"twin_blades_light_3": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
-&"twin_blades_light_4": [5, 0.45, 1.0, 2.4, 60.0, 0.6, 0.35],
-&"twin_blades_light_5": [5, 0.45, 1.0, 2.4, 75.0, 0.6, 0.35]
+&"twin_blades_light_1": [5, 0.45, 1.0, 2.4, 60.0, 2.0, 0.35],
+&"twin_blades_light_2": [5, 0.45, 1.0, 2.4, 60.0, 2.0, 0.35],
+&"twin_blades_light_3": [5, 0.45, 1.0, 2.4, 60.0, 2.0, 0.35],
+&"twin_blades_light_4": [5, 0.45, 1.0, 2.4, 60.0, 2.0, 0.35],
+&"twin_blades_light_5": [5, 0.45, 1.0, 2.4, 75.0, 2.0, 0.35]
 }
 charge_level_ticks = PackedInt32Array()
 issen_true_payload = {

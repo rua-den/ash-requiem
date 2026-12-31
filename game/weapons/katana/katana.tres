@@ -33,5 +33,7 @@ dash_action_id = &"dash_attack"
 light_chain = Array[StringName]([&"light_opener", &"light_follow", &"light_finish"])
 heavy_by_step = Array[StringName]([&"heavy_neutral", &"heavy_finish", &"heavy_finish", &"heavy_finish"])
 reach_profiles = {
-&"katana_heavy_focus": [11, 0.5, 0.8, 1.9, 30.0, 5.0, -1.0]
+&"katana_heavy_focus": [11, 0.5, 0.8, 2.6, 30.0, 6.5, -1.0],
+&"light_follow": [5, 0.45, 0.8, 2.0, 60.0, 2.0, 0.35],
+&"light_opener": [5, 0.45, 0.8, 2.0, 60.0, 2.0, 0.35]
 }

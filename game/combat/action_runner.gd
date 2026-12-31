@@ -20,6 +20,11 @@ var air_action_budget := -1
 ## Input buffering (0 = legacy edge-window behaviour). When > 0 an attack/heavy press is remembered for
 ## this many collector ticks (latest press wins) and fires at the earliest legal moment.
 var buffer_ticks := 0
+## Buffered mode: a press made during a move is held this long for the move's next legal window, or its end.
+var hold_ticks := 60
+## Follow-ups back into the opener allowed before the runner has to pass through neutral (bounds looping strings).
+var max_chain_restarts := 2
+var _chain_restarts := 0
 var validation_errors: Array[Dictionary] = []
 var current_action: CombatAction
 var current_action_id: StringName = &""
@@ -78,6 +83,7 @@ func reset(reason := "reset", collector: Node = null) -> void:
 	elapsed_ticks = 0
 	queued_destination = &""
 	_buffered_action = &""
+	_chain_restarts = 0
 	last_decision = {"action": &"", "decision": "reset", "reason": reason, "sequence": -1}
 	_discard_owned_edges(collector)
 
@@ -133,6 +139,7 @@ func _process_edge(edge: Dictionary, grounded: bool, target_available: bool, alr
 		last_decision = {"action": action, "decision": "reject", "reason": "one_start_per_tick", "sequence": sequence}
 		return false
 	if current_action == null:
+		_chain_restarts = 0
 		var neutral_id := _neutral_id(action, grounded)
 		if action == &"attack" and _eligible(_index.get(neutral_id), grounded, target_available):
 			_start(_index[neutral_id])
@@ -149,7 +156,7 @@ func _process_edge(edge: Dictionary, grounded: bool, target_available: bool, alr
 			return false
 		for destination in current_action.follow_up_ids:
 			var candidate: CombatAction = _index.get(destination)
-			if _in_window(current_action.queue_windows) and _eligible(candidate, grounded, target_available):
+			if _in_window(current_action.queue_windows) and _may_follow(destination) and _eligible(candidate, grounded, target_available):
 				queued_destination = destination
 				last_decision = {"action": action, "decision": "queue", "reason": "authored_follow_up", "sequence": sequence}
 				return false
@@ -172,6 +179,7 @@ func _resolve_queue(_simulation_tick: int, grounded: bool, target_available: boo
 		return false
 	var candidate: CombatAction = _index.get(queued_destination)
 	if _eligible(candidate, grounded, target_available):
+		_count_restart(queued_destination)
 		queued_destination = &""
 		_start(candidate)
 		last_decision = {"action": &"attack", "decision": "start", "reason": "queued_follow_up", "sequence": -1}
@@ -182,6 +190,24 @@ func _resolve_queue(_simulation_tick: int, grounded: bool, target_available: boo
 
 func get_buffered_action() -> StringName:
 	return _buffered_action
+
+## Forgets a held attack/heavy press: the player chose something else (dodge, guard).
+func clear_buffer() -> void:
+	_buffered_action = &""
+
+## True while the running move's authored follow-up window is open. Read only.
+func in_follow_window() -> bool:
+	return current_action != null and _in_window(current_action.queue_windows)
+
+func _is_restart(destination: StringName) -> bool:
+	return current_action != null and destination == opener_id
+
+func _may_follow(destination: StringName) -> bool:
+	return not _is_restart(destination) or _chain_restarts < max_chain_restarts
+
+func _count_restart(destination: StringName) -> void:
+	if _is_restart(destination):
+		_chain_restarts += 1
 
 ## Whether the latest fresh press can take an authored follow-up on the next grounded runner step.
 ## Read only: locomotion uses this before a movement cancel would discard both owned edges.
@@ -210,7 +236,7 @@ func has_fresh_ground_follow_up(collector: Node, target_available: bool) -> bool
 		for window in current_action.queue_windows:
 			if t >= window.x and t < window.y:
 				for id in current_action.follow_up_ids:
-					if _eligible(_index.get(id), true, target_available):
+					if _may_follow(id) and _eligible(_index.get(id), true, target_available):
 						return true
 	elif input == &"heavy_attack":
 		for row in current_action.cancels:
@@ -234,7 +260,7 @@ func buffer_inputs(collector: Node) -> void:
 			_buffered_action = StringName(edge["action"])
 			_buffered_tick = int(edge["tick"])
 			_buffered_sequence = int(edge["sequence"])
-	if _buffered_action != &"" and collector_tick - _buffered_tick > buffer_ticks:
+	if _buffered_action != &"" and collector_tick - _buffered_tick > maxi(hold_ticks, buffer_ticks):
 		last_decision = {"action": _buffered_action, "decision": "drop", "reason": "buffer_expired", "sequence": _buffered_sequence}
 		_buffered_action = &""
 
@@ -248,6 +274,9 @@ func _step_buffered(_simulation_tick: int, grounded: bool, collector: Node, targ
 			queued_destination = &""
 			last_decision = {"action": &"", "decision": "natural_end", "reason": "completed", "sequence": -1}
 	buffer_inputs(collector)
+	# Guard held over a running move: the player is defending, so the queued swing is off.
+	if current_action != null and collector.has_method("get_held") and collector.get_held(&"guard"):
+		clear_buffer()
 	if _buffered_action != &"":
 		_fire_buffered(grounded, target_available)
 	return snapshot()
@@ -256,6 +285,7 @@ func _fire_buffered(grounded: bool, target_available: bool) -> void:
 	var action := _buffered_action
 	var sequence := _buffered_sequence
 	if current_action == null:
+		_chain_restarts = 0
 		var neutral_id := _neutral_id(action, grounded)
 		if action == &"attack" and _eligible(_index.get(neutral_id), grounded, target_available):
 			_start(_index[neutral_id])
@@ -279,7 +309,8 @@ func _fire_buffered(grounded: bool, target_available: bool) -> void:
 		if in_queue:
 			for destination in current_action.follow_up_ids:
 				var candidate: CombatAction = _index.get(destination)
-				if _eligible(candidate, grounded, target_available):
+				if _may_follow(destination) and _eligible(candidate, grounded, target_available):
+					_count_restart(destination)
 					_start(candidate)
 					last_decision = {"action": action, "decision": "start", "reason": "buffered_follow_up", "sequence": sequence}
 					_buffered_action = &""

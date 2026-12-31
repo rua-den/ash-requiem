@@ -32,7 +32,7 @@ func _run() -> void:
 	await _case("latest legal moving Heavy wins", 27, [KEY_J, KEY_K], true, &"katana_heavy_sweep_spin", "buffered_cancel")
 	await _case("latest legal moving Light wins", 27, [KEY_K, KEY_J], true, &"light_follow", "buffered_follow_up")
 	await _case("late latest Light is not replaced by previous Heavy", 28, [KEY_K, KEY_J], true, &"", "move_cancel")
-	await _case("moving Heavy recovery has no authored Light branch", 46, [KEY_J], true, &"", "move_cancel", true, KEY_K, &"heavy_neutral")
+	await _case("moving Heavy recovery takes its authored Light branch", 30, [KEY_J], true, &"light_opener", "buffered_follow_up", true, KEY_K, &"heavy_neutral")
 	_arena.queue_free()
 	await _frames(6)
 	IsolatedUserConfig.end()

@@ -22,7 +22,7 @@ payload = {
 &"damage": 8.0,
 &"hitstop_seconds": 0.06,
 &"hitstun_seconds": 0.45,
-&"knockback_speed_mps": 1.2,
+&"knockback_speed_mps": 2.0,
 &"launch_velocity_mps": Vector3(0, 0, 0),
 &"poise_damage": 0.0,
 &"style_event": &"gauntlets_light_3_hit"

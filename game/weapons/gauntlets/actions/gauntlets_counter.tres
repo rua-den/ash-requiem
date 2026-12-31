@@ -9,7 +9,9 @@ animation_key = &"gauntlets_counter_anim"
 startup_seconds = 0.05
 recovery_seconds = 0.3
 hit_windows = Array[Vector2]([Vector2(0.05, 0.15)])
+queue_windows = Array[Vector2]([Vector2(0.25, 0.4495)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_1"])
 max_correction_degrees = 15.0
 payload = {
 &"damage": 20.0,

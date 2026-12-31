@@ -10,7 +10,9 @@ startup_seconds = 0.1
 active_seconds = 0.08
 recovery_seconds = 0.3
 hit_windows = Array[Vector2]([Vector2(0.1, 0.18)])
+queue_windows = Array[Vector2]([Vector2(0.28, 0.4795)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_1"])
 cancels = Array[Dictionary]([{
 "destination_id": &"gauntlets_heavy_charge",
 "window": Vector2(0.18, 0.4795)
@@ -18,7 +20,7 @@ cancels = Array[Dictionary]([{
 max_correction_degrees = 15.0
 payload = {
 &"damage": 11.0,
-&"hitstop_seconds": 0.08,
+&"hitstop_seconds": 0.09,
 &"hitstun_seconds": 0.5,
 &"knockback_speed_mps": 3.5,
 &"launch_velocity_mps": Vector3(0, 0, 0),
