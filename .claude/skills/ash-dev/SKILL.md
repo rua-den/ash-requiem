@@ -11,7 +11,7 @@ Where things live: `game/README.md`. Scope and non-goals: `AGENTS.md`. Read both
 
 1. **Scope.** State in two lines what the change does and which files it touches. Check `docs/FEATURE_CATALOG.md` for the feature's intent. If it touches a non-goal from `AGENTS.md` and the owner asked for it, proceed; mention it in the handoff. Don't stop to ask.
 2. **Implement.** Smallest change that works end to end. Follow the code rules below.
-3. **Test.** Add or extend a smoke in `tests/playtest/<topic>_smoke.gd` (or `tests/unit`). Run `python scripts/run_smokes.py <topic>`, then the full `python scripts/run_smokes.py` before delivery.
+3. **Test.** Add or extend a smoke in `tests/playtest/<topic>_smoke.gd` (or `tests/unit`). Run `python scripts/validate_project.py` and `python scripts/run_smokes.py <topic>`. Run the full `python scripts/run_smokes.py` only for a large feature or a change to `player.gd`, `action_runner.gd`, input, `project.godot` or the save format.
 4. **Self-check.** Read your own `git diff` once: stray files, debug prints, drift outside the stated scope.
 5. **Deliver.** One commit, `type(scope): imperative summary` (`feat`, `fix`, `tune`, `refactor`, `docs`, `chore`). Update `docs/PROJECT_STATUS.json` only when a feature changes state.
 
@@ -30,7 +30,7 @@ Where things live: `game/README.md`. Scope and non-goals: `AGENTS.md`. Read both
 
 - Give each sub-agent one lane: a feature folder plus its own smoke. Lanes must not share files.
 - Brief = goal, file list it may touch, the test to run, this skill by name. Nothing else.
-- The parent merges, runs the full suite once, and does the single review.
+- The parent merges, runs the smokes the merged change calls for (step 3 decides when that is the full suite), and does the single review.
 
 ## Review
 
