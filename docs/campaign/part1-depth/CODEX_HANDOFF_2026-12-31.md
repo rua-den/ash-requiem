@@ -107,3 +107,5 @@ Start from main e6f4de9ede9c0cd127d524c77b72a71df98817e1 or newer. First Stage D
 - Separate User agent viewed actual frame sequences, picked actions and read outcomes. A separate simulated controller approximated the choices. It was difficult to identify the damage source in stills. Preserve the blank human log. No first-play duration, Windows execution, physical controller, performance or owner taste acceptance. Keep R06, Part II, shared systems, saves, ADRs and locked decisions untouched.
 - Process correction for future sessions. During candidate preparation an optional Dev render overlapped the control and an import for about six seconds. OC stopped the extra render. Its output and the earlier launch during import were excluded. Confirm actual running jobs and release each slot before starting more. The clean canonical used two jobs.
 - Linux-exported Win64 ZIP 5cd54de3 integrity checked. SHA-256 11269600dccc18b0c24065b7ce90385c157539fdac57e0c06c1a984b81851e0b. No detached implementation worktree remains.
+
+[Stage D Nerissa push CI](https://github.com/rua-den/ash-requiem/actions/runs/52908670062) succeeded on main e6f4de9e.
