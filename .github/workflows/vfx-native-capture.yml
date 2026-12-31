@@ -1,0 +1,52 @@
+name: VFX native A-B capture
+on:
+  push:
+    branches: [handoff/vfx-2026-12-31]
+    paths: ['.github/workflows/vfx-native-capture.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: 770aa12044c9c69b20c90f49fb05eda3ce16272f
+      CANDIDATE_SHA: 0715f6b4615df83be0ee2e4039a50425e74a33d7
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install native capture dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth ffmpeg mesa-vulkan-drivers libgl1-mesa-dri vulkan-tools
+          curl -fL --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Freeze and capture actual normal Lab inputs
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/candidate" "$CANDIDATE_SHA"
+          test "$(git -C "$RUNNER_TEMP/candidate" rev-parse HEAD^{tree})" = 60825ec7e79c4c0d04db7d0a0e6544b539aa3d61
+          "$GODOT_BIN" --version
+          cd "$RUNNER_TEMP/candidate"
+          xvfb-run -a -s '-screen 0 1920x1080x24' python3 scripts/run_vfx_rework.py --baseline "$RUNNER_TEMP/base" --baseline-sha "$BASE_SHA" --candidate "$RUNNER_TEMP/candidate" --candidate-sha "$CANDIDATE_SHA" --out "$RUNNER_TEMP/ab-center" --mode capture --cases mars-center jupiter-center --size 1280x720 --effects 1 --import
+      - name: Preserve native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfx-mars-jupiter-ab-0715f6b
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/ab-center/**/take.mp4
+            ${{ runner.temp }}/ab-center/**/receipt.json
+            ${{ runner.temp }}/ab-center/**/trace.jsonl
+            ${{ runner.temp }}/ab-center/**/native.log
+            ${{ runner.temp }}/ab-center/**/manifest.json
+            ${{ runner.temp }}/ab-center/**/import.log
+            ${{ runner.temp }}/ab-center/comparison.json
