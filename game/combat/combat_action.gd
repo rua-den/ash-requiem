@@ -56,3 +56,6 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 @export var arc_min_distance: float = 1.0
 @export var arc_max_distance: float = 1.0
 @export var arc_half_angle_degrees: float = 0.0
+## Arc actions only: > 0 also samples straight ahead from this distance out to the arc start, so a body touching the
+## attacker is not in a blind spot. The arc start itself (where a grapple step-in stops) is unchanged.
+@export var contact_reach_m: float = 0.0

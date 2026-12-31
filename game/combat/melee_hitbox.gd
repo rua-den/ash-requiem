@@ -72,6 +72,11 @@ func sample_offsets(action: CombatAction, facing: Vector3) -> Array[Vector3]:
 				out.append(Vector3(dir.x * cos(pitch), -sin(pitch), dir.z * cos(pitch)) * dist)
 			else:
 				out.append(dir * dist)
+	if action.contact_reach_m > 0.0 and pitch <= 0.0:
+		var near := action.contact_reach_m
+		while near < action.arc_min_distance:
+			out.append(facing * near)
+			near += action.arc_radius * 1.5
 	return out
 
 func skip_held_step() -> void:

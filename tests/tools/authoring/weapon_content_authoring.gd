@@ -219,6 +219,7 @@ func act(dir: String, s: Dictionary) -> CombatAction:
 		a.arc_min_distance = float(arc[2])
 		a.arc_max_distance = float(arc[3])
 		a.arc_half_angle_degrees = float(arc[4])
+		a.contact_reach_m = float(s.get("contact", 0.0))
 		kb = float(arc[5])
 		stun = maxf(float(arc[6]), 0.0)
 	a.payload = {
@@ -920,17 +921,17 @@ func _build_whip() -> void:
 func whip_specs() -> Array:
 	var s := []
 	s.append({"id": "chain_whip_light_1", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_1_hit", "tags": ["light"], "hitstop": 0.05,
-		"arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_2"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
+		"contact": 0.5, "arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_2"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
 	s.append({"id": "chain_whip_light_2", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_2_hit", "tags": ["light"], "hitstop": 0.05,
-		"arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_3"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
+		"contact": 0.5, "arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_3"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
 	s.append({"id": "chain_whip_light_3", "ds": 7, "su": 0.12, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.12, 0.22)], "dmg": 10.0, "style": "chain_whip_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.09,
-		"arc": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5], "cancels": [["chain_whip_heavy_spin", Vector2(0.22, 0.52)]], "hcd": 0.06, "queue": Vector2(0.32, 0.5195), "follow": ["chain_whip_light_1"]})
+		"contact": 0.5, "arc": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5], "cancels": [["chain_whip_heavy_spin", Vector2(0.22, 0.52)]], "hcd": 0.06, "queue": Vector2(0.32, 0.5195), "follow": ["chain_whip_light_1"]})
 	s.append({"id": "chain_whip_heavy_spin", "ds": 4, "su": 0.25, "ac": 0.2, "rc": 0.4, "windows": [Vector2(0.25, 0.45)], "dmg": 20.0, "style": "chain_whip_heavy_spin_hit", "tags": ["heavy"], "hitstop": 0.13,
 		"arc": [9, 0.6, 1.0, 3.5, 180.0, 6.5, 0.6], "whiff": false, "hcd": 0.1})
-	s.append({"id": "chain_whip_grapple", "ds": 6, "su": 0.2, "ac": 0.15, "rc": 0.35, "windows": [Vector2(0.2, 0.35)], "dmg": 5.0, "style": "chain_whip_heavy_grapple_hit", "tags": ["grapple"], "hitstop": 0.06,
-		"arc": [3, 0.5, 1.8, 5.0, 12.0, 0.0, 0.4], "whiff": false, "hcd": 0.1})
+	s.append({"id": "chain_whip_grapple", "ds": 6, "su": 0.2, "ac": 0.15, "rc": 0.35, "windows": [Vector2(0.2, 0.35)], "dmg": 16.0, "style": "chain_whip_heavy_grapple_hit", "tags": ["grapple"], "hitstop": 0.06,
+		"contact": 0.5, "arc": [3, 0.5, 1.8, 5.0, 12.0, 0.0, 0.4], "whiff": false, "hcd": 0.1})
 	s.append({"id": "chain_whip_dash_attack", "ds": 5, "su": 0.1, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.1, 0.35)], "dmg": 14.0, "style": "chain_whip_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
-		"arc": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0], "move": 2.5, "whiff": false, "hcd": 0.1, "queue": Vector2(0.41, 0.5995), "follow": ["chain_whip_light_2"]})
+		"contact": 0.5, "arc": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0], "move": 2.5, "whiff": false, "hcd": 0.1, "queue": Vector2(0.41, 0.5995), "follow": ["chain_whip_light_2"]})
 	open_heavies(s, "chain_whip_light_1")
 	return s
 
