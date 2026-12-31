@@ -1,0 +1,1001 @@
+[
+  {
+    "run": "cview-diagonal-1",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "b6ca2608952a70835fa7b65fa0c9d902c4e6dc9cff12ff303f7651b282f30228"
+    },
+    "frames": [
+      {
+        "file": "cview-diagonal-1-116.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "55f90ce0729c14e2ac3270822c49196c7a49ddceab40779c09e5dcf7a9ecf082",
+        "png_sha256": "b763ce4dabec92ea8f2420461f651b64ca88c991012efb06cdbfc0019b1b3986"
+      },
+      {
+        "file": "cview-diagonal-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "27928b9998dbfb2b9aff8ffd9f3585e2d2fd4001d110edcbfaa6528798b20360",
+        "png_sha256": "22a414ec769b878fe86a6d84899027b622e12f70953e16ffa7a63d972d6e4b83"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 diagonal pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 diagonal pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 diagonal pos=(1.679283, 0.901, -7.734979) hp=120.0 stride=8.40384846180677 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 diagonal pos=(2.276884, 0.901, -8.867447) hp=120.0 stride=9.75713999569416 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 diagonal pos=(2.276884, 0.901, -10.09412) hp=120.0 stride=10.9838093072176 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 170 1 pos=(2.276884, 0.901, -11.62745) HP=120.0 seal=false ladder=false",
+      "SAMPLE 170 diagonal pos=(2.276884, 0.901, -11.62745) hp=120.0 stride=12.5171459466219 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cview-diagonal-2",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "442a878c6e29f1329877595f41dbe86df2d63de69d095135c46335ceeb5b2872"
+    },
+    "frames": [
+      {
+        "file": "cview-diagonal-2-116.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "51d850e1b70e5cc90e270b06935ffe6cee77edcef68fd537249790159feb6fc4",
+        "png_sha256": "425c3e5dddb3aa79c39274fe1561133ed3d02297dff5e0de216bd39659e77ac1"
+      },
+      {
+        "file": "cview-diagonal-2-134.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "55aea65a112ef0cde5e4e24f4f8c859d662ff767d08c0ebecf705bae385bce89",
+        "png_sha256": "f4ae83ff3c96c56d884cf9e9cb845bc889539d31e3a0d6904b4b56d7b396bbe2"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 diagonal pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=2",
+      "VIII_PAIR 61 pair=2 kind=1",
+      "SAMPLE 80 diagonal pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=2",
+      "SAMPLE 116 diagonal pos=(1.679283, 0.901, -7.734979) hp=120.0 stride=8.40384846180677 strike=0 phase=80.0 pair=2",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 diagonal pos=(2.276884, 0.901, -8.867447) hp=120.0 stride=9.75713999569416 strike=1 phase=98.0 pair=2",
+      "SAMPLE 150 diagonal pos=(2.276884, 0.901, -10.09412) hp=120.0 stride=10.9838093072176 strike=1 phase=114.0 pair=2",
+      "VIII_ROOM 170 1 pos=(2.276884, 0.901, -11.62745) HP=120.0 seal=false ladder=false",
+      "SAMPLE 170 diagonal pos=(2.276884, 0.901, -11.62745) hp=120.0 stride=12.5171459466219 strike=1 phase=0.0 pair=2"
+    ]
+  },
+  {
+    "run": "cview-direct-1",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "a0cd617d3a248a41fddaead980c54976708d132ad948863fe89950130c192a55"
+    },
+    "frames": [
+      {
+        "file": "cview-direct-1-116.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "1d055cfa33d4eed102b8164bf5894b3a47e30e8749c6df531fa8efb40c4b9d1c",
+        "png_sha256": "7eac9af765285932b23d86ba8821f310e0718063d9c3fd4f325b59ada31fd55a"
+      },
+      {
+        "file": "cview-direct-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "c895465895f79538c193d107c3ccc58c72256dcfc227aa9661bfa3db9b28dbb9",
+        "png_sha256": "9e4061d4952e3338ffd9f55c276e28fe3a5bde3b9422982c850e5a1a42f31ddc"
+      },
+      {
+        "file": "cview-direct-1-150.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "6f8081d79b7296e98127a6d241fbdf909527ce5c8b29658dd3f0bd0e0024351b",
+        "png_sha256": "14a7edbaa5f46ab1201f01cfae88d4a233b64af69674a0c4236cde632c06b50b"
+      },
+      {
+        "file": "cview-direct-1-80.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "feb5f8c6ee75c3e3489c0080f351d851f6c481a215ecf05a133591995f1c5f39",
+        "png_sha256": "ece2989deb3be7d05d9538fa52e7cb613e1ca6ffa406d60e4943c8a08a01ba2c"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 direct pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 direct pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 direct pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 direct pos=(0.0, 0.901, -9.810566) hp=120.0 stride=9.81056594848633 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 direct pos=(0.0, 0.901, -11.03724) hp=120.0 stride=11.0372352600098 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 158 1 pos=(0.0, 0.901, -11.65057) HP=120.0 seal=false ladder=false",
+      "SAMPLE 158 direct pos=(0.0, 0.901, -11.65057) hp=120.0 stride=11.6505699157715 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cview-direct-2",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "12c21ab2e9e83f751c8dd6ac61c5f78065d1062812a6eb3b5689f0ca7e6d4000"
+    },
+    "frames": [
+      {
+        "file": "cview-direct-2-116.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "eddc268f7b6df8a65cb90e55a7f5d7cf5c06490d1c901575b0130e03f5a2b293",
+        "png_sha256": "92951e4cb0d8ddad894adfb72ee935c9094f4353bca55e6d3f6cf40f861784d0"
+      },
+      {
+        "file": "cview-direct-2-134.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "40e7d9e4d40914e3b9becb5de2ffecf26414379e811dfbf14ac5bbe1df5eb872",
+        "png_sha256": "6283b22186e0e919014ff5b2ee6716967c04298497a31ecaed2217dba69f1ce7"
+      },
+      {
+        "file": "cview-direct-2-150.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "6fc71fdddac94c9596e7b4bfcf4f2a61a01085832dea0540c5c21e6e37897d8f",
+        "png_sha256": "c5107571aca837bc9ae72e7d35644fb65c4d5f9716ce01cf16df7ef1a4295afe"
+      },
+      {
+        "file": "cview-direct-2-80.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "ead97ac3f0fbbb9bd5aedaebdcddadbadba27b8330a1249b2a8998466954199e",
+        "png_sha256": "ac19a539531ab10e9cd8459774df607cdc233e02ab7d1287a12741b514ef6849"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 direct pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=2",
+      "VIII_PAIR 61 pair=2 kind=1",
+      "SAMPLE 80 direct pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=2",
+      "SAMPLE 116 direct pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=2",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 direct pos=(0.0, 0.901, -9.810566) hp=120.0 stride=9.81056594848633 strike=1 phase=98.0 pair=2",
+      "SAMPLE 150 direct pos=(0.0, 0.901, -11.03724) hp=120.0 stride=11.0372352600098 strike=1 phase=114.0 pair=2",
+      "VIII_ROOM 158 1 pos=(0.0, 0.901, -11.65057) HP=120.0 seal=false ladder=false",
+      "SAMPLE 158 direct pos=(0.0, 0.901, -11.65057) hp=120.0 stride=11.6505699157715 strike=1 phase=0.0 pair=2"
+    ]
+  },
+  {
+    "run": "cview-dodge-1",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "be75a063b97f469d206b6d6b718d08c1b4caa978af20da76be4d67031affd697"
+    },
+    "frames": [
+      {
+        "file": "cview-dodge-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "df4e1a63a077d0c2fc99c6ab054e95167969561be471c948e078e76eaa8fcf3b",
+        "png_sha256": "4d32bd689753d3c1e85c0d3e80b3d9101372ab667d552515224f733d57464144"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 dodge pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 dodge pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 dodge pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 dodge pos=(0.0, 0.901, -10.44834) hp=120.0 stride=10.4483375549316 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 dodge pos=(0.0, 0.901, -11.54223) hp=120.0 stride=11.5422258377075 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 151 1 pos=(0.0, 0.901, -11.61889) HP=120.0 seal=false ladder=false",
+      "SAMPLE 151 dodge pos=(0.0, 0.901, -11.61889) hp=120.0 stride=11.6188926696777 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cview-east-1",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "0e30b68abac40de82378e80242ca94193242486aa6c8ecf633a84dbe5a23d92a"
+    },
+    "frames": [
+      {
+        "file": "cview-east-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "b352e1c7251486b3a1c8dd835020b2e65279654d1b9f4abca5ee04f360fc4165",
+        "png_sha256": "e91a2cbd7a746cb4eaf311442d57a0881445a15a4ab84fd492f72aabec58c50d"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 east pos=(0.392649, 0.901, -2.594583) hp=120.0 stride=2.69922131299973 strike=0 phase=4.0 pair=1",
+      "VIII_PAIR 63 pair=1 kind=1",
+      "SAMPLE 80 east pos=(1.532419, 0.901, -5.035809) hp=120.0 stride=5.45257227867842 strike=0 phase=42.0 pair=1",
+      "SAMPLE 116 east pos=(2.560154, 0.901, -7.370106) hp=120.0 stride=8.06151727586985 strike=0 phase=78.0 pair=1",
+      "SAMPLE 134 east pos=(3.112518, 0.901, -8.521312) hp=120.0 stride=9.37502724677324 strike=0 phase=96.0 pair=1",
+      "VIII_STRIKE 135 count=1 hp=120.0",
+      "SAMPLE 150 east pos=(3.533361, 0.901, -9.573664) hp=120.0 stride=10.5379127040505 strike=1 phase=112.0 pair=1",
+      "SAMPLE 174 east pos=(3.288732, 0.901, -10.98063) hp=120.0 stride=12.2038165517151 strike=1 phase=136.0 pair=1",
+      "VIII_ROOM 192 1 pos=(2.156662, 0.901, -11.57919) HP=120.0 seal=false ladder=false",
+      "SAMPLE 192 east pos=(2.156662, 0.901, -11.57919) hp=120.0 stride=13.5305266343057 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cview-west-1",
+    "revision": "a07cd92230b0673ccbdd12a1e852f03b8cbf4355",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "7f7b0ef07e9438e30ef2003c73aa6e92e4a6ba3479198fc2fd02f51c7874b704"
+    },
+    "frames": [
+      {
+        "file": "cview-west-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "f6502a15c09ac8ea7dd037541dc26b540280880d658565bb73268b6493660e2d",
+        "png_sha256": "9fa3b97d77608fac656e8504788c542d8aadbbd6857840c5f8b1014098cfe884"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 west pos=(-0.392649, 0.901, -2.594583) hp=120.0 stride=2.69922131299973 strike=0 phase=4.0 pair=1",
+      "VIII_PAIR 63 pair=1 kind=1",
+      "SAMPLE 80 west pos=(-1.532419, 0.901, -5.035809) hp=120.0 stride=5.45257227867842 strike=0 phase=42.0 pair=1",
+      "SAMPLE 116 west pos=(-2.560154, 0.901, -7.370106) hp=120.0 stride=8.06151727586985 strike=0 phase=78.0 pair=1",
+      "SAMPLE 134 west pos=(-3.112518, 0.901, -8.521312) hp=120.0 stride=9.37502724677324 strike=0 phase=96.0 pair=1",
+      "VIII_STRIKE 135 count=1 hp=120.0",
+      "SAMPLE 150 west pos=(-3.533361, 0.901, -9.573664) hp=120.0 stride=10.5379127040505 strike=1 phase=112.0 pair=1",
+      "SAMPLE 174 west pos=(-3.288732, 0.901, -10.98063) hp=120.0 stride=12.2038165517151 strike=1 phase=136.0 pair=1",
+      "VIII_ROOM 192 1 pos=(-2.156662, 0.901, -11.57919) HP=120.0 seal=false ladder=false",
+      "SAMPLE 192 west pos=(-2.156662, 0.901, -11.57919) hp=120.0 stride=13.5305266343057 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-diagonal-1",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "1c16761674592a7da71c65b34accfddb6d38258db600c920e0a315c0d5435aa6"
+    },
+    "frames": [
+      {
+        "file": "cross-diagonal-1-116.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "bf981be65e79a4cb8d16a328b633bbb63b25185a8073098fda750b19ac3c3b6c",
+        "png_sha256": "aca54a2e4b0761d5e768ef218a4cdffa31a57d39d2487155d1e024315699792d"
+      },
+      {
+        "file": "cross-diagonal-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "f0ecc486645a5087b4dac7e71a966bac505d6e6440723bcadf996f710e067689",
+        "png_sha256": "8dbb1541d827f54c6980d0c49854bac694aa683651f643591a8962188d21351a"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 diagonal pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 diagonal pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 diagonal pos=(1.679283, 0.901, -7.734979) hp=120.0 stride=8.40384846180677 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 diagonal pos=(2.276884, 0.901, -8.867447) hp=120.0 stride=9.75713999569416 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 diagonal pos=(2.276884, 0.901, -10.09412) hp=120.0 stride=10.9838093072176 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 170 1 pos=(2.276884, 0.901, -11.62745) HP=120.0 seal=false ladder=false",
+      "SAMPLE 170 diagonal pos=(2.276884, 0.901, -11.62745) hp=120.0 stride=12.5171459466219 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-diagonal-2-full",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "6cbf32a55f1b1a11bcf04aa5d3a6d8cb278d4f37e1d3e340765660bc6c64bf04",
+      "cold.log": "26cb5ffed791e1a9af07f6ac1e8dc765a87f662e00fb30e49770db24ecb6bef8"
+    },
+    "frames": [
+      {
+        "file": "cross-diagonal-2-116.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "14adcefc5990d0bdfc2c36b80302a61b60b290e2081388af3f439f671ed1ce21",
+        "png_sha256": "03df1cd4def848d39d7bbebb0be34d9823db9582be3bc1c6d28e738c90c49caa"
+      },
+      {
+        "file": "cross-diagonal-2-134.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "ad492f67891393f6c18f58acffec151b5eaab0b23218ffd4f3f88098c01c0fbc",
+        "png_sha256": "1dd84134a2bc410c0a016104e48ece841f6862c4f24282f0af80bd10f853ef9b"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 diagonal pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=2",
+      "VIII_PAIR 61 pair=2 kind=1",
+      "SAMPLE 80 diagonal pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=2",
+      "SAMPLE 116 diagonal pos=(1.679283, 0.901, -7.734979) hp=120.0 stride=8.40384846180677 strike=0 phase=80.0 pair=2",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 diagonal pos=(2.276884, 0.901, -8.867447) hp=120.0 stride=9.75713999569416 strike=1 phase=98.0 pair=2",
+      "SAMPLE 150 diagonal pos=(2.276884, 0.901, -10.09412) hp=120.0 stride=10.9838093072176 strike=1 phase=114.0 pair=2",
+      "VIII_ROOM 170 1 pos=(2.276884, 0.901, -11.62745) HP=120.0 seal=false ladder=false",
+      "SAMPLE 170 diagonal pos=(2.276884, 0.901, -11.62745) hp=120.0 stride=12.5171459466219 strike=1 phase=0.0 pair=2",
+      "OK closed slab press cannot advance",
+      "VIII_ROOM 409 2 pos=(0.124642, 0.901, -18.69067) HP=120.0 seal=false ladder=false",
+      "VIII_BOSS_HP 731 155.0",
+      "VIII_STRIKE 828 count=2 hp=120.0",
+      "VIII_BOSS_HP 878 127.0",
+      "VIII_PAIR 906 pair=0 kind=3",
+      "VIII_BOSS_HP 921 115.0",
+      "VIII_BOSS_HP 946 97.0",
+      "VIII_STRIKE 978 count=3 hp=120.0",
+      "VIII_BOSS_HP 1018 69.0",
+      "VIII_PAIR 1056 pair=1 kind=3",
+      "VIII_BOSS_HP 1072 41.0",
+      "VIII_STRIKE 1128 count=4 hp=107.0",
+      "VIII_BOSS_HP 1178 13.0",
+      "VIII_PROGRESS 1200 room=2 pos=(0.395917, 0.901, -47.29138) hp=107.0 pair=[2, 0, 1] m=0",
+      "VIII_BOSS_HP 1221 1.0",
+      "VIII_ROOM 1246 3 pos=(0.395917, 0.901, -47.29138) HP=107.0 seal=false ladder=true",
+      "OK real subdual drops weapon but no seal; slab and optional ladder persisted",
+      "VIII_SURRENDER_CP 1246 distance=61.0947290067561 side=-1",
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=3 ladder=true pos=(0.0, 0.903333, -42.0) seal=false",
+      "OK cold yielded keeper, unearned seal",
+      "VIII_ROOM 0 3 pos=(0.0, 0.903333, -42.0) HP=120.0 seal=false ladder=true",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_MERCY_ATTEMPT 0 count=1 side=-1 misses=0 player=(0.0, 0.903333, -42.0)",
+      "OK each mercy reset retains surrender, HP and no seal",
+      "VIII_MERCY_STATE 0 state=1 hold=0.0 elapsed=1.0 pos=(0.0, 0.903333, -42.0)",
+      "VIII_PROGRESS 0 room=3 pos=(0.0, 0.903333, -42.0) hp=120.0 pair=[] m=1",
+      "VIII_MERCY_MISS 236 misses=1 attempt=1",
+      "VIII_MERCY_STATE 236 state=2 hold=0.0 elapsed=0.0 pos=(3.167685, 0.901, -41.06602)",
+      "VIII_MERCY_ATTEMPT 291 count=2 side=-1 misses=1 player=(3.167685, 0.901, -41.06602)",
+      "OK each mercy reset retains surrender, HP and no seal",
+      "VIII_MERCY_STATE 291 state=1 hold=0.0 elapsed=0.0 pos=(3.167685, 0.901, -41.06602)",
+      "VIII_MERCY_MISS 527 misses=2 attempt=2",
+      "VIII_MERCY_STATE 527 state=2 hold=0.0 elapsed=0.0 pos=(-2.952777, 0.901, -41.57833)",
+      "VIII_MERCY_ATTEMPT 582 count=3 side=-1 misses=2 player=(-2.952777, 0.901, -41.57833)",
+      "OK each mercy reset retains surrender, HP and no seal",
+      "VIII_MERCY_STATE 582 state=1 hold=0.0 elapsed=0.0 pos=(-2.952777, 0.901, -41.57833)",
+      "VIII_MERCY_STATE 818 state=3 hold=235.0 elapsed=0.0 pos=(-2.97961, 0.901, -41.57833)",
+      "OK brace alone grants no seal",
+      "VIII_MERCY_MISS 829 misses=3 attempt=3",
+      "VIII_MERCY_STATE 829 state=2 hold=235.0 elapsed=0.0 pos=(-2.97961, 0.901, -41.57833)",
+      "VIII_MERCY_ATTEMPT 884 count=4 side=-1 misses=3 player=(-2.97961, 0.901, -41.57833)",
+      "OK each mercy reset retains surrender, HP and no seal",
+      "VIII_MERCY_STATE 884 state=1 hold=0.0 elapsed=0.0 pos=(-2.97961, 0.901, -41.57833)",
+      "VIII_MERCY_STATE 1120 state=3 hold=235.0 elapsed=0.0 pos=(-2.97961, 0.901, -41.57833)",
+      "OK brace alone grants no seal",
+      "VIII_ROOM 1164 4 pos=(-2.97961, 0.901, -41.57833) HP=120.0 seal=true ladder=true",
+      "OK only protected civilian grants Seal VIII, no kill or IX",
+      "OK actual fresh uninterrupted guard through soldier walk",
+      "OK wrong side, stale guard, early release produce local retries",
+      "VIII_DONE ticks=1164 distance=9.7939620912075 pair=[] mercy_attempts=4 misses=3 side=-1 ladder=true errors=0",
+      "OK actual VIII four ending beats watched before Results",
+      "OK real VIII Results offers finale",
+      "OK focusable CONTINUE TO THE ASH THRONE",
+      "OK actual VIII Results enters throne with eight genuine owners",
+      "VIII_THRONE_HANDOFF ticks=1164 beats=[0, 1, 2, 3] errors=0"
+    ]
+  },
+  {
+    "run": "cross-diagonal-3",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "a209fe8c3cb91303b1f7d7d66742268fda144a1aa95d2539118fd0919a559c6b"
+    },
+    "frames": [],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.9, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.9, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 diagonal pos=(0.0, 0.901, -2.828333) hp=120.0 stride=2.82833314035088 strike=0 phase=7.0 pair=0",
+      "VIII_PAIR 60 pair=0 kind=1",
+      "SAMPLE 80 diagonal pos=(0.0, 0.901, -5.741669) hp=120.0 stride=5.74166917894036 strike=0 phase=45.0 pair=0",
+      "SAMPLE 116 diagonal pos=(1.679283, 0.901, -7.80609) hp=120.0 stride=8.47496014181525 strike=0 phase=81.0 pair=0",
+      "VIII_STRIKE 132 count=1 hp=120.0",
+      "SAMPLE 134 diagonal pos=(2.276884, 0.901, -8.938559) hp=120.0 stride=9.82825167570263 strike=1 phase=99.0 pair=0",
+      "SAMPLE 150 diagonal pos=(2.276884, 0.901, -10.16523) hp=120.0 stride=11.0549209872261 strike=1 phase=115.0 pair=0",
+      "VIII_ROOM 169 1 pos=(2.276884, 0.901, -11.6219) HP=120.0 seal=false ladder=false",
+      "SAMPLE 169 diagonal pos=(2.276884, 0.901, -11.6219) hp=120.0 stride=12.5115907946602 strike=1 phase=0.0 pair=0"
+    ]
+  },
+  {
+    "run": "cross-direct-1",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "8982affe7b5d0bda217aff5c912514ec1c585d2b536f913de7ad8d327c7b1af4"
+    },
+    "frames": [
+      {
+        "file": "cross-direct-1-116.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "2f66c3a620faea9562fcfeb96f8f6d72296bfd40de6ec6deca49508f4f85c342",
+        "png_sha256": "447a13a6ebaf75bdcce64b49da9489b1e1c61c5141d638280ef40941753df82c"
+      },
+      {
+        "file": "cross-direct-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "0f28480b053373d98bf0c0980b1e5f41eed8dc9226a32812f32e9a10c025d49d",
+        "png_sha256": "047eb17fcb60107f29f6a26e9d9d40f01fcd458aff2340b53c56cab880f59a1c"
+      },
+      {
+        "file": "cross-direct-1-150.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "2d7025ba96e6509b2cd495e8c6e3121c71033676b9c8b69e2426d449e28ab50d",
+        "png_sha256": "2aa315b7d9361ddaa23393b4719a303af0a0b6e42f45416375bbe04d9bd15fa6"
+      },
+      {
+        "file": "cross-direct-1-80.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "9825fb77742259c0e987ff1099e8a307efba00826c8c03f457df9765d32d267c",
+        "png_sha256": "82649b5c5d6313a49a8528492c360872b503d54fee5b6914720d317f58ff0f85"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 direct pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 direct pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 direct pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=112.0",
+      "SAMPLE 134 direct pos=(-0.033461, 0.901, -9.786299) hp=112.0 stride=9.7905655503273 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 direct pos=(-0.133842, 0.901, -10.2235) hp=112.0 stride=10.2405645549297 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 170 1 pos=(-0.133842, 0.901, -11.62183) HP=112.0 seal=false ladder=false",
+      "SAMPLE 170 direct pos=(-0.133842, 0.901, -11.62183) hp=112.0 stride=11.6389009654522 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-direct-2",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "26941bb9c632a3a047d24f549ce4e14b4cc18528df0aa5ff082622c33a58a7ee"
+    },
+    "frames": [
+      {
+        "file": "cross-direct-2-116.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "552bdaa5718496f33fb391f03544d694659a47d463945f709f37f3e55e4729f5",
+        "png_sha256": "0d4e110d19384bb5e9d6c9d9811dbd28c94afd09fc4848bfcd89cd053a232d89"
+      },
+      {
+        "file": "cross-direct-2-134.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "26597d6ead02c89516e13f5625c80c0756cb758ea355ef6a488f77b470002204",
+        "png_sha256": "f6538e3dc48328986d852bb856272a055032b9b4de06b829f91a200943d1eb87"
+      },
+      {
+        "file": "cross-direct-2-150.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "00f8e3e4abbe6de4c393542e71396ddcb48807894974033a1b582c4f7c996bb1",
+        "png_sha256": "0ee76efd587a0d6feaf02425cbb7bc67c153aa1d2b782619ab6a4faaefbd8a8e"
+      },
+      {
+        "file": "cross-direct-2-80.jpg",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "sha256": "ba6f40c607f6ec30463d540dda00cad78553e84280336d882e9acf39bc95417a",
+        "png_sha256": "238311be67abfe6c28c2da57ad73f6cd5b0e6ff38976eee10047909f175792d9"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 direct pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=2",
+      "VIII_PAIR 61 pair=2 kind=1",
+      "SAMPLE 80 direct pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=2",
+      "SAMPLE 116 direct pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=2",
+      "VIII_STRIKE 133 count=1 hp=112.0",
+      "SAMPLE 134 direct pos=(-0.033461, 0.901, -9.786299) hp=112.0 stride=9.7905655503273 strike=1 phase=98.0 pair=2",
+      "SAMPLE 150 direct pos=(-0.133842, 0.901, -10.2235) hp=112.0 stride=10.2405645549297 strike=1 phase=114.0 pair=2",
+      "VIII_ROOM 170 1 pos=(-0.133842, 0.901, -11.62183) HP=112.0 seal=false ladder=false",
+      "SAMPLE 170 direct pos=(-0.133842, 0.901, -11.62183) hp=112.0 stride=11.6389009654522 strike=1 phase=0.0 pair=2"
+    ]
+  },
+  {
+    "run": "cross-direct-3",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "3b5ac450eca25326bde7306d35535a680b0291d9bd6aa398a0687a565f9d40c3"
+    },
+    "frames": [],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.9, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.9, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 direct pos=(0.0, 0.901, -2.828333) hp=120.0 stride=2.82833314035088 strike=0 phase=7.0 pair=0",
+      "VIII_PAIR 60 pair=0 kind=1",
+      "SAMPLE 80 direct pos=(0.0, 0.901, -5.741669) hp=120.0 stride=5.74166917894036 strike=0 phase=45.0 pair=0",
+      "SAMPLE 116 direct pos=(0.0, 0.901, -8.501675) hp=120.0 stride=8.50167465303093 strike=0 phase=81.0 pair=0",
+      "VIII_STRIKE 132 count=1 hp=112.0",
+      "SAMPLE 134 direct pos=(-0.050295, 0.901, -9.845251) hp=112.0 stride=9.85167832765728 strike=1 phase=99.0 pair=0",
+      "SAMPLE 150 direct pos=(-0.13412, 0.901, -10.25121) hp=112.0 stride=10.2683466682211 strike=1 phase=115.0 pair=0",
+      "VIII_ROOM 169 1 pos=(-0.13412, 0.901, -11.61621) HP=112.0 seal=false ladder=false",
+      "SAMPLE 169 direct pos=(-0.13412, 0.901, -11.61621) hp=112.0 stride=11.6333493003622 strike=1 phase=0.0 pair=0"
+    ]
+  },
+  {
+    "run": "cross-dodge-1",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "a86b6244cc670294bf9a97f14daa2d4acded0f19b0fe7df4a0816a96d6c1dcb6"
+    },
+    "frames": [
+      {
+        "file": "cross-dodge-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "5e609314156c4f28ecb77d2722e838c23712a543263bd3e2fcf74ef10513d601",
+        "png_sha256": "4304784d85635fbd2c123782b7a0a7e078d9a29d2a6466d81a6888675ad6732a"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 dodge pos=(0.0, 0.901, -2.757222) hp=120.0 stride=2.75722193717957 strike=0 phase=6.0 pair=1",
+      "VIII_PAIR 61 pair=1 kind=1",
+      "SAMPLE 80 dodge pos=(0.0, 0.901, -5.670557) hp=120.0 stride=5.67055749893188 strike=0 phase=44.0 pair=1",
+      "SAMPLE 116 dodge pos=(0.0, 0.901, -8.430563) hp=120.0 stride=8.43056297302246 strike=0 phase=80.0 pair=1",
+      "VIII_STRIKE 133 count=1 hp=120.0",
+      "SAMPLE 134 dodge pos=(0.0, 0.901, -10.44834) hp=120.0 stride=10.4483375549316 strike=1 phase=98.0 pair=1",
+      "SAMPLE 150 dodge pos=(0.0, 0.901, -11.54223) hp=120.0 stride=11.5422258377075 strike=1 phase=114.0 pair=1",
+      "VIII_ROOM 151 1 pos=(0.0, 0.901, -11.61889) HP=120.0 seal=false ladder=false",
+      "SAMPLE 151 dodge pos=(0.0, 0.901, -11.61889) hp=120.0 stride=11.6188926696777 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-east-1",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "e7ad0753d71c529970e07d5264c6f4129dd7d3a018745cf8f7e77a211a7fcf90"
+    },
+    "frames": [
+      {
+        "file": "cross-east-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "f8374631dc2bf334e69ceb13eab54a962dfe68a0b9fa5794d24f09068e2b8669",
+        "png_sha256": "6d7818d2bd6cdf352d5a7dfe84f1402b2841086249a2dfe88fcf67c1e861ae89"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 east pos=(0.392649, 0.901, -2.594583) hp=120.0 stride=2.69922131299973 strike=0 phase=4.0 pair=1",
+      "VIII_PAIR 63 pair=1 kind=1",
+      "SAMPLE 80 east pos=(1.532419, 0.901, -5.035809) hp=120.0 stride=5.45257227867842 strike=0 phase=42.0 pair=1",
+      "SAMPLE 116 east pos=(2.560154, 0.901, -7.370106) hp=120.0 stride=8.06151727586985 strike=0 phase=78.0 pair=1",
+      "SAMPLE 134 east pos=(3.112518, 0.901, -8.521312) hp=120.0 stride=9.37502724677324 strike=0 phase=96.0 pair=1",
+      "VIII_STRIKE 135 count=1 hp=120.0",
+      "SAMPLE 150 east pos=(3.533361, 0.901, -9.573664) hp=120.0 stride=10.5379127040505 strike=1 phase=112.0 pair=1",
+      "SAMPLE 174 east pos=(3.288732, 0.901, -10.98063) hp=120.0 stride=12.2038165517151 strike=1 phase=136.0 pair=1",
+      "VIII_ROOM 192 1 pos=(2.156662, 0.901, -11.57919) HP=120.0 seal=false ladder=false",
+      "SAMPLE 192 east pos=(2.156662, 0.901, -11.57919) hp=120.0 stride=13.5305266343057 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-east-3",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "3ed9524b5ead33be5066497fb93af17ab1fb0653ad309ecdb403af04d7649af4"
+    },
+    "frames": [],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.9, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.9, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 east pos=(0.415746, 0.901, -2.656127) hp=120.0 stride=2.76462923083454 strike=0 phase=5.0 pair=0",
+      "VIII_PAIR 62 pair=0 kind=1",
+      "SAMPLE 80 east pos=(1.547498, 0.901, -5.100673) hp=120.0 stride=5.49613729957491 strike=0 phase=43.0 pair=0",
+      "SAMPLE 116 east pos=(2.588084, 0.901, -7.429648) hp=120.0 stride=8.11544609908015 strike=0 phase=79.0 pair=0",
+      "VIII_STRIKE 134 count=1 hp=120.0",
+      "SAMPLE 134 east pos=(3.032661, 0.901, -8.625501) hp=120.0 stride=9.42400777433068 strike=1 phase=97.0 pair=0",
+      "SAMPLE 150 east pos=(3.491999, 0.901, -9.661907) hp=120.0 stride=10.5916641214862 strike=1 phase=113.0 pair=0",
+      "SAMPLE 174 east pos=(3.246733, 0.901, -11.02422) hp=120.0 stride=12.2681590588763 strike=1 phase=137.0 pair=0",
+      "VIII_ROOM 191 1 pos=(2.168875, 0.901, -11.56857) HP=120.0 seal=false ladder=false",
+      "SAMPLE 191 east pos=(2.168875, 0.901, -11.56857) hp=120.0 stride=13.518202339299 strike=1 phase=0.0 pair=0"
+    ]
+  },
+  {
+    "run": "cross-west-1",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "024cb0879106b0c61f2b8432cdb343ea531c04388eaa323e5a8f5d31b76bea22"
+    },
+    "frames": [
+      {
+        "file": "cross-west-1-134.jpg",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "sha256": "5bcfb9330675d3b66c7b7d0d86138e665896989307f12c0fe0b841d93f1af038",
+        "png_sha256": "0764d0ddc70ddef40fbb193b9b05df1dafd1e11ca8bf52bf66f26c93bc917646"
+      }
+    ],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.903333, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.903333, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.903333, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 west pos=(-0.392649, 0.901, -2.594583) hp=120.0 stride=2.69922131299973 strike=0 phase=4.0 pair=1",
+      "VIII_PAIR 63 pair=1 kind=1",
+      "SAMPLE 80 west pos=(-1.532419, 0.901, -5.035809) hp=120.0 stride=5.45257227867842 strike=0 phase=42.0 pair=1",
+      "SAMPLE 116 west pos=(-2.560154, 0.901, -7.370106) hp=120.0 stride=8.06151727586985 strike=0 phase=78.0 pair=1",
+      "SAMPLE 134 west pos=(-3.112518, 0.901, -8.521312) hp=120.0 stride=9.37502724677324 strike=0 phase=96.0 pair=1",
+      "VIII_STRIKE 135 count=1 hp=120.0",
+      "SAMPLE 150 west pos=(-3.533361, 0.901, -9.573664) hp=120.0 stride=10.5379127040505 strike=1 phase=112.0 pair=1",
+      "SAMPLE 174 west pos=(-3.288732, 0.901, -10.98063) hp=120.0 stride=12.2038165517151 strike=1 phase=136.0 pair=1",
+      "VIII_ROOM 192 1 pos=(-2.156662, 0.901, -11.57919) HP=120.0 seal=false ladder=false",
+      "SAMPLE 192 west pos=(-2.156662, 0.901, -11.57919) hp=120.0 stride=13.5305266343057 strike=1 phase=0.0 pair=1"
+    ]
+  },
+  {
+    "run": "cross-west-3",
+    "revision": "04fd1b444716822bbfa156919d0443949a9060fd",
+    "priors": {
+      "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+      "morthis_r01.cfg": "64191355544ca9cac27705bb645db4887ba92d5efeb158f37b98211ce6037261",
+      "garden_r01.cfg": "b16adc8d94a7285c2daedef9d979f04c6843dbe2536d697d299cb80109cdfe83",
+      "veyr_r03.cfg": "8e7053e70d64e7c904bc7079cf0bad281895134a9d24f838b6eef4b90c54f74e",
+      "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+      "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+      "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    "files": {
+      "run.log": "bb9d63d339fd04546b9a11a9c2f26aaa7542ce00f4770108dd790305bcca4cac"
+    },
+    "frames": [],
+    "trace": [
+      "OK focusable CAMPAIGN",
+      "OK genuine VII acknowledgement opens VIII",
+      "OK focusable CONTINUE",
+      "OK ordinary stage VIII",
+      "VIII_ENTRY room=0 ladder=false pos=(0.0, 0.9, 0.0) seal=false",
+      "VIII_ROOM 0 0 pos=(0.0, 0.9, 0.0) HP=120.0 seal=false ladder=false",
+      "VIII_STRIKE 0 count=0 hp=120.0",
+      "VIII_PROGRESS 0 room=0 pos=(0.0, 0.9, 0.0) hp=120.0 pair=[] m=0",
+      "SAMPLE 42 west pos=(-0.415746, 0.901, -2.656127) hp=120.0 stride=2.76462923083454 strike=0 phase=5.0 pair=0",
+      "VIII_PAIR 62 pair=0 kind=1",
+      "SAMPLE 80 west pos=(-1.547498, 0.901, -5.100673) hp=120.0 stride=5.49613729957491 strike=0 phase=43.0 pair=0",
+      "SAMPLE 116 west pos=(-2.588084, 0.901, -7.429648) hp=120.0 stride=8.11544609908015 strike=0 phase=79.0 pair=0",
+      "VIII_STRIKE 134 count=1 hp=120.0",
+      "SAMPLE 134 west pos=(-3.032661, 0.901, -8.625501) hp=120.0 stride=9.42400777433068 strike=1 phase=97.0 pair=0",
+      "SAMPLE 150 west pos=(-3.491999, 0.901, -9.661907) hp=120.0 stride=10.5916641214862 strike=1 phase=113.0 pair=0",
+      "SAMPLE 174 west pos=(-3.246733, 0.901, -11.02422) hp=120.0 stride=12.2681590588763 strike=1 phase=137.0 pair=0",
+      "VIII_ROOM 191 1 pos=(-2.168875, 0.901, -11.56857) HP=120.0 seal=false ladder=false",
+      "SAMPLE 191 west pos=(-2.168875, 0.901, -11.56857) hp=120.0 stride=13.518202339299 strike=1 phase=0.0 pair=0"
+    ]
+  }
+]
