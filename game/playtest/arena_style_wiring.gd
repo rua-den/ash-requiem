@@ -8,6 +8,8 @@ const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
 var _style: StyleMeter
 var _stats: AshRunStats
 var _mastery: MasteryTracker
+## The bound player's Demon Energy: offence and Issen rows fill it (the meter decides what counts).
+var _energy: AshDemonEnergy
 
 func _init(style: StyleMeter, stats: AshRunStats, mastery: MasteryTracker) -> void:
 	_style = style
@@ -15,6 +17,7 @@ func _init(style: StyleMeter, stats: AshRunStats, mastery: MasteryTracker) -> vo
 	_mastery = mastery
 
 func bind_player(player: Node) -> void:
+	_energy = player.get("demon_energy")
 	if player.has_signal("damaged"):
 		player.connect("damaged", _on_damaged)
 	if player.has_signal("issen_performed"):
@@ -50,13 +53,13 @@ func _on_weapon_switched(_slot: int, def: WeaponDef, _cancel: bool) -> void:
 		_mastery.on_weapon_used(def.id)
 
 func _on_issen_chain(count: int, _kind: String, _target: Node) -> void:
-	_style.record(&"issen_chain")
+	_feed(_style.record(&"issen_chain"))
 	if count > 1:
 		_stats.on_issen("chain")  # The primary strike already updated mastery and its kind.
 	_stats.observe_style(_style.snapshot())
 
 func _on_issen(kind: String, _target: Node) -> void:
-	_style.record(StringName("issen_" + kind))
+	_feed(_style.record(StringName("issen_" + kind)))
 	_mastery.on_issen()
 	_stats.on_issen(kind)
 	_stats.observe_style(_style.snapshot())
@@ -71,10 +74,14 @@ func _on_hit(enemy: Variant, event: Dictionary) -> void:
 	if enemy is Object and is_instance_valid(enemy):
 		var life: Variant = (enemy as Object).get("stable_id")
 		target = StringName(str(life if life != null else (enemy as Object).get_instance_id()))
-	_style.record(&"hit", StringName(move), target, int(event.get("attack_instance", 0)))
+	_feed(_style.record(&"hit", StringName(move), target, int(event.get("attack_instance", 0))))
 	if not event.get(BossContact.MARKER, false):
 		_mastery.on_hit(move)
 	_stats.observe_style(_style.snapshot())
+
+func _feed(row: Dictionary) -> void:
+	if _energy != null and not row.is_empty():
+		_energy.on_style_row(row)
 
 func _on_died(enemy: Node = null) -> void:
 	if is_instance_valid(enemy) and enemy.has_meta(AshBurster.SELF_BURST):

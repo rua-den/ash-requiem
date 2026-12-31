@@ -19,6 +19,9 @@ signal charge_changed(level: int, ratio: float)
 signal weapon_log(event: String, data: Dictionary)
 ## Aerial moves for logging / style wiring: launcher, follow_jump, slam_start, slam_land.
 signal aerial_event(kind: StringName, data: Dictionary)
+## The Ultimate started; `ultimate_denied` is a press on a meter that is not full.
+signal ultimate_started
+signal ultimate_denied
 ## Emitted on touchdown after any air time (jump, launch, knock); fall_speed is the downward speed at impact (m/s).
 signal landed(fall_speed: float)
 
@@ -27,6 +30,7 @@ const PlayerDodgeEconomy = preload("res://game/player/player_dodge_economy.gd")
 const PlayerGuard = preload("res://game/player/player_guard.gd")
 const PlayerIssenChain = preload("res://game/player/player_issen_chain.gd")
 const PlayerWeapons = preload("res://game/player/player_weapons.gd")
+const PlayerUltimate = preload("res://game/player/player_ultimate.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -230,6 +234,11 @@ var _slowmo_active: bool:
 	get:
 		return _slowmo_end_tick > physics_tick
 var _weapons := PlayerWeapons.new(self)
+## Demon Energy meter; the arena's style and soul wiring fills it, the Ultimate spends it.
+var demon_energy := AshDemonEnergy.new()
+var _ultimate := PlayerUltimate.new(self)
+## The current dodge was not part of a mash rhythm, so evading with it gives the charge back (once).
+var _dodge_refundable := false
 ## Compatibility properties for callers inspecting the slots (aerial controller, smokes, HUD feedback).
 var _slots: Array:
 	get:
@@ -270,7 +279,12 @@ func _ready() -> void:
 		_tune_actions_for_combat()
 		if not action_set.is_empty():
 			action_set = AshAerialMoveset.augment(action_set, action_animation_library, action_opener_id, neutral_heavy_id)
+			action_set = action_set.duplicate()
+			action_set.append(PlayerUltimate.action_for(action_set, null))
 		_aerial = AshPlayerAerial.new(self)
+		var ultimate_fx := AshUltimateFx.new()
+		ultimate_fx.name = "UltimateFx"
+		add_child(ultimate_fx)
 	if not action_set.is_empty() or action_animation_library != null or action_opener_id != &"":
 		action_runner = ActionRunner.new()
 		action_runner.configure(action_set, action_animation_library, action_opener_id)
@@ -399,6 +413,7 @@ func reset_player() -> void:
 	_clear_combat_state()
 	_dodge_economy.reset()
 	_dodge_economy.clear_presses()
+	demon_energy.reset()
 	clear_issen_slowmo()
 	if combat_extras and melee_hitbox != null:
 		melee_hitbox.reset()
@@ -617,10 +632,13 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	var attacker_position: Vector3 = attack.get("attacker_position", Vector3.INF) if attack.get("attacker_position") is Vector3 else Vector3.INF
 	var outcome := "hit"
 	var unblockable := bool(attack.get("unblockable", false))
-	if _issen_left > 0 or _zip_left > 0:
+	if _issen_left > 0 or _zip_left > 0 or _ultimate.committed():
 		outcome = "invulnerable"
 	elif _dodge_left > 0 and _dodge_age <= dodge_invuln_ticks:
 		outcome = "dodge"
+		if _dodge_refundable:
+			_dodge_refundable = false
+			refund_dodge_charge()
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if _guard_state.is_perfect_at(physics_tick, _perfect_guard_ticks()) else "guard"
 		if outcome == "perfect_guard":
@@ -693,6 +711,7 @@ func _interrupt_combat_state() -> void:
 	_guard_state.reset()
 	_hit_instance_id = -1
 	_dodge_buffer_tick = -1000
+	_ultimate.reset()
 	_dash_lock_until = 0
 	_lunge_speed = 0.0
 	_clear_issen_travel()
@@ -854,7 +873,7 @@ func _physics_combat(delta: float) -> void:
 				snapshot = _weapons.step_charge(snapshot)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
-				var events := melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				var events := _ultimate.strike(_scaled(action), snapshot) if _ultimate.running() else melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
 				if not events.is_empty():
 					_hit_instance_id = int(snapshot.get("instance_id", 0))
 					if action != null and action.action_id == _dash_id():
@@ -869,7 +888,7 @@ func _physics_combat(delta: float) -> void:
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
 func _drain_edges() -> void:
-	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump"]:
+	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump", &"ultimate"]:
 		while _consume_edge(action):
 			if action == &"dodge":
 				_dodge_economy.record_press(physics_tick)  # Swallowed presses still count as rhythm.
@@ -879,6 +898,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	var tick := physics_tick
 	var fresh_dodge := _pull_dodge_buffer()
 	_weapons.pull_buffer()
+	_ultimate.pull_press()
 	if _issen_left > 0:
 		return _issen_step()
 	if _zip_left > 0:
@@ -891,6 +911,8 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		if _start_issen("deflect", _deflect_target):
 			return _issen_step()
 	_weapons.step_switch()
+	if _ultimate.try_start():
+		return _action_request(dir)
 	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed() and _dodge_economy.issen_allowed(physics_tick):
 		var threat := _issen_candidate()
 		if threat != null:
@@ -948,6 +970,7 @@ func _start_dodge(dir: Vector3) -> void:
 	_dodge_age = 0
 	_guarding = false
 	_dodge_economy.record_start(physics_tick, dodge_max_in_window)
+	_dodge_refundable = _dodge_economy.issen_allowed(_last_dodge_press_tick)
 	_runner_reset("dodge")
 
 func _dodge_step() -> Dictionary:
@@ -974,6 +997,8 @@ func _action_request(dir: Vector3) -> Dictionary:
 	if action_runner == null or action_runner.current_action == null:
 		return {}
 	var action: CombatAction = action_runner.current_action
+	if _ultimate.committed():
+		return {"velocity": Vector3.ZERO}
 	var elapsed := float(action_runner.elapsed_ticks) / float(ActionRunner.TICKS_PER_SECOND)
 	var span := action.startup_seconds + action.active_seconds
 	if action.movement_distance_m > 0.0 and span > 0.0:
@@ -1038,7 +1063,7 @@ func get_feedback_state() -> Dictionary:
 	var buffered := ""
 	if action_runner != null:
 		buffered = String(action_runner.get_buffered_action())
-	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0, "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": dodge_max_in_window, "weapon_id": String(_def().id) if _def() != null else String(WeaponRegistry.DEFAULT_ID), "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _weapons.switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
+	return {"issen_ready": _issen_ready(), "invulnerable": _invuln_left > 0 or dodge_invuln or _issen_left > 0 or _ultimate.committed(), "buffered_input": buffered, "guard_facing": _guard_facing, "committed": is_committed(), "cancel_ready": _dodge_allowed(), "dodge_charges": _dodge_charges(), "dodge_max": dodge_max_in_window, "weapon_id": String(_def().id) if _def() != null else String(WeaponRegistry.DEFAULT_ID), "weapon_slot": _active_slot, "switch_ready": _slot_count() >= 2 and _weapons.switch_legal(), "charge_level": _charge_level, "airborne": _aerial != null and _aerial.airborne, "air_height": _aerial.height() if _aerial != null else 0.0}
 
 # ---------------------------------------------------------------- weapons
 

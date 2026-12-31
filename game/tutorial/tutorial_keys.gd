@@ -108,7 +108,7 @@ static func pad_kind(label: String) -> String:
 		return "face"
 	if label.begins_with("D-Pad"):
 		return "dpad"
-	if label in ["L3", "R3", "L-Stick", "R-Stick"] or label.begins_with("Stick"):
+	if label in ["L3", "R3", "L-Stick", "R-Stick"] or label.begins_with("Stick") or label.begins_with("R-Stick"):
 		return "stick"
 	return "pill"
 

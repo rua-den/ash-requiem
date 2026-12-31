@@ -14,7 +14,7 @@ const QUICK_HELP_KEY := KEY_F1
 const QUICK_HELP_KEY_OWNER := "quick_help"
 
 ## Actions shown in the controls screen (action, friendly name).
-## Gamepad: jump = L3, launcher = RT, slam = LT (analog triggers, not rebindable here).
+## Gamepad: jump = L3, launcher = RT, slam = LT, camera zoom = right stick up/down (analog inputs, not rebindable here).
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -29,6 +29,7 @@ const ACTIONS: Array = [
 	["guard", "Guard"],
 	["weapon_switch", "Switch Weapon"],
 	["character_ability", "Character Ability"],
+	["ultimate", "Ultimate"],
 	["absorb_souls", "Absorb Souls"],
 	["target_lock", "Lock Target"],
 	["target_switch", "Switch Target"],
@@ -43,10 +44,10 @@ const ZOOM_OUT_ACTION := "camera_zoom_out"
 const CAMPAIGN_INTERACT_ACTION := "ui_campaign_interact"
 const INTERACT_KEYS: Array[int] = [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]
 const INTERACT_BUTTONS: Array[int] = [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]
-## Actions registered at runtime (kept out of project.godot): action -> [key, pad button].
+## Actions registered at runtime (kept out of project.godot): action -> [key, pad button or pad axis id].
 const RUNTIME_ACTIONS := {
-	"camera_zoom_in": [KEY_MINUS, JOY_BUTTON_DPAD_LEFT],
-	"camera_zoom_out": [KEY_EQUAL, JOY_BUTTON_BACK],
+	"camera_zoom_in": [KEY_MINUS, "a3-"],
+	"camera_zoom_out": [KEY_EQUAL, "a3+"],
 	CAMPAIGN_INTERACT_ACTION: [KEY_G, JOY_BUTTON_DPAD_DOWN],
 }
 
@@ -74,13 +75,20 @@ static func register_runtime_actions() -> void:
 	for action in RUNTIME_ACTIONS:
 		if InputMap.has_action(action):
 			continue
-		InputMap.add_action(action)
+		var pad: Variant = RUNTIME_ACTIONS[action][1]
+		InputMap.add_action(action, 0.5 if pad is String else 0.2) # a stick needs a real push
 		var k := InputEventKey.new()
 		k.physical_keycode = int(RUNTIME_ACTIONS[action][0]) as Key
 		InputMap.action_add_event(action, k)
-		var b := InputEventJoypadButton.new()
-		b.button_index = int(RUNTIME_ACTIONS[action][1]) as JoyButton
-		InputMap.action_add_event(action, b)
+		if pad is String:
+			var m := InputEventJoypadMotion.new()
+			m.axis = int((pad as String).substr(1)) as JoyAxis
+			m.axis_value = 1.0 if (pad as String).ends_with("+") else -1.0
+			InputMap.action_add_event(action, m)
+		else:
+			var b := InputEventJoypadButton.new()
+			b.button_index = int(pad) as JoyButton
+			InputMap.action_add_event(action, b)
 
 static func _ensure_defaults() -> void:
 	register_runtime_actions()
@@ -158,7 +166,7 @@ static func pad_text(id: String) -> String:
 		var names := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", "LB", "RB", "Up", "Down", "Left", "Right"]
 		var idx := int(id.substr(1))
 		return "Pad " + (String(names[idx]) if idx < names.size() else "Btn %d" % idx)
-	var axes := {"a4+": "LT", "a5+": "RT", "a0-": "Stick Left", "a0+": "Stick Right", "a1-": "Stick Up", "a1+": "Stick Down"}
+	var axes := {"a4+": "LT", "a5+": "RT", "a0-": "Stick Left", "a0+": "Stick Right", "a1-": "Stick Up", "a1+": "Stick Down", "a3-": "R-Stick Up", "a3+": "R-Stick Down"}
 	return "Pad " + String(axes.get(id, id))
 
 static func get_pad_text(action: String) -> String:

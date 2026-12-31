@@ -300,8 +300,8 @@ func _test_kill_passive() -> void:
 	await _frames(4)
 	_check(dodged and burster.has_meta(AshBurster.SELF_BURST) and player.health == player.max_health,
 		"the burst is dodged (%s, %s)" % [str(dodged), burster.last_attack_result])
-	_check(kit.refunds == 0 and player.get_feedback_state().dodge_charges == full - 1,
-		"a dodged self-burst refunds nothing (refunds %d, charges %d of %d)" % [kit.refunds, player.get_feedback_state().dodge_charges, full])
+	_check(kit.refunds == 0 and player.get_feedback_state().dodge_charges == full,
+		"a dodged self-burst pays no kill refund, only the evading dodge's own charge (refunds %d, charges %d of %d)" % [kit.refunds, player.get_feedback_state().dodge_charges, full])
 
 	# Burst and reuse the body between two polls: the meta is gone, and so is any death to see.
 	_clear(arena)

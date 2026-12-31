@@ -27,7 +27,7 @@ static func controls_text() -> String:
 		return _campaign_controls_text()
 	var t := InputSettings.get_binding_text
 	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability   |   %s Ultimate (full Demon Energy)\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("ultimate"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
 
 static func _campaign_controls_text() -> String:
 	var key: Callable = AshTutorialKeys.both
@@ -42,6 +42,7 @@ static func _campaign_controls_text() -> String:
 		lines.append("%s Call Kagari" % key.call("character_ability"))
 	if CampaignBook.chapter == AzrakarChapter.ID:
 		lines.append("Hold Guard [%s] beneath the palm until the soldier clears it." % key.call("guard"))
+	lines.append("%s Ultimate when Demon Energy is full (hit with varied attacks, Issen, absorb)" % key.call("ultimate"))
 	lines.append("%s / %s Camera Zoom" % [key.call("camera_zoom_in"), key.call("camera_zoom_out")])
 	return "\n".join(lines)
 
@@ -134,7 +135,53 @@ class HpBar extends Control:
 			var tip_x := iw * f
 			draw_line(Vector2(inset + slant * 0.8 + tip_x, inset), Vector2(inset + slant * 0.2 + tip_x, inset + ih), Color(1.0, 0.85, 0.6, 0.9), 2.0)
 
+## Demon Energy under the dodge pips: it fills with fighting well, and when full it names the Ultimate's button.
+class DemonMeter extends Control:
+	const WIDTH := 240.0
+	var ratio := 0.0
+	var hint := ""
+	var _deny := 0.0
+	var _t := 0.0
+	var _font: Font = ThemeDB.fallback_font
+	func _init() -> void:
+		custom_minimum_size = Vector2(WIDTH + 12.0, 32)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func set_energy(value: float, button: String) -> void:
+		if not is_equal_approx(value, ratio) or button != hint:
+			ratio = value
+			hint = button
+			queue_redraw()
+	func deny() -> void:
+		_deny = 0.45
+	func caption() -> String:
+		return "ULTIMATE READY  [%s]" % hint if ratio >= 1.0 else "DEMON ENERGY %d%%" % int(ratio * 100.0)
+	func _process(delta: float) -> void:
+		_t += delta
+		if _deny > 0.0:
+			_deny = maxf(_deny - delta, 0.0)
+			queue_redraw()
+		elif ratio >= 1.0:
+			queue_redraw() # the ready pulse
+	func _draw() -> void:
+		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
+		var full := ratio >= 1.0
+		var pulse := 0.5 + 0.5 * sin(_t * 6.0) if full else 0.0
+		var back := PackedVector2Array([Vector2(shake + 6, 0), Vector2(shake + WIDTH + 6, 0), Vector2(shake + WIDTH, 10), Vector2(shake, 10)])
+		draw_colored_polygon(back, Color(0.03, 0.025, 0.035, 0.85))
+		if ratio > 0.0:
+			var w := (WIDTH - 4.0) * ratio
+			var fill := Color("8d1622").lerp(Color("e0452a"), ratio)
+			if full:
+				fill = Color("ff6a2a").lerp(Color("ffd08a"), pulse)
+			draw_colored_polygon(PackedVector2Array([Vector2(shake + 6, 2), Vector2(shake + 6 + w, 2), Vector2(shake + 3 + w, 8), Vector2(shake + 3, 8)]), fill)
+		back.append(back[0])
+		draw_polyline(back, Color("ffd08a") if full else (Color(0.95, 0.12, 0.1) if _deny > 0.0 else Color(0.6, 0.3, 0.3, 0.8)), 2.0 if full else 1.2, true)
+		var color: Color = Color("ffd9a0").lerp(Color.WHITE, pulse) if full else Color(0.8, 0.72, 0.72)
+		draw_string_outline(_font, Vector2(shake, 25), caption(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color("191219"))
+		draw_string(_font, Vector2(shake, 25), caption(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+
 var dodge_pips: DodgePips
+var demon_meter: DemonMeter
 var weapon_slots: WeaponSlots
 var ability_badge: AbilityBadge
 var hp_bar: HpBar
@@ -418,6 +465,9 @@ func _ready() -> void:
 	dodge_label.text = DODGE_CAPTION
 	dodge_pips = DodgePips.new()
 	top.add_child(dodge_pips)
+	demon_meter = DemonMeter.new()
+	demon_meter.visible = false
+	top.add_child(demon_meter)
 	info_label = _label(top, 15, INK)
 	state_label = _label(top, 11, Color(MUTED, 0.65))
 	style_label = _label(top, 26, EMBER)
@@ -520,6 +570,7 @@ func refresh_controls() -> void:
 
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)
+	_update_demon_meter()
 	if _rhythm_cue_left > 0.0:
 		_rhythm_cue_left -= delta
 		if _rhythm_cue_left <= 0.0:
@@ -647,6 +698,20 @@ func dodge_denied() -> void:
 	if dodge_pips != null:
 		dodge_pips.deny()
 
+## Polls the bound player's meter; presentation only.
+func _update_demon_meter() -> void:
+	if demon_meter == null or _soul_player == null or not is_instance_valid(_soul_player):
+		return
+	var energy := _soul_player.get("demon_energy") as AshDemonEnergy
+	demon_meter.visible = energy != null
+	if energy != null:
+		demon_meter.set_energy(energy.ratio(), action_label("ultimate"))
+
+## Called on an Ultimate press while the meter is not full.
+func ultimate_denied() -> void:
+	if demon_meter != null:
+		demon_meter.deny()
+
 ## Called when the player swaps weapons; cancel = switched out of a running action.
 func weapon_switched(cancel: bool) -> void:
 	if weapon_slots != null:
@@ -682,7 +747,7 @@ static func absorb_prompt_text() -> String:
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), zoom_keys_text()]
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Ultimate   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), action_label("ultimate"), zoom_keys_text()]
 
 ## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
 func bind_souls(director: Node, player: Node) -> void:

@@ -123,6 +123,8 @@ func _run() -> void:
 	_check(picker.ids == held and "already in slot 1" in _texts(picker.preview), "a tile that cannot be taken says why")
 	# A key the player bound to accept is not eaten by the preview's or the swap shortcut.
 	var attack_key := InputSettings.current_key("attack")
+	var ultimate_key := InputSettings.current_key("ultimate")
+	InputSettings.set_binding("ultimate", KEY_B) # it holds V by default
 	InputSettings.set_binding("attack", AshPreviewPanel.VIEW_KEY)
 	var press := InputEventKey.new()
 	press.keycode = AshPreviewPanel.VIEW_KEY
@@ -131,6 +133,7 @@ func _run() -> void:
 	var shown := picker.preview.stage.view
 	_check(not picker.preview.handle_input(press) and picker.preview.stage.view == shown, "attack bound to V stays accept")
 	InputSettings.set_binding("attack", attack_key)
+	InputSettings.set_binding("ultimate", ultimate_key)
 	# A bow has no melee reach, so its card holder gets no reach comparison on either bar or numbers.
 	var box := VBoxContainer.new()
 	AshWeaponSheet.fill(box, WeaponRegistry.get_def(&"katana"), WeaponRegistry.get_def(&"bow"), "", 320.0)

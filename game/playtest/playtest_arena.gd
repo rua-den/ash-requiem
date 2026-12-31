@@ -216,6 +216,10 @@ func _ready() -> void:
 		player.connect("dodge_denied", func(_r: String) -> void:
 			if hud != null and hud.has_method("dodge_denied"):
 				hud.dodge_denied())
+	if player.has_signal("ultimate_denied"):
+		player.connect("ultimate_denied", func() -> void:
+			if hud != null and hud.has_method("ultimate_denied"):
+				hud.ultimate_denied())
 	if player.has_signal("weapon_switched"):
 		player.connect("weapon_switched", func(_slot: int, _def: Variant, cancel: bool) -> void:
 			if hud != null and hud.has_method("weapon_switched"):
@@ -253,6 +257,9 @@ func _ready() -> void:
 	souls = AshSoulDirector.new()
 	add_child(souls)
 	souls.bind_player(player)
+	var demon_energy: AshDemonEnergy = player.get("demon_energy")
+	if demon_energy != null:
+		souls.absorbed.connect(func(count: int, _heal: float) -> void: demon_energy.on_souls(count))
 	if hud != null and hud.has_method("bind_souls"):
 		hud.bind_souls(souls, player)
 	var rumble := AshRumblePresenter.new()
