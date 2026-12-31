@@ -60,6 +60,8 @@ var _mars_emitting: bool = false
 var _mars_prev_valid: bool = false
 var _mars_tip: Vector3 = Vector3.ZERO
 var _mars_motor: Vector3 = Vector3.ZERO
+## Physics ticks not yet sampled. The pose only moves on a tick, and a fast display draws frames without one.
+var _mars_ticks: int = 0
 
 ## Second ribbon (offhand blade / other fist); same rules, own samples.
 class Ribbon extends RefCounted:
@@ -165,6 +167,9 @@ func is_trail_visible() -> bool:
 	if _style != null and _style.path_ribbon:
 		return is_instance_valid(_mars) and _mars.is_visible_in_tree()
 	return visible and _fade > 0.0 and _bases.size() >= 2
+
+func _physics_process(_delta: float) -> void:
+	_mars_ticks += 1
 
 func _process(delta: float) -> void:
 	if _style != null:
@@ -298,6 +303,8 @@ func _advance_mars(delta: float) -> void:
 		return
 	if delta <= 0.0:
 		return
+	var ticks: int = _mars_ticks
+	_mars_ticks = 0
 	var tip: Vector3 = _tip.global_position
 	var motor: Node3D = _player.get_node_or_null(^"Motor") as Node3D
 	var motor_at: Vector3 = motor.global_position if motor != null else Vector3.ZERO
@@ -313,6 +320,16 @@ func _advance_mars(delta: float) -> void:
 		_mars_tip = tip
 		_mars_motor = motor_at
 		return
+	if ticks == 0:
+		# Same pose as the last frame: age and draw what there is, without reading it as a stopped tip.
+		if _mars.count > 0:
+			_mars_clock += delta
+			if not _mars_emitting:
+				_mars_finish = minf(_mars_finish + delta / LASH_FINISH_S, 1.0)
+			visible = _mars.draw(_mars_clock, _mars_finish)
+		return
+	# Time the pose actually covered since the last sample.
+	var span: float = float(ticks) / float(Engine.physics_ticks_per_second)
 	var runner: Variant = _player.get("action_runner")
 	var action: CombatAction = runner.current_action if runner != null else null
 	var want: bool = false
@@ -323,14 +340,14 @@ func _advance_mars(delta: float) -> void:
 	var step: Vector3 = tip - _mars_tip
 	var body_step: Vector3 = motor_at - _mars_motor
 	var relative: float = (step - body_step).length()
-	want = want and relative < LASH_MAX_STEP_M and minf(step.length(), relative) / delta > LASH_MIN_SPEED
+	want = want and relative < LASH_MAX_STEP_M and minf(step.length(), relative) / span > LASH_MIN_SPEED
 	if _mars.count == 0 and not want:
 		_mars_clock = 0.0
 	_mars_clock += delta
 	if want and (not _mars_emitting or _mars_instance != runner.instance_id):
 		_begin_mars(action, int(runner.instance_id))
 		# The prior real tip sample makes the first rendered segment sit on its actual path.
-		_mars.push(_mars_tip, _mars_tip, _mars_clock - delta)
+		_mars.push(_mars_tip, _mars_tip, _mars_clock - span)
 	_mars_emitting = want
 	if want:
 		_mars.push(tip, tip, _mars_clock)
