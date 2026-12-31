@@ -113,3 +113,7 @@ Start from main e6f4de9ede9c0cd127d524c77b72a71df98817e1 or newer. First Stage D
 ## Stage D · Water response trial
 
 OC and Advisor chose [a response to confirmed echo damage](NERISSA_WAKE_PACKET.md) after the tower review. Candidate 33a4a653f3128218fb67d2d4830806593cde37f5 from e6f4de9e. RED missing hit response, GREEN 3/3 focused. Await blind sample, native review, QA, journey and canonical before release. Use the two-slot locked wrapper by sourcing .agent-work/env. OC scripts wake-build.sh, wake-native.sh, wake-extras.sh, wake-proof.py, blind-wake.py, wake-suite.sh. Do not merge the entire handoff branch.
+
+## Stage D · Wake retest
+
+Hold 33a4a653 and 705479bf. The [updated trial](NERISSA_WAKE_PACKET.md) records lifecycle and misleading hazard findings. Candidate 622ceba3a3876b015a0a5b17f766395c2dbb2ca0 passed the four focused checks. Await new native, reader, QA, journey and suite verdicts. OC scripts wake-end.sh, wake-extras.sh, wake-proof.py and wake-suite.sh. Both active slots are locked via .agent-work/env. Base e6f4de9e remains released.
