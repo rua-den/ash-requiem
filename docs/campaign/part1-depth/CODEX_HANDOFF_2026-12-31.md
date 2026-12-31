@@ -117,3 +117,7 @@ OC and Advisor chose [a response to confirmed echo damage](NERISSA_WAKE_PACKET.m
 ## Stage D · Wake retest
 
 Hold 33a4a653 and 705479bf. The [updated trial](NERISSA_WAKE_PACKET.md) records lifecycle and misleading hazard findings. Candidate 622ceba3a3876b015a0a5b17f766395c2dbb2ca0 passed the four focused checks. Await new native, reader, QA, journey and suite verdicts. OC scripts wake-end.sh, wake-extras.sh, wake-proof.py and wake-suite.sh. Both active slots are locked via .agent-work/env. Base e6f4de9e remains released.
+
+## Baseline pushed · 31 December 2026, 15:52 ICT
+
+Resume from main 814f941d9a234f875ea30cfa7707db95f9183d78 or newer. [Release ledger](CODEX_PART_I_PROGRESS.md) and [native evidence](evidence/nerissa-wake/README.md). Candidate 622ceba3 supersedes previous holds and matches all non-document files on main. Independent QA SHIP and delegated baseline visual GO. Linux 269/269, 15/15 journey and 9/9 matched pairs on the candidate. Check GitHub push CI on resume. No further milestone started given the reported 6% weekly balance. Human play and arrow readability remain open. Win64 ZIP SHA-256 5b20f80c03cf4dc22ac390159bc739c0911c56874d45895344678d3fecbb799a.
