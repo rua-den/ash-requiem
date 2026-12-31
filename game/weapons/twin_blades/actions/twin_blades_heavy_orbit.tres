@@ -10,9 +10,11 @@ startup_seconds = 0.2
 active_seconds = 0.7
 recovery_seconds = 0.35
 hit_windows = Array[Vector2]([Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)])
+queue_windows = Array[Vector2]([Vector2(1, 1.2495)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
-max_correction_degrees = 15.0
+follow_up_ids = Array[StringName]([&"twin_blades_light_1"])
 active_move_factor = 0.35
+max_correction_degrees = 15.0
 payload = {
 &"damage": 8.0,
 &"hitstop_seconds": 0.05,

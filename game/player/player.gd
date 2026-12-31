@@ -775,6 +775,12 @@ func _pull_dodge_buffer() -> bool:
 		_dodge_economy.record_press(physics_tick)
 		_dodge_press_edge_tick = int(edge["tick"])
 		fresh = true
+	if fresh:
+		# A dodge overrides any swing or launcher still waiting for its window.
+		if action_runner != null:
+			action_runner.clear_buffer()
+		if _aerial != null:
+			_aerial.clear_launcher_press()
 	return fresh
 
 ## Keeps a pending dodge alive while the current action is still committed, so an early press is not eaten.

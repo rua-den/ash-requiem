@@ -1,6 +1,6 @@
 extends SmokeBase
 # Gauntlet light chain and chain skills: J J J = left punch, right punch, high kick (J again = spin-kick finisher);
-# H out of light_2 = rising combo uppercut, H out of light_3 = axe kick, dash attack + J = high kick.
+# H out of light_2 = rising combo uppercut, H out of light_3 = axe kick, dash attack + J = light_2.
 #   godot --headless --path . --script res://tests/playtest/gauntlet_chain_smoke.gd
 
 const PLAYER := preload("res://game/player/player_combat.tscn")
@@ -56,7 +56,7 @@ func _static_checks() -> void:
 	var axe := def.find_action(&"gauntlets_chain_axe_kick")
 	_check(upper != null and (upper.payload[&"launch_velocity_mps"] as Vector3).y > 3.0, "chain uppercut launches")
 	_check(axe != null and float(axe.payload[&"damage"]) > float(def.find_action(&"gauntlets_light_4").payload[&"damage"]), "axe kick out-damages the light finisher")
-	_check(_follows(def.find_action(&"gauntlets_dash_attack"), [&"gauntlets_light_3"]), "dash attack + J follows into the high kick")
+	_check(_follows(def.find_action(&"gauntlets_dash_attack"), [&"gauntlets_light_2"]), "dash attack + J follows into the second light")
 	for id in [&"gauntlets_chain_uppercut", &"gauntlets_chain_axe_kick"]:
 		_check(lib.has_animation(String(id) + "_anim") and def.status_profiles.has(String(def.find_action(id).payload[&"style_event"])), "%s has a clip and a status profile" % id)
 

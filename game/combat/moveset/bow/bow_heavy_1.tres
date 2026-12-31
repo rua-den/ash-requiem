@@ -10,6 +10,8 @@ startup_seconds = 0.05
 active_seconds = 0.05
 recovery_seconds = 0.28
 max_correction_degrees = 15.0
+queue_windows = Array[Vector2]([Vector2(0.2, 0.3795)])
+follow_up_ids = Array[StringName]([&"bow_light"])
 payload = {
 &"damage": 16.0,
 &"hitstop_seconds": 0.05,

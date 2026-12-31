@@ -22,7 +22,7 @@ payload = {
 &"damage": 8.0,
 &"hitstop_seconds": 0.04,
 &"hitstun_seconds": 0.35,
-&"knockback_speed_mps": 0.6,
+&"knockback_speed_mps": 2.0,
 &"launch_velocity_mps": Vector3(0, 0, 0),
 &"poise_damage": 0.0,
 &"style_event": &"twin_blades_light_4_hit"

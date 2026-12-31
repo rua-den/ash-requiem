@@ -341,6 +341,14 @@ func sn(values: Array) -> Array[StringName]:
 		out.append(StringName(v))
 	return out
 
+## Heavies (and the grapple) open into `opener` from 0.1 s into their recovery, so none of them is a dead end.
+func open_heavies(specs: Array, opener: String) -> void:
+	for s in specs:
+		if "heavy" in s.tags or "grapple" in s.tags:
+			var active_end: float = float(s.su) + float(s.ac)
+			s["queue"] = Vector2(active_end + 0.1, active_end + float(s.rc) - 0.0005)
+			s["follow"] = [opener]
+
 func reach_of(specs: Array) -> Dictionary:
 	var out := {}
 	for s in specs:
@@ -501,31 +509,32 @@ func gauntlet_specs() -> Array:
 	var s := []
 	# light chain: 4 hits, 0.06 s startup. [samples, radius, min, max, half, knockback, hitstun]
 	s.append({"id": "gauntlets_light_1", "su": 0.06, "ac": 0.07, "rc": 0.2, "windows": [Vector2(0.06, 0.13)], "dmg": 6.0, "style": "gauntlets_light_1_hit", "tags": ["light"], "hitstop": 0.04,
-		"arc": [3, 0.4, 0.6, 1.4, 30.0, 0.4, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_2"], "cancels": [["gauntlets_heavy_charge", Vector2(0.13, 0.33)]], "hcd": 0.04})
+		"arc": [3, 0.4, 0.6, 1.4, 30.0, 2.0, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_2"], "cancels": [["gauntlets_heavy_charge", Vector2(0.13, 0.33)]], "hcd": 0.04})
 	s.append({"id": "gauntlets_light_2", "su": 0.06, "ac": 0.07, "rc": 0.2, "windows": [Vector2(0.06, 0.13)], "dmg": 6.0, "style": "gauntlets_light_2_hit", "tags": ["light"], "hitstop": 0.04,
-		"arc": [5, 0.4, 0.6, 1.4, 50.0, 0.4, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_3"], "cancels": [["gauntlets_chain_uppercut", Vector2(0.13, 0.33)]], "hcd": 0.04})
+		"arc": [5, 0.4, 0.6, 1.4, 50.0, 2.0, 0.4], "queue": Vector2(0.06, 0.28), "follow": ["gauntlets_light_3"], "cancels": [["gauntlets_chain_uppercut", Vector2(0.13, 0.33)]], "hcd": 0.04})
 	s.append({"id": "gauntlets_light_3", "su": 0.09, "ac": 0.08, "rc": 0.26, "windows": [Vector2(0.09, 0.17)], "dmg": 8.0, "style": "gauntlets_light_3_hit", "tags": ["light"], "hitstop": 0.06,
-		"arc": [5, 0.45, 0.6, 1.6, 35.0, 1.2, 0.45], "queue": Vector2(0.09, 0.36), "follow": ["gauntlets_light_4"], "cancels": [["gauntlets_chain_axe_kick", Vector2(0.17, 0.42)]], "hcd": 0.05})
-	s.append({"id": "gauntlets_light_4", "su": 0.1, "ac": 0.08, "rc": 0.3, "windows": [Vector2(0.1, 0.18)], "dmg": 11.0, "style": "gauntlets_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.08,
-		"arc": [5, 0.45, 0.7, 1.6, 40.0, 3.5, 0.5], "cancels": [["gauntlets_heavy_charge", Vector2(0.18, 0.48)]], "hcd": 0.06})
+		"arc": [5, 0.45, 0.6, 1.6, 35.0, 2.0, 0.45], "queue": Vector2(0.09, 0.36), "follow": ["gauntlets_light_4"], "cancels": [["gauntlets_chain_axe_kick", Vector2(0.17, 0.42)]], "hcd": 0.05})
+	s.append({"id": "gauntlets_light_4", "su": 0.1, "ac": 0.08, "rc": 0.3, "windows": [Vector2(0.1, 0.18)], "dmg": 11.0, "style": "gauntlets_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.09,
+		"arc": [5, 0.45, 0.7, 1.6, 40.0, 3.5, 0.5], "cancels": [["gauntlets_heavy_charge", Vector2(0.18, 0.48)]], "hcd": 0.06, "queue": Vector2(0.28, 0.4795), "follow": ["gauntlets_light_1"]})
 	# chain skills: branch off the light chain with Heavy (H) at the cancel window of the named light
 	# light_2 + H: rising combo uppercut (launcher). light_3 + H: axe kick (posture breaker).
-	s.append({"id": "gauntlets_chain_uppercut", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 14.0, "style": "gauntlets_chain_uppercut_heavy_hit", "tags": ["heavy"], "hitstop": 0.09,
+	s.append({"id": "gauntlets_chain_uppercut", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 14.0, "style": "gauntlets_chain_uppercut_heavy_hit", "tags": ["heavy"], "hitstop": 0.13,
 		"arc": [5, 0.5, 0.6, 1.6, 40.0, 2.0, 0.6], "launch": Vector3(0, 4.2, 0), "whiff": false, "hcd": 0.1})
-	s.append({"id": "gauntlets_chain_axe_kick", "su": 0.14, "ac": 0.12, "rc": 0.34, "windows": [Vector2(0.14, 0.26)], "dmg": 24.0, "style": "gauntlets_chain_axe_kick_heavy_hit", "tags": ["heavy"], "hitstop": 0.12,
+	s.append({"id": "gauntlets_chain_axe_kick", "su": 0.14, "ac": 0.12, "rc": 0.34, "windows": [Vector2(0.14, 0.26)], "dmg": 24.0, "style": "gauntlets_chain_axe_kick_heavy_hit", "tags": ["heavy"], "hitstop": 0.13,
 		"arc": [7, 0.55, 0.6, 1.7, 45.0, 5.0, 0.8], "whiff": false, "hcd": 0.1})
 	# charge heavy: startup is the hold point (level 0), releases are separate actions
 	s.append({"id": "gauntlets_heavy_charge", "su": 0.18, "ac": 0.05, "rc": 0.1, "dmg": 0.0, "style": "gauntlets_heavy_charge", "tags": ["charge"], "hitstop": 0.0, "whiff": true})
-	s.append({"id": "gauntlets_heavy_rise", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 18.0, "style": "gauntlets_heavy_rise_hit", "tags": ["heavy"], "hitstop": 0.1,
+	s.append({"id": "gauntlets_heavy_rise", "su": 0.08, "ac": 0.12, "rc": 0.3, "windows": [Vector2(0.08, 0.2)], "dmg": 18.0, "style": "gauntlets_heavy_rise_hit", "tags": ["heavy"], "hitstop": 0.13,
 		"arc": [5, 0.5, 0.6, 1.6, 40.0, 2.0, 0.6], "launch": Vector3(0, 4.0, 0), "whiff": false, "hcd": 0.1})
-	s.append({"id": "gauntlets_heavy_rise_2", "su": 0.1, "ac": 0.14, "rc": 0.34, "windows": [Vector2(0.1, 0.24)], "dmg": 30.0, "style": "gauntlets_heavy_rise_2_hit", "tags": ["heavy"], "hitstop": 0.12,
+	s.append({"id": "gauntlets_heavy_rise_2", "su": 0.1, "ac": 0.14, "rc": 0.34, "windows": [Vector2(0.1, 0.24)], "dmg": 30.0, "style": "gauntlets_heavy_rise_2_hit", "tags": ["heavy"], "hitstop": 0.13,
 		"arc": [7, 0.55, 0.6, 1.8, 55.0, 3.0, 0.7], "launch": Vector3(0, 5.5, 0), "whiff": false, "hcd": 0.1})
 	s.append({"id": "gauntlets_heavy_dive", "su": 0.16, "ac": 0.16, "rc": 0.4, "windows": [Vector2(0.16, 0.32)], "dmg": 45.0, "style": "gauntlets_heavy_dive_hit", "tags": ["heavy"], "hitstop": 0.14,
 		"arc": [7, 0.6, 0.5, 1.7, 50.0, 6.0, 0.8], "move": 2.0, "launch": Vector3(0, 2.0, 0), "whiff": false, "hcd": 0.12})
 	s.append({"id": "gauntlets_dash_attack", "su": 0.08, "ac": 0.22, "rc": 0.25, "windows": [Vector2(0.08, 0.3)], "dmg": 16.0, "style": "gauntlets_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
-		"arc": [3, 0.5, 0.6, 1.8, 25.0, 4.5, -1.0], "queue": Vector2(0.2, 0.5), "follow": ["gauntlets_light_3"], "move": 2.6, "whiff": false, "hcd": 0.1})
+		"arc": [3, 0.5, 0.6, 1.8, 25.0, 4.5, -1.0], "queue": Vector2(0.3, 0.5), "follow": ["gauntlets_light_2"], "move": 2.6, "whiff": false, "hcd": 0.1})
 	s.append({"id": "gauntlets_counter", "su": 0.05, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.05, 0.15)], "dmg": 20.0, "style": "gauntlets_heavy_counter_hit", "tags": ["heavy", "counter"], "hitstop": 0.14,
 		"arc": [5, 0.5, 0.6, 1.9, 55.0, 5.0, 0.7], "whiff": false, "hcd": 0.1})
+	open_heavies(s, "gauntlets_light_1")
 	return s
 
 # guard stance (both fists up). R rows [t, a, f, w, off, lean, curve]
@@ -755,16 +764,21 @@ func twin_specs() -> Array:
 		var su: float = r[0]
 		var ac: float = r[1]
 		var total: float = su + ac + float(r[2])
-		var spec := {"id": l[0], "su": su, "ac": ac, "rc": r[2], "windows": [Vector2(su, su + ac)], "dmg": r[3], "style": l[1], "tags": ["light"] if not finisher else ["light", "finish"], "hitstop": 0.04,
-			"arc": [5, 0.45, 1.0, 2.4, 60.0 if not finisher else 75.0, 0.6, 0.35], "cancels": [["twin_blades_heavy_orbit", Vector2(su + ac, total - 0.01)]], "hcd": 0.04}
+		var spec := {"id": l[0], "su": su, "ac": ac, "rc": r[2], "windows": [Vector2(su, su + ac)], "dmg": r[3], "style": l[1], "tags": ["light"] if not finisher else ["light", "finish"], "hitstop": 0.04 if not finisher else 0.09,
+			"arc": [5, 0.45, 1.0, 2.4, 60.0 if not finisher else 75.0, 2.0, 0.35], "cancels": [["twin_blades_heavy_orbit", Vector2(su + ac, total - 0.01)]], "hcd": 0.04}
 		if l[2] != "":
 			spec["queue"] = Vector2(su, total - 0.08)
 			spec["follow"] = [l[2]]
+		else:
+			# The finisher loops back into the opener from its recovery.
+			spec["queue"] = Vector2(su + ac + 0.1, total - 0.0005)
+			spec["follow"] = ["twin_blades_light_1"]
 		s.append(spec)
 	s.append({"id": "twin_blades_heavy_orbit", "ds": 5, "su": 0.2, "ac": 0.7, "rc": 0.35, "windows": [Vector2(0.2, 0.3), Vector2(0.4, 0.5), Vector2(0.6, 0.7), Vector2(0.8, 0.9)], "dmg": 8.0, "style": "twin_blades_heavy_orbit_hit", "tags": ["heavy"], "hitstop": 0.05,
 		"arc": [9, 0.6, 1.5, 4.0, 180.0, 3.0, 0.5], "multi": true, "whiff": false, "hcd": 0.1, "active_move": 0.35})
 	s.append({"id": "twin_blades_dash_attack", "su": 0.08, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.08, 0.33)], "dmg": 18.0, "style": "twin_blades_dash_attack_hit", "tags": ["dash"], "hitstop": 0.09,
-		"arc": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0], "move": 3.2, "whiff": false, "hcd": 0.1})
+		"arc": [3, 0.5, 1.0, 2.6, 20.0, 4.0, -1.0], "move": 3.2, "whiff": false, "hcd": 0.1, "queue": Vector2(0.39, 0.5795), "follow": ["twin_blades_light_2"]})
+	open_heavies(s, "twin_blades_light_1")
 	return s
 
 func twin_clips(rest: Dictionary) -> Dictionary:
@@ -906,17 +920,18 @@ func _build_whip() -> void:
 func whip_specs() -> Array:
 	var s := []
 	s.append({"id": "chain_whip_light_1", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_1_hit", "tags": ["light"], "hitstop": 0.05,
-		"arc": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_2"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
+		"arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_2"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
 	s.append({"id": "chain_whip_light_2", "ds": 7, "su": 0.1, "ac": 0.1, "rc": 0.25, "windows": [Vector2(0.1, 0.2)], "dmg": 7.0, "style": "chain_whip_light_2_hit", "tags": ["light"], "hitstop": 0.05,
-		"arc": [5, 0.4, 1.5, 4.8, 25.0, 1.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_3"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
-	s.append({"id": "chain_whip_light_3", "ds": 7, "su": 0.12, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.12, 0.22)], "dmg": 10.0, "style": "chain_whip_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.07,
-		"arc": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5], "cancels": [["chain_whip_heavy_spin", Vector2(0.22, 0.52)]], "hcd": 0.06})
-	s.append({"id": "chain_whip_heavy_spin", "ds": 4, "su": 0.25, "ac": 0.2, "rc": 0.4, "windows": [Vector2(0.25, 0.45)], "dmg": 12.0, "style": "chain_whip_heavy_spin_hit", "tags": ["heavy"], "hitstop": 0.1,
-		"arc": [9, 0.6, 2.0, 3.5, 180.0, 6.5, 0.6], "whiff": false, "hcd": 0.1})
+		"arc": [5, 0.4, 1.5, 4.8, 25.0, 2.0, 0.35], "queue": Vector2(0.1, 0.34), "follow": ["chain_whip_light_3"], "cancels": [["chain_whip_heavy_spin", Vector2(0.2, 0.45)]], "hcd": 0.05})
+	s.append({"id": "chain_whip_light_3", "ds": 7, "su": 0.12, "ac": 0.1, "rc": 0.3, "windows": [Vector2(0.12, 0.22)], "dmg": 10.0, "style": "chain_whip_light_finish_hit", "tags": ["light", "finish"], "hitstop": 0.09,
+		"arc": [5, 0.45, 1.5, 4.8, 25.0, 3.0, 0.5], "cancels": [["chain_whip_heavy_spin", Vector2(0.22, 0.52)]], "hcd": 0.06, "queue": Vector2(0.32, 0.5195), "follow": ["chain_whip_light_1"]})
+	s.append({"id": "chain_whip_heavy_spin", "ds": 4, "su": 0.25, "ac": 0.2, "rc": 0.4, "windows": [Vector2(0.25, 0.45)], "dmg": 20.0, "style": "chain_whip_heavy_spin_hit", "tags": ["heavy"], "hitstop": 0.13,
+		"arc": [9, 0.6, 1.0, 3.5, 180.0, 6.5, 0.6], "whiff": false, "hcd": 0.1})
 	s.append({"id": "chain_whip_grapple", "ds": 6, "su": 0.2, "ac": 0.15, "rc": 0.35, "windows": [Vector2(0.2, 0.35)], "dmg": 5.0, "style": "chain_whip_heavy_grapple_hit", "tags": ["grapple"], "hitstop": 0.06,
 		"arc": [3, 0.5, 1.8, 5.0, 12.0, 0.0, 0.4], "whiff": false, "hcd": 0.1})
 	s.append({"id": "chain_whip_dash_attack", "ds": 5, "su": 0.1, "ac": 0.25, "rc": 0.25, "windows": [Vector2(0.1, 0.35)], "dmg": 14.0, "style": "chain_whip_dash_attack_hit", "tags": ["dash"], "hitstop": 0.08,
-		"arc": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0], "move": 2.5, "whiff": false, "hcd": 0.1})
+		"arc": [3, 0.5, 1.5, 4.0, 20.0, 4.0, -1.0], "move": 2.5, "whiff": false, "hcd": 0.1, "queue": Vector2(0.41, 0.5995), "follow": ["chain_whip_light_2"]})
+	open_heavies(s, "chain_whip_light_1")
 	return s
 
 func whip_clips(rest: Dictionary) -> Dictionary:

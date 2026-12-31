@@ -19,7 +19,7 @@ payload = {
 &"damage": 8.0,
 &"hitstop_seconds": 0.03,
 &"hitstun_seconds": 0.3,
-&"knockback_speed_mps": 0.5,
+&"knockback_speed_mps": 2.0,
 &"launch_velocity_mps": Vector3(0, 0, 0),
 &"poise_damage": 0.0,
 &"style_event": &"bow_light_hit"

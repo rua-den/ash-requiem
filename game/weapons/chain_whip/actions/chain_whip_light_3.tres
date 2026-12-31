@@ -9,7 +9,9 @@ animation_key = &"chain_whip_light_3_anim"
 startup_seconds = 0.12
 recovery_seconds = 0.3
 hit_windows = Array[Vector2]([Vector2(0.12, 0.22)])
+queue_windows = Array[Vector2]([Vector2(0.32, 0.5195)])
 turn_windows = Array[Vector2]([Vector2(0, 0.05)])
+follow_up_ids = Array[StringName]([&"chain_whip_light_1"])
 cancels = Array[Dictionary]([{
 "destination_id": &"chain_whip_heavy_spin",
 "window": Vector2(0.22, 0.5195)
@@ -17,7 +19,7 @@ cancels = Array[Dictionary]([{
 max_correction_degrees = 15.0
 payload = {
 &"damage": 10.0,
-&"hitstop_seconds": 0.07,
+&"hitstop_seconds": 0.09,
 &"hitstun_seconds": 0.5,
 &"knockback_speed_mps": 3.0,
 &"launch_velocity_mps": Vector3(0, 0, 0),

@@ -142,7 +142,9 @@ func _sim_pose_data() -> void:
 		return
 	_check(_same_light_except_route(opener, shared_opener, EARLY), "opener preserves authored fields and timing except early Heavy route")
 	_check(_same_light_except_route(follow, shared_follow, LATE), "second Light preserves authored fields and timing except late Heavy route")
-	_check(_same_authored(late, shared_heavy, [&"action_id"]), "new late Heavy preserves authored heavy_finish damage, timing, whiff and feedback")
+	_check(_same_authored(late, shared_heavy, [&"action_id", &"payload"]), "new late Heavy preserves authored heavy_finish timing, whiff and routes")
+	_check(float(late.payload[&"damage"]) == 40.0 and float(shared_heavy.payload[&"damage"]) == 28.0,
+		"the narrow late Heavy hits harder than the wide one, so neither dominates")
 	_check(neutral == load("res://game/combat/moveset/heavy_neutral.tres")
 		and _katana.find_action(&"light_finish") == load("res://game/combat/moveset/light_finish.tres"),
 		"shared neutral Heavy and third Light resources unchanged")
@@ -225,9 +227,9 @@ func _landed_chain_case(lights: int) -> void:
 		and int(grunt.receiver.last_event.get("attack_instance", 0)) != instance,
 		"separate real Light contacts before Heavy: count=%d hp=%.2f" % [grunt.receiver.hit_count, real_light_hp])
 	var ended: bool = await _wait_action(&"")
-	var heavy_hp: float = grunt.receiver.max_health - grunt.receiver.health - real_light_hp
+	var heavy_hp: float = float(grunt.receiver.last_event.get("damage", 0.0)) # the event: the 40 cut can overkill
 	_check(ended and grunt.receiver.hit_count == lights + 1 and int(grunt.receiver.last_event.get("attack_instance", 0)) == instance
-		and is_equal_approx(heavy_hp, (18.0 if lights == 1 else 28.0) * float(_player.damage_mult)),
+		and is_equal_approx(heavy_hp, (18.0 if lights == 1 else 40.0) * float(_player.damage_mult)),
 		"same receiver then takes one actual Heavy hit: count=%d heavy_hp=%.2f" % [grunt.receiver.hit_count, heavy_hp])
 	print("KATANA_LANDED id=%s light_hits=%d light_damage=%.2f heavy_damage=%.2f instance=%d" %
 		[actual, lights, real_light_hp, heavy_hp, instance])
@@ -301,7 +303,7 @@ func _controls_cases() -> void:
 	_check(await _wait_action(&"light_opener"), "expiry fixture uses real opener")
 	var runner: ActionRunner = _player.action_runner
 	# Hold only the gameplay feedback clock; no fake hit, damage, or receiver event is accepted.
-	var window_ticks: int = runner.buffer_ticks
+	var window_ticks: int = runner.hold_ticks
 	_player.melee_hitbox.local_hitstop.request(float(window_ticks + 5) / float(TICKS), Engine.get_physics_frames())
 	_tap(KEY_K)
 	var seen_expired := false

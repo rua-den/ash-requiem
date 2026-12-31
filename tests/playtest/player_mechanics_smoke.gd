@@ -208,8 +208,8 @@ func _run() -> void:
 	await _frames(3)
 	# heavy whiff cannot be dodge-cancelled; buffered press fires once it ends
 	_key(KEY_K, true); _key(KEY_K, false)
-	# heavy_neutral recovery spans 0.42-0.8s; press F at ~41 ticks so the buffer outlives the 48-tick heavy.
-	await _frames(40)
+	# heavy_neutral recovery spans 0.33-0.71s; press F at ~37 ticks so the buffer outlives the 43-tick heavy.
+	await _frames(36)
 	_check(_player.get_state_label() == "attack:heavy_neutral", "in heavy recovery: " + _player.get_state_label())
 	_key(KEY_F, true); _key(KEY_F, false)
 	await _frames(4)

@@ -5,6 +5,8 @@ extends RefCounted
 ## class only decides when to start them and feeds gravity/velocity hooks to the motor. Sim-tick based.
 
 const BUFFER_TICKS := 10
+## A launcher pressed during a Heavy waits this long (from the press) for the Heavy to open.
+const LAUNCHER_HOLD_TICKS := 60
 const TICKS_PER_SECOND := 60
 ## Motor origin height when standing on the ground (capsule centre).
 const STAND_HEIGHT := 0.9
@@ -30,6 +32,7 @@ var dives := 0
 var _dive_latched_instance := -1
 var _p: Object
 var _launcher_press_tick := -1000
+var _launcher_first_tick := -1000
 var _slam_press_tick := -1000
 var _launcher_runner: ActionRunner
 var _launcher_instance := -1
@@ -156,6 +159,7 @@ func _pull_presses(tick: int) -> bool:
 	var latest := int(collector.get("collector_tick"))
 	while not collector.consume_edge(&"launcher", "pressed", latest - 8, latest).is_empty():
 		_launcher_press_tick = tick
+		_launcher_first_tick = tick
 	while not collector.consume_edge(&"slam", "pressed", latest - 8, latest).is_empty():
 		_slam_press_tick = tick
 	var fresh_jump := false
@@ -226,7 +230,13 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3, fresh_jump:
 		_clear_launcher_follow()
 		_start_jump(dir)
 		return {}
-	if not fresh_press or not runner.has_action(AshAerialMoveset.LAUNCHER) or not _p._can_interrupt_action():
+	if not fresh_press or not runner.has_action(AshAerialMoveset.LAUNCHER):
+		return null
+	var heavy := runner.current_action != null and WeaponDef.swing_role(runner.current_action) == &"heavy"
+	# A Heavy opens to the launcher with its authored follow-up window, hit or whiff.
+	if not _p._can_interrupt_action() and not (heavy and runner.in_follow_window()):
+		if heavy and tick - _launcher_first_tick < LAUNCHER_HOLD_TICKS and not _p.collector.get_held(&"guard"):
+			_launcher_press_tick = tick
 		return null
 	if _p._charge_frozen or _p.absorbing:
 		return null
@@ -242,6 +252,9 @@ func _decide_grounded(runner: ActionRunner, tick: int, dir: Vector3, fresh_jump:
 	launchers += 1
 	_p.aerial_event.emit(&"launcher", {"instance": _launcher_instance})
 	return _p._action_request(dir)
+
+func clear_launcher_press() -> void:
+	_launcher_press_tick = -1000
 
 ## Buffered jump press that may fire now: one jump per air time, never from startup/active frames, guard or absorb.
 func _jump_wanted(tick: int) -> bool:

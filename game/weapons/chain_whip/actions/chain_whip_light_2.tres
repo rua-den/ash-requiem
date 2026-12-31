@@ -21,7 +21,7 @@ payload = {
 &"damage": 7.0,
 &"hitstop_seconds": 0.05,
 &"hitstun_seconds": 0.35,
-&"knockback_speed_mps": 1.0,
+&"knockback_speed_mps": 2.0,
 &"launch_velocity_mps": Vector3(0, 0, 0),
 &"poise_damage": 0.0,
 &"style_event": &"chain_whip_light_2_hit"
