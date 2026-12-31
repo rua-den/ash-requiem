@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "goal_lock": {
+    "id": "AR-CLV1",
+    "revision": 1,
+    "statement": "Build a replayable 5–10 minute Windows Combat Lab vertical slice where one playable character with one weapon fights two normal enemy archetypes and one elite across a three-wave arena encounter, proving readable 2.5D spatial combat, expressive ground/aerial offense, precision Issen defense, risky manual soul absorption, style mastery, and deterministic behavior."
+  },
+  "active_phase": "P1",
+  "active_feature": "P1-F01",
+  "phases": {
+    "P0": {
+      "status": "PASS",
+      "gate_evidence": [
+        "docs/evidence/P0/phase-gate-report.md"
+      ],
+      "verified_commit": "0e517909fcd08ba568111ba1a640324d61349c14"
+    },
+    "P1": {
+      "status": "IN_PROGRESS",
+      "gate_evidence": [],
+      "verified_commit": null,
+      "notes": "P1-F01 disposable camera spike implementation has started from the accepted READY base. No production camera/targeting/motor/combat implementation is allowed."
+    },
+    "P2": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P3": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P4": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P5": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P6": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    },
+    "P7": {
+      "status": "PLANNED",
+      "gate_evidence": [],
+      "verified_commit": null
+    }
+  },
+  "features": {
+    "P0-F01": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F01-governance-and-goal-lock.md",
+      "gate_evidence": "docs/evidence/P0-F01/gate.json",
+      "test_evidence": [
+        "docs/evidence/P0-F01/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F01/review-report.md",
+        "docs/PLAN_REVIEW.md"
+      ],
+      "playtest_evidence": [],
+      "verified_commit": "4f282633ea59f0a621b46f6273b640ab1f0dd6f1",
+      "blockers": []
+    },
+    "P0-F02": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F02-clean-godot-bootstrap.md",
+      "gate_evidence": "docs/evidence/P0-F02/gate.json",
+      "test_evidence": [
+        "docs/evidence/P0-F02/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F02/readiness-review.md",
+        "docs/evidence/P0-F02/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F02/operational-smoke-report.md"
+      ],
+      "verified_commit": "b11a7e97202015f92300e22b0db2b2e73fee938a",
+      "blockers": []
+    },
+    "P0-F03": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F03-input-collision-debug-conventions.md",
+      "gate_evidence": "docs/evidence/P0-F03/gate.json",
+      "test_evidence": [
+        "docs/evidence/P0-F03/test-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F03/readiness-review.md",
+        "docs/evidence/P0-F03/review-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F03/operational-smoke-report.md",
+        "docs/evidence/P0-F03/reference-environment.md"
+      ],
+      "verified_commit": "e05f88e3109dad4f336265f31a44c5e2134dc742",
+      "blockers": [],
+      "notes": "All ten cases, both physical sessions, Windows export, scope review and DoD passed. Required delivery CI is tracked against the PR and main commits."
+    },
+    "P0-F04": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F04-test-harness.md",
+      "blockers": [],
+      "notes": "All six cases, local and hosted harness proof, implementation review and DoD passed. Required product delivery Governance is recorded by the PR and main runs.",
+      "gate_evidence": "docs/evidence/P0-F04/gate.json",
+      "review_evidence": [
+        "docs/evidence/P0-F04/readiness-review.md",
+        "docs/evidence/P0-F04/review-report.md"
+      ],
+      "verified_commit": "363bc903c85b7ab715263e7f304b8292be850b19",
+      "test_evidence": [
+        "docs/evidence/P0-F04/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F04/operational-smoke-report.md"
+      ]
+    },
+    "P0-F05": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F05-provenance-enforcement.md",
+      "blockers": [],
+      "notes": "Final candidate 4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f passed T01-T10, 35 Python regressions, marker-verified hosted QA, strict Godot regressions, full scope review and DoD. Completion-head/main Governance are delivery checks.",
+      "gate_evidence": "docs/evidence/P0-F05/gate.json",
+      "review_evidence": [
+        "docs/evidence/P0-F05/readiness-review.md",
+        "docs/evidence/P0-F05/review-report.md"
+      ],
+      "test_evidence": [
+        "docs/evidence/P0-F05/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F05/operational-smoke-report.md"
+      ],
+      "verified_commit": "4d7b38ba9ed16328ee1eecba17f09e8f6f0e857f"
+    },
+    "P0-F06": {
+      "status": "PASS",
+      "spec": "docs/features/P0-F06-ci-and-windows-export-smoke.md",
+      "gate_evidence": "docs/evidence/P0-F06/gate.json",
+      "blockers": [],
+      "notes": "Final candidate 5cc20b6cc123f629f057e67965776f7cd284fecc passes T01-T08 after ADR-0010 regression repair. Final PR/main Governance, permanent Linux/Windows CI and marker-verified controlled-failure QA pass; scope review and DoD complete.",
+      "test_evidence": [
+        "docs/evidence/P0-F06/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P0-F06/operational-smoke-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P0-F06/readiness-review.md",
+        "docs/evidence/P0-F06/review-report.md"
+      ],
+      "verified_commit": "5cc20b6cc123f629f057e67965776f7cd284fecc"
+    },
+    "P1-F01": {
+      "status": "TESTING",
+      "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
+      "gate_evidence": "docs/evidence/P1-F01/gate.json",
+      "blockers": [],
+      "notes": "Candidate 092f5001ca6fb1ff2df953fece6672663b54e423 remains frozen. Governance and permanent Linux/Windows CI pass; T01/T10 pass. ADR-0011 now authorizes one isolated qa/p1-f01-camera workflow to run the exact 56-case probe twice and collect matched evidence without changing product history.",
+      "test_evidence": [
+        "docs/evidence/P1-F01/test-report.md"
+      ],
+      "playtest_evidence": [
+        "docs/evidence/P1-F01/playtest-report.md"
+      ],
+      "review_evidence": [
+        "docs/evidence/P1-F01/readiness-review.md",
+        "docs/evidence/P1-F01/review-report.md"
+      ]
+    },
+    "P1-F02": {
+      "status": "PLANNED"
+    },
+    "P1-F03": {
+      "status": "PLANNED"
+    },
+    "P1-F04": {
+      "status": "PLANNED"
+    },
+    "P1-F05": {
+      "status": "PLANNED"
+    },
+    "P2-F01": {
+      "status": "PLANNED"
+    },
+    "P2-F02": {
+      "status": "PLANNED"
+    },
+    "P2-F03": {
+      "status": "PLANNED"
+    },
+    "P2-F04": {
+      "status": "PLANNED"
+    },
+    "P2-F05": {
+      "status": "PLANNED"
+    },
+    "P2-F06": {
+      "status": "PLANNED"
+    },
+    "P2-F07": {
+      "status": "PLANNED"
+    },
+    "P2-F08": {
+      "status": "PLANNED"
+    },
+    "P2-F09": {
+      "status": "PLANNED"
+    },
+    "P2-F10": {
+      "status": "PLANNED"
+    },
+    "P2-F11": {
+      "status": "PLANNED"
+    },
+    "P3-F01": {
+      "status": "PLANNED"
+    },
+    "P3-F02": {
+      "status": "PLANNED"
+    },
+    "P3-F03": {
+      "status": "PLANNED"
+    },
+    "P3-F04": {
+      "status": "PLANNED"
+    },
+    "P3-F05": {
+      "status": "PLANNED"
+    },
+    "P3-F06": {
+      "status": "PLANNED"
+    },
+    "P3-F07": {
+      "status": "PLANNED"
+    },
+    "P3-F08": {
+      "status": "PLANNED"
+    },
+    "P4-F01": {
+      "status": "PLANNED"
+    },
+    "P4-F02": {
+      "status": "PLANNED"
+    },
+    "P4-F03": {
+      "status": "PLANNED"
+    },
+    "P4-F04": {
+      "status": "PLANNED"
+    },
+    "P4-F05": {
+      "status": "PLANNED"
+    },
+    "P4-F06": {
+      "status": "PLANNED"
+    },
+    "P5-F01": {
+      "status": "PLANNED"
+    },
+    "P5-F02": {
+      "status": "PLANNED"
+    },
+    "P5-F03": {
+      "status": "PLANNED"
+    },
+    "P5-F04": {
+      "status": "PLANNED"
+    },
+    "P5-F05": {
+      "status": "PLANNED"
+    },
+    "P5-F06": {
+      "status": "PLANNED"
+    },
+    "P5-F07": {
+      "status": "PLANNED"
+    },
+    "P6-F01": {
+      "status": "PLANNED"
+    },
+    "P6-F02": {
+      "status": "PLANNED"
+    },
+    "P6-F03": {
+      "status": "PLANNED"
+    },
+    "P6-F04": {
+      "status": "PLANNED"
+    },
+    "P6-F05": {
+      "status": "PLANNED"
+    },
+    "P6-F06": {
+      "status": "PLANNED"
+    },
+    "P7-F01": {
+      "status": "PLANNED"
+    },
+    "P7-F02": {
+      "status": "PLANNED"
+    },
+    "P7-F03": {
+      "status": "PLANNED"
+    },
+    "P7-F04": {
+      "status": "PLANNED"
+    },
+    "P7-F05": {
+      "status": "PLANNED"
+    },
+    "P7-F06": {
+      "status": "PLANNED"
+    }
+  },
+  "last_updated": {
+    "date": "2026-12-02",
+    "by": "OpenAI GPT-5.6 Sol",
+    "reason": "Owner authorized isolated P1-F01 QA evidence collection via ADR-0011; product candidate remains frozen and feature stays TESTING."
+  }
+}

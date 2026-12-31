@@ -1,0 +1,33 @@
+extends SuperheroCharacterModel
+## The R34 glTF includes its costume, textured materials, cape morphs and UAL clips.
+
+func _ready() -> void:
+	# The roster loads all SkinDef scenes. Delay the large model until R34 is displayed.
+	model = load("res://game/characters/models/kagari_r34/motion.gltf") as PackedScene
+	super._ready()
+
+func _bind_rig(instance: Node3D) -> void:
+	skeleton = instance.find_child("Skeleton3D", true, false) as Skeleton3D
+	animation_player = instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if animation_player == null:
+		return
+	# Each preview and live player installs its own chain clips and loop flags.
+	# Keep the imported player's root so mesh morph tracks still resolve.
+	var source := animation_player.get_animation_library(&"")
+	var library := AnimationLibrary.new()
+	for clip in source.get_animation_list():
+		var key := String(clip).trim_suffix("_Loop")
+		var animation := source.get_animation(clip)
+		if SuperheroAnimator.S_LOOPED.has(key):
+			animation = animation.duplicate() as Animation
+		library.add_animation(key, animation)
+	animation_player.remove_animation_library(&"")
+	animation_player.add_animation_library(&"", library)
+
+func _apply_materials(_node: Node) -> void:
+	# Keep the authored normal maps, roughness and metal finishes.
+	pass
+
+func _apply_armor() -> void:
+	# The cloak, gloves and boots are already skinned to this rig.
+	pass

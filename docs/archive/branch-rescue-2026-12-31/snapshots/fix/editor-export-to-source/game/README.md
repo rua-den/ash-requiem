@@ -1,0 +1,49 @@
+# Game code map
+
+The [main menu](ui/main_menu.tscn) hands the selected mode to [PlaytestSession](playtest/playtest_session.gd). Fighter selection confirms the roster entry, then the [arena](playtest/playtest_arena.tscn) composes the player, enemies, HUD, and encounter. The [gameplay contract](../docs/GAMEPLAY_CONTRACT.md) and [architecture boundaries](../docs/ARCHITECTURE.md) define the rules these modules implement.
+
+| Area | Ownership and entry points |
+| --- | --- |
+| Arena and encounters | [Arena script](playtest/playtest_arena.gd) wires the session, spawns, and UI. [Encounter runner](playtest/encounter/encounter_runner.gd) advances waves from [encounter data](playtest/encounter/combat_lab.tres). [Logger](playtest/playtest_logger.gd) records playtest events. |
+| Player | [Player scene](player/player_combat.tscn) and [controller](player/player.gd) coordinate actions, defense, targeting, and weapon slots. [Input](player/player_input.gd), [motor](player/player_motor.gd), [aerial controller](player/player_aerial.gd), and [weapon presenter](player/weapon_presenter.gd) handle their respective parts. [Dodge economy](player/player_dodge_economy.gd) owns charge history, cooldown, lockout and refunds. [Guard stance](player/player_guard.gd) owns the stance, its timing and its movement request. [Chain Issen](player/player_issen_chain.gd) owns the link count, deadline and used target identities. [Weapon slots](player/player_weapons.gd) own the per-slot runner, rig and animation library, rig notifications, the active slot, the switch buffer and the combo carry and the charge hold. |
+| Combat | [ActionRunner](combat/action_runner.gd) executes [CombatAction](combat/combat_action.gd) resources. [Melee hitbox](combat/melee_hitbox.gd), [hit receiver](combat/hit_receiver.gd), and [enemy status](combat/status/enemy_status.gd) handle contact and effects. [Movesets](combat/moveset/) include katana, aerial, and bow actions. |
+| Weapons | [WeaponDef](weapons/framework/weapon_def.gd) holds action, animation, and rig references. [WeaponRegistry](weapons/framework/weapon_registry.gd) resolves weapon IDs and persisted two-slot loadouts. The content folders are [katana](weapons/katana/), [gauntlets](weapons/gauntlets/), [twin blades](weapons/twin_blades/), [chain whip](weapons/chain_whip/), and [bow](weapons/bow/). |
+| Fighters | [CharacterRegistry](characters/character_registry.gd) resolves and applies [fighter definitions](characters/data/), [kits](characters/kits/), and [skins](characters/skins/). The [selection screen](characters/ui/character_select.gd) uses the registry for roster access and previews. |
+| Enemies | [Grunt](enemy/grunt.gd), [elite](enemy/elite.gd), and [caster](enemy/caster/caster.gd) own their AI and combat state. [GruntDirector](enemy/grunt_director.gd) coordinates attack turns. [Enemy pool](enemy/enemy_pool.gd) prewarms and recycles instances. |
+| UI and settings | [Main menu script](ui/main_menu.gd), [controls menu](ui/controls_menu.gd), [HUD](ui/playtest_hud.gd), and [armory](ui/armory/) share the [UI theme](ui/ash_ui_theme.gd). [Input settings](settings/input_settings.gd) and [game settings](settings/game_settings.gd) own persisted options. |
+| Camera and targeting | [Combat camera](camera/combat_camera.gd) owns the orthographic view. [Target selector](targeting/target_selector.gd) scores candidates. The [player targeting adapter](player/player_targeting.gd) owns the player's roster, selection snapshot, receiver validation and attack-facing calculations. The [debug overlay](debug/combat_debug_overlay.gd) exposes combat state. |
+| Presentation | [Animation](animation/) contains locomotion and guard posing. [VFX](vfx/) contains hit, weapon, and enemy feedback. [Environment](env/) owns the arena backdrop, lighting, and weather. [AudioDirector](audio/audio_director.gd) is an autoload. |
+| Style, souls, and stats | [Style meter](style/style_meter.gd) tracks style, the [soul director](souls/soul_director.gd) manages pickups and absorption, and [stats](stats/) supplies fighter and weapon stat views. [Skill-tree progression](progression/skill_tree/) is behind [SkillTreeFlags](progression/skill_tree/skill_tree_flags.gd). [SkillRuntime](progression/skill_tree/skill_runtime.gd) applies the active profile to gameplay, and the [skill-tree screen](ui/skill_tree/skill_tree_screen.gd) edits unlocks. |
+
+## Common changes
+
+Run the focused commands from the repository root with `GODOT_BIN` set to the Godot executable. Filters match substrings in smoke script names. The unfiltered command also runs the [test runner](../tests/test_runner.gd).
+
+| Change | Follow this path | Focused command |
+| --- | --- | --- |
+| Weapon | Create `weapons/<id>/` with rig, animation library, actions and `<id>.tres`. Fill the `WeaponDef` data: `guard_pose`, `status_profiles` (style_event to burn/chill/posture), `body_light_clips` and the heavy/counter clips, and `rig_drives_attack` if the rig animates the attack. Override `guard_pose_root()` or `guard_reach_adjustable()` on the rig only when it poses itself. Add one line to `WeaponRegistry.ALL`. Never name a weapon id or rig type outside `weapons/`: `weapon_containment_smoke` fails on it. Gauntlets, twin blades and chain whip are generated by the [authoring tool](../tests/tools/authoring/weapon_content_authoring.gd), so edit the generator, not their `.tres`. | `python scripts/run_smokes.py weapon loadout guard` (add `bow` for bow behavior) |
+| Fighter | Add the fighter definition under `characters/data/`, register it in `CharacterRegistry.DEFS`, and wire its stats, skin IDs, and optional kit script in the definition. | `python scripts/run_smokes.py character skin` |
+| Enemy | Give it a tuning Resource (`<name>_tuning.gd` + `.tres`, like `GruntTuning`/caster) exported as `tuning`. Compose the shared helpers (`AshEnemyMotion` face/move/death, `AshEnemyAirborne`, `AshEnemyLifecycle`) instead of copying them, and write only its own AI and separation rule. No enemy base class. For scheduled enemies, wire its spawn kind to a scene in the arena and reference it in the encounter resource. For pooled enemies, follow the existing `park`, `reset_for_reuse`, `unpark`, and death recycling flow. | `python scripts/run_smokes.py encounter arena_integration enemy_pool` (add `enemy_grunt`, `elite`, or `caster` for the archetype) |
+| Skill | Stat skills are data only: a `SkillNode` with `SkillEffect`s (target, field, op, value) in `progression/skill_tree/data/`. Behaviour skills have no seam yet; when the first one is requested, add a small hook Resource shaped by that skill (see `docs/ARCHITECTURE_CONTAINMENT_PLAN.md`). | `python scripts/run_smokes.py skill_tree` |
+| Body / skin | A body family subclasses `SkeletalCharacterModel` and overrides `apply_skin(skin)`. `SkinRegistry` never checks the model type. | `python scripts/run_smokes.py character skin` |
+| UI | Start at the owning screen and reuse `AshUiTheme`. Follow `InputSettings` or `GameSettings` for persisted settings and the arena for HUD wiring. | `python scripts/run_smokes.py shell options hud_hints` (add `armory` for the armory) |
+
+The [playtest smokes](../tests/playtest/) use shared [fixtures](../tests/playtest/support/). New smokes extend `SmokeBase` (`support/smoke_base.gd`). `python scripts/run_smokes.py --jobs 4` runs them in parallel, with one `user://` per job. Normal PLAY arena smokes set `PlaytestSession.intro_seen = true` before loading the arena unless they exercise the intro. See also the [capture scripts](../tests/tools/capture/), [authoring tools](../tests/tools/authoring/), and [diagnostics](../tests/tools/diagnostics/).
+
+For a compact module and dependency overview, run `python scripts/inspect_architecture.py --summary`. Use `--ref <commit>` to inspect an earlier revision.
+
+### Sharing an Editor playtest
+
+Run the project from Godot, play the scenario, then press **Esc → Export Playtest Log** before
+stopping. A sanitized snapshot for that run appears directly in the project's
+`docs/playtests/` folder and Git Changes. The game shows the repo-relative filename and
+prints the full path as `PLAYTEST_EXPORT` in Output. It does not stage, commit, or push.
+The file omits local paths and physical keys. Its `source_head` is the Git
+checkout commit when available, not proof of a clean working tree. The active log keeps running
+after export; export again for a newer snapshot without overwriting the first one.
+
+F8 stops the session. If you stopped before exporting, rerun the scenario and choose
+**Esc → Export Playtest Log** before stopping. Do not stage or push passive logs from
+AppData: they can contain physical keys and private paths. Stage only the sanitized
+`docs/playtests/*.jsonl` snapshot on your QA branch, never Godot `.import` diffs,
+unrelated sessions, or settings files.

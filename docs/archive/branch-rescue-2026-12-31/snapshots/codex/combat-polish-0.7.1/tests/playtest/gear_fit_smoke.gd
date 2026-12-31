@@ -1,0 +1,123 @@
+extends SmokeBase
+## Visible equipped gear follows the Warden's animated anatomy through attack and weapon swaps.
+
+const PLAYER := preload("res://game/player/player_combat.tscn")
+const MAIN_MOUNT := "Motor/ArmRig/Forearm/Sword"
+const OFF_MOUNT := "Motor/OffhandMount"
+const FIT_TOLERANCE_M := 0.025
+
+var _player: Node3D
+var _model: SkeletalCharacterModel
+var _probes: Dictionary = {}
+
+func _run() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(40, 1, 40)
+	floor_shape.shape = box
+	floor_body.add_child(floor_shape)
+	floor_body.position.y = -0.5
+	root.add_child(floor_body)
+	_player = PLAYER.instantiate() as Node3D
+	root.add_child(_player)
+	input_target = _player
+	CharacterRegistry.apply_to(_player, &"warden")
+	_model = _player.get_node_or_null("Motor/Body/CharModel") as SkeletalCharacterModel
+	_check(_model != null and _model.skeleton.find_bone("calf_l") >= 0, "test uses the rigged Warden")
+	if _model == null:
+		_finish("GEAR_FIT_SMOKE")
+		return
+	for bone: String in ["hand_r", "hand_l", "calf_r", "calf_l", "foot_r", "foot_l"]:
+		var probe := BoneAttachment3D.new()
+		probe.bone_name = bone
+		_model.skeleton.add_child(probe)
+		_probes[bone] = probe
+	_check(_player.set_loadout(WeaponRegistry.build_loadout([&"twin_blades", &"gauntlets"])), "equip both paired weapons")
+	await _settle(8)
+	_check_blades("idle")
+	_tap(KEY_J)
+	await _settle(13)
+	_check_blades("light attack")
+	await _settle(35)
+	_tap(KEY_K)
+	await _settle(18)
+	_check_blades("heavy orbit")
+	var off: WeaponRig = _active_rig(OFF_MOUNT)
+	_check(off != null and (off.get_node("OrbitPivot") as Node3D).visible, "authored heavy keeps its spectral orbit")
+	if off != null:
+		_check(off.get_node_or_null("OrbitPivot/OrbitFire/Blade/Model") == null, "orbit has no detached solid dagger")
+	await _settle(85)
+	_check(off != null and not (off.get_node("OrbitPivot") as Node3D).visible, "ordinary actions clear the orbit")
+
+	_tap(KEY_TAB)
+	await _settle(8)
+	_check_gloves("after switching")
+	_tap(KEY_J)
+	await _settle(12)
+	_check_gloves("during a punch")
+	_key(KEY_A, true)
+	await _settle(28)
+	_check_gloves("moving left")
+	_key(KEY_A, false)
+	_key(KEY_D, true)
+	await _settle(25)
+	_check_gloves("moving right")
+	_key(KEY_D, false)
+	await _settle(35)
+	_tap(KEY_TAB)
+	await _settle(8)
+	_check_blades("after switching back")
+	_player.queue_free()
+	floor_body.queue_free()
+	await process_frame
+	_finish("GEAR_FIT_SMOKE")
+
+func _settle(count: int) -> void:
+	await _frames(count)
+	await create_timer(0.0).timeout # Read the presented pose after physics and visual processing.
+
+func _active_rig(path: String) -> WeaponRig:
+	for child: Node in _player.get_node(path).get_children():
+		if child is WeaponRig and (child as WeaponRig).is_visible_in_tree():
+			return child as WeaponRig
+	return null
+
+func _palm(side: String) -> Vector3:
+	var skeleton: Skeleton3D = _model.skeleton
+	var hand: int = skeleton.find_bone("hand_" + side)
+	var local: Vector3 = SkeletalBowPose.palm_local(skeleton, hand, side)
+	return (_probes["hand_" + side] as BoneAttachment3D).global_transform * local
+
+func _bone_origin(bone_name: String) -> Vector3:
+	return (_probes[bone_name] as BoneAttachment3D).global_position
+
+func _check_blades(tag: String) -> void:
+	var main: WeaponRig = _active_rig(MAIN_MOUNT)
+	var off: WeaponRig = _active_rig(OFF_MOUNT)
+	_check(main is TwinRig and off is TwinRig, "%s uses the active paired rigs" % tag)
+	if not main is TwinRig or not off is TwinRig:
+		return
+	var right := main.get_node("Blade/Model") as Node3D
+	var left := off.get_node("LArm/LFore/LHand/Blade/Model") as Node3D
+	_check_at_palm(right, "r", tag + " right blade")
+	_check_at_palm(left, "l", tag + " left blade")
+
+func _check_gloves(tag: String) -> void:
+	var main: WeaponRig = _active_rig(MAIN_MOUNT)
+	var off: WeaponRig = _active_rig(OFF_MOUNT)
+	_check(main is GauntletRig and off is GauntletRig, "%s uses active gauntlets" % tag)
+	if not main is GauntletRig or not off is GauntletRig:
+		return
+	_check_at_palm(main.get_node("FistModel") as Node3D, "r", tag + " right glove")
+	_check_at_palm(off.get_node("LArm/LFore/LHand/FistModel") as Node3D, "l", tag + " left glove")
+	for side: String in ["l", "r"]:
+		var shin := off.get_node("Greave%s/ShinShell" % side.to_upper()) as Node3D
+		var foot := off.get_node("Greave%s/FootShell" % side.to_upper()) as Node3D
+		_check(shin.global_position.distance_to(_bone_origin("calf_" + side)) < FIT_TOLERANCE_M, "%s %s greave follows the calf" % [tag, side])
+		_check(foot.global_position.distance_to(_bone_origin("foot_" + side)) < FIT_TOLERANCE_M, "%s %s boot plate articulates at the ankle" % [tag, side])
+
+func _check_at_palm(piece: Node3D, side: String, label: String) -> void:
+	var distance: float = piece.global_position.distance_to(_palm(side))
+	_check(piece.is_visible_in_tree() and distance < FIT_TOLERANCE_M, "%s is visible at the palm (%.3f m)" % [label, distance])

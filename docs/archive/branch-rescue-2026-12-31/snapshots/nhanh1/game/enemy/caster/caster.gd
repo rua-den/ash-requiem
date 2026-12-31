@@ -1,0 +1,545 @@
+class_name AshCaster
+extends AshTargetCandidate
+## Ash Caster: fragile ranged enemy. Keeps its distance (backs off when the player closes in), signals a shot, then launches a slow straight ash bolt. Attacks on its own cooldown, not the melee token.
+## Public API mirrors AshGrunt so the arena and enemy pool treat both the same.
+
+signal died(caster)
+signal attack_telegraphed(caster, windup_seconds)
+signal hit_taken(caster, event: Dictionary)
+
+const BAR_HEIGHT := 2.3
+const PUNCH_SECONDS := AshEnemyBodyPresenter.PUNCH_SECONDS
+const MUZZLE_HEIGHT := 1.1
+const MODEL_SCENE := preload("res://game/enemy/models/caster_model.tscn")
+
+enum State { REPOSITION, WINDUP, ACTIVE, RECOVERY, HITSTUN, STAGGER, DEAD, AIRBORNE, GETUP }
+
+@export var tuning: AshCasterTuning = preload("res://game/enemy/caster/caster_tuning.tres")
+
+@onready var telegraph: Node3D = get_node_or_null("Telegraph") as Node3D
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var receiver: HitReceiver = $HitReceiver
+
+var state: State = State.REPOSITION
+## Walk speed factor; the arena sets it from the Hastened Dead Vow (1.0 = authored speed).
+var speed_mult := 1.0
+var last_attack_result := ""
+var attacks_started := 0
+var attacks_landed := 0
+var bolts_fired := 0
+var last_bolt: AshCasterBolt
+var status: EnemyStatus
+## Launch / juggle / get-up state (aerial combat).
+var air := AshAirborneBody.new()
+var _airborne := AshEnemyAirborne.new(air)
+## Set by AshEnemyPool: called instead of queue_free() when the death dissolve finishes.
+var recycler := Callable()
+var _player: Node
+var _director: AshGruntDirector
+var _arena_radius := 12.0
+var _timer := 0.0
+var _cooldown := 0.0
+var _knock_velocity := Vector3.ZERO
+var _death_time := 0.0
+var _strafe_sign := 1.0
+var _aim := Vector3(0, 0, -1)
+var _body: Node3D
+var model: AshEnemyModel
+var _hurt_layer := 0
+## Presentation half of the body: materials, tint/flash/punch timers, label, bar, dissolve.
+var _look := AshEnemyBodyPresenter.new()
+## Read-only views kept for tests that read these names off the enemy.
+var _mats: Array:
+	get:
+		return _look.mats
+var _all_mats: Array:
+	get:
+		return _look.all_mats
+
+func setup(player: Node, director: AshGruntDirector, p_stable_id: int, arena_radius: float) -> void:
+	_player = player
+	_director = director
+	stable_id = p_stable_id
+	_arena_radius = arena_radius
+	_strafe_sign = 1.0 if p_stable_id % 2 == 0 else -1.0
+	if receiver != null:
+		receiver.receiver_id = p_stable_id
+
+func _ready() -> void:
+	if receiver != null:
+		receiver.team_id = 2
+		receiver.max_health = tuning.max_health
+		receiver.reset_health()
+		if receiver.receiver_id <= 0:
+			receiver.receiver_id = stable_id
+		receiver.enable_reactions()
+	if hurtbox != null:
+		_hurt_layer = hurtbox.collision_layer
+	_cooldown = tuning.first_attack_delay
+	_build_visuals()
+	_collect_materials()
+	status = EnemyStatus.attach(self)
+	var bar := AshEnemyBar.new()
+	bar.name = "HealthBar"
+	bar.position = Vector3(0, BAR_HEIGHT, 0)
+	add_child(bar)
+	bar.configure(1.0, 0.2, false, false)
+	_look.bar = bar
+	var tele := AshAttackTelegraph.new()
+	tele.name = "Telegraph"
+	add_child(tele)
+	telegraph = tele
+	tele.visible = false
+	_look.stagger_label = _look.make_label(self, "STAGGER", 96, 24, Color(0.35, 0.65, 1.0), Color(0.0, 0.05, 0.3), 2.8)
+
+# ---------------------------------------------------------------- visuals
+
+## The rigged skeleton mage (KayKit, enemy/models) stands under Body; its materials take the same hit-flash,
+## telegraph tint and dissolve uniforms the primitive parts used.
+func _build_visuals() -> void:
+	_body = Node3D.new()
+	_body.name = "Body"
+	add_child(_body)
+	_look.body = _body
+	model = MODEL_SCENE.instantiate() as AshEnemyModel
+	_body.add_child(model)
+
+func _collect_materials() -> void:
+	_look.collect_model_materials(model)
+
+func _update_hp_bar() -> void:
+	_look.update_health(receiver)
+
+func _apply_visuals(_delta: float) -> void:
+	if _look.mats.is_empty():
+		return
+	var tint := Color(1, 1, 1)
+	var tint_w := 0.0
+	var glow := Color(0, 0, 0)
+	var energy := 0.0
+	match state:
+		State.WINDUP:
+			var p := clampf(_timer / tuning.windup_seconds, 0.0, 1.0)
+			if maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds:
+				tint = Color(1.0, 0.95, 0.6)
+				tint_w = AshEnemyBodyPresenter.CUE_TINT
+				glow = Color(1.0, 0.95, 0.5)
+				energy = AshEnemyBodyPresenter.CUE_GLOW_ENERGY
+			else:
+				tint = Color(0.9, 0.55, 1.0)
+				tint_w = p * 0.6
+				glow = Color(0.8, 0.4, 1.0)
+				energy = 0.2 + 0.75 * p
+		State.ACTIVE:
+			tint = Color(1, 1, 1)
+			tint_w = AshEnemyBodyPresenter.CUE_TINT
+			glow = Color(1, 1, 1)
+			energy = AshEnemyBodyPresenter.STRIKE_GLOW_ENERGY
+		State.STAGGER:
+			tint = Color(0.3, 0.5, 1.0)
+			tint_w = 1.0
+			glow = Color(0.2, 0.5, 1.0)
+			energy = 2.5
+		State.HITSTUN:
+			tint_w = AshEnemyBodyPresenter.HITSTUN_TINT
+		State.AIRBORNE:
+			tint = Color(0.7, 0.85, 1.0)
+			tint_w = 0.45
+			glow = Color(0.5, 0.75, 1.0)
+			energy = 1.4
+		State.GETUP:
+			tint = Color(0.8, 0.8, 0.85)
+			tint_w = 0.3
+	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER, false)
+
+# ---------------------------------------------------------------- public API (mirrors AshGrunt)
+
+func is_dead() -> bool:
+	return state == State.DEAD
+
+func get_state_label() -> String:
+	return String(State.keys()[state]).to_lower()
+
+## Read-only snapshot for the model animator: {phase, attack, progress (windup 0..1), hits, getup_left}.
+func presentation_info() -> Dictionary:
+	var phase := "idle"
+	var progress := 0.0
+	match state:
+		State.WINDUP:
+			phase = "windup"
+			progress = clampf(_timer / maxf(tuning.windup_seconds, 0.001), 0.0, 1.0)
+		State.ACTIVE:
+			phase = "active"
+		State.RECOVERY:
+			phase = "recovery"
+		State.HITSTUN:
+			phase = "hitstun"
+		State.STAGGER:
+			phase = "stagger"
+		State.AIRBORNE:
+			phase = "airborne"
+		State.GETUP:
+			phase = "getup"
+		State.DEAD:
+			phase = "dead"
+	return {"phase": phase, "attack": "shoot", "progress": progress, "hits": receiver.hit_count if receiver != null else 0, "getup_left": air.getup_left}
+
+## Threat snapshot for the player (perfect-guard / Issen timing). Only the windup threatens.
+func get_threat() -> Dictionary:
+	var out := {"threatening": false, "seconds_to_strike": -1.0, "in_cue": false, "unblockable": false, "ranged": true, "position": global_position}
+	if state == State.WINDUP:
+		var secs := maxf(tuning.windup_seconds - _timer, 0.0)
+		out["threatening"] = true
+		out["seconds_to_strike"] = secs
+		out["in_cue"] = secs <= tuning.cue_seconds
+	return out
+
+## Issen (counter-slash) hit. kind "true" or "deflect"; payload {damage, posture}. Always interrupts.
+func receive_issen(kind: String, payload: Dictionary) -> Dictionary:
+	if receiver != null and receiver.has_pending_reactions():
+		receiver.drain_reactions(_on_hit)
+	if state == State.DEAD or receiver == null:
+		return {"killed": false, "posture_broken": false}
+	var ev := {"damage": float(payload.get("damage", 0.0)), "style_event": "issen_" + kind, "hitstun_seconds": 0.6, "knockback_speed_mps": tuning.heavy_knockback}
+	if receiver.apply_damage(ev).is_empty():
+		return {"killed": false, "posture_broken": false}
+	receiver.drain_reactions(_on_hit)
+	return {"killed": receiver.health <= 0.0, "posture_broken": false}
+
+func stagger(seconds: float) -> void:
+	if state == State.DEAD:
+		return
+	_end_attack()
+	state = State.STAGGER
+	_timer = maxf(seconds, 0.0)
+	_look.flash = 0.0
+
+func get_status() -> Dictionary:
+	return status.get_status() if status != null else {"burn_s": 0.0, "chill_s": 0.0, "slow": 0.0}
+
+## Chain-whip grapple: casters are light, so the puller always drags them in (yank).
+func grapple_response(puller: Node3D, event: Dictionary) -> StringName:
+	if state == State.DEAD or puller == null:
+		return &"none"
+	var motor := puller.get_node_or_null("Motor") as Node3D
+	var anchor: Vector3 = (motor if motor != null else puller).global_position
+	var dir := global_position - anchor
+	dir.y = 0.0
+	var latched: Variant = event.get("latched_direction", null)
+	if latched is Vector3 and (latched as Vector3).length_squared() > 0.0001:
+		dir = latched
+		dir.y = 0.0
+	if dir.length_squared() < 0.0001:
+		dir = -global_transform.basis.z
+	dir = dir.normalized()
+	var pull_m := float(EnemyStatus.profile_for(event).get("grapple", {}).get("pull_m", 1.2))
+	var goal := anchor + dir * pull_m
+	goal.y = 0.0
+	_end_attack()
+	_knock_velocity = Vector3.ZERO
+	global_position = Vector3(goal.x, 0.0, goal.z)
+	state = State.HITSTUN
+	_timer = 0.45
+	return &"yank"
+
+# ---------------------------------------------------------------- simulation
+
+func _player_position() -> Variant:
+	if _player == null or not is_instance_valid(_player):
+		return null
+	var motor: Node = _player.get_node_or_null("Motor")
+	if motor == null and "motor" in _player:
+		motor = _player.get("motor")
+	if motor == null or not (motor is Node3D):
+		return null
+	return (motor as Node3D).global_position
+
+func _end_attack() -> void:
+	if telegraph != null:
+		telegraph.visible = false
+
+func _physics_process(delta: float) -> void:
+	if state == State.DEAD:
+		_tick_death(delta)
+		return
+	if receiver != null and receiver.has_pending_reactions():
+		receiver.drain_reactions(_on_hit)
+		if state == State.DEAD:
+			return
+	if receiver != null and receiver.is_feedback_held():
+		_look.decay(delta)
+		_apply_visuals(delta)
+		return
+	if status != null:
+		delta *= status.speed_scale()
+	_look.decay(delta)
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	air.tick_timers(delta)
+	if state == State.AIRBORNE or state == State.GETUP:
+		_tick_air(delta)
+		_apply_visuals(delta)
+		return
+	var target: Variant = _player_position()
+	var player_dead: bool = _player != null and _player.has_method("is_dead") and _player.is_dead()
+	var pos := global_position
+	var dist := INF
+	var dir := Vector3.ZERO
+	if target != null:
+		var to_player := Vector3((target as Vector3).x - pos.x, 0.0, (target as Vector3).z - pos.z)
+		dist = to_player.length()
+		if dist > 0.0001:
+			dir = to_player / dist
+	var live := target != null and not player_dead
+	var move := Vector3.ZERO
+	match state:
+		State.REPOSITION:
+			if live:
+				move = _locomotion(dir, dist, pos) * speed_mult
+				_face(dir, delta)
+				if _cooldown <= 0.0 and dist <= tuning.attack_max_range:
+					_begin_windup(dir)
+		State.WINDUP:
+			_timer += delta
+			if live and _timer < tuning.windup_seconds * tuning.aim_lock_fraction:
+				_aim = dir # tracks early, then locks so a sidestep beats it
+			_face(_aim, delta)
+			_update_telegraph()
+			if _timer >= tuning.windup_seconds:
+				state = State.ACTIVE
+				_timer = 0.0
+				if telegraph.has_method("set_strike"):
+					telegraph.set_strike()
+				_fire()
+		State.ACTIVE:
+			_timer += delta
+			if _timer >= tuning.active_seconds:
+				telegraph.visible = false
+				state = State.RECOVERY
+				_timer = 0.0
+		State.RECOVERY:
+			_timer += delta
+			if _timer >= tuning.recovery_seconds:
+				_end_attack()
+				_cooldown = tuning.cooldown_seconds
+				state = State.REPOSITION
+		State.HITSTUN, State.STAGGER:
+			_timer -= delta
+			if _timer <= 0.0:
+				_cooldown = maxf(_cooldown, 0.8)
+				state = State.REPOSITION
+	if state == State.HITSTUN:
+		move += _knock_velocity
+		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
+	elif state == State.REPOSITION:
+		move += _separation()
+	_move_clamped(move * delta)
+	_apply_visuals(delta)
+
+## Kiting: back away when the player is inside flee_range, close in beyond preferred_max, otherwise drift sideways.
+## Near the arena wall the retreat bends into a tangent so the caster slides along the wall instead of pinning.
+func _locomotion(dir: Vector3, dist: float, pos: Vector3) -> Vector3:
+	var tangent := Vector3(-dir.z, 0.0, dir.x) * _strafe_sign
+	if dist < tuning.flee_range:
+		var away := -dir
+		var edge := AshEnemyMotion.edge_distance(pos)
+		if _arena_radius > 0.0 and edge > _arena_radius - 1.5:
+			var out := AshEnemyMotion.edge_normal(pos)
+			away -= out * maxf(away.dot(out), 0.0) # drop the part that pushes into the wall
+			away += tangent * 0.8
+		return away.normalized() * tuning.flee_speed
+	if dist > tuning.preferred_max:
+		return dir * tuning.approach_speed
+	if dist < tuning.preferred_min:
+		return (tangent * 0.6 - dir * 0.6).normalized() * tuning.strafe_speed
+	return tangent * tuning.strafe_speed
+
+func _begin_windup(dir: Vector3) -> void:
+	state = State.WINDUP
+	_timer = 0.0
+	attacks_started += 1
+	_aim = dir if dir.length_squared() > 0.0001 else -global_transform.basis.z
+	_update_telegraph()
+	attack_telegraphed.emit(self, tuning.windup_seconds)
+
+func _update_telegraph() -> void:
+	if telegraph == null:
+		return
+	telegraph.visible = true
+	var cue := maxf(tuning.windup_seconds - _timer, 0.0) <= tuning.cue_seconds
+	if telegraph.has_method("set_progress"):
+		telegraph.set_progress(_timer / tuning.windup_seconds, cue, false)
+
+func _fire() -> void:
+	var front := -global_transform.basis.z
+	front.y = 0.0
+	front = front.normalized()
+	var from := global_position + front * 0.6
+	last_bolt = AshCasterBolt.spawn(get_parent(), self, _player, from, front, tuning, _arena_radius)
+	bolts_fired += 1
+	last_attack_result = "fired"
+
+func _face(dir: Vector3, delta: float) -> void:
+	AshEnemyMotion.face(self, dir, delta, tuning.turn_rate)
+
+func _on_hit(event: Dictionary) -> void:
+	var style := String(event.get("style_event", ""))
+	if EnemyStatus.is_status_damage(style):
+		_on_status_damage(event)
+		return
+	var issen := style.begins_with("issen")
+	var big := style.contains("heavy") or style.contains("dash_attack") or issen
+	_end_attack()
+	var impact: bool = AshEnemyBodyPresenter.emphasizes_hit(style, receiver.reaction_is_fatal())
+	_look.play_hit_flash(impact)
+	var strong_fx: bool = big or impact
+	var away := Vector3.ZERO
+	var target: Variant = _player_position()
+	if target != null:
+		away = global_position - (target as Vector3)
+		away.y = 0.0
+	if away.length_squared() < 0.0001:
+		away = global_transform.basis.z
+	away = away.normalized()
+	_look.punch = PUNCH_SECONDS
+	_look.punch_amount = 0.45 if big else 0.28
+	var fx_parent := get_parent()
+	var hit_pos := global_position + Vector3(0, 1.1, 0)
+	var dead := receiver.reaction_is_fatal()
+	if issen:
+		AshHitSpark.spawn(fx_parent, hit_pos, away, Color(1, 1, 1), 70, 12.0, 0.2)
+	AshHitSpark.spawn(fx_parent, hit_pos, away, Color(0.85, 0.6, 1.0) if strong_fx else Color(1.0, 0.9, 0.4), 36 if strong_fx else 20, 8.0 if strong_fx else 6.0, 0.14 if strong_fx else 0.09)
+	AshDamageNumber.spawn(fx_parent, global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), strong_fx, Color(1, 1, 1, 1) if issen else Color(0, 0, 0, 0), issen)
+	_update_hp_bar()
+	hit_taken.emit(self, event)
+	if dead:
+		_die()
+		return
+	if status != null:
+		status.on_hit(event)
+	if _air_hit(event, away):
+		return
+	var stun := float(event.get("hitstun_seconds", 0.0))
+	if stun <= 0.0:
+		stun = tuning.default_hitstun
+	var kb := float(event.get("knockback_speed_mps", 0.0))
+	if kb <= 0.0:
+		kb = tuning.default_knockback
+	if big:
+		kb = maxf(kb, tuning.heavy_knockback)
+	_knock_velocity = away * kb
+	if EnemyStatus.profile_for(event).has("grapple"):
+		_knock_velocity = Vector3.ZERO
+	state = State.HITSTUN
+	_timer = stun
+
+# ---- aerial (launch / juggle / land / get-up) -------------------------------
+
+func is_airborne() -> bool:
+	return state == State.AIRBORNE
+
+func air_height() -> float:
+	return air.height
+
+## Routes a hit through the juggle rules. True when the body is now (or stays) in the air.
+func _air_hit(event: Dictionary, away: Vector3) -> bool:
+	var was_airborne := air.airborne
+	if not _airborne.apply_hit(event, away, state != State.DEAD):
+		return false
+	if not was_airborne:
+		receiver.confirm_lift(event)
+		_look.soften_lift_flash()
+	_end_attack()
+	state = State.AIRBORNE
+	_timer = 0.0
+	return true
+
+func _tick_air(delta: float) -> void:
+	if state == State.AIRBORNE:
+		if _airborne.fly(self, delta, _move_clamped):
+			state = State.GETUP
+	elif air.getup_left <= 0.0:
+		_cooldown = maxf(_cooldown, 0.8)
+		state = State.REPOSITION
+		_airborne.update_marker(self)
+	else:
+		_move_clamped(Vector3.ZERO)
+		_airborne.update_marker(self)
+
+func _on_status_damage(event: Dictionary) -> void:
+	var style := String(event.get("style_event", ""))
+	var shatter := style == EnemyStatus.SHATTER_STYLE
+	AshDamageNumber.spawn(get_parent(), global_position + Vector3(0, 2.4, 0), float(event.get("damage", 0.0)), shatter, Color(0.7, 0.92, 1.0, 1) if shatter else Color(1.0, 0.5, 0.15, 1), shatter)
+	_update_hp_bar()
+	if receiver.reaction_is_fatal():
+		_die()
+
+func _die() -> void:
+	state = State.DEAD
+	alive = false
+	_death_time = 0.0
+	_end_attack()
+	if status != null:
+		status.clear()
+	AshBurst.spawn(get_parent(), global_position)
+	if _look.bar != null:
+		_look.bar.set_dead()
+	if _director != null:
+		_director.unregister(self)
+	AshEnemyLifecycle.disable_hurtbox_for_death(hurtbox)
+	died.emit(self)
+
+func _tick_death(delta: float) -> void:
+	_death_time = AshEnemyMotion.tick_death(self, air, _airborne, _look, recycler, _death_time, tuning.death_seconds, false, delta)
+
+## Returns a finished/parked caster to its freshly built state (enemy pool reuse).
+func reset_for_reuse() -> void:
+	state = State.REPOSITION
+	alive = true
+	last_attack_result = ""
+	attacks_started = 0
+	attacks_landed = 0
+	bolts_fired = 0
+	_timer = 0.0
+	_cooldown = tuning.first_attack_delay
+	_knock_velocity = Vector3.ZERO
+	air.reset()
+	_airborne.knock = Vector3.ZERO
+	_airborne.update_marker(self)
+	_death_time = 0.0
+	AshEnemyLifecycle.reset_shared(self, receiver, hurtbox, _hurt_layer, telegraph)
+	_look.reset()
+	if model != null:
+		model.reset_pose()
+	if status != null:
+		status.reset()
+
+## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
+func park() -> void:
+	state = State.DEAD
+	alive = false
+	AshEnemyLifecycle.park(self, hurtbox)
+
+## Wakes a parked enemy at pos (call after reset_for_reuse).
+func unpark(pos: Vector3) -> void:
+	AshEnemyLifecycle.unpark(self, pos)
+
+func _separation() -> Vector3:
+	var push := Vector3.ZERO
+	var parent := get_parent()
+	if parent == null:
+		return push
+	for sibling in parent.get_children():
+		if sibling == self or not (sibling is AshTargetCandidate) or not (sibling as AshTargetCandidate).alive:
+			continue
+		var off := global_position - (sibling as Node3D).global_position
+		off.y = 0.0
+		var d := off.length()
+		if d < tuning.separation_radius:
+			if d < 0.0001:
+				off = Vector3(1.0 if stable_id < (sibling as AshTargetCandidate).stable_id else -1.0, 0.0, 0.0)
+				d = 1.0
+			push += off / d * (tuning.separation_radius - d) * 3.0
+	return push
+
+func _move_clamped(step: Vector3) -> void:
+	AshEnemyMotion.move_clamped(self, step, air.height, _arena_radius)

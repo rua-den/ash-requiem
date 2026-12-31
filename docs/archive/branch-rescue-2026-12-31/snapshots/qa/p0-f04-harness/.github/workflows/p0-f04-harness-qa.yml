@@ -1,0 +1,192 @@
+name: P0-F04 Harness QA
+
+on:
+  push:
+    branches:
+      - qa/p0-f04-harness
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    name: Harness ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [default, intentional_failure]
+    env:
+      PRODUCT_SHA: 363bc903c85b7ab715263e7f304b8292be850b19
+      QA_REVISION: ${{ github.sha }}
+      QA_RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Checkout frozen product candidate
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Verify and install official Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="Godot_v4.7.2-stable_linux.x86_64.zip"
+          base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          curl --fail --location --retry 3 "$base/$archive" -o "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/SHA512-SUMS.txt" -o "$RUNNER_TEMP/SHA512-SUMS.txt"
+          expected="$(awk -v name="$archive" '$2 == name || $2 == "*" name { print $1 }' "$RUNNER_TEMP/SHA512-SUMS.txt")"
+          test -n "$expected"
+          actual="$(sha512sum "$RUNNER_TEMP/$archive" | cut -d' ' -f1)"
+          test "$actual" = "$expected"
+          unzip -q "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP/godot"
+          godot_bin="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          chmod +x "$godot_bin"
+          version="$("$godot_bin" --version)"
+          test "$version" = "4.7.2.stable.official.ed1daf0bf"
+          echo "GODOT_BIN=$godot_bin" >> "$GITHUB_ENV"
+          echo "GODOT_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Verified Godot $version (SHA-512 matched official SHA512-SUMS.txt)."
+
+      - name: Run and verify canonical harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import subprocess
+          import sys
+
+          evidence = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p0-f04-evidence"
+          evidence.mkdir(parents=True, exist_ok=True)
+          mode = "${{ matrix.mode }}"
+          product_sha = os.environ["PRODUCT_SHA"]
+          qa_revision = os.environ["QA_REVISION"]
+          metadata = {
+              "product_sha": product_sha,
+              "qa_revision": qa_revision,
+              "workflow_run_url": os.environ["QA_RUN_URL"],
+              "engine_version": os.environ.get("GODOT_VERSION"),
+              "invocation": ("AR_TEST_INCLUDE_FAILURE=1 " if mode == "intentional_failure" else "") + "python scripts/run_checks.py --all --require-godot",
+              "AR_TEST_INCLUDE_FAILURE": "1" if mode == "intentional_failure" else "unset",
+              "mode": mode,
+              "wrapper_exit_code": None,
+              "parsed_summary": None,
+          }
+          (evidence / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+          try:
+              actual_product_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+              if actual_product_sha != product_sha:
+                  raise RuntimeError(f"checkout SHA mismatch: expected {product_sha}, got {actual_product_sha}")
+              child_env = os.environ.copy()
+              child_env["PYTHONUTF8"] = "1"
+              child_env["PYTHONDONTWRITEBYTECODE"] = "1"
+              child_env["PYTHONUNBUFFERED"] = "1"
+              child_env["GODOT_BIN"] = os.environ["GODOT_BIN"]
+              child_env.pop("AR_TEST_INCLUDE_FAILURE", None)
+              if mode == "intentional_failure":
+                  child_env["AR_TEST_INCLUDE_FAILURE"] = "1"
+              command = ["python", "scripts/run_checks.py", "--all", "--require-godot"]
+              result = subprocess.run(command, env=child_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
+              log = result.stdout
+              log_lines = log.splitlines()
+              (evidence / "harness.log").write_text(log, encoding="utf-8")
+              metadata["wrapper_exit_code"] = result.returncode
+              summary_lines = [line[len("AR_TEST_SUMMARY "):] for line in log.splitlines() if line.startswith("AR_TEST_SUMMARY ")]
+              if len(summary_lines) == 1:
+                  metadata["parsed_summary"] = json.loads(summary_lines[0])
+              (evidence / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+              print(f"PRODUCT_SHA={actual_product_sha}")
+              print(f"QA_REVISION={qa_revision}")
+              print(f"WORKFLOW_RUN_URL={metadata['workflow_run_url']}")
+              print(f"GODOT_VERSION={metadata['engine_version']}")
+              print(f"CANONICAL_INVOCATION={metadata['invocation']}")
+              print(f"WRAPPER_EXIT_CODE={result.returncode}")
+              print("=== canonical wrapper output ===")
+              print(log, end="" if log.endswith("\n") else "\n")
+              print("=== parsed AR_TEST_SUMMARY ===")
+              print(json.dumps(metadata["parsed_summary"], sort_keys=True))
+
+              required_stages = [
+                  "PASSED: governance validation",
+                  "PASSED: governance regression tests",
+                  "PASSED: Godot headless import/startup smoke",
+              ]
+              missing = [marker for marker in required_stages if marker not in log_lines]
+              if missing:
+                  raise RuntimeError(f"required prior stage markers missing: {missing}")
+              if any(token in log for token in ("ERROR:", "SCRIPT ERROR:", "WARNING:")):
+                  raise RuntimeError("Godot log contains an error or warning")
+              if len(summary_lines) != 1 or metadata["parsed_summary"] is None:
+                  raise RuntimeError("expected exactly one parseable AR_TEST_SUMMARY line")
+              summary = metadata["parsed_summary"]
+
+              results = summary.get("results")
+              if not isinstance(results, list):
+                  raise RuntimeError("summary results must be an array")
+              if mode == "default":
+                  valid = (
+                      result.returncode == 0
+                      and "PASSED: Godot automated tests" in log_lines
+                      and not any(line.startswith("FAILED:") for line in log_lines)
+                      and summary.get("status") == "PASS"
+                      and summary.get("passed") == 1
+                      and summary.get("failed") == 0
+                      and len(results) == 1
+                      and results[0].get("id") == "deterministic_smoke"
+                      and results[0].get("status") == "PASS"
+                      and results[0].get("assertions", 0) > 0
+                      and results[0].get("failures") == []
+                  )
+                  if not valid:
+                      raise RuntimeError("default suite did not produce the required single passing smoke fixture")
+                  print("AR_P0_F04_DEFAULT_SUITE_VERIFIED")
+                  sys.exit(0)
+
+              expected_failure = "FAILED: Godot automated tests (exit 1)"
+              failed_stage_lines = [line for line in log.splitlines() if line.startswith("FAILED:")]
+              failure_results = [item for item in results if item.get("status") == "FAIL"]
+              smoke_result = next((item for item in results if item.get("id") == "deterministic_smoke"), {})
+              valid = (
+                  result.returncode == 1
+                  and expected_failure in log
+                  and failed_stage_lines == [expected_failure]
+                  and summary.get("status") == "FAIL"
+                  and summary.get("passed") == 1
+                  and summary.get("failed") == 1
+                  and len(results) == 2
+                  and {item.get("id") for item in results} == {"deterministic_smoke", "intentional_failure"}
+                  and smoke_result.get("status") == "PASS"
+                  and smoke_result.get("assertions", 0) > 0
+                  and smoke_result.get("failures") == []
+                  and len(failure_results) == 1
+                  and failure_results[0].get("id") == "intentional_failure"
+                  and failure_results[0].get("assertions") == 1
+                  and failure_results[0].get("failures") == [{"code": "intentional_failure_sentinel", "message": "expected 7, observed 6"}]
+              )
+              if not valid:
+                  raise RuntimeError("intentional suite did not produce exactly the expected assertion failure")
+              print("AR_P0_F04_EXPECTED_FAILURE_VERIFIED")
+              sys.exit(1)
+          except Exception as error:
+              metadata["verification_error"] = str(error)
+              (evidence / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+              print(f"P0-F04 QA verification failed: {error}", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Retain QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-f04-harness-${{ matrix.mode }}
+          path: ${{ runner.temp }}/p0-f04-evidence/
+          if-no-files-found: warn

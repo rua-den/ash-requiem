@@ -1,0 +1,24 @@
+{
+  "anchor_max_component_delta": 0.0,
+  "states": {
+    "charge": {
+      "action": "gauntlets_heavy_charge",
+      "action_ticks": 10,
+      "level": 1,
+      "halo": true
+    },
+    "idle": {
+      "action": "idle",
+      "action_ticks": 0,
+      "level": 0,
+      "halo": false
+    },
+    "punch": {
+      "action": "gauntlets_light_1",
+      "action_ticks": 6,
+      "level": 0,
+      "halo": true
+    }
+  },
+  "greaves_all_four_matched": true
+}

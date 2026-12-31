@@ -1,0 +1,680 @@
+extends CanvasLayer
+## Playtest HUD in the main-menu language: ink/ember palette, serif display type.
+
+const INK := AshUiTheme.INK
+const MUTED := AshUiTheme.MUTED
+const EMBER := AshUiTheme.EMBER
+const GOLD_SOUL := Color("f3d9a0")
+const FPS_REFRESH_SECONDS := 0.25
+
+## "- / =" style text for the current camera zoom bindings (read from InputSettings, so rebinding shows up).
+static func zoom_keys_text() -> String:
+	return "%s/%s" % [InputSettings.get_binding_text(InputSettings.ZOOM_IN_ACTION), InputSettings.get_binding_text(InputSettings.ZOOM_OUT_ACTION)]
+
+static func controls_text() -> String:
+	var t := InputSettings.get_binding_text
+	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll out before the overhead ! flashes   |   %s during/after dodge = dash attack\n%s guard (tap when ! flashes = perfect guard)\nISSEN: %s when the ! flashes = True Issen   |   perfect guard then %s = Deflect Issen\nOverhead !! = unblockable: dodge or Issen it\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability\nHold %s with Radiant Fists = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc pause   |   F1/H hide this" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text()]
+
+## Brush-stroke / ember health bar: slanted ends, damage-lag segment, low-HP pulse.
+class HpBar extends Control:
+	var value := 1.0
+	var max_value := 1.0
+	var shown := -1.0   # smoothed fill (fraction)
+	var lag := -1.0     # trailing damage segment (fraction)
+	var _lag_hold := 0.0
+	var _t := 0.0
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(340, 26)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func set_values(v: float, m: float) -> void:
+		var unchanged := is_equal_approx(v, value) and is_equal_approx(m, max_value) and shown >= 0.0
+		var f_old := value / maxf(max_value, 1.0)
+		value = v
+		max_value = m
+		var f := value / maxf(max_value, 1.0)
+		if shown < 0.0:
+			shown = f
+			lag = f
+		if f < f_old - 0.0005:
+			_lag_hold = 0.45
+		if not unchanged:
+			queue_redraw()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var old_shown := shown
+		var old_lag := lag
+		var f := value / maxf(max_value, 1.0)
+		shown = move_toward(shown, f, delta * 3.0) if f < shown else minf(f, shown + delta * 2.0)
+		if _lag_hold > 0.0:
+			_lag_hold -= delta
+		else:
+			lag = move_toward(lag, shown, delta * 0.45)
+		if lag < shown:
+			lag = shown
+		# Only the fill, the lag segment or the low-HP pulse change the picture.
+		if shown != old_shown or lag != old_lag or (shown < 0.3 and value > 0.0):
+			queue_redraw()
+
+	func _slab(x0: float, x1: float, h: float, slant: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(x0 + slant, 0), Vector2(x1 + slant, 0), Vector2(x1, h), Vector2(x0, h)])
+
+	func _draw() -> void:
+		var w := size.x - 10.0
+		var h := size.y
+		var slant := 8.0
+		var f := clampf(shown, 0.0, 1.0)
+		var low := f < 0.3 and value > 0.0
+		var pulse := 0.5 + 0.5 * sin(_t * 7.0) if low else 0.0
+		# ink backing and thin ember outline
+		draw_colored_polygon(_slab(0, w, h, slant), Color(0.03, 0.025, 0.035, 0.82))
+		var edge := Color(0.55, 0.36, 0.3, 0.7).lerp(Color(1.0, 0.3, 0.2, 1.0), pulse)
+		var outline := _slab(0, w, h, slant)
+		outline.append(outline[0])
+		draw_polyline(outline, edge, 1.5, true)
+		var inset := 3.0
+		var iw := w - inset * 2.0
+		var ih := h - inset * 2.0
+		# damage-lag segment (pale gold-white, shrinks after a short hold)
+		var lf := clampf(lag, 0.0, 1.0)
+		if lf > f + 0.002:
+			var seg := PackedVector2Array([
+				Vector2(inset + slant * 0.8 + iw * f, inset), Vector2(inset + slant * 0.8 + iw * lf, inset),
+				Vector2(inset + slant * 0.2 + iw * lf, inset + ih), Vector2(inset + slant * 0.2 + iw * f, inset + ih)])
+			draw_colored_polygon(seg, Color(0.93, 0.8, 0.6, 0.85))
+		# fill: crimson at the root to ember at the tip, built from vertical strips
+		if f > 0.002:
+			var steps := maxi(int(iw * f / 4.0), 1)
+			for i in steps:
+				var a := float(i) / steps
+				var b := float(i + 1) / steps
+				var x0 := iw * f * a
+				var x1 := iw * f * b + 0.6
+				var k := (a + b) * 0.5 * f
+				var col := Color(0.55, 0.07, 0.09).lerp(Color(0.93, 0.36, 0.2), k)
+				col = col.lerp(Color(1.0, 0.55, 0.35), pulse * 0.5)
+				var p := PackedVector2Array([
+					Vector2(inset + slant * 0.8 + x0, inset), Vector2(inset + slant * 0.8 + x1, inset),
+					Vector2(inset + slant * 0.2 + x1, inset + ih), Vector2(inset + slant * 0.2 + x0, inset + ih)])
+				draw_colored_polygon(p, col)
+			# brushed highlight along the top and a bright leading edge
+			draw_line(Vector2(inset + slant * 0.8, inset + 2), Vector2(inset + slant * 0.8 + iw * f, inset + 2), Color(1, 0.8, 0.6, 0.25), 2.0)
+			var tip_x := iw * f
+			draw_line(Vector2(inset + slant * 0.8 + tip_x, inset), Vector2(inset + slant * 0.2 + tip_x, inset + ih), Color(1.0, 0.85, 0.6, 0.9), 2.0)
+
+var dodge_pips: DodgePips
+var weapon_slots: WeaponSlots
+var ability_badge: AbilityBadge
+var hp_bar: HpBar
+var hp_label: Label
+var dodge_label: Label
+var info_label: Label
+var state_label: Label
+var center_label: Label
+var controls_panel: PanelContainer
+var controls_label: Label
+var death_label: Label
+var _shown_revision := -1
+var death_overlay: ColorRect
+var _center_time := 0.0
+var _center_total := 1.0
+var _center_peak := 1.0  # flash alpha ceiling, scaled by the effects level
+var _hint: Label
+var _fps_label: Label
+var _fps_timer: Timer
+var style_label: Label
+var absorb_prompt: Label
+var absorb_ring: AbsorbRing
+var controls_hint: Label
+var _souls: Node
+var _soul_player: Node
+var _controls_hint_time := 0.0
+var _absorb_flash := 0.0
+var _absorb_flash_label: Label
+const CONTROLS_HINT_SECONDS := 15.0
+const ABSORB_FLASH_SECONDS := 1.6
+
+## Radial progress for a soul absorb commit.
+class AbsorbRing extends Control:
+	var progress := 0.0
+	func _init() -> void:
+		custom_minimum_size = Vector2(72, 72)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func set_progress(p: float) -> void:
+		if not is_equal_approx(p, progress):
+			progress = p
+			queue_redraw()
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_arc(c, 28.0, 0.0, TAU, 48, Color(0.05, 0.03, 0.04, 0.8), 8.0, true)
+		draw_arc(c, 28.0, -PI / 2.0, -PI / 2.0 + TAU * progress, 48, Color(0.95, 0.75, 0.4), 6.0, true)
+
+## Dodge charges as small diamonds; shakes red when a dodge is refused.
+class DodgePips extends Control:
+	var charges := 3
+	var max_charges := 3
+	var _deny := 0.0
+	var _font: Font = ThemeDB.fallback_font
+	func _init() -> void:
+		custom_minimum_size = Vector2(220, 22)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func set_charges(c: int, m: int) -> void:
+		if c != charges or m != max_charges:
+			charges = c
+			max_charges = m
+			queue_redraw()
+	func deny() -> void:
+		_deny = 0.45
+	func _process(delta: float) -> void:
+		if _deny > 0.0:
+			_deny = maxf(_deny - delta, 0.0)
+			queue_redraw()
+	func _draw() -> void:
+		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
+		for i in max_charges:
+			var c := Vector2(10 + i * 21 + shake, 11)
+			var pts := PackedVector2Array([c + Vector2(0, -7), c + Vector2(7, 0), c + Vector2(0, 7), c + Vector2(-7, 0)])
+			var full: bool = i < charges
+			var col := Color("f4b26f") if full else Color("1d1820")
+			if _deny > 0.0 and not full:
+				col = Color(0.95, 0.12, 0.1)
+			draw_colored_polygon(pts, col)
+			pts.append(pts[0])
+			draw_polyline(pts, Color("fef0d4") if full else Color("af9e9c"), 1.5, true)
+		var label_color: Color = AshUiTheme.INK if charges > 0 else AshUiTheme.EMBER
+		var label_pos := Vector2(9 + max_charges * 21, 15)
+		draw_string_outline(_font, label_pos, charge_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color("191219"))
+		draw_string(_font, label_pos, charge_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, label_color)
+
+	func charge_text() -> String:
+		var text := "DODGE %d/%d" % [charges, max_charges]
+		return text + " · RECOVERING" if charges == 0 else text
+
+## Two-slot weapon indicator (bottom-left): active slot bright with an ember edge, switch-cancel flash, refusal shake.
+## Character ability: radial cooldown sweep, key hint and name. Hidden when the character has none.
+class AbilityBadge extends Control:
+	var data: Dictionary = {}
+	var _font: Font
+	func _init() -> void:
+		custom_minimum_size = Vector2(220, 62)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_font = ThemeDB.fallback_font
+	func set_data(d: Dictionary) -> void:
+		visible = bool(d.get("has_ability", false))
+		if d == data:
+			return
+		data = d.duplicate()
+		queue_redraw()
+	func _draw() -> void:
+		var c := Vector2(30, 31)
+		var r := 24.0
+		var ready := bool(data.get("ready", false))
+		var cd := clampf(float(data.get("cooldown_ratio", 0.0)), 0.0, 1.0)
+		var active := clampf(float(data.get("active_ratio", 0.0)), 0.0, 1.0)
+		draw_circle(c, r + 3.0, Color(0.06, 0.04, 0.04, 0.85))
+		draw_circle(c, r, Color(0.95, 0.55, 0.22, 0.95) if ready else Color(0.3, 0.27, 0.28, 0.9))
+		if cd > 0.0:
+			draw_arc(c, r * 0.5, -PI / 2.0, -PI / 2.0 + TAU * cd, 32, Color(0.05, 0.03, 0.03, 0.75), r, true)
+		if active > 0.0:
+			draw_arc(c, r + 5.0, -PI / 2.0, -PI / 2.0 + TAU * active, 40, Color(1.0, 0.85, 0.45), 3.0, true)
+		var key := String(data.get("key_hint", ""))
+		draw_string(_font, c + Vector2(-20, 7), key, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.08, 0.04, 0.03) if ready else Color(0.85, 0.82, 0.8))
+		draw_string(_font, Vector2(64, 26), String(data.get("ability_name", "")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 160, 14, Color(0.93, 0.88, 0.82))
+		var sub_text := "READY" if ready else "%.1fs" % float(data.get("cooldown_left", 0.0))
+		draw_string(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, Color(0.95, 0.55, 0.22) if ready else Color(0.6, 0.57, 0.58))
+
+class WeaponSlots extends Control:
+	var names: Array[String] = ["", ""]
+	var active := 0
+	var ready_to_switch := true
+	var key_text := ""
+	var _flash := 0.0
+	var _flash_text := "SWITCH"
+	var _deny := 0.0
+	var _pulse := [0.0, 0.0]
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(330, 62)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func set_weapons(new_names: Array[String], new_active: int, can_switch: bool, key: String) -> void:
+		if new_names != names or new_active != active or can_switch != ready_to_switch or key != key_text:
+			if new_active != active:
+				_pulse[new_active] = 0.35
+			names = new_names
+			active = new_active
+			ready_to_switch = can_switch
+			key_text = key
+			queue_redraw()
+
+	func flash(text: String) -> void:
+		_flash_text = text
+		_flash = 0.55
+
+	func deny(text: String) -> void:
+		_flash_text = text
+		_deny = 0.45
+
+	func _process(delta: float) -> void:
+		var dirty := false
+		for i in 2:
+			if _pulse[i] > 0.0:
+				_pulse[i] = maxf(_pulse[i] - delta, 0.0)
+				dirty = true
+		if _flash > 0.0:
+			_flash = maxf(_flash - delta, 0.0)
+			dirty = true
+		if _deny > 0.0:
+			_deny = maxf(_deny - delta, 0.0)
+			dirty = true
+		if dirty:
+			queue_redraw()
+
+	func _draw() -> void:
+		var shake := sin(_deny * 90.0) * 3.0 * (_deny / 0.45)
+		for i in 2:
+			var is_active := i == active
+			var x := 6.0 + i * 156.0 + (shake if not is_active else 0.0)
+			var w := 146.0
+			var h := 40.0 if is_active else 34.0
+			var y := 6.0 if is_active else 12.0
+			var slant := 7.0
+			var pts := PackedVector2Array([Vector2(x + slant, y), Vector2(x + w + slant, y), Vector2(x + w, y + h), Vector2(x, y + h)])
+			var fill := Color(0.16, 0.07, 0.05, 0.9) if is_active else Color(0.04, 0.035, 0.05, 0.7)
+			draw_colored_polygon(pts, fill)
+			var edge := Color(0.95, 0.55, 0.3, 1.0) if is_active else Color(0.45, 0.32, 0.29, 0.5)
+			if is_active and _pulse[i] > 0.0:
+				edge = edge.lerp(Color(1.0, 0.9, 0.6), _pulse[i] / 0.35)
+			if _deny > 0.0 and not is_active:
+				edge = Color(0.95, 0.12, 0.1)
+			var outline := pts.duplicate()
+			outline.append(pts[0])
+			draw_polyline(outline, edge, 2.0 if is_active else 1.0, true)
+			var text := names[i] if names[i] != "" else "NO WEAPON"
+			var col := Color(0.97, 0.9, 0.8) if is_active else Color(0.62, 0.57, 0.56, 0.85)
+			draw_string(AshUiTheme.serif(), Vector2(x + 14, y + h * 0.5 + 6), AshUiTheme.spaced(text) if text.length() <= 9 else text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, w - 18, 15 if is_active else 13, col)
+		if _flash > 0.0 or _deny > 0.0:
+			var a := clampf(maxf(_flash, _deny) / 0.3, 0.0, 1.0)
+			var tc := Color(1.0, 0.8, 0.45, a) if _deny <= 0.0 else Color(1.0, 0.3, 0.25, a)
+			draw_string(AshUiTheme.serif(), Vector2(8, 58), AshUiTheme.spaced(_flash_text), HORIZONTAL_ALIGNMENT_LEFT, 320, 13, tc)
+		elif key_text != "":
+			draw_string(AshUiTheme.serif(), Vector2(8, 58), "[%s] SWITCH" % key_text, HORIZONTAL_ALIGNMENT_LEFT, 320, 11, Color(0.7, 0.64, 0.6, 0.75 if ready_to_switch else 0.35))
+
+func _label(parent: Node, size: int, color: Color, serif := true) -> Label:
+	var l := Label.new()
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if serif:
+		l.add_theme_font_override("font", AshUiTheme.serif())
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	parent.add_child(l)
+	return l
+
+## Full-width centred label; `from_top` px below the vertical centre (negative = above the bottom edge when `bottom`).
+func _centered_label(parent: Node, size: int, color: Color, from: float, bottom := false) -> Label:
+	var l := _label(parent, size, color)
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.anchor_top = 1.0 if bottom else 0.5
+	l.anchor_bottom = l.anchor_top
+	l.offset_left = 0.0
+	l.offset_right = 0.0
+	l.offset_top = from
+	l.offset_bottom = from + 30.0
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+## Pins a label to the top-right (or bottom-right) corner, right-aligned.
+func _corner(l: Label, bottom: bool, margin_x: float, margin_y: float) -> void:
+	l.anchor_left = 1.0
+	l.anchor_right = 1.0
+	l.anchor_top = 1.0 if bottom else 0.0
+	l.anchor_bottom = 1.0 if bottom else 0.0
+	l.offset_left = -520.0
+	l.offset_right = -margin_x
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if bottom:
+		l.offset_top = -margin_y - 20.0
+		l.offset_bottom = -margin_y
+	else:
+		l.offset_top = margin_y
+		l.offset_bottom = margin_y + 20.0
+
+func _ready() -> void:
+	InputSettings.apply_saved()
+	layer = 10
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	var top := VBoxContainer.new()
+	top.position = Vector2(24, 18)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 4)
+	root.add_child(top)
+	var title := _label(top, 11, EMBER)
+	title.text = AshUiTheme.spaced("vitality")
+	hp_bar = HpBar.new()
+	top.add_child(hp_bar)
+	hp_label = _label(top, 13, MUTED)
+	dodge_label = _label(top, 11, MUTED)
+	dodge_label.text = "DODGE CHARGES"
+	dodge_pips = DodgePips.new()
+	top.add_child(dodge_pips)
+	info_label = _label(top, 15, INK)
+	state_label = _label(top, 11, Color(MUTED, 0.65))
+	style_label = _label(top, 26, EMBER)
+
+	center_label = _label(root, 48, INK)
+	center_label.anchor_left = 0.0
+	center_label.anchor_right = 1.0
+	center_label.anchor_top = 0.0
+	center_label.anchor_bottom = 0.0
+	center_label.offset_left = 0.0
+	center_label.offset_right = 0.0
+	center_label.offset_bottom = 170
+	center_label.offset_top = 100
+	center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center_label.add_theme_constant_override("outline_size", 6)
+	center_label.add_theme_color_override("font_outline_color", Color(0.25, 0.04, 0.03, 0.8))
+	center_label.resized.connect(func() -> void: center_label.pivot_offset = center_label.size * 0.5)
+	center_label.modulate.a = 0.0
+
+	_hint = _label(root, 12, Color(MUTED, 0.7))
+	_hint.text = AshUiTheme.spaced("F1 controls")
+	_corner(_hint, false, 20, 14)
+
+	_fps_label = _label(root, 18, INK, false)
+	_fps_label.name = "FpsCounter"
+	_fps_label.focus_mode = Control.FOCUS_NONE
+	_fps_label.add_theme_constant_override("outline_size", 4)
+	_fps_label.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.035, 0.95))
+	_corner(_fps_label, false, 20, 36)
+	_fps_timer = Timer.new()
+	_fps_timer.wait_time = FPS_REFRESH_SECONDS
+	_fps_timer.ignore_time_scale = true
+	_fps_timer.one_shot = true
+	_fps_timer.timeout.connect(_on_fps_counter_timeout)
+	add_child(_fps_timer)
+	add_to_group(GameSettings.FPS_COUNTER_GROUP)
+	set_fps_counter_enabled(GameSettings.show_fps_enabled())
+
+	var stamp := _label(root, 11, Color(MUTED, 0.5))
+	stamp.text = "DEV PLAYTEST  /  Godot %s" % Engine.get_version_info().get("string", "")
+	_corner(stamp, true, 16, 10)
+
+	weapon_slots = WeaponSlots.new()
+	weapon_slots.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	weapon_slots.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	weapon_slots.offset_left = 20
+	weapon_slots.offset_bottom = -12
+	weapon_slots.offset_top = -74
+	weapon_slots.offset_right = 360
+	root.add_child(weapon_slots)
+	ability_badge = AbilityBadge.new()
+	ability_badge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	ability_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_badge.offset_left = 370
+	ability_badge.offset_bottom = -12
+	ability_badge.offset_top = -74
+	ability_badge.offset_right = 590
+	ability_badge.visible = false
+	root.add_child(ability_badge)
+
+	controls_panel = PanelContainer.new()
+	controls_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	controls_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	controls_panel.offset_left = 20
+	controls_panel.offset_bottom = -84
+	controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls_panel.add_theme_stylebox_override("panel", AshUiTheme.panel_style())
+	controls_panel.modulate = Color(1, 1, 1, 0.9)
+	controls_panel.visible = false  # the wave-1 strip teaches the basics; F1/H opens the full list
+	controls_label = _label(controls_panel, 13, Color(INK, 0.88))
+	root.add_child(controls_panel)
+
+	absorb_ring = AbsorbRing.new()
+	absorb_ring.set_anchors_preset(Control.PRESET_CENTER)
+	absorb_ring.offset_left = -36
+	absorb_ring.offset_right = 36
+	absorb_ring.offset_top = 70
+	absorb_ring.offset_bottom = 142
+	absorb_ring.visible = false
+	root.add_child(absorb_ring)
+	absorb_prompt = _centered_label(root, 20, GOLD_SOUL, 150)
+	absorb_prompt.visible = false
+	_absorb_flash_label = _centered_label(root, 28, GOLD_SOUL, 150)
+	_absorb_flash_label.modulate.a = 0.0
+	controls_hint = _centered_label(root, 15, INK, -110, true)
+	controls_hint.modulate.a = 0.0
+
+	death_overlay = ColorRect.new()
+	death_overlay.color = Color(0.12, 0.0, 0.0, 0.58)
+	death_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	death_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	death_overlay.visible = false
+	root.add_child(death_overlay)
+	death_label = _label(death_overlay, 72, Color("c4282c"))
+	death_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	death_label.add_theme_constant_override("outline_size", 8)
+	death_label.add_theme_color_override("font_outline_color", Color(0.05, 0.0, 0.0, 0.9))
+
+func refresh_controls() -> void:
+	_shown_revision = InputSettings.revision
+	controls_label.text = controls_text()
+	death_label.text = "YOU DIED\n%s or START to restart" % InputSettings.get_binding_text("restart") if PlaytestSession.is_training() else "YOU DIED"
+
+func _process(delta: float) -> void:
+	_update_soul_hints(delta)
+	if _shown_revision != InputSettings.revision:
+		refresh_controls()
+	if _center_time > 0.0:
+		_center_time -= delta
+		var elapsed := _center_total - _center_time
+		var fade_in := clampf(elapsed / 0.18, 0.0, 1.0)
+		var fade_out := clampf(_center_time / 0.5, 0.0, 1.0)
+		center_label.modulate.a = fade_in * fade_out * _center_peak
+		var s := 1.0 + 0.08 * (1.0 - fade_in)
+		center_label.scale = Vector2(s, s)
+		if _center_time <= 0.0:
+			center_label.text = ""
+			center_label.modulate.a = 0.0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F1 or event.keycode == KEY_H):
+		controls_panel.visible = not controls_panel.visible
+		if controls_panel.visible:
+			# the strip and the panel share the bottom-left; never draw both
+			_controls_hint_time = 0.0
+			controls_hint.modulate.a = 0.0
+
+var _panel_was_visible := false
+
+## Pause / loadout / controls overlays must be the only readable layer: the wave banner would freeze behind them
+## and the F1 panel would show through the dim. Both come back on resume.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		if center_label != null:
+			center_label.visible = false
+		if controls_hint != null:
+			controls_hint.visible = false
+		if controls_panel != null:
+			_panel_was_visible = controls_panel.visible
+			controls_panel.visible = false
+	elif what == NOTIFICATION_UNPAUSED:
+		if center_label != null:
+			center_label.visible = true
+		if controls_hint != null:
+			controls_hint.visible = true
+		if controls_panel != null:
+			controls_panel.visible = _panel_was_visible
+
+func flash(text: String, seconds: float = 1.8) -> void:
+	var up := text.to_upper()
+	var col := INK
+	var glow := Color(0.5, 0.12, 0.05, 0.85)
+	if up.contains("ELITE") or up.contains("DIED"):
+		col = Color("e0443a")
+		glow = Color(0.35, 0.02, 0.02, 0.9)
+	elif up.contains("PERFECT") or up.contains("ISSEN"):
+		col = Color("f3d9a0")
+		glow = Color(0.6, 0.35, 0.05, 0.85)
+	elif up.contains("BREAK"):
+		col = Color("f08a5d")
+		glow = Color(0.55, 0.15, 0.03, 0.9)
+	center_label.add_theme_color_override("font_color", col)
+	center_label.add_theme_color_override("font_outline_color", glow)
+	center_label.text = AshUiTheme.spaced(text) if text.length() <= 22 else text
+	var fx := GameSettings.effects_scale()
+	_center_peak = minf(fx, 1.0)
+	seconds = maxf(seconds * fx, minf(seconds, 0.6))
+	_center_time = seconds
+	_center_total = seconds
+
+func show_death() -> void:
+	death_overlay.visible = true
+
+func set_stats(s: Dictionary) -> void:
+	var hp := float(s.get("hp", 0.0))
+	var max_hp := maxf(float(s.get("max_hp", 1.0)), 1.0)
+	hp_bar.set_values(clampf(hp, 0.0, max_hp), max_hp)
+	hp_label.text = "%d / %d" % [int(ceil(hp)), int(max_hp)]
+	var t := float(s.get("time", 0.0))
+	var wave_text := "TRAINING" if s.get("training", false) else "WAVE %d" % int(s.get("wave", 0))
+	info_label.text = "%s     FOES %d     SLAIN %d     %02d:%02d" % [wave_text, int(s.get("enemies_left", 0)), int(s.get("kills", 0)), int(t) / 60, int(t) % 60]
+	state_label.text = String(s.get("state", "")).to_upper()
+	if weapon_slots != null and s.has("weapons"):
+		var names: Array[String] = ["", ""]
+		var raw: Array = s["weapons"]
+		for i in mini(raw.size(), 2):
+			names[i] = str(raw[i])
+		weapon_slots.set_weapons(names, int(s.get("weapon_slot", 0)), bool(s.get("switch_ready", false)), InputSettings.get_binding_text("weapon_switch"))
+	if ability_badge != null and s.has("ability"):
+		ability_badge.set_data(s["ability"])
+	if dodge_pips != null and s.has("dodge_charges"):
+		dodge_pips.set_charges(int(s["dodge_charges"]), int(s.get("dodge_max", 3)))
+
+## Presentation only; disabled means no timer wakeups or FPS reads.
+func set_fps_counter_enabled(on: bool) -> void:
+	_fps_label.visible = on
+	if on:
+		_refresh_fps_counter()
+		_fps_timer.start()
+	else:
+		_fps_timer.stop()
+
+func _on_fps_counter_timeout() -> void:
+	if _fps_label.visible:
+		_refresh_fps_counter()
+		# Start a new interval; a slow frame must not create catch-up samples.
+		_fps_timer.start()
+
+func _refresh_fps_counter() -> void:
+	var value := "%d FPS" % Engine.get_frames_per_second()
+	if _fps_label.text != value:
+		_fps_label.text = value
+
+## Called when the player presses dodge with no charge left.
+func dodge_denied() -> void:
+	if dodge_pips != null:
+		dodge_pips.deny()
+
+## Called when the player swaps weapons; cancel = switched out of a running action.
+func weapon_switched(cancel: bool) -> void:
+	if weapon_slots != null:
+		weapon_slots.flash("SWITCH CANCEL" if cancel else "SWITCH")
+
+## Called when the switch key is refused (reason "only_one_weapon").
+func weapon_denied(reason: String) -> void:
+	if weapon_slots != null:
+		weapon_slots.deny("ONLY ONE WEAPON" if reason == "only_one_weapon" else reason.to_upper())
+
+## Style readout (presentation only): rank letter, score and combo from StyleMeter.snapshot().
+func set_style(snap: Dictionary) -> void:
+	if style_label == null:
+		return
+	var combo := int(snap.get("combo", 0))
+	style_label.text = "%s   %d%s" % [String(snap.get("rank", "D")), int(snap.get("points", 0.0)), "   x%d" % combo if combo > 1 else ""]
+
+## Key label for an action: keyboard binding plus the gamepad button when one is bound.
+static func action_label(action: String) -> String:
+	var text := InputSettings.get_binding_text(action)
+	if InputMap.has_action(action):
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventJoypadButton:
+				var idx := (ev as InputEventJoypadButton).button_index
+				return "%s / Pad %s" % [text, PAD_NAMES.get(idx, str(idx))]
+	return text
+
+const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "LS", 8: "RS",
+	9: "LB", 10: "RB", 11: "D-Up", 12: "D-Down", 13: "D-Left", 14: "D-Right"}
+
+static func absorb_prompt_text() -> String:
+	return "Press [%s] Absorb Souls" % action_label("absorb_souls")
+
+static func controls_hint_text() -> String:
+	var t := InputSettings.get_binding_text
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), zoom_keys_text()]
+
+## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
+func bind_souls(director: Node, player: Node) -> void:
+	if _souls != null and _souls.has_signal("absorbed") and _souls.is_connected("absorbed", _on_soul_absorbed):
+		_souls.disconnect("absorbed", _on_soul_absorbed)
+		_souls.disconnect("absorb_lost", _on_soul_absorb_lost)
+	_souls = director
+	_soul_player = player
+	if _souls != null:
+		_souls.connect("absorbed", _on_soul_absorbed)
+		_souls.connect("absorb_lost", _on_soul_absorb_lost)
+
+func show_controls_hint() -> void:
+	if controls_panel.visible:
+		return
+	controls_hint.text = controls_hint_text()
+	_controls_hint_time = CONTROLS_HINT_SECONDS
+	controls_hint.modulate.a = 1.0
+
+func _on_soul_absorbed(_souls_taken: int, heal: float) -> void:
+	_show_absorb_result("Absorbed +%d HP" % int(round(heal)))
+
+func _on_soul_absorb_lost(_reason: String) -> void:
+	_show_absorb_result("Absorb broken")
+
+func _show_absorb_result(text: String) -> void:
+	_absorb_flash_label.text = text
+	_absorb_flash = ABSORB_FLASH_SECONDS
+	_absorb_flash_label.modulate.a = 1.0
+
+func _update_soul_hints(delta: float) -> void:
+	if _controls_hint_time > 0.0:
+		_controls_hint_time = maxf(_controls_hint_time - delta, 0.0)
+		controls_hint.modulate.a = clampf(_controls_hint_time / 2.0, 0.0, 1.0)
+	if _absorb_flash > 0.0:
+		_absorb_flash = maxf(_absorb_flash - delta, 0.0)
+		_absorb_flash_label.modulate.a = clampf(_absorb_flash / 0.5, 0.0, 1.0)
+	var near := false
+	var absorbing := false
+	var progress := 0.0
+	if _souls != null and is_instance_valid(_souls):
+		var rules = _souls.get("rules")
+		var anchor := _soul_player.get_node_or_null("Motor") as Node3D if _soul_player != null and is_instance_valid(_soul_player) else null
+		if anchor == null and _soul_player is Node3D:
+			anchor = _soul_player as Node3D
+		if rules != null and anchor != null:
+			absorbing = bool(rules.absorbing)
+			progress = float(rules.absorb_progress(int(_souls.get("tick"))))
+			near = not absorbing and not rules.souls_in_range(anchor.global_position).is_empty()
+	absorb_prompt.visible = near
+	if near:
+		absorb_prompt.text = absorb_prompt_text()
+	absorb_ring.visible = absorbing
+	absorb_ring.set_progress(progress)

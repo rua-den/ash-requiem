@@ -1,0 +1,22 @@
+# Godot generated state
+.godot/
+.import/
+
+# Local builds and tool downloads
+build/
+.local-tools/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Agent worktrees (local only)
+.claude/worktrees/
+
+# Agent scratch: captures, previews, temp outputs (never committed)
+/.agent-work/
+
+# Provisional voiced cutscene is provisioned only for authorized private exports.
+/game/campaign/media/
+/game/campaign/plates/*.webp.import

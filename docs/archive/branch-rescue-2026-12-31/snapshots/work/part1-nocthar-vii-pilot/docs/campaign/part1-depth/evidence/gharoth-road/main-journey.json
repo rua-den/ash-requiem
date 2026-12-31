@@ -1,0 +1,756 @@
+{
+  "revision": "5454f59c370e737b1b397de4c2243445a22282fd",
+  "git_tree": "37babf316a5604caceddb0b3141ee9b49af545c4",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "scope": "Throne",
+  "manifest_sha256": "d84726235d6f911b536c42c614b77c3aa104b9933515aebbfdec4340ab69147a",
+  "capsules": {
+    "docs/campaign/endgame-r01/evidence/nerissa/independent-qa.zip": {
+      "sha256": "e21ac94fc169bd98f43f371ce34bc618a88caa70c51e41ecea9853780ab17192",
+      "reviewed_product": "f5ac0fd911ffae2aff50a19715c0fdcd5ca2ee66",
+      "scope": "Nerissa final gate; full initial regional input matrix on 8986824. Supplies real foundry-to-sea driver and shared input."
+    },
+    "docs/campaign/endgame-r01/evidence/gharoth/independent-core-qa.zip": {
+      "sha256": "e6a142a3a36c1dcf1a7da9230e45819b7f01989deb0e724427ed973d4be1d0ac",
+      "reviewed_product": "7c5f414a6070274688502e4c58dbfe97b1bd8663",
+      "scope": "Gharoth core; supplies independent sea-to-forest input. Not its later live-art acceptance."
+    },
+    "docs/campaign/endgame-r01/evidence/nocthar/independent-qa.zip": {
+      "sha256": "2e033338e749c00b7795d3cdcd04127b2c51daa719b481fd1b8f426d0190845c",
+      "reviewed_product": "82e5a07268d659312e713320f91572335926949a",
+      "scope": "Nocthar; independent full region and actual VI Results handoff from earned shell checkpoint."
+    },
+    "docs/campaign/endgame-r01/evidence/azrakar/independent-qa.zip": {
+      "sha256": "1fd2828de113e3186ed73adfda4cfd74d0d4a849c10e5dfde884b3d2335e153a",
+      "reviewed_product": "b490fab6e8ddc3afc2b32d1a59fd7c1433583ee8",
+      "scope": "Azrakar; genuine VII+VIII, no-seal surrender versus actual rescue."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-qa.zip": {
+      "sha256": "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51",
+      "reviewed_product": "0fc3ef8c81ae229e36f2b5e69a4ecb4a6fe8e40d",
+      "scope": "Finale core; genuine order, epilogue and VIII Results. Original live ward starting HP was 40, not the required 64. Not a final phase-balance or art pass."
+    },
+    "docs/campaign/endgame-r01/evidence/throne/independent-strict-qa.zip": {
+      "sha256": "9e5a34a91947d84bd513b1001e69419020312c3a2549071d70f6c8924d9cc469",
+      "reviewed_product": "148d90c4ba1408b103d12022db4a9cbba52d2739",
+      "scope": "Qualified corrected Stone Wings observer: genuine live 64 \u2192 same native HOME, cold z=-22/64 \u2192 closed-wing rejection and real local damage windows. Three reusable input scripts only."
+    }
+  },
+  "independent_gd": {
+    "menu_probe.gd": "0975565393f7ca5fc370ea09880ac36e0966dba114e41e5fe162581ed972b088",
+    "iv_v_handoff.gd": "6c628904c263e8dec007e5d104c77a327c751a7456a90c3383c010152b3dda19",
+    "bragor_journey.gd": "64bb27930796c925aed328d6e705a34c24c3ab1b99b38d09f1fb03d7a21e3d12",
+    "v_vi_handoff.gd": "33d0e891ab6e9401abf052b669cefbad977ec1f2add51a451e852f5836320a62",
+    "vi_vii_handoff.gd": "805ce06597c541949bcbe4ce7883d2c03cf2ac26804cc4520485be66e3e1a58f",
+    "vii_viii_handoff.gd": "881edc830454309080836578260864d546e3c0c9bfce2a3650bd9ad500e89596",
+    "azrakar_journey.gd": "28282dc95f39805fe5f91be9f710cfd956cb16a78be9c5f92c2bf137ef693ef6",
+    "viii_throne_handoff.gd": "b17282f161dad88fee5a47c0d6c13b87f1a9c9418d88e1ab3354ba49994e8d70",
+    "throne_strict_journey.gd": "8592fb1be036f2540700e1fb830c2ade452df8f521e46e42b9cd183d9cb67aed",
+    "throne_journey.gd": "473318583a386e37c5f6eb7d42da51ec63cb66c1770c46c63d28e43c0e5b6e7b",
+    "throne_flow.gd": "365cc0a1fb0ab89f006ee3c70e92e1c0db930eca3fea28a1638fda22f5e7ed93"
+  },
+  "result": "FINAL_VERIFIED",
+  "completed": [
+    {
+      "region": "I",
+      "prior_sha256": {},
+      "steps": [
+        {
+          "log": "I-fresh.log",
+          "sha256": "9bdae50864955fa1e10538454bfae575ab29cf381c247c35ba8080089197c456",
+          "required": [
+            "VEYR_FRESH_PASS mode=fresh",
+            "Garden=CONTINUE TO THE GARDEN"
+          ],
+          "wall_s": 24.291,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://tests/tools/part1_journey/veyr_from_zero.gd",
+            "--",
+            "mode=fresh",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90"
+          }
+        },
+        {
+          "log": "I-cold.log",
+          "sha256": "3167388e5d6d3b2d263edd77aa12603e4cfe02ec8df62fe2f586a2440d0c6bfa",
+          "required": [
+            "VEYR_COLD_PASS seal_id=Veyr.Seal.I",
+            "outro_seen=true"
+          ],
+          "wall_s": 2.928,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://tests/tools/part1_journey/veyr_from_zero.gd",
+            "--",
+            "mode=cold"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90"
+          }
+        }
+      ],
+      "earned_sha256": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90"
+    },
+    {
+      "region": "II",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90"
+      },
+      "steps": [
+        {
+          "log": "II.log",
+          "sha256": "65d8579e173a3054efe664d0fa774fa20ca97451e2535d00496af424b4f17a0c",
+          "required": [
+            "GARDEN_CHAIN_RESULT ok=true",
+            "beats=[0, 1, 2, 3]"
+          ],
+          "wall_s": 31.479,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://tests/tools/part1_journey/garden_after_veyr.gd",
+            "--",
+            "profile=standard",
+            "weapon=katana",
+            "seed=1",
+            "branch=U",
+            "scratch=<RUN>/home/part1-harness",
+            "expected_i=f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "out=<RUN>/home/part1-harness/garden.json",
+            "rebirth=watch"
+          ],
+          "cwd": "<RUN>/project",
+          "json_sha256": "7d780607c0bd11db5cb70e9b49e0001c51431fd4a45d206b6558473cf65a3fa3",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878"
+          }
+        }
+      ],
+      "earned_sha256": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878"
+    },
+    {
+      "region": "III",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878"
+      },
+      "steps": [
+        {
+          "log": "III.log",
+          "sha256": "eab5fe57b24c0e0b790ec4852dc392dcc350d594cf8f03473c2255bc67f5cf33",
+          "required": [
+            "MORTHIS_CHAIN_RESULT ok=true",
+            "entered_iv=true"
+          ],
+          "wall_s": 33.392,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://tests/tools/part1_journey/morthis_after_garden.gd",
+            "--",
+            "profile=standard",
+            "weapon=katana",
+            "seed=1",
+            "branch=U",
+            "scratch=<RUN>/home/part1-harness",
+            "expected_i=f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "out=<RUN>/home/part1-harness/morthis.json",
+            "expected_ii=156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "pattern=JJK",
+            "priority=nearest",
+            "commands=1",
+            "well=1"
+          ],
+          "cwd": "<RUN>/project",
+          "json_sha256": "1baf985bd15904aecf6e3fbc1e9e817269a3d3ad06a426a72287dad1e1f33d7a",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "2f8cfd79633e7e001cdc887905d33e4c52be64f5e9ed0ffe6cb63ef4d50164f8"
+          }
+        }
+      ],
+      "earned_sha256": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4"
+    },
+    {
+      "region": "IV",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4"
+      },
+      "steps": [
+        {
+          "log": "IV.log",
+          "sha256": "1103e613c2a2eaef2870f609935d8176896c0e5cd247cfd8f75c385237ab2d9f",
+          "required": [
+            "JOURNEY_DONE",
+            "actual Bragor Results enters V",
+            "beats=[0, 1, 2, 3, 4, 5, 6] errors=0",
+            "IV_V_HANDOFF"
+          ],
+          "wall_s": 9.45,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/iv_v_handoff.gd",
+            "--",
+            "mode=play",
+            "seed=3"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "e8601738b9b8663f8f4d1e40ec75867d722bf23bae70bebd9ab1dc54c3e18dbd"
+          }
+        }
+      ],
+      "earned_sha256": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+    },
+    {
+      "region": "V",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9"
+      },
+      "steps": [
+        {
+          "log": "V.log",
+          "sha256": "957007b8112b0c12be288682d01a0a263ed8dd40000e0ec79b0f1f36cdfbc671",
+          "required": [
+            "NERISSA_DONE",
+            "actual Nerissa Results enters VI",
+            "beats=[0, 1, 2, 3, 4, 5, 6] errors=0",
+            "V_VI_HANDOFF"
+          ],
+          "wall_s": 8.54,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/v_vi_handoff.gd",
+            "--",
+            "mode=play",
+            "seed=3"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5eedb6ecc6c64dde845392f335cc078368154d4a7a5b119b13d11ec9b96881b1"
+          }
+        }
+      ],
+      "earned_sha256": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+    },
+    {
+      "region": "VI",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9"
+      },
+      "steps": [
+        {
+          "log": "VI.log",
+          "sha256": "39b5bb3c699134709963fe1e03c1b6320ed299c90eba680bbd1acf4501fa8972",
+          "required": [
+            "VI_LANDING",
+            "high root cut only on real arrow landing",
+            "VI_DONE",
+            "actual Gharoth Results enters VII",
+            "VI_VII_HANDOFF",
+            "beats=[0, 1, 2, 3, 4, 5] errors=0"
+          ],
+          "wall_s": 10.143,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/vi_vii_handoff.gd",
+            "--",
+            "mode=play",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "5ea182e3748f4fb6d63eafa62858a311007e20be9fcf3738fb8bf7e172856ff1"
+          }
+        }
+      ],
+      "earned_sha256": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+    },
+    {
+      "region": "VII",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc"
+      },
+      "steps": [
+        {
+          "log": "VII.log",
+          "sha256": "9211f3224db4c1c04482db02e41af69fd786158b1812d69d078547137fedfff2",
+          "required": [
+            "real VII stage entry",
+            "VII_FALSE",
+            "read + visible guidance arrow cannot directly damage",
+            "no dark damage, ledger survives relight",
+            "windows=[0, 1, 2",
+            "note=false errors=0",
+            "durable Seal VII only after case",
+            "actual Nocthar Results enters VIII",
+            "VII_VIII_HANDOFF",
+            "beats=[0, 1, 2, 3] errors=0"
+          ],
+          "wall_s": 8.74,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/vii_viii_handoff.gd",
+            "--",
+            "mode=play",
+            "balcony=no",
+            "seed=2"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "105b706b129f520d6af08f1d62fa54805026d4dd6ffefcc67c618b2145c58303"
+          }
+        }
+      ],
+      "earned_sha256": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2"
+    },
+    {
+      "region": "VIII",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2"
+      },
+      "steps": [
+        {
+          "log": "VIII-surrender.log",
+          "sha256": "f357febf6e6687d2a933c82db8d882dd996d5f6ed28a5b872732806133f981e1",
+          "required": [
+            "real subdual drops weapon but no seal",
+            "VIII_SURRENDER_CP"
+          ],
+          "wall_s": 6.489,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/azrakar_journey.gd",
+            "--",
+            "mode=surrender",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "52e3daabea36b3b1dfeb9d86d0d0186ff983800939b957e3f2a45e0bc73dc509"
+          }
+        },
+        {
+          "log": "VIII-rescue-to-throne.log",
+          "sha256": "0c38ac61422b0f0543fcdc249e3c7daf5cc9b066e3915ee4ca9e5efc2e24a6b9",
+          "required": [
+            "cold yielded keeper, unearned seal",
+            "actual fresh uninterrupted guard through soldier walk",
+            "wrong side, stale guard, early release produce local retries",
+            "VIII_DONE",
+            "actual VIII Results enters throne with eight genuine owners",
+            "VIII_THRONE_HANDOFF",
+            "beats=[0, 1, 2, 3] errors=0"
+          ],
+          "wall_s": 8.349,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/viii_throne_handoff.gd",
+            "--",
+            "mode=mercy",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "1b888f6aed032935876afeaaacccfc0d62e71febad10427aac6df588c406cefa"
+          }
+        }
+      ],
+      "earned_sha256": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4"
+    },
+    {
+      "region": "Throne",
+      "prior_sha256": {
+        "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+        "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+        "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+        "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+        "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+        "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+        "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+        "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4"
+      },
+      "steps": [
+        {
+          "log": "Throne-live-wings.log",
+          "sha256": "bb0c460718e897cae45ea31182428b4b00acc8d042f223a191d733a085f0df6a",
+          "required": [
+            "real throne route from title",
+            "eight real distinct grooves and no ninth",
+            "strict live/cold Stone Wings entry exactly64",
+            "actual live phase transition durably earned before crown",
+            "THRONE_LIVE_WINGS_CP",
+            "hp=64.0"
+          ],
+          "wall_s": 5.892,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/throne_strict_journey.gd",
+            "--",
+            "mode=live-wings-stop",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "0a9af065f3c89c1f6c7117c8ee7951076eaf3c2f1262b32b6dd1dc0ff7ca8300"
+          }
+        },
+        {
+          "log": "Throne-crown-cold.log",
+          "sha256": "dfc70f3ebf6e58b1528a43a14c165ee9d5a7300f878ef94e18c2dd7b36d8959f",
+          "required": [
+            "eight real distinct grooves and no ninth",
+            "WARD_OUTSIDE",
+            "WARD_FINAL_REAL_HP",
+            "actual final hit gives crown only",
+            "THRONE_CROWN_CP",
+            "genuine cold Wings checkpoint",
+            "strict live/cold Stone Wings entry exactly64",
+            "sealed wing strikes and bypass do not reduce shared HP",
+            "WARD_REAL_HP"
+          ],
+          "wall_s": 5.937,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/throne_strict_journey.gd",
+            "--",
+            "mode=crown-cold",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "0c86f88167fb259fa186b7ec59ce59b7b20433ff462957593e6ccfa640d6f6e6"
+          }
+        },
+        {
+          "log": "Throne-order.log",
+          "sha256": "d18838d8327ef88f54270c3865c4c18075f9685223bd650ab776e8ffe0beda5b",
+          "required": [
+            "cold crown but separate order still undone",
+            "wrong facing plus held confirm did not order",
+            "correct facing still-held confirm did not order",
+            "only one physical new order creates pending ending",
+            "THRONE_ORDER_DONE"
+          ],
+          "wall_s": 4.893,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/throne_journey.gd",
+            "--",
+            "mode=order",
+            "seed=1"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "0e650ad2c2c8dc4f85fabec00d4faf76847849d7e8fee7bb21bf0f76a43f9c97"
+          }
+        },
+        {
+          "log": "Throne-epilogue.log",
+          "sha256": "43aad5ea536cc8fae055e0dffc24f87538322a886ea463f92f712c246139d681",
+          "required": [
+            "all five epilogue plates and four full seconds of silent two apples",
+            "durable finite Part I complete",
+            "THRONE_EPILOGUE_DONE watch plates=[0, 1, 2, 3, 4]"
+          ],
+          "wall_s": 2.684,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://.agent-work/independent/throne_flow.gd",
+            "--",
+            "mode=watch"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+          }
+        },
+        {
+          "log": "Throne-complete-cold.log",
+          "sha256": "8071e7a8c9a8ac6a33062bde2d3991e57f1dfd7b72cb4ed58b475140ffae9315",
+          "required": [
+            "PART1_COLD_COMPLETE owners=",
+            "no_ninth=true unchanged=9",
+            "status=Part I complete \u00b7 the Cradle is open replay=REPLAY THE DUEL"
+          ],
+          "wall_s": 2.888,
+          "argv": [
+            "/workspace/scratch/engine/godot",
+            "--headless",
+            "--path",
+            "<RUN>/project",
+            "--fixed-fps",
+            "60",
+            "--single-threaded-scene",
+            "--audio-driver",
+            "Dummy",
+            "--script",
+            "res://tests/tools/part1_journey/part1_complete_cold.gd",
+            "--"
+          ],
+          "cwd": "<RUN>/project",
+          "slots_after_sha256": {
+            "veyr_r03.cfg": "f67dd369f179f5a0437ffff84ba67fdbcfd9b9b5b5714dcbde6d65f7daee8a90",
+            "garden_r01.cfg": "156928d3cbf757ec56f3524310a32853cc33713643b866ffbf13b3c3f45fd878",
+            "morthis_r01.cfg": "9a7c7e112490e9fc88018defc918d201ec8d88843bbe933748deac0cde8769b4",
+            "bragor_r01.cfg": "ac9e595d7132b207607e6759e4958c729c2499b9f1833829dac5387b4887ebd9",
+            "nerissa_r01.cfg": "9ae4f0dc0ab5ac785e3a8c7d406c67db4485a0477c239e13deff02f393bb5ff9",
+            "gharoth_r01.cfg": "5093055e91b6237aa9aa80a55e74f5a21e15fa7f91ff84a87eed75e4eb91abbc",
+            "nocthar_r01.cfg": "1f78cb7913db9ad9e7a27c28570051afb32b0c9f3b486edf1d32b816e6fb71b2",
+            "azrakar_r01.cfg": "61c51c24d68f6805003b21068a19cc8234aa558ffe9020f68b64e586dcd7e1f4",
+            "throne_r01.cfg": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+          }
+        }
+      ],
+      "earned_sha256": "f08f24b5364038b73971bfd98010b21ed7a00644cbe2574b2dd70077d2d6529b"
+    }
+  ],
+  "import": {
+    "log": "editor-import.log",
+    "sha256": "eeea9777191ee24fe373a76a3adec1343694c39e0013862c601c0b414974640e",
+    "required": [],
+    "wall_s": 28.477,
+    "argv": [
+      "/workspace/scratch/engine/godot",
+      "--headless",
+      "--path",
+      "<RUN>/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy",
+      "--import"
+    ],
+    "cwd": "<RUN>/project",
+    "known_optional_model_import_errors": [
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Hair_1_Normal_png.png'.",
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Eye_Normal_png.png'.",
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Roughness.png'.",
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_Normal.png'.",
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Eye_Normal_png.png'.",
+      "ERROR: Can't open file from path 'res://game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Roughness.png'."
+    ]
+  },
+  "campaign_webp_imports": 34
+}

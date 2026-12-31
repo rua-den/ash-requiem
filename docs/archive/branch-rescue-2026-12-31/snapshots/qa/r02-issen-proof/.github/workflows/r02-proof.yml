@@ -1,0 +1,42 @@
+name: Kagari command validation
+on:
+  push:
+    branches: [qa/r02-issen-proof]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare Godot and local virtual display
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          which xvfb-run
+          "$RUNNER_TEMP/godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1
+      - name: Capture arena and campaigns
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p proof "$RUNNER_TEMP/saves"
+          capture() {
+            timeout 420s xvfb-run -a godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 60 --path . --script "$@"
+          }
+          capture res://tests/tools/morthis_bot/pictures.gd -- "out=$PWD/proof" "scratch=$RUNNER_TEMP/saves" only=commands 2>&1 | tee "$RUNNER_TEMP/capture"
+          ! grep -E 'SCRIPT ERROR:|^ERROR:' "$RUNNER_TEMP/capture" || exit 1
+          test "$(find proof -name '*.png' | wc -l)" -ge 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kagari-commands
+          path: proof/
+          retention-days: 5

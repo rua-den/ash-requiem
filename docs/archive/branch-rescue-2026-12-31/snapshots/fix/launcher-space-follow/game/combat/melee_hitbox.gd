@@ -1,0 +1,220 @@
+class_name MeleeHitbox
+extends Node3D
+
+const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
+const MAX_REGISTRY := 64
+const MAX_TRAVEL := 4.0
+const MAX_SAMPLE_SPACING := 0.25
+const MAX_QUERY_RESULTS := 16
+const HITBOX_RADIUS := 0.25
+const HITBOX_FORWARD := 1.0
+const TIME_EPSILON := 1e-9
+
+@export var collision_mask := 1 << 4
+@export var attacker_receiver_id: int = 0
+@export var attacker_team: int = 0
+@export var enabled := true
+
+var accepted_receiver_ids: Dictionary = {}
+var last_sample_count := 0
+var last_query_result_count := 0
+var last_reason := "idle"
+var last_debug_sphere := Vector3.ZERO
+var last_events: Array[Dictionary] = []
+var _launcher_hits: Dictionary[HitReceiver, Dictionary] = {}
+var feedback_enabled := true
+var local_hitstop := LOCAL_HITSTOP_SCRIPT.new()
+var _instance_id := 0
+var _window_index := -1
+var _last_center := Vector3.ZERO
+var _has_last_center := false
+var _latched_facing := Vector3.FORWARD
+
+func reset() -> void:
+	accepted_receiver_ids.clear()
+	last_sample_count = 0
+	last_query_result_count = 0
+	last_reason = "reset"
+	last_events.clear()
+	_launcher_hits.clear()
+	_has_last_center = false
+	_instance_id = 0
+	_window_index = -1
+	local_hitstop.reset()
+
+func is_feedback_held(current_tick: int = Engine.get_physics_frames()) -> bool:
+	return feedback_enabled and local_hitstop.is_held(current_tick)
+
+func feedback_remaining_ticks(current_tick: int = Engine.get_physics_frames()) -> int:
+	return local_hitstop.remaining_ticks(current_tick) if feedback_enabled else 0
+
+## Local-space (facing = -Z rotated to latched facing) sample offsets and radius for an action.
+func sample_offsets(action: CombatAction, facing: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if action.arc_angle_samples <= 1 or action.arc_half_angle_degrees <= 0.0:
+		out.append(facing * HITBOX_FORWARD)
+		return out
+	var half := deg_to_rad(action.arc_half_angle_degrees)
+	var angles := action.arc_angle_samples
+	var dists := maxi(action.arc_distance_samples, 1)
+	for a in angles:
+		var angle := lerpf(-half, half, float(a) / float(angles - 1))
+		var dir := facing.rotated(Vector3.UP, angle)
+		for d in dists:
+			var dist := lerpf(action.arc_min_distance, action.arc_max_distance, float(d) / float(dists - 1)) if dists > 1 else action.arc_min_distance
+			out.append(dir * dist)
+	return out
+
+func skip_held_step() -> void:
+	last_events.clear()
+	last_sample_count = 0
+	last_query_result_count = 0
+	last_reason = "held"
+	_has_last_center = false
+
+func step_hit(action: CombatAction, snapshot: Dictionary, motor_position: Vector3, facing: Vector3, space_state: PhysicsDirectSpaceState3D = null) -> Array[Dictionary]:
+	last_events.clear()
+	last_sample_count = 0
+	last_query_result_count = 0
+	last_reason = "inactive"
+	if not enabled or action == null or not motor_position.is_finite():
+		_has_last_center = false
+		return last_events.duplicate()
+	var instance := int(snapshot.get("instance_id", 0))
+	if instance <= 0:
+		_has_last_center = false
+		return last_events.duplicate()
+	var elapsed := float(snapshot.get("elapsed_seconds", NAN))
+	var planar := Vector3(facing.x, 0.0, facing.z)
+	if not planar.is_finite() or planar.length_squared() < 0.000001:
+		planar = Vector3.FORWARD
+	else:
+		planar = planar.normalized()
+	var new_instance := instance != _instance_id
+	if new_instance:
+		accepted_receiver_ids.clear()
+		_launcher_hits.clear()
+		_instance_id = instance
+		_window_index = -1
+		_has_last_center = false
+		_latched_facing = planar
+	var sampled := ActionWindows.sample(action, elapsed)
+	var open: Array = sampled["open_hit_window_indices"]
+	if open.is_empty():
+		_has_last_center = false
+		return last_events.duplicate()
+	var window := int(open[0])
+	var new_window := window != _window_index
+	if new_window:
+		if window > _window_index and action.multi_hit and action.hit_reset_policy == CombatAction.HitResetPolicy.RESET_PER_WINDOW:
+			accepted_receiver_ids.clear()
+		_window_index = window
+		_has_last_center = false
+	var center := motor_position + _latched_facing * HITBOX_FORWARD
+	last_debug_sphere = center
+	if attacker_receiver_id <= 0 or attacker_team <= 0:
+		last_reason = "invalid_attacker_identity"
+		_has_last_center = false
+		return last_events.duplicate()
+	var from := _last_center if _has_last_center else motor_position
+	var travel := from.distance_to(motor_position)
+	if not is_finite(travel) or travel > MAX_TRAVEL + TIME_EPSILON:
+		last_reason = "travel_out_of_bounds"
+		_has_last_center = false
+		return last_events.duplicate()
+	var count := ceili(travel / MAX_SAMPLE_SPACING) + 1
+	if count > 17:
+		last_reason = "sample_count_out_of_bounds"
+		_has_last_center = false
+		return last_events.duplicate()
+	if space_state == null:
+		space_state = get_world_3d().direct_space_state if get_world_3d() != null else null
+	if space_state == null:
+		last_reason = "missing_space_state"
+		_has_last_center = false
+		return last_events.duplicate()
+	var candidates: Dictionary = {}
+	var resolved_count := 0
+	var offsets := sample_offsets(action, _latched_facing)
+	var sphere_radius := HITBOX_RADIUS if action.arc_angle_samples <= 1 or action.arc_half_angle_degrees <= 0.0 else action.arc_radius
+	for index in count:
+		var query_center := from.lerp(motor_position, float(index) / float(count - 1)) if count > 1 else motor_position
+		var shape := SphereShape3D.new()
+		shape.radius = sphere_radius
+		var results: Array[Dictionary] = []
+		for offset in offsets:
+			var params := PhysicsShapeQueryParameters3D.new()
+			params.shape = shape
+			params.transform = Transform3D(Basis.IDENTITY, query_center + offset)
+			params.collision_mask = collision_mask
+			params.collide_with_areas = true
+			params.collide_with_bodies = false
+			var part := space_state.intersect_shape(params, MAX_QUERY_RESULTS)
+			last_query_result_count += part.size()
+			last_sample_count += 1
+			if part.size() >= MAX_QUERY_RESULTS:
+				last_reason = "query_saturated"
+				_has_last_center = false
+				return []
+			results.append_array(part)
+		for result in results:
+			var collider: Object = result.get("collider")
+			var hurtbox := collider as Hurtbox
+			var receiver: HitReceiver = hurtbox.get_hit_receiver() if hurtbox != null else null
+			if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0 or not receiver.is_alive():
+				continue
+			resolved_count += 1
+			if receiver.receiver_id == attacker_receiver_id or receiver.team_id == attacker_team:
+				continue
+			if candidates.has(receiver.receiver_id) and candidates[receiver.receiver_id] != receiver:
+				last_reason = "ambiguous_receiver_id"
+				_has_last_center = false
+				return []
+			candidates[receiver.receiver_id] = receiver
+	var ids: Array[int] = []
+	for receiver_id in candidates.keys():
+		var id := int(receiver_id)
+		if not accepted_receiver_ids.has(id):
+			ids.append(id)
+	ids.sort()
+	if accepted_receiver_ids.size() + ids.size() > MAX_REGISTRY:
+		last_reason = "registry_overflow"
+		_has_last_center = false
+		return []
+	for receiver_id in ids:
+		var payload := action.payload.duplicate(true)
+		payload["attack_instance"] = instance
+		payload["receiver_id"] = receiver_id
+		payload["window_index"] = window
+		payload["latched_direction"] = _latched_facing
+		payload.make_read_only()
+		var receiver := candidates[receiver_id] as HitReceiver
+		var event := receiver.apply_damage(payload)
+		if not event.is_empty():
+			accepted_receiver_ids[receiver_id] = true
+			last_events.append(event)
+			if action.tags.has(&"launcher"):
+				_launcher_hits[receiver] = event
+			if feedback_enabled:
+				local_hitstop.request(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
+				receiver.request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
+	last_reason = "hit" if not last_events.is_empty() else ("no_receiver" if resolved_count == 0 else "no_overlap")
+	_last_center = motor_position
+	_has_last_center = true
+	return last_events.duplicate()
+
+## A contact alone does not guarantee lift (elite posture, get-up immunity, lethal hit).
+## Keep references outside the deterministic hit payload, valid for only this action.
+func confirms_lift(instance: int) -> bool:
+	if instance != _instance_id:
+		return false
+	for receiver: HitReceiver in _launcher_hits:
+		if not is_instance_valid(receiver) or not receiver.is_inside_tree() or not receiver.can_process() or not receiver.is_alive():
+			continue
+		var target: Node = receiver.get_parent()
+		if target != null and not target.is_queued_for_deletion() and receiver.was_lifted_by(_launcher_hits[receiver]):
+			return true
+	return false
+
+func snapshot() -> Dictionary:
+	return {"accepted_receiver_ids": accepted_receiver_ids.keys(), "registry_size": accepted_receiver_ids.size(), "last_sample_count": last_sample_count, "last_reason": last_reason, "debug_sphere": last_debug_sphere, "last_events": last_events.duplicate(), "instance_id": _instance_id, "window_index": _window_index, "feedback_held": is_feedback_held(), "feedback_remaining_ticks": feedback_remaining_ticks()}

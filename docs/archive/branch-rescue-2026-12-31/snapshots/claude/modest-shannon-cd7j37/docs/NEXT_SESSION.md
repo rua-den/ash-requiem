@@ -1,0 +1,213 @@
+# Tiếp quản phiên sau
+
+Cập nhật 2026-12-24, phiên cloud. Phiên mới đọc file này trước, rồi `AGENTS.md`. Chi tiết và lịch sử: [STATUS.md](STATUS.md).
+
+## Bắt đầu phiên mới
+1. Trên máy chủ dự án: làm tiếp từ `main` **local**, đang hơn GitHub. Trên cloud: làm tiếp từ nhánh `handoff/...` mới nhất. Lane tách từ đó.
+2. Nếu `docs/playtests/` có log mới hơn 2026-12-23 16:48 thì đọc trước khi hỏi.
+3. Máy mới: chạy `godot --headless --import` một lần trước bộ test, rồi hoàn lại các file `*.import` bị sửa. Thiếu bước này thì vài test đỏ giả ("no resource loaders", "Could not find type").
+4. Làm theo mục ngay dưới đây.
+
+## Phiên cloud 24/12, phần hai: chương III Morthis, làm tiếp từ đây
+Chủ dự án yêu cầu: tăng chiều sâu cốt truyện và combat, rồi làm chương sau Kagari. Quyết định: [ADR-0029](adr/0029-morthis-chapter-and-companion.md), hợp đồng: [kế hoạch Morthis R01](campaign/morthis-r01/PLAN.md). **Chương đã mở** (`CampaignBook.MORTHIS_OPEN = true`); người chơi thấy nó khi save Vườn đã có cảnh hồi sinh. Chưa ai chơi tay.
+
+**Có gì mới:** Kagari đi cùng và nhận lệnh (U, tay cầm Y): dừng thời gian một vùng, rồi kéo một con vào. Xác bị giật dây chỉ chết khi dây bị cắt (đòn nặng, hất, kết liễu trên không, Slam, Issen); con giữ dây còn sống thì đòn nặng chỉ làm xác ngã. Giữ nút hút hồn lâu hơn thì dâng hồn cho Kagari. Boss Morthis bị khuất phục, không chết; nút thắt cuối do Kagari cắt.
+
+**Kiểm tra (Linux, code `30b55dc4`):** 200/200 test, validator OK, 8 trận Lab cùng seed bốn vũ khí y hệt `48c93957`, build Windows được. Một review chỉ đọc tới `eedf8fc2`, tìm hai lỗi, đã sửa trong `30b55dc4`; phần sau đó điều phối tự đọc. Chưa chạy exe trên Windows, chưa thử tay cầm, chưa đo GPU.
+
+**Số của bot, seed 1-3, từ menu tới cảnh kết, không dịch chuyển:**
+
+| Cách chơi | Qua | Chết | Tổng giây |
+|---|---|---|---|
+| Có lệnh Kagari | 3/3 | 2 | 169, 181, 240 |
+| Không lệnh | 3/3 | 10 | 236, 479, 297 |
+| Có lệnh, đánh con giữ dây trước | 3/3 | 3 | 168, 218, 293 |
+
+Boss 720 máu cộng ba hồn thoát ra ở nửa máu: 6 seed chết 6 lần có lệnh, 15 lần không; trận thắng trung vị 71 giây, dưới mức 75 của plan, giữ nguyên vì 810 máu chỉ làm chết nhiều hơn.
+
+**Việc còn lại:**
+1. Chủ dự án chơi thử chương III và duyệt bốn đề xuất truyện: vòm đổ giết hai người của Kagari; tên Kane từ lô K-ANE; xác 0730 là đồng đội cũ; Morthis sống.
+2. Người chỉ bấm đòn nhẹ không cắt được dây; sau ba lần ngã màn hình chỉ phím đòn nặng. Chưa rõ người chơi có hiểu không.
+3. Results đếm cả xác nằm xuống theo con giữ dây là quái đã hạ. HUD trong trận đếm đúng.
+4. Đã sửa sau đó: 10a và 10b thêm quái (hết 10a là 3 xác, 10b là 4); âm thanh riêng cho dây, Morthis và vùng của Kagari; dấu "!" không đè chữ ARMOR; vệt ngón tay dừng ở mép sân; tên Kagari có viền tối.
+5. Công cụ bot: `python3 tests/tools/morthis_bot/run_morthis_bot.py --configs base nocmd holder jjj --seeds 1 2 3`.
+
+## Phiên cloud 24/12, phần ba: nhạc, SFX và VFX
+- **Nhạc và SFX** (PR #97): bài dàn nhạc riêng cho menu, lúc yên, đánh, elite, Varkhan, Kagari, Morthis; tiếng thu thật trộn với tiếng tổng hợp; cung và roi có tiếng riêng. Nguồn và quyền: `game/audio/PROVENANCE.md`. Chọn theo mô tả và số đo, chưa ai nghe trong game.
+- **VFX** (`game/vfx/combat/`): Issen vệt mực và ánh sáng, đòn nặng và Slam nứt đất, đỡ hoàn hảo tóe tia, chết tan thành tro, dây đứt, chuông Morthis, vùng dừng thời gian. `AshCombatFx` chỉ nghe tín hiệu, không ghi trạng thái combat; 8 trận Lab cùng seed y hệt trước.
+- **Boss:** `boss_fx.gd` cho Varkhan (lò rèn, đất nứt) và Kagari boss Vườn (roi vàng, nổ sát người, bụi thời gian). Trận cùng seed của cả hai y hệt trước.
+- **Credits:** CONTROLS & SETTINGS, nút Credits, có đủ phần ghi tên bắt buộc của nhạc CC BY 4.0. Đổi nhạc thì sửa cả `credits_page.gd`.
+- **Kiểm tra (Linux):** 27 test liên quan đạt, validator OK; bộ đầy đủ để CI chạy. Ảnh chụp bằng OpenGL phần mềm, chưa xem trên GPU thật và chưa đo FPS.
+
+**Việc còn lại:**
+1. Bài Varkhan của Scott Buckley có thể làm người stream bị báo Content ID. Chủ dự án thấy phiền thì đổi bài.
+2. Chủ dự án nghe nhạc và xem hiệu ứng trong game: to nhỏ, lóa, che nhân vật, FPS.
+
+## Phiên cloud 24/12, phần một
+Phần chính đã vào `main` qua PR #93 (`50411e07`). Phần đo Vườn và biển ở Veyr (`d7697551`) đi PR kế tiếp. Push thẳng lên `main` từ cloud bị hook của môi trường chặn, nên đi qua PR rồi merge khi CI xanh; chủ dự án đã cho toàn quyền làm vậy.
+
+**Kiểm tra (Linux):** 192/192 test đạt, validator OK, review không có lỗi chặn (chỉ đọc tới `4e430120`; phần K6 sau đó do điều phối tự đọc diff), soak 120 giây sạch, build Windows được, gói mở headless 600 frame không lỗi script. Chưa chạy exe trên Windows, chưa ai chơi tay.
+
+**Đã xong, 8 mục của danh sách cũ:**
+1. Checkpoint có tên đọc được ở cả hai chương; dòng Retry và mục tiêu Veyr cũng hết lộ mã.
+2. Lời thoại Kagari thành phụ đề thấp; cô đứng thấp trên màn hình thì câu đó lên dải trên.
+3. Vùng tĩnh 08a dời 1 m vào trong, bán kính giữ 5 m. Nhãn tời cao hơn đầu Kane, tời Vườn có màu xanh đồng.
+4. 07c không lỗi: bot giết quái nổ lúc ngòi cháy 0,62 trên 1,2 giây. `garden_teach_smoke` chứng minh đòn dạy ở 07a, 07c, U3, D1 đều trúng Kane đứng yên trong phòng thật; bot không bị chạm ở 07a và D1 vì lao sát vào vùng trống bên trong.
+5. U3 và D1 đổi thứ tự đợt và chỗ đứng: sát thủ và Chainbearer ra đòn 10/10 lượt, trước là 0/10.
+6. Sát thủ Endless đánh từ ngoài màn hình là có thật, chỉ khi zoom sát (15 trên 163 đòn; zoom mặc định 0/134). Đã dùng luật của lính giáo, còn 7 đòn lệch sát mép.
+7. Smoke Vườn cộng lại khoảng 50 giây trên Linux, dưới trần 120. Số 140-150 giây cũ là ước tính trên Windows, chưa đo lại.
+8. 5b đủ số, xem [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).
+
+**Ngoài danh sách:** HUD Campaign chỉ còn số quái, thời gian, Style; tiêu đề dời lên sát dòng mục tiêu. `BL-speedcap` đã merge.
+
+**Găng kém đi trong Endless là do bot, không phải lỗi:** sau khi sửa đòn lướt, cùng 40 cặp seed thì găng kém hơn ở 27, hơn ở 9, bằng ở 4. Bot bấm đòn lao theo nhịp cố định cả khi đã sát quái; trước đây găng không nhúc nhích, giờ lao 2,8 m và xuyên qua đám quái. Bỏ riêng đòn lao khỏi nhịp của bot: 17 kém, 19 hơn, 4 bằng. Riêng Kane vẫn thấp hơn một chút (7 xuống 6 wave), chưa rõ có phải nhiễu. Đòn lao của katana cũng xuyên qua mục tiêu y như vậy. Không đổi code. Bảng kỷ lục Lab giữ nguyên, nên điểm găng và song đao cũ nằm chung với điểm mới.
+
+**Vườn, 80 lượt bot (4 vũ khí, có và không phòng thủ, 5 seed, hai nhánh):** Campaign chỉ phát Vesper (katana), ba vũ khí kia là giả định. Katana 20/20 lượt thắng, 0 lần chết; máu thấp nhất 55 (có phòng thủ) và 20 (không). Không kẹt, không rơi, không lỗi script. Kagari là chỗ nguy hiểm duy nhất; với katana và găng, đòn nổ sát người (điều phối tự thêm, chưa duyệt) gây nhiều sát thương nhất. Không hút hồn, không phòng thủ, 1 lượt mỗi vũ khí: katana chết 1 lần rồi thắng. Roi không phòng thủ thua Kagari 10/10 khi bot đứng 3,5 m, thắng 5/5 khi đứng 1,3 m: do khoảng cách, không phải vũ khí hỏng.
+
+**Việc còn lại, theo thứ tự:**
+1. **Chờ chủ dự án chơi thử:** đòn lao khi đã sát quái thì xuyên qua mục tiêu, mọi vũ khí. `P3-F03` trong `FEATURE_CATALOG.md` có nhắc "bounded target magnetism". Sửa thì đổi cả katana và làm lệch điểm trận Lab, nên không tự làm trước khi có người thấy khó chịu.
+2. Bot: chỉ lao khi còn ngoài tầm, để số găng sau này đúng hơn.
+3. Lính giáo với cung: ghi Kane đang làm gì lúc trúng đòn. Cung chịu nhiều nhất.
+4. D2: vùng tĩnh rộng hơn kênh 0,5 m mỗi bên, chỉ là hình, để nguyên.
+
+**Advisor đề xuất, không làm:** đổi số elite, quái nổ hay lính giáo (chỉ có bằng chứng từ bot); xóa bảng kỷ lục Lab (mất cả kỷ lục katana, cung, roi).
+
+**Chủ dự án chốt 24/12, lần hai:** được merge luôn; test lỏng (chỉ test liên quan, validator, CI) để đi nhanh; thêm nhiều VFX và làm lại nhạc nền, SFX bằng nguồn miễn phí.
+
+**Chủ dự án chốt 24/12:** từ giờ điều phối tự gọi advisor bàn rồi tự quyết, xong tới đâu push tới đó, được merge vào `main`. Quyết định này thay các câu "không push" ở dưới và trong `AGENTS.md`.
+
+## Phiên local đêm 23 rạng 24/12, đã xong
+**Chương Vườn đã mở** (`CampaignBook.GARDEN_OPEN = true`, `ea710335`). Người chơi có ấn I (xong Veyr) thấy nút "CONTINUE TO THE GARDEN" ở Results và màn chọn chương ở Campaign. Chưa ai chơi tay.
+
+**Phiên cloud:** `main` trên GitHub còn cũ. Bắt đầu từ nhánh `handoff/...` mới nhất, không từ `main`. Ảnh xem trước và số thô của bot chỉ có trên máy chủ dự án. Clone mới phải chạy `godot --headless --import` một lần trước khi test: thiếu nó thì `garden_rebirth_smoke` và `garden_route_smoke` đỏ giả ("no resource loaders" ở `AR1_R0*.webp`).
+
+**Kiểm tra:** code game ở `ea710335` (các commit sau đó chỉ đổi tài liệu và công cụ bot). Trên Windows, 190/190 smoke đạt, nhưng không phải trong một lượt: lượt đầu 178/190, 12 cái dài bị ngắt vì quá 300 giây khi máy bị việc khác chiếm CPU; chạy lại 12 cái đó với giờ chờ dài hơn thì đạt hết. Validator OK. Build Windows được, exe mở headless 600 frame không lỗi. Review chỉ đọc tới `d46a0237` cộng `bc7504e9`: không có lỗi chặn; phần đòn đầu của quái (`dd2d0638`) và commit mở cờ thì điều phối tự đọc diff, chưa có review riêng.
+
+**Đã merge trong phiên này:** viền sáng cho vùng nguy hiểm; G5 route; sửa lỗi logger ở trận Kagari; 5a Endless theo màn; sửa nút Continue và Replay của Vườn; G9 hồi sinh; G6 đo nhóm quái và cú quét đầu của Chainbearer; gộp smoke Vườn; bot đi trọn đường từ Results của Veyr tới hết hồi sinh (`run_garden_bot.py --journey`); ghi save Veyr an toàn hơn; đòn đầu của lính giáo 07a, quái nổ 07c, pháp sư 08a không bị đòn nhẹ cắt; mở Vườn; 5b.
+
+**Chủ dự án chốt trong phiên này:** câu hỏi nào có đề xuất thì làm theo đề xuất, khỏi hỏi. Theo đó: cho sửa ghi save Veyr, cho sửa `BL-speedcap`, đầu xương giữ cỡ 1,0. **Khi bàn giao thì push** `main` local lên `handoff/<ngày-giờ>` và mọi nhánh liên quan chưa merge; không push thẳng lên `main`; nhánh nào không lên được thì liệt kê kèm lệnh. Ngoài lúc bàn giao thì không push. Chủ dự án đang chơi game thì không mở cửa sổ và chạy nhẹ.
+
+**Chờ chủ dự án xem khi rảnh** (việc khác vẫn chạy):
+- Chơi thử Vườn. Bot không né, không đỡ vẫn thắng trọn chương, 0 lần chết.
+- Đòn nổ khi đứng sát Kagari là điều phối tự thêm, tắt bằng `burst_enabled = false` trong `boss/kagari_tuning.tres`.
+- Cảnh R03: tranh vẽ hai tay đã nắm nhau, nên cô "đưa tay" chỉ là ánh sáng lan tới. Muốn đúng kịch bản thì cần tranh mới. Tiếng tim đập đang mượn tiếng bước chân.
+- Ảnh trên máy chủ dự án, trong `.agent-work/previews/`: `garden-g10`, `garden-g9`, `garden-rims`, `endless-5a`, `garden-g7`, `garden-g8`, `grunt-looks-6a`, `enemy-looks-4b`.
+
+## Đang ở đâu
+- P0 đến P6 đạt (P3 đến P6 theo quyết định của chủ dự án). P7 còn mở. Ưu tiên: chốt v1 Combat Lab, và Campaign tới hết màn Kagari theo lệnh mới 23/12.
+- Lần kiểm tra cuối (Linux, code `a438370`): test 179/179, validator OK, soak 150 giây sạch, review không có lỗi chặn, build Windows được. Chưa mở exe, chưa chạy test trên Windows, chưa đo GPU.
+
+## Đợt tối 23/12, đã xong (code game `6a5e513`)
+Trên nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Kết quả kiểm tra: [báo cáo P7](qa/P7-gate-report.md).
+- **P4, P5, P6** là PASS theo quyết định của chủ dự án. Phần chưa kiểm bằng tay nằm đầu mỗi báo cáo.
+- **Map 2:** tường vô hình trên mọi mép rơi được (`a828830`). Đọc code thì quái không bị tường này chặn; cú lao thật của Varkhan đã thử ở đợt quái.
+- **Roi:** đòn kéo không còn tự bước vào vùng mù của chính nó (`65153f0`). Bot spam đòn nặng sống 51-112 giây thay vì khoảng 20 giây, vẫn thua 3/3. Phần còn sót sửa ở đợt quái.
+- **Menu chính:** mô tả nút hiện ở một dòng cố định cho chuột, bàn phím và tay cầm (`9e1804b`).
+- **Style:** chuỗi 5 đòn lặp lại bị tính là lặp (`a31a3f0`). Bot 60 trận mỗi luật, bảng trong [báo cáo P6](qa/P6-gate-report.md): spam nhẹ song đao hết chạm S, spam nhẹ katana và roi mất khoảng 30% điểm mỗi phút, đánh đa dạng gần như không đổi. Cung đánh đa dạng bị tính lặp 21% số lần ghi điểm (trước 16%) nhưng không mất điểm; chưa rõ vì sao bị tính lặp.
+- **Kịch bản "đa dạng" trong `style_farming_smoke`** đổi là đúng: bản cũ với katana chỉ lặp 5 đòn mặt đất, chưa từng trúng đòn hất, đòn trên không hay Slam. Ngưỡng của test giữ nguyên.
+
+## Đợt quái, đêm 23/12, đã xong (code game `a438370`)
+Chủ dự án chốt: model người chỉ dành cho boss và quái mạnh, còn lại là xương. Kế hoạch, kết quả và số liệu: [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).
+- Lính, pháp sư, sát thủ là xương trở lại, nhiều dáng. Elite, lính khiên, lính búa, Varkhan vẫn là người.
+- Hai loại mới, **quái nổ** và **lính giáo**, có trong Endless và ENTER LAB. Trận tính điểm và đội hình Campaign không đổi.
+- Roi: giữ phím tiến khi quái đã sát người không còn đẩy người chơi vào vùng mù (`581aabb`). Varkhan lao thật cạnh tường map 2 không kẹt, không rơi (`e41dea0`).
+- **Map mới tới màn Kagari** (chủ dự án chốt 23/12): [kế hoạch Garden R01](campaign/garden-r01/PLAN.md), có bảng lane và trạng thái. Chạy song song với kế hoạch quái.
+- **Việc kế tiếp: bảng "Kế hoạch dài" trong [ENEMY_VARIETY_PLAN.md](ENEMY_VARIETY_PLAN.md).** Lấy lane đầu tiên chưa xong. Lane tách từ `main` local. Lane ghi "đang chạy" mà code không có trên nhánh thì máy cũ đã mất, làm lại. Góp ý nhỏ của review nằm ở `BL-newfoes` trong [P7-known-issues.md](qa/P7-known-issues.md).
+
+## Cách làm việc chủ dự án đã chốt
+- Phiên chính chỉ điều phối: viết brief, đọc diff, merge, chạy bộ test cuối, báo cáo bằng tiếng Việt. Sonnet viết code, mỗi lane một worktree, không đụng file của nhau.
+- Test xanh và review hết blocker thì merge luôn vào `main` local rồi báo SHA. Chủ dự án tự push `main`. Ở phiên cloud, chủ dự án đã cho push việc xong lên nhánh của phiên để khỏi mất code.
+- **Tự test, đừng đẩy sang chủ dự án** (chốt 23/12): cho bot chơi đúng chế độ thật, chụp ảnh ở camera thật rồi tự xem, đo bằng số. Kết quả trên Linux tính là pass, không đòi chạy lại trên Windows, nhưng ghi đúng là "pass trên Linux". Chuyện thích hay không thì chụp ảnh gửi chủ dự án xem. Chỉ còn nhờ: tay cầm thật và quyết định nhận bản. Số của bot không ghi thành người chơi.
+- Chủ dự án không thích bị hỏi nhiều: tự tra trước, chỉ hỏi khi thật cần quyết.
+- Worktree mới có thể xuất phát từ `origin/main` cũ, nên lane phải chạy `git merge main` trước (ở phiên cloud thì tách thẳng từ nhánh của phiên, vì `origin/main` cũ hơn nhiều).
+- Limit 5h chạm 97% thì dừng và viết handoff. Hook nhắc việc này nằm trong `.claude/settings.local.json` và `.agent-work/usage_guard.py`, chỉ có trên máy của chủ dự án.
+- Trả lời chủ dự án bằng tiếng Việt, ngắn, xưng hô mày/tao.
+
+## Đợt mới nhất 23/12, code game tới `6f10858`
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Kết quả kiểm tra nằm trong [báo cáo P7](qa/P7-gate-report.md).
+- **Log 16:46 và 16:48** là chế độ luyện (`combat_lab`), không phải trận tính điểm. Số liệu nằm trong báo cáo P4 đến P7.
+- **Menu chính** có nút **3-WAVE CHALLENGE** cho trận tính điểm.
+- **Render scale "Auto"** là mặc định: GPU quá tải kéo dài thì hạ 100, 85, 70%, không tăng lại giữa trận. Mức 100% lưu từ trước được đọc thành Auto; chọn lại 100% thì giữ. Chưa có số đo GPU thật.
+- **"2880x1620" trong log cũ không phải số điểm ảnh**, chỉ là cửa sổ nhân tỉ lệ giao diện. Dùng `render_px`. Hệ số sửa sai theo số đó đã bỏ, nên 85% và 70% giờ nét hơn và nặng hơn trước.
+- **GPU 25 ms ở 1080p, Effects High:** chưa rõ nguyên nhân, độ phân giải không giải thích hết.
+- **Bot trận tính điểm:** `python scripts/run_lab_bot.py`, 57 trận, bảng số trong [báo cáo P6](qa/P6-gate-report.md). Chưa chỉnh số cân bằng nào.
+
+## Đợt trước 23/12, code tới `20d48e2`
+Cùng nhánh `claude/modest-shannon-cd7j37`, đã push, nay đã vào `main`. Test 172/172 trên Linux, review không có lỗi chặn.
+- **Log chơi:** gom lại ghi mỗi giây một lần. Có thêm `session_kind` (lab, endless, training, tutorial, combat_lab, campaign), loại quái, `soul_dropped`, `soul_expired`, `absorb_refused`, `run_end` (rank, điểm, thưởng), và số liệu cho từng lần khựng hình. Trên Linux không đo được là nhẹ hơn. Chưa kiểm trên Windows, nhất là đoạn cuối log khi bấm Stop.
+- **Rơi vực map 1:** tường vô hình trên lan can (lớp vật lý 6, chỉ chặn người chơi trong Campaign), lan can thật ở mép nam của sân, chỗ hồi sinh chỉ lưu trên sàn. Bệ bánh xe nước không còn nhảy tắt xuống kênh được, phải đi cầu thang; chủ dự án đã được báo. Map 2 có chỗ hồi sinh mới; tường vô hình đã thêm ở đợt tối 23/12.
+- **Giao diện:** hai nhánh Steady Draw ghi rõ mức, hai thẻ vũ khí bằng nhau (`loadout_smoke` xanh cả trên Linux), kiểu cửa sổ và độ phân giải chỉ lưu khi bấm Keep.
+- **Giới hạn nhỏ:** trên dốc gắt, lan can sát người vẫn tính là sàn, nên chỗ hồi sinh có thể sát mép (vẫn trên sàn). Đi từ map 2 về map 1 thì log vẫn ghi `unfinished`.
+
+## Phiên cloud 23/12, code tới `f7181df`
+Nằm trên nhánh `claude/modest-shannon-cd7j37`, nay đã vào `main`. Chủ dự án tự merge và push `main`.
+- **Log 14:38 và 14:40** đều là Campaign, Kane, katana, không có trận Lab. Số liệu nằm trong báo cáo P4 đến P7.
+- **Style:** R-5-06 đã sửa, `loop_gain_scale` 0,65 xuống 0,40. Đánh đa dạng hơn lặp một nút 1,69 lần (katana), 1,51 lần (găng). Spam găng giờ lên A, cung đánh đa dạng lên S. Chưa kiểm bằng trận Lab thật.
+- **Skill tree:** dùng lại 27 tranh của chủ dự án, có trong bản build. Chủ dự án xác nhận tự gen và giữ quyền ngày 23/12; tên công cụ chưa ghi. Hình vẽ bằng code chỉ là dự phòng.
+- **Armory:** camera đứng yên theo từng vũ khí, nhân vật không bị giật khi cầm cung. Roi Mars được kéo gần, đầu roi ra ngoài khung. Test bao cả skin Crimson Shroud và Kane R4.
+- **Áo choàng Kagari** (skin tím mặc định): nửa dưới không còn tách khỏi nửa trên khi vung nhanh.
+- **Kiểm tra trên Linux:** 169/170, cái đỏ là `loadout_smoke`, đã sửa ở đợt trên. Nguyên nhân là chiều cao lẻ, không phải thiếu font. Review không có lỗi chặn.
+
+## Đã vào `main` ngày 23/12
+Mốc code đã kiểm tra: `526329f`. Bộ test đầy đủ 169/169, `validate_project.py` OK, build Windows và mở thử exe headless đều sạch, review không có lỗi chặn. Chưa ai chơi tay bản này.
+- **Lab dài hơn:** 40 quái thay vì 12, vẫn 3 wave, tối đa 5 con sống, máu không đổi. Bot mất 144-309 giây. Ước tính người chơi 5-8 phút, chưa đo.
+- **Pháp sư trong Lab** chờ lượt đánh, đạn đang bay tính là một mối đe dọa, chỉ bắt đầu bắn khi ở trong màn hình. Campaign, Endless, Training không đổi.
+- **Style:** một đòn hoặc chuỗi cố định tới 4 đòn (nay là 5) dừng ở A (700 điểm). Một nhát trúng nhiều quái tính là một đòn. Đỡ hoàn hảo và Issen không bị phạt.
+- **True Issen:** từ 2 lần bấm né không ra Issen trong 90 tick thì lần sau chỉ là né thường. Nhịp 60 tick vẫn ra 17,1%, cố ý không chặn.
+- **Varkhan:** vùng trúng đòn 4,1 m, khớp model. **Sát thủ:** viền vàng thay cho trắng xóa, thời điểm giữ nguyên.
+- **Thưởng Lab** về mức cũ: Cinder nhân 0,319 (42/46/52 ở B/A/S), Mastery nhân 0,68 Edge, 0,335 Vigil, 0,24 Pyre. Các số nằm trong `combat_lab.tres`.
+- **Bảng kỷ lục Lab mới** thay bảng cũ theo quyết định của chủ dự án (`records_revision = 2`). Endless giữ nguyên.
+- **Hiệu ứng Cinder Step và hồn** làm lại, ảnh ở `.agent-work/previews/cinder-fx/`. Màu hồn đổi từ xanh nhạt sang vàng ngà, chờ chủ dự án xem.
+- **Đạn pháp sư** là cầu lửa tím có đuôi, tầm trúng không đổi. Ảnh ở `.agent-work/previews/caster-bolt/`.
+- **Sửa lỗi chiến đấu:** trúng đòn không còn trả lại lượt né, Alt-Tab không thoát choáng, pháp sư không kẹt trên không, cung không xuyên tường, roi kéo được lính và sát thủ đang bay.
+- **Phần vỏ:** Effects đổi ngay trong Pause, cây kỹ năng có sao lưu khi file hỏng, bản phát hành kèm `GODOT_ENGINE_NOTICES.txt`.
+- **Khoảng 32 lỗi nhỏ đã sửa.** Dễ thấy nhất: pháp sư Lab hủy phát bắn khi ra ngoài màn hình, True Issen bị từ chối có báo trên HUD, hỗ trợ ngắm không xoay về quái sau tường, skin chibi đấm đúng tay, vệt gió cho găng, song đao và roi, hoàn tác cài đặt màn hình đúng.
+- **Log chơi** ghi thêm từng đòn trúng kể cả đòn kết liễu, hút hồn, True Issen bị từ chối, rank và thời gian từng wave (`hit_dealt`, `soul_absorbed`, `absorb_lost`, `issen_refused`, `style_rank`, `wave_clear`).
+- Danh sách lỗi: [P7-known-issues.md](qa/P7-known-issues.md). Sáu lỗi lớn đã sửa hết, nguồn hai phim mở đầu đã ghi theo xác nhận của chủ dự án ngày 23/12. Đừng hỏi lại.
+
+## Việc kế tiếp
+**Việc còn thiếu để đóng P7** (số của bot không thay được):
+- Một trận 3-WAVE CHALLENGE do người chơi tới màn kết quả. Mục tiêu là 5-10 phút, bot chỉ mất khoảng 2-3,5 phút, nên có thể trận còn ngắn. Log đó cho luôn FPS thật.
+- Mở exe trên máy Windows khác không có Godot, một người mới chơi thử, và tay cầm thật. Chủ dự án có thể quyết định bỏ, khi đó ghi là bỏ, không ghi là đã test.
+- Chủ dự án nhận hay không nhận v1.
+
+**Khi có log chơi mới:**
+1. Ưu tiên trận Lab tính điểm (`session_kind: lab`). Hai log 16:46 và 16:48 là `combat_lab`, chế độ luyện từ nút ENTER LAB, không có wave hay thưởng. Đọc log, trả lời từng mục trong danh sách chơi thử bằng số liệu: thời gian trận và từng wave, rank, True Issen thành công và bị từ chối, hút hồn được và mất, nguồn sát thương nhận vào.
+2. So rank và thưởng Lab với số Style mới (0,40). Chỉ chỉnh tiếp khi log Lab cho thấy lệch. Không hạ chuẩn test.
+3. Xem các dòng `hitch`: `logger_ms`, `physics_ticks`, `pipelines_new`. Đó là căn cứ để chọn chỗ sửa cho BL-hitch. Hai lần khựng nặng nhất trước đây xảy ra khi không còn quái, nên đừng tối ưu code chiến đấu khi chưa có số.
+4. Cập nhật báo cáo P4 đến P7 theo bằng chứng mới. Không tự đánh dấu PASS thay chủ dự án.
+
+**Khi chưa có log:** xem các dòng chưa ghi "Fixed" trong [P7-known-issues.md](qa/P7-known-issues.md), phần lớn là dọn code hoặc chưa tái hiện được. Việc cụ thể còn lại:
+- Thưởng Cinder gần như không theo cách đánh. Đây là số cân bằng, đừng tự chỉnh.
+
+Kiểm tra cuối mỗi đợt: `python scripts/run_smokes.py --jobs 10` (khoảng 6 phút), `python scripts/validate_project.py`, một `ash-review` chỉ đọc, `python scripts/build_windows.py`. Thêm `python scripts/run_soak.py --pack build/windows/AshRequiem.exe` khi đụng vòng đời arena hoặc bộ nhớ.
+
+## Danh sách chơi thử cho chủ dự án (gom P4 đến P7)
+**Quái mới, xem trước tiên:** vào ENTER LAB, lại gần con xanh (lính giáo) và con cam (quái nổ). Bước ngang có né được giáo không, vòng nổ có dễ thấy không, dáng xương nào chưa ưng. Rồi chơi Endless qua wave 7.
+
+Chơi bản exe trong `build/windows/`, trừ khi ghi khác. Exe không ghi log vào repo, nên muốn có log thì chạy từ editor (F5).
+1. Ba trận Lab tính điểm trọn vẹn (nút **3-WAVE CHALLENGE** ở menu chính): thời gian, rank, có thấy quá dài hay quá hiền không. (P7, P6)
+2. Trong Training, 20 lần liền: đánh thường, hất, hai đòn trên không, Slam. (P4)
+3. Một trận cố lặp một đòn, một trận đánh đa dạng: rank mỗi trận. (P6)
+4. Một lần Deflect, một lần True Issen, một lần Chain Issen. Để ý lần né đúng nhịp mà không ra Issen, và dòng "NO ISSEN · DODGING TOO OFTEN". (P5)
+5. Hút hồn lúc an toàn và lúc bị đánh. Màu hồn mới có dễ thấy không. (P5)
+6. Restart nhanh 10 lần: thắng, thua, Retry, Main Menu. (P7)
+7. Nhờ một người chưa chơi bao giờ chơi thử, và mở zip trên máy Windows khác không có Godot. (P7)
+8. Tay cầm thật, khi có. (P7)
+9. Zoom gần nhất trong Lab: pháp sư ở mép màn hình có đi giật không. Skin chibi: cú đấm trái đầu chuỗi găng có tự nhiên không. Trong Pause gạt Effects Low rồi High xem có đổi ngay không.
+10. Campaign mới từ đầu theo nhánh B rồi nhánh A, xem cảnh trao ấn, đánh sát thủ ở A3 hoặc B3. Không dùng save 17:05.
+
+## Chờ chủ dự án quyết
+- Skill bị khóa ở nhánh Edge hơi tối, có cần sáng hơn không. Tên công cụ đã gen ba tấm tranh skill.
+- Sau buổi chơi: nhận hay từ chối v1 (P7-F06).
+- Lời nhắc ở rương T04 có làm người chơi tưởng mở được không. Lính búa (4,7 giây) và Varkhan (khoảng 22 giây) có chết quá nhanh không.
+- Hook `C:/GitHooks/commit-msg` xóa dòng `Co-Authored-By: Bifrost`. Chủ dự án bảo bỏ qua, không lách hook.
+
+## Để sau
+Kinh tế Campaign, Kagari đồng hành và Region II.
+
+## Lưu ý riêng cho máy Windows của chủ dự án
+- Bốn worktree trong `.codex/worktrees/` không phải của phiên này, đừng xóa.
+- Ảnh xem trước (`.agent-work/previews/`) và số thô của bot (`.agent-work/lab-bot/`) không vào git. Bản của phiên cloud mất khi máy cloud bị thu hồi; chạy lại bot để có số thô mới.
+- `origin` bị từ chối SSH từ phiên Claude; dùng `git@github-personal:rua-den/ash-requiem.git` thì đọc được. Không có `gh` nên chưa xem được CI.
+- Import của Godot có thể sửa nhiều file `.import` đang được git theo dõi. Hoàn lại, đừng commit.

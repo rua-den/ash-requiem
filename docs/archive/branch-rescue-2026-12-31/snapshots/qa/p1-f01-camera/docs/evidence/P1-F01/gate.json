@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "feature_id": "P1-F01",
+  "spec": "docs/features/P1-F01-camera-projection-framing-spike.md",
+  "candidate_commit": "092f5001ca6fb1ff2df953fece6672663b54e423",
+  "readiness": {
+    "verdict": "READY",
+    "report": "docs/evidence/P1-F01/readiness-review.md",
+    "open_blocker": 0,
+    "open_major": 0
+  },
+  "tests": {
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P1-F01/test-report.md",
+    "required_case_ids": [
+      "P1-F01-T01",
+      "P1-F01-T02",
+      "P1-F01-T03",
+      "P1-F01-T04",
+      "P1-F01-T05",
+      "P1-F01-T06",
+      "P1-F01-T07",
+      "P1-F01-T08",
+      "P1-F01-T09",
+      "P1-F01-T10"
+    ],
+    "passed_case_ids": [
+      "P1-F01-T01",
+      "P1-F01-T10"
+    ]
+  },
+  "manual_validation": {
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P1-F01/playtest-report.md",
+    "reason": "Diagnostic owner observations produced fixes, but the frozen-candidate two-order A/B rubric and performance capture remain pending."
+  },
+  "scope_audit": {
+    "verdict": "PASS",
+    "report": "docs/evidence/P1-F01/review-report.md",
+    "candidate_commit": "092f5001ca6fb1ff2df953fece6672663b54e423"
+  },
+  "review": {
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P1-F01/review-report.md",
+    "reviewed_commit": "092f5001ca6fb1ff2df953fece6672663b54e423",
+    "open_blocker": 0,
+    "open_major": 2
+  },
+  "dod": {
+    "verdict": "IN_PROGRESS",
+    "report": "docs/evidence/P1-F01/review-report.md"
+  },
+  "remote_ci": {
+    "verdict": "PASS",
+    "run_url": "https://github.com/rua-den/ash-requiem/actions/runs/46919916159"
+  }
+}

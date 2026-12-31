@@ -1,0 +1,422 @@
+extends SceneTree
+
+# Skill tree S2/S3: the screen opens from the main menu (flag on), shows three Style columns, buys / forks / refunds /
+# respecs Pyre, Vigil and Edge nodes through SkillProfile, refuses pending nodes, navigates by focus, persists, and
+# SkillRuntime applies only enabled Styles (and nothing while the flag is off or in Training).
+#   godot --headless --path . --script res://tests/playtest/skill_tree_ui_smoke.gd
+
+const PROFILE_PATH := "user://skill_tree_ui_smoke_profile.cfg"
+
+var _fails := 0
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if not condition:
+		_fails += 1
+		print("SKILL_TREE_UI_SMOKE FAIL ", label)
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+func _action_event(action_name: String) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = action_name
+	event.pressed = true
+	return event
+
+func _wipe() -> void:
+	if FileAccess.file_exists(PROFILE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PROFILE_PATH))
+
+## The shipped tree, with every Pyre pending marker cleared so the whole branch is buyable in the test.
+func _open_tree() -> SkillTree:
+	var copy := SkillTree.shared().duplicate(true) as SkillTree
+	for node in copy.nodes_of_style(SkillNode.Style.PYRE):
+		node.pending_field = false
+		for variant in node.all_variants():
+			for effect: SkillEffect in variant:
+				effect.pending_field = false
+	return copy
+
+func _run() -> void:
+	IsolatedUserConfig.begin("skill_tree_ui_smoke")
+	SkillProfile.config_path = PROFILE_PATH
+	_wipe()
+	PlaytestSession.intro_seen = true
+
+	# --- flag off: release keeps the stock menu; the editor shows an explicit opt-in
+	_check(not SkillTreeFlags.enabled, "flag off by default")
+	var plain_menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(plain_menu)
+	await _frames(2)
+	var editor := SkillTreeFlags.editor_playtest_available()
+	_check(plain_menu.buttons.size() == (8 if editor else 7) and plain_menu.skill_tree == null,
+		"flag off: only Editor offers opt-in; the screen is not built")
+	plain_menu.queue_free()
+	await _frames(2)
+	var base_style := StyleConfig.new()
+	_check(SkillRuntime.style_config(base_style) == base_style, "flag off: style config returned untouched")
+
+	# --- flag on: menu hook
+	SkillTreeFlags.enabled = true
+	var menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await _frames(3)
+	var button: Button = null
+	for b: Button in menu.buttons:
+		if b.text == "SKILL TREE":
+			button = b
+	_check(button != null and menu.buttons.size() == 8, "flag on: SKILL TREE button added (8 buttons)")
+	_check(menu.buttons.find(button) == menu.buttons.find(menu._armory_button) + 1, "SKILL TREE sits right after ARMORY")
+
+	var tree := _open_tree()
+	var screen: AshSkillTreeScreen = menu.skill_tree
+	button.pressed.emit()
+	await _frames(2)
+	_check(screen.visible and not menu._box.visible, "screen opens, menu column hidden")
+	# Re-open with an injected profile and tree.
+	var profile := SkillProfile.new()
+	profile.cinders = 500
+	screen.open(profile, tree)
+	await _frames(3)
+	_check(screen.columns.size() == 3, "three Style columns")
+	for c in 3:
+		_check(screen.columns[c].size() == 9, "column %d has 9 nodes" % c)
+		var graph_style: SkillNode.Style = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE][c]
+		var graph: Control = screen.graph_canvases[graph_style]
+		_check(graph.name == "PrerequisiteGraph" and graph.graph_positions.size() == 9, "column %d has a graph canvas and tier positions" % c)
+		var graph_node: SkillNode = tree.nodes_of_style(graph_style)[0]
+		_check(graph.graph_positions.has(graph_node.id), "column %d exposes root sigil position" % c)
+		var row_nodes: Array[SkillNode] = []
+		for candidate: SkillNode in tree.nodes_of_style(graph_style):
+			if candidate.tier == 2:
+				row_nodes.append(candidate)
+		var first_button: Button = screen.node_buttons[row_nodes[0].id]
+		var second_button: Button = screen.node_buttons[row_nodes[1].id]
+		_check(not first_button.get_global_rect().intersects(second_button.get_global_rect()), "column %d fork tiles do not overlap (%s / %s)" % [c, first_button.position, second_button.position])
+		var tile_label: Label = first_button.get_node("NodeLabel")
+		_check(tile_label.position.y > 20.0 and tile_label.size.y > 0.0, "column %d named label sits below sigil band" % c)
+		_check(first_button.size == Vector2(AshSkillTreeScreen.NODE_WIDTH, AshSkillTreeScreen.NODE_HEIGHT), "column %d uses the readable tile size" % c)
+		for linked: SkillNode in tree.nodes_of_style(graph_style):
+			for req: StringName in linked.requires:
+				_check(graph.graph_positions.has(req), "graph line endpoint exists for %s -> %s" % [req, linked.id])
+				var start: Vector2 = graph.graph_positions[req] + Vector2(AshSkillTreeScreen.NODE_WIDTH * 0.5, AshSkillTreeScreen.NODE_HEIGHT)
+				var end: Vector2 = graph.graph_positions[linked.id] + Vector2(AshSkillTreeScreen.NODE_WIDTH * 0.5, 0.0)
+				_check(end.y - start.y >= 14.0 and start.y < end.y, "graph link %s -> %s has a visible corridor" % [req, linked.id])
+				_check(start.x >= 0.0 and start.x <= graph.size.x and end.x >= 0.0 and end.x <= graph.size.x, "graph link %s -> %s stays in branch bounds" % [req, linked.id])
+	_check(screen.cinder_label.text == "CINDERS  500", "Cinder balance shown")
+	_check(screen.selected != null and screen.selected.style == SkillNode.Style.PYRE, "opens on a Pyre node")
+	# All three generated sheets are part of the shipped UI contract: every canonical ID
+	# must resolve to an in-bounds, distinct crop and every tile must lay it out visibly.
+	var atlas_paths := ["res://game/ui/skill_tree/art/edge.png", "res://game/ui/skill_tree/art/vigil.png", "res://game/ui/skill_tree/art/pyre.png"]
+	var all_art_present := true
+	for atlas_path in atlas_paths:
+		all_art_present = all_art_present and ResourceLoader.exists(atlas_path)
+	_check(all_art_present, "all three skill illustration atlases are present")
+	var crops: Dictionary = {}
+	for node in tree.nodes:
+		var crop := screen.illustration_for_id(node.id)
+		_check(crop != null and crop.atlas != null, "%s has an atlas crop" % node.id)
+		if crop == null or crop.atlas == null:
+			continue
+		_check(crop.region.position.x >= 0.0 and crop.region.position.y >= 0.0, "%s crop starts in bounds" % node.id)
+		_check(crop.region.end.x <= crop.atlas.get_width() and crop.region.end.y <= crop.atlas.get_height(), "%s crop ends in bounds" % node.id)
+		var key := "%s:%s" % [crop.atlas.resource_path, crop.region]
+		_check(not crops.has(key), "%s crop is distinct" % node.id)
+		crops[key] = node.id
+		var art_button: Button = screen.node_buttons[node.id]
+		var thumbnail := art_button.get_node("Illustration") as TextureRect
+		_check(thumbnail.texture == crop, "%s tile uses canonical crop" % node.id)
+		_check(thumbnail.size.x > 0.0 and thumbnail.size.y > 0.0, "%s thumbnail has positive size" % node.id)
+		_check(absf(thumbnail.size.x - thumbnail.size.y) < 0.1, "%s thumbnail stays square" % node.id)
+		_check(thumbnail.position.x >= 0.0 and thumbnail.position.y >= 0.0 and thumbnail.position.x + thumbnail.size.x <= art_button.size.x and thumbnail.position.y + thumbnail.size.y <= art_button.size.y, "%s thumbnail fits tile" % node.id)
+	screen.select(&"edge_ruinous_chain")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_ruinous_chain"), "largest detail portrait follows selection")
+	screen.select(&"edge_air_appetite")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"edge_air_appetite"), "locked detail portrait follows selection")
+	screen.select(&"vigil_thin_margin")
+	_check(screen._detail_art.texture == screen.illustration_for_id(&"vigil_thin_margin"), "fork detail portrait follows selection")
+	_check(screen._detail_scroll.scroll_vertical == 0, "selected detail scroll starts at portrait")
+	var viewport_size := screen.get_viewport_rect().size
+	for action: Button in [screen.buy_a_button, screen.buy_b_button, screen.refund_button, screen.respec_button]:
+		if action.visible:
+			_check(action.get_global_rect().end.y <= viewport_size.y and action.get_global_rect().position.y >= 0.0, "%s stays inside default viewport" % action.name)
+
+	# --- Edge is enabled since S4: its root is buyable, a pending Edge node is not
+	var edge_root: SkillNode = tree.nodes_of_style(SkillNode.Style.EDGE)[0]
+	for node in tree.nodes_of_style(SkillNode.Style.EDGE):
+		if node.tier == 1:
+			edge_root = node
+	_check(screen.status_of(edge_root) == SkillRuntime.Status.AVAILABLE, "%s root is AVAILABLE" % edge_root.id)
+	screen.select(edge_root.id)
+	_check(not screen.buy_a_button.disabled, "%s: buy enabled" % edge_root.id)
+	_check(not (screen.node_buttons[edge_root.id] as Button).text.ends_with("SOON"), "Edge node button no longer reads SOON")
+	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
+		_check(SkillRuntime.ENABLED_STYLES.has(style), "style %d enabled" % style)
+	var edge_pending := tree.find(&"edge_air_appetite")
+	edge_pending.pending_field = true
+	var pending_profile_cinders := profile.cinders
+	_check(screen.status_of(edge_pending) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(edge_pending), "pending Edge node stays PENDING")
+	_check(screen.buy_a_button.disabled == false, "buy button follows the selected (root) node")
+	screen.select(edge_pending.id)
+	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(edge_pending.id) and profile.cinders == pending_profile_cinders, "pending Edge node refuses a buy")
+	edge_pending.pending_field = false
+
+	# --- Pyre buy / fork / refund
+	screen.select(&"pyre_quicker_rite")
+	_check(screen.status_of(tree.find(&"pyre_quicker_rite")) == SkillRuntime.Status.LOCKED, "Quicker Rite locked without Open Hand")
+	_check(screen.buy(&"a") != "" and profile.cinders == 500, "locked node refuses")
+	screen.select(&"pyre_open_hand")
+	_check(screen.status_of(tree.find(&"pyre_open_hand")) == SkillRuntime.Status.AVAILABLE, "Open Hand available")
+	_check(not screen.buy_a_button.disabled, "buy enabled")
+	_check(screen.buy() == "" and profile.is_unlocked(&"pyre_open_hand") and profile.cinders == 490, "Open Hand bought for 10")
+	_check(screen.cinder_label.text == "CINDERS  490", "balance updates")
+	_check(SkillProfile.load_profile(PROFILE_PATH, tree).is_unlocked(&"pyre_open_hand"), "purchase persisted to disk")
+	_check(screen.refund_button.disabled == false, "refund enabled for a leaf")
+	screen.select(&"pyre_quicker_rite")
+	_check(screen.buy(&"") != "" and not profile.is_unlocked(&"pyre_quicker_rite"), "forked node needs a fork choice")
+	_check(screen.buy(&"b") == "" and profile.fork_of(&"pyre_quicker_rite") == &"b" and profile.cinders == 470, "Quicker Rite fork B")
+	_check(screen.buy(&"a") == "" and profile.fork_of(&"pyre_quicker_rite") == &"a" and profile.cinders == 470, "switching fork is free")
+	screen.select(&"pyre_open_hand")
+	_check(screen.refund_button.disabled and screen.refund_selected() != "" and profile.is_unlocked(&"pyre_open_hand"), "Open Hand cannot be refunded while Quicker Rite needs it")
+	screen.select(&"pyre_quicker_rite")
+	_check(screen.refund_selected() == "" and not profile.is_unlocked(&"pyre_quicker_rite") and profile.cinders == 490, "refund returns the full cost")
+
+	# --- Mastery gate and affordability
+	var hold := tree.find(&"pyre_greater_hold")
+	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a", "pyre_grave_harvest": "a", "pyre_richer_souls": "a", "pyre_slow_embers": "a"}
+	screen.refresh()
+	_check(screen.status_of(hold) == SkillRuntime.Status.LOCKED, "Greater Hold locked behind Pyre mastery rank 1")
+	profile.mastery_xp["pyre"] = 200
+	profile.cinders = 10
+	screen.refresh()
+	_check(screen.status_of(hold) == SkillRuntime.Status.UNAFFORDABLE, "Greater Hold unaffordable at 10 Cinders")
+	profile.cinders = 50
+	screen.refresh()
+	_check(screen.status_of(hold) == SkillRuntime.Status.AVAILABLE, "Greater Hold available with rank 1 and 50 Cinders")
+
+	# --- Mastery panel: values match the profile at ranks 0-3, reason lines and NEW tags follow, nothing is written
+	profile.unlocked = {}
+	profile.cinders = 500
+	var disk_before := FileAccess.get_md5(PROFILE_PATH)
+	var cases: Array = [[0, 0.0, 0.0], [199, 0.0, 199.0 / 200.0], [200, 1.0, 0.0], [350, 1.0, 150.0 / 400.0], [600, 2.0, 0.0], [1499, 2.0, 899.0 / 900.0], [1500, 3.0, 1.0], [99999, 3.0, 1.0]]
+	for style in [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]:
+		var key := String(SkillNode.STYLE_NAMES[style])
+		var upper := key.to_upper()
+		var ui: Dictionary = screen.mastery_ui[style]
+		for c: Array in cases:
+			var xp: int = c[0]
+			var rank := int(c[1])
+			profile.mastery_xp = {key: xp}
+			var before_xp := profile.mastery_xp.duplicate()
+			screen.refresh()
+			var tag := "%s xp %d" % [key, xp]
+			_check(profile.mastery_rank(style, tree) == rank, "%s: profile rank %d" % [tag, rank])
+			_check((ui["rank"] as Label).text == "RANK %d / 3" % rank, "%s: panel reads RANK %d / 3" % [tag, rank])
+			_check(absf((ui["bar"] as ProgressBar).value - float(c[2])) < 0.001, "%s: bar fill %.3f" % [tag, float(c[2])])
+			var xp_text := (ui["xp"] as Label).text
+			if rank >= 3:
+				_check(xp_text.contains("MAX RANK") and xp_text.begins_with("%d xp" % xp), "%s: max rank text" % tag)
+			else:
+				_check(xp_text.begins_with("%d / %d xp" % [xp, tree.mastery_xp_thresholds[rank]]) and xp_text.ends_with("to rank %d" % (rank + 1)), "%s: xp toward next rank" % tag)
+			_check((ui["ranks"] as Label).text == "Ranks at 200 / 600 / 1500 xp", "%s: thresholds listed" % tag)
+			_check(profile.mastery_xp == before_xp, "%s: refresh leaves xp alone" % tag)
+			# Every rank-gated node of this Style: reason line below the needed rank, NEW tag at or above it.
+			for node in tree.nodes_of_style(style):
+				if node.mastery_rank_required <= 0:
+					_check(screen.gate_line(node) == "" and not (screen.gate_labels[node.id] as Label).visible, "%s %s: ungated node has no second line" % [tag, node.id])
+					continue
+				var gate := screen.gate_labels[node.id] as Label
+				_check(gate.visible, "%s %s: second line visible" % [tag, node.id])
+				if rank < node.mastery_rank_required:
+					var missing: int = tree.mastery_xp_thresholds[node.mastery_rank_required - 1] - xp
+					_check(gate.text == "RANK %d" % node.mastery_rank_required, "%s %s: compact gate chip '%s'" % [tag, node.id, gate.text])
+					_check(gate.tooltip_text == "Needs %s Mastery rank %d, %d xp more" % [upper, node.mastery_rank_required, missing], "%s %s: full gate reason tooltip" % [tag, node.id])
+					_check(screen.status_of(node) == SkillRuntime.Status.LOCKED, "%s %s: locked" % [tag, node.id])
+				else:
+					_check(gate.text == "NEW" and gate.tooltip_text.begins_with("NEW"), "%s %s: compact NEW gate chip" % [tag, node.id])
+					_check(AshSkillTreeScreen.mastery_gate_reason(node, profile, tree) == "", "%s %s: no Mastery reason once the rank is reached" % [tag, node.id])
+	# Detail panel states the reason and the missing xp for the selected locked node.
+	profile.mastery_xp = {"edge": 250}
+	screen.select(&"edge_air_appetite")
+	screen.refresh()
+	_check(screen._detail_status.text == "NEEDS EDGE MASTERY RANK 2", "detail status names the Mastery rank")
+	_check(screen._detail_needs.text.contains("EDGE Mastery is rank 1 now, 350 more xp for rank 2"), "detail needs line shows the missing xp")
+	# Owned and bought nodes lose the tag; a rank seen before suppresses NEW; the rest of the tree stays untagged.
+	profile.mastery_xp = {"edge": 650}
+	var variety := tree.find(&"edge_variety_edge")
+	screen.refresh()
+	_check(screen.gate_line(variety).begins_with("NEW"), "Variety Edge tagged NEW at rank 2")
+	screen.seen_ranks = {SkillNode.Style.EDGE: 1}
+	screen.refresh()
+	_check(screen.gate_line(variety) == "" and screen.gate_line(tree.find(&"edge_air_appetite")).begins_with("NEW"), "seen rank 1: only rank 2 nodes stay NEW")
+	screen.seen_ranks = {}
+	profile.unlocked = {"edge_honed_edge": "", "edge_opener_haste": "a", "edge_twin_cadence": "a", "edge_variety_edge": "a"}
+	screen.refresh()
+	_check(screen.gate_line(variety) == "", "owned node carries no tag")
+	# Disabled Styles show no reason lines.
+	var rank_one_view := AshSkillTreeScreen.mastery_view(SkillNode.Style.PYRE, profile, tree)
+	_check(int(rank_one_view["rank"]) == 0 and int(rank_one_view["next"]) == 200 and int(rank_one_view["max_rank"]) == 3, "mastery_view reads the profile")
+	# Nothing above wrote to the profile file or its Cinders / nodes / xp.
+	_check(FileAccess.get_md5(PROFILE_PATH) == disk_before, "Mastery UI never writes the profile file")
+	_check(profile.cinders == 500 and profile.presets.is_empty(), "Mastery UI leaves Cinders and presets alone")
+	profile.mastery_xp = {"pyre": 200}
+	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a", "pyre_grave_harvest": "a", "pyre_richer_souls": "a", "pyre_slow_embers": "a"}
+	profile.cinders = 50
+	screen.refresh()
+
+	# --- pending nodes stay excluded (real tree)
+	var real := SkillTree.shared()
+	var checked_pending := 0
+	for node in real.nodes_of_style(SkillNode.Style.PYRE):
+		if node.pending_field or node.any_pending():
+			checked_pending += 1
+			_check(not SkillRuntime.is_buyable_kind(node), "%s pending: not buyable" % node.id)
+	print("PENDING_PYRE_NODES ", checked_pending)
+
+	# --- Vigil: cost, prerequisites, fork numbers, buy chain, refund, respec
+	var vigil_root := tree.find(&"vigil_steady_guard")
+	var vigil_fork := tree.find(&"vigil_thin_margin")
+	profile.cinders = 1000
+	profile.unlocked = {}
+	profile.mastery_xp = {}
+	screen.refresh()
+	screen.select(vigil_root.id)
+	_check(screen.status_of(vigil_root) == SkillRuntime.Status.AVAILABLE and not screen.buy_a_button.disabled, "Steady Guard available")
+	_check(screen._detail_meta.text.contains("VIGIL") and screen._detail_meta.text.contains("10 CINDERS"), "Vigil detail shows style and cost")
+	_check((screen.node_buttons[vigil_root.id] as Button).text.ends_with("10"), "Vigil node button shows its cost")
+	screen.select(vigil_fork.id)
+	_check(screen.status_of(vigil_fork) == SkillRuntime.Status.LOCKED and screen.buy_a_button.disabled and screen.buy_b_button.disabled, "Thin Margin locked without Steady Guard")
+	_check(screen._detail_needs.text.contains("Requires Steady Guard"), "prerequisite listed")
+	_check(screen._detail_effects.text.contains("Fork A:  perfect guard ticks +1") and screen._detail_effects.text.contains("Fork B:  dodge invuln ticks +1"), "fork A / B numbers listed")
+	_check(screen.buy(&"a") != "" and profile.cinders == 1000, "locked Vigil node refuses")
+	screen.select(vigil_root.id)
+	_check(screen.buy() == "" and profile.is_unlocked(vigil_root.id) and profile.cinders == 990, "Steady Guard bought for 10")
+	screen.select(vigil_fork.id)
+	_check(screen.buy(&"") != "" and not profile.is_unlocked(vigil_fork.id), "Vigil fork node needs a fork choice")
+	_check(screen.buy(&"b") == "" and profile.fork_of(vigil_fork.id) == &"b" and profile.cinders == 970, "Thin Margin fork B for 20")
+	_check(screen.buy(&"a") == "" and profile.fork_of(vigil_fork.id) == &"a" and profile.cinders == 970, "Vigil fork switch is free")
+	_check(screen.buy_a_button.disabled and not screen.buy_b_button.disabled, "active fork button disabled")
+	screen.select(vigil_root.id)
+	_check(screen.refund_button.disabled and screen.refund_selected() != "" and profile.is_unlocked(vigil_root.id), "Steady Guard held by Thin Margin")
+	screen.select(vigil_fork.id)
+	_check(screen.refund_selected() == "" and not profile.is_unlocked(vigil_fork.id) and profile.cinders == 990, "Vigil refund returns full cost")
+	_check(SkillProfile.load_profile(PROFILE_PATH, tree).is_unlocked(vigil_root.id), "Vigil purchase persisted")
+	# Full chain to the capstone (Mastery gates need rank 3).
+	profile.mastery_xp["vigil"] = 100000
+	profile.cinders = 1000
+	for id: StringName in [&"vigil_thin_margin", &"vigil_ember_skin", &"vigil_reach_of_resolve", &"vigil_chip_ward", &"vigil_longer_breath", &"vigil_deflect_echo", &"vigil_last_stand", &"vigil_unbroken_vow"]:
+		var node := tree.find(id)
+		screen.select(id)
+		_check(screen.status_of(node) == SkillRuntime.Status.AVAILABLE, "%s available in chain" % id)
+		_check(screen.buy(&"a" if node.has_fork() else &"") == "" and profile.is_unlocked(id), "%s bought in chain" % id)
+	_check(profile.cinders == 1000 - (20 + 20 + 35 + 35 + 50 + 70 + 70 + 120), "chain cost summed")
+	_check(screen.status_of(tree.find(&"vigil_unbroken_vow")) == SkillRuntime.Status.OWNED, "capstone owned")
+	profile.cinders = 0
+	screen.refresh()
+	_check(not screen.respec_button.disabled, "respec enabled with Vigil nodes")
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.size() == 9 and screen.respec_button.text.begins_with("CONFIRM"), "Vigil respec first press only arms")
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.is_empty() and profile.cinders == 10 + 20 + 20 + 35 + 35 + 50 + 70 + 70 + 120, "Vigil respec refunds everything")
+	# Pending nodes stay "soon" and are not buyable (marked on a copy so the check does not depend on shipped data).
+	var pending_node := tree.find(&"vigil_last_stand")
+	pending_node.pending_field = true
+	profile.cinders = 1000
+	profile.unlocked = {"vigil_steady_guard": "", "vigil_thin_margin": "a", "vigil_ember_skin": "a", "vigil_reach_of_resolve": "a", "vigil_chip_ward": "a", "vigil_longer_breath": "a"}
+	profile.mastery_xp["vigil"] = 100000
+	screen.select(pending_node.id)
+	_check(screen.status_of(pending_node) == SkillRuntime.Status.PENDING and not SkillRuntime.is_buyable_kind(pending_node), "pending Vigil node is PENDING")
+	_check(screen.buy_a_button.disabled and screen.buy() != "" and not profile.is_unlocked(pending_node.id) and profile.cinders == 1000, "pending Vigil node refuses a buy")
+	_check((screen.node_buttons[pending_node.id] as Button).text.ends_with("SOON"), "pending Vigil node reads SOON")
+	pending_node.pending_field = false
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		node.pending_field = true
+	screen.refresh()
+	var any_buyable := false
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		any_buyable = any_buyable or SkillRuntime.is_buyable_kind(node)
+	_check(not any_buyable, "all-pending Vigil branch has nothing buyable")
+	for node in tree.nodes_of_style(SkillNode.Style.VIGIL):
+		node.pending_field = false
+	var real_vigil_pending := 0
+	for node in SkillTree.shared().nodes_of_style(SkillNode.Style.VIGIL):
+		if node.pending_field or node.any_pending():
+			real_vigil_pending += 1
+			_check(not SkillRuntime.is_buyable_kind(node), "%s pending: not buyable" % node.id)
+	print("PENDING_VIGIL_NODES ", real_vigil_pending)
+
+	# --- respec needs a second press
+	profile.cinders = 0
+	profile.unlocked = {"pyre_open_hand": "", "pyre_quicker_rite": "a"}
+	screen.refresh()
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.size() == 2 and screen.respec_button.text.begins_with("CONFIRM"), "first respec press only arms")
+	screen.respec_button.pressed.emit()
+	_check(profile.unlocked.is_empty() and profile.cinders == 30, "second press refunds everything (+30)")
+
+	# --- keyboard / gamepad focus
+	screen.select(&"pyre_open_hand")
+	await _frames(1)
+	var open_hand_button: Button = screen.node_buttons[&"pyre_open_hand"]
+	open_hand_button.grab_focus()
+	await _frames(1)
+	_check(root.gui_get_focus_owner() == open_hand_button, "node button holds focus")
+	var left: Button = open_hand_button.get_node(open_hand_button.focus_neighbor_left)
+	_check(left == screen.columns[1][0], "Left reaches the Vigil column, same row")
+	_check(screen.columns[0][0].get_node(screen.columns[0][0].focus_neighbor_right) == screen.columns[1][0], "Right from Edge reaches Vigil")
+	var down: Button = open_hand_button.get_node(open_hand_button.focus_neighbor_bottom)
+	_check(down == screen.columns[2][1], "Down moves to the next row")
+	var up: Button = open_hand_button.get_node(open_hand_button.focus_neighbor_top)
+	_check(up == screen.columns[2][8], "Up from the first row wraps to the last")
+	var panel_target: Button = open_hand_button.get_node(open_hand_button.focus_neighbor_right)
+	_check(panel_target == screen.buy_a_button, "Right from Pyre reaches the action panel")
+	var vigil_button: Button = screen.columns[1][0]
+	_check(vigil_button.get_node(vigil_button.focus_neighbor_right) == screen.columns[2][0] and vigil_button.get_node(vigil_button.focus_neighbor_left) == screen.columns[0][0], "Vigil row 0 reaches Edge (Left) and Pyre (Right)")
+	open_hand_button.pressed.emit()
+	await _frames(1)
+	_check(root.gui_get_focus_owner() == screen.buy_a_button, "Accept moves focus to the buy action")
+	screen.buy_a_button.pressed.emit()
+	_check(profile.is_unlocked(&"pyre_open_hand"), "pressing the focused buy button buys")
+	screen._input(_action_event("ui_cancel"))
+	await _frames(1)
+	_check(screen.visible and root.gui_get_focus_owner() == open_hand_button, "Cancel returns focus to the node first")
+
+	# --- closing returns to the menu
+	screen._input(_action_event("ui_cancel"))
+	await _frames(2)
+	_check(not screen.visible and menu._box.visible, "Cancel closes the screen, menu returns")
+	_check(root.gui_get_focus_owner() == button, "focus returns to SKILL TREE")
+
+	# --- runtime application: every enabled Style, flag and mode aware
+	var rt := SkillProfile.new()
+	rt.unlocked = {"pyre_pressure_reward": "", "edge_honed_edge": "", "vigil_steady_guard": ""}
+	SkillRuntime.profile = rt
+	var style_in := StyleConfig.new()
+	var style_out := SkillRuntime.style_config(style_in)
+	_check(style_out != style_in and absf(style_out.pressure_cap - (style_in.pressure_cap + 0.05)) < 0.0001, "flag on: Pressure Reward applied to a duplicate")
+	_check(absf(style_in.pressure_cap - 0.40) < 0.0001, "input resource not mutated")
+	var char_def := load("res://game/characters/data/warden.tres") as CharacterDef
+	var applied := SkillApplier.apply(SkillRuntime.enabled_only(rt), [], {&"character": char_def})
+	_check(is_equal_approx((applied[&"character"] as CharacterDef).damage_mult, char_def.damage_mult + 0.04), "Honed Edge reaches the runtime profile (damage +4%)")
+	var filtered := SkillRuntime.enabled_only(rt)
+	_check(filtered.is_unlocked(&"vigil_steady_guard") and filtered.is_unlocked(&"pyre_pressure_reward") and filtered.is_unlocked(&"edge_honed_edge"), "runtime profile keeps Edge, Vigil and Pyre")
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	_check(SkillRuntime.style_config(style_in) == style_in, "Training ignores the tree")
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	SkillTreeFlags.enabled = false
+	_check(SkillRuntime.style_config(style_in) == style_in, "flag off again: untouched")
+
+	SkillTreeFlags.enabled = false
+	SkillRuntime.profile = null
+	_wipe()
+	menu.queue_free()
+	await _frames(2)
+	IsolatedUserConfig.end()
+	print("SKILL_TREE_UI_SMOKE %s checks=%d fails=%d" % ["FAILED" if _fails > 0 else "OK", _checks, _fails])
+	quit(1 if _fails > 0 else 0)

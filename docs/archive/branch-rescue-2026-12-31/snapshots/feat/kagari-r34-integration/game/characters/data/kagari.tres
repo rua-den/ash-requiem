@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CharacterDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/characters/character_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://game/characters/kits/kagari_kit.gd" id="2_kit"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"kagari"
+display_name = "Kagari"
+epithet = "The Crimson Shroud"
+lore = "She was a gravedigger's apprentice when the capital burned. Now she binds the cinders in sigils of red thread and walks the ruins, laying the restless dead to rest."
+personality = "\"The fire took the city. It will not take the dead.\""
+palette = PackedColorArray(0.66, 0.07, 0.1, 1, 0.88, 0.84, 0.76, 1, 0.9, 0.68, 0.22, 1)
+ability_name = "Sigil Ward"
+ability_text = "Press a ring of burning sigils into the ground (3.2 m, 6 s). Enemies inside move and wind up at half speed."
+ability_cooldown = 9.0
+passive_name = "Purifying Parry"
+passive_text = "Perfect guards restore 10 HP and extend an active ward by 1.5 s."
+unlocked_by_default = true
+default_skin = &"kagari_hood"
+skins = Array[StringName]([&"kagari_hood", &"kagari_chibi", &"kagari_r34"])
+kit_script = ExtResource("2_kit")
+sleeve_color = Color(0.6, 0.56, 0.48, 1)
+sleeve_rim = Color(1, 0.84, 0.62, 1)
+hand_color = Color(0.7, 0.55, 0.46, 1)
+; Rogue: glass skirmisher. Low HP, fast, long dodge with extra i-frames, narrow perfect guard (-2 ticks).
+max_health = 80.0
+move_speed_mps = 5.8
+dodge_distance_m = 3.0
+dodge_invuln_ticks = 15
+dodge_charges = 3
+dodge_window_ticks = 72
+dodge_lockout_ticks = 12
+perfect_guard_ticks = 14
+damage_mult = 1.0
