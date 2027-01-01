@@ -184,7 +184,8 @@ func _expect_veyr_only(who: String, destination: String) -> void:
 
 func _test_chooser() -> void:
 	var menu := await _menu()
-	_check(menu.chapter_box == null and menu.buttons.size() == 9
+	# Ten rows: a Seal also brings BOSS REMATCH.
+	_check(menu.chapter_box == null and menu.buttons.size() == 10 and menu.rematch_button != null
 		and menu.campaign_button.get_meta(menu.DESCRIPTION_META).contains("Chapter II"),
 		"with Seal I the title screen only names Chapter II until Campaign is pressed")
 	menu.campaign_button.grab_focus()

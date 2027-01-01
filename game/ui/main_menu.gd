@@ -5,6 +5,7 @@ const MenuKit := preload("res://game/ui/menu_kit.gd")
 const MenuDialog := preload("res://game/ui/menu_dialog.gd")
 const FeedbackPage := preload("res://game/ui/feedback_page.gd")
 const BuildLabel := preload("res://game/ui/build_label.gd")
+const RematchList := preload("res://game/campaign/rematch/rematch_list.gd")
 const BACKGROUND := preload("res://game/ui/art/ash_menu_background.webp")
 const INK := Color("e8dfd4")
 const MUTED := Color("b3a7a1")
@@ -15,6 +16,9 @@ const MARK_SIZE := 18.0
 ## Centred a little above the middle so the nine rows and the description line end above the footer hints.
 const COLUMN_TOP := -297.0
 const COLUMN_BOTTOM := 273.0
+## With BOSS REMATCH there are ten rows; each gives up a little so the column still fits.
+const TIGHT_ROW_HEIGHT := 40.0
+const TIGHT_SEPARATION := 2
 const DESCRIPTION_FONT_SIZE := 14
 const DESCRIPTION_META := &"menu_description"
 const FEEDBACK_SIZE := Vector2(230.0, 32.0)
@@ -39,6 +43,10 @@ var _armory_button: Button
 var _skill_button: Button
 var _endless_button: Button
 var campaign_button: Button
+## Only once a campaign boss is beaten; null before that.
+var rematch_button: Button
+## Built on first use.
+var rematch_list: RematchList
 var _part_i_complete := false
 var _part_i_heading: Label
 ## The scored three-wave run; ENTER LAB above it is the unscored practice.
@@ -122,8 +130,12 @@ func _ready() -> void:
 	armory.closed.connect(_on_armory_closed)
 	add_child(armory)
 	_prepare_skill_tree()
+	var back_to_bosses := BossRematch.reopen_list and rematch_button != null
+	BossRematch.reopen_list = false
 	if PlaytestSession.consume_challenge_setup():
 		_on_play()
+	elif back_to_bosses:
+		_on_rematch.call_deferred()
 	else:
 		_title_choice().grab_focus.call_deferred()
 		_announce_kagari()
@@ -239,6 +251,9 @@ func _build_menu() -> void:
 	if _part_i_complete:
 		story = "Part I complete. Choose a chapter or start New Game+ in Veyr."
 	campaign_button = _add_button(column, "CAMPAIGN", story, _on_campaign, &"book")
+	if not BossRematch.beaten().is_empty():
+		rematch_button = _add_button(column, "BOSS REMATCH", "Fight a beaten campaign boss again. Nothing is saved or paid.",
+			_on_rematch, &"combo")
 	_endless_button = _add_button(column, "ENDLESS", "Endless waves with no end.", _on_endless, &"infinity")
 	_armory_button = _add_button(column, "ARMORY", "Inspect weapons and fighters with their stats.", _on_armory, &"swords")
 	_skill_button = _add_button(column, "SKILL TREE", "Spend earned Cinders on Edge, Vigil and Pyre.", _on_skill_tree, &"tree")
@@ -247,6 +262,10 @@ func _build_menu() -> void:
 	description_line = _label(column, " ", DESCRIPTION_FONT_SIZE, MUTED)
 	description_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description_line.custom_minimum_size.y = 36.0 # reserve two lines; focus changes never move the menu
+	if rematch_button != null:
+		column.add_theme_constant_override("separation", TIGHT_SEPARATION)
+		for button in buttons:
+			button.custom_minimum_size.y = TIGHT_ROW_HEIGHT
 	_build_footer()
 	_title_ring = buttons.duplicate()
 	_title_ring.append(feedback_button)
@@ -459,6 +478,17 @@ func _answer_invite(tutorial: bool) -> void:
 func _close_invite() -> void:
 	tutorial_invite.visible = false
 	campaign_button.grab_focus()
+
+func _on_rematch() -> void:
+	if rematch_list == null:
+		rematch_list = RematchList.new()
+		rematch_list.cancelled.connect(_close_rematch)
+		add_child(rematch_list)
+	rematch_list.open()
+
+func _close_rematch() -> void:
+	rematch_list.visible = false
+	rematch_button.grab_focus()
 
 func _on_feedback() -> void:
 	if feedback_page == null:

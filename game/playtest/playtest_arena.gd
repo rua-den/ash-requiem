@@ -15,6 +15,7 @@ const Waves := preload("res://game/playtest/arena_waves.gd")
 const CampaignRoute := preload("res://game/campaign/campaign_route.gd")
 const ChapterStyle := preload("res://game/style/chapter/chapter_style.gd")
 const LabRange := preload("res://game/playtest/arena_lab_range.gd")
+const RematchArena := preload("res://game/campaign/rematch/rematch_arena.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -47,6 +48,8 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 @export_range(0, 11) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 var _chapter_style: ChapterStyle
+## Set in a boss rematch, which keeps no record of any kind.
+var _rematch: RematchArena
 
 var player: Node3D
 var director: Node
@@ -120,6 +123,9 @@ func _ready() -> void:
 		CampaignBook.reset()
 	if PlaytestSession.is_campaign():
 		campaign_stage = maxi(1, campaign_stage)
+		if BossRematch.active():
+			BossRematch.prepare()
+			_rematch = RematchArena.new(self)
 		_campaign_route = CampaignBook.new_route(self, campaign_stage)
 		if _campaign_route == null:
 			# Never dispatch an unknown map into Morthis or the scored Lab.
@@ -247,13 +253,14 @@ func _ready() -> void:
 	# Practice modes award no progression, and neither does a fighter only the dev flag offers.
 	var dev_only := CharacterRegistry.is_dev_only(StringName(player.get_meta("character_id", &"")))
 	_settlement.banks_progress = not dev_only
-	if not PlaytestSession.is_training() and not dev_only:
+	if not PlaytestSession.is_training() and not dev_only and _rematch == null:
 		var weapon_mastery := AshMasteryObserver.new()
 		weapon_mastery.name = "WeaponMastery"
 		add_child(weapon_mastery)
 		weapon_mastery.bind(self, player)
 	logger = PlaytestLogger.new(self)
-	add_child(logger)
+	if _rematch == null:
+		add_child(logger)  # outside the tree it opens no file, and the routes can still bind to it
 	logger.bind_player(player)
 	enemy_killed.connect(logger.log_enemy_killed)
 	if pause_menu != null:
@@ -294,8 +301,11 @@ func _ready() -> void:
 	if _campaign_route != null:
 		_campaign_route.arm_interaction()
 		_campaign_route.start()
-		_chapter_style = ChapterStyle.new(CampaignBook.chapter, campaign_stage, _campaign_route.get("run"), stats)
-		add_child(_chapter_style)
+		if _rematch != null:
+			add_child(_rematch)
+		else:
+			_chapter_style = ChapterStyle.new(CampaignBook.chapter, campaign_stage, _campaign_route.get("run"), stats)
+			add_child(_chapter_style)
 	elif training and PlaytestSession.tutorial:
 		tutorial = AshTutorialDirector.new()
 		add_child(tutorial)
@@ -575,6 +585,9 @@ func _finish(outcome: String) -> void:
 	if player != null and player.get("collector") != null:
 		player.get("collector").set_process_input(false)  # no attack/jump presses reach combat after the run ends
 		player.get("collector").reset_input()
+	if _rematch != null:
+		_rematch.finish(outcome == "VICTORY")
+		return
 	# Snapshot the fight now; save on the next frame, then build Results with the real save outcome.
 	# Keep UI and disk I/O off the kill frame (60 ms hitch in the 2026-12-17 playtest).
 	_settlement.defer_writes = true
@@ -610,6 +623,8 @@ func _flush_settlement() -> void:
 
 func _exit_tree() -> void:
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
+	if _rematch != null and logger != null:
+		logger.free()  # it never entered the tree
 
 ## Victory's "Replay Chapter" starts this chapter over (Veyr's films first); defeat's Retry reloads this map.
 func _replay_or_restart() -> void:
