@@ -9,7 +9,9 @@ extends RefCounted
 ##        _restore(s): leg = Leg.read_progress(s, moved_on)
 ##        accept_leg(step: int) -> bool                 # only step == leg < STEPS; writes leg = step + 1
 ##        local_checkpoint() / static checkpoint_name() # name the step being played while leg < STEPS
-##    A room credit writes leg = STEPS: a kill inside the chapter proves the road to it is behind Kane.
+##    EVERY write that can leave moved_on true must also write leg = STEPS (a room credit does: a kill inside the
+##    chapter proves the road to it is behind Kane). Otherwise _valid refuses the whole write. It also means a smoke
+##    that builds its save through those credits needs no change.
 ##
 ## 2. PLAN: one static func returning a Plan (floors, walls, three Steps, the ground past the last gate). Every
 ##    coordinate is (x, z) metres with floor height 0 unless the chapter builds its own ground. A Step clears when
@@ -19,14 +21,19 @@ extends RefCounted
 ##      - `after`: a second wave, sent once `foes` fell and every required Use is pulled, all dead;
 ##      - `until`: the chapter's own condition (e.g. roots cut), if set;
 ##      - `goal`: only for a step with none of foes, uses, after or until: Kane stands inside it.
-##    A step's hazards run only while it is the current step. A hazard factory is func(host: Node3D, player: Node) -> Node;
+##    A Use's prompt holds exactly one %s; its prop needs set_used(on). Floors are flat at height 0.
+##    A step's hazards run only while it is the current step (stop() is also sent to steps not reached yet, so a
+##    chapter that shows a cleared state reads run.leg). A hazard factory is func(host: Node3D, player: Node) -> Node;
 ##    it adds the node under `host` and returns it; the node has start_live() and stop().
 ##
 ## 3. ROUTE (extends campaign_route.gd):
 ##      _init          leg = Leg.new(arena, run, MyRoad.plan())
-##      build_art      var road := leg.build(layout)        # floors, walls and gates; dress the returned node
+##      build_art      var road := leg.build(layout)        # floors, walls and gates; dress the returned node,
+##                     and drop the chapter floor's own back wall: the last gate takes its place
 ##      place_player   leg.spawn_point() while leg.active()
 ##      start          leg.start()                          # after the player exists
+##                     the chapter's opening words move to `left` (say them at once only when rooms == 0 and the
+##                     leg is not active, e.g. a reload past the last gate)
 ##      advance        while leg.active(): objective = leg.advance(delta, foot, interact_pressed) and return;
 ##                     afterwards keep calling it once a tick, so `left` can fire
 ##      note_death     if leg.owns(body): return leg.note_death(body)
