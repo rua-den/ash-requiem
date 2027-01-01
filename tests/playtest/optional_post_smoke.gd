@@ -5,6 +5,7 @@ extends SmokeBase
 
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 
 class BotRoom extends Node:
 	var player: Node3D
@@ -43,7 +44,7 @@ func _fixture(name: String) -> Dictionary:
 				"out": [Vector3(8.6, 0, -35), Vector3(5.0, 0, -35)]}
 		"lake":
 			var run := NerissaChapter.Run.new(_path)
-			_check(run.start_new(), "%s: isolated shore save" % name)
+			_check(run.start_new() and Leg.complete(run), "%s: isolated shore save" % name)
 			return {"chapter": NerissaChapter, "kinds": [AshLancer, AshCaster], "spec": Posts.lake(),
 				"path": [Vector3(0, 0, -6), Vector3(5.5, 0, -8.5)], "inside": [Vector3(10.0, 0, -8.5)],
 				"out": [Vector3(8.6, 0, -8.5), Vector3(4.0, 0, -8.5)]}

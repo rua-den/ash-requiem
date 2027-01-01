@@ -44,7 +44,7 @@ class Entry:
 static var entries: Array[Entry] = [
 	Entry.new(BragorChapter, MorthisChapter.ID, 6, "IV  ·  THE FOUNDRY", "the foundry", "the start of the casting road",
 		"Watch the riveter. He can close a loose seam, but not replace a broken plate."),
-	Entry.new(NerissaChapter, BragorChapter.ID, 7, "V  ·  THE FORGETTING SEA", "the Forgetting Sea", "the black shore",
+	Entry.new(NerissaChapter, BragorChapter.ID, 7, "V  ·  THE FORGETTING SEA", "the Forgetting Sea", "the start of the broken pier",
 		"A reflection repeats what you just did. When the ring opens, move toward Kagari’s hand."),
 	Entry.new(GharothChapter, NerissaChapter.ID, 8, "VI  ·  THE FLESH FOREST", "the Flesh Forest", "the knotted gate",
 		"Watch where each root feeds. The sacks on the cart are food, not targets."),

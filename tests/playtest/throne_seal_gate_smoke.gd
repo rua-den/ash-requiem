@@ -137,6 +137,7 @@ func _check_existing_owner_readers() -> void:
 	_check(m.get("_store").write(raw) == OK and Gate._read_owner(2).error == ERR_FILE_CORRUPT, "foreign ID corrupts validated III snapshot")
 	raw = n.get("_store").read().state
 	raw.rooms = 2
+	raw.leg = 3
 	raw.ending_ack = false
 	raw.chapter_complete = true
 	raw.ending_pending = true
