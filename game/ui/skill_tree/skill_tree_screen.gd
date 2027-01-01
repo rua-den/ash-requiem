@@ -13,7 +13,7 @@ const GOLD := AshUiTheme.GOLD
 const DIM := Color(0.58, 0.53, 0.53)
 const STYLE_ORDER: Array[SkillNode.Style] = [SkillNode.Style.EDGE, SkillNode.Style.VIGIL, SkillNode.Style.PYRE]
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
-## Tooltip copy of the Style header; the column itself shows a glyph and the name only.
+## A short role subtitle and tooltip copy for each Style column.
 const STYLE_BLURB: Dictionary = {
 	SkillNode.Style.EDGE: "offense, air, weapons",
 	SkillNode.Style.VIGIL: "guard, Issen, survival",
@@ -35,7 +35,7 @@ const MASTERY_HINT: Dictionary = {
 const NODE_WIDTH := 116.0
 const NODE_HEIGHT := 62.0
 const NODE_ICON_SIZE := 58.0
-const DETAIL_ART_SIZE := 136.0
+const DETAIL_ART_SIZE := 90.0
 const TIER_PITCH := 78.0
 const GRAPH_TOP := 0.0
 const PORT_GAP := TIER_PITCH - NODE_HEIGHT
@@ -82,11 +82,16 @@ class SkillGraph extends Control:
 				var start: Vector2 = graph_positions[req] + Vector2(NODE_WIDTH * 0.5, NODE_HEIGHT)
 				var owned: bool = graph_status.get(req, SkillRuntime.Status.LOCKED) == SkillRuntime.Status.OWNED
 				var target_owned: bool = graph_status.get(node.id, SkillRuntime.Status.LOCKED) == SkillRuntime.Status.OWNED
-				var line_color := Color(0.74, 0.31, 0.20, 0.85) if owned and target_owned else Color(0.38, 0.27, 0.26, 0.7)
+				var line_color := Color(0.74, 0.31, 0.20, 0.85) if owned and target_owned else Color(0.38, 0.27, 0.26, 0.55)
+				var weight := 2.4 if owned else 1.7
+				# One selected dependency path, not another icon or a claim that a missing prerequisite is owned.
+				if node.id == graph_selected:
+					line_color = GOLD if owned else EMBER
+					weight = 2.5
 				var mid_y := (start.y + end.y) * 0.5
-				draw_line(start, Vector2(start.x, mid_y), line_color, 2.4 if owned else 1.7, true)
-				draw_line(Vector2(start.x, mid_y), Vector2(end.x, mid_y), line_color, 2.4 if owned else 1.7, true)
-				draw_line(Vector2(end.x, mid_y), end, line_color, 2.4 if owned else 1.7, true)
+				draw_line(start, Vector2(start.x, mid_y), line_color, weight, true)
+				draw_line(Vector2(start.x, mid_y), Vector2(end.x, mid_y), line_color, weight, true)
+				draw_line(Vector2(end.x, mid_y), end, line_color, weight, true)
 				draw_circle(start, 3.0, line_color)
 				draw_circle(end, 3.0, line_color)
 		for node in graph_nodes:
@@ -235,6 +240,7 @@ func _on_respec_pressed() -> void:
 	if not _respec_armed:
 		_respec_armed = true
 		respec_button.text = "CONFIRM: REFUND ALL  +%d" % profile.respec_value(tree)
+		respec_button.add_theme_color_override("font_color", EMBER)
 		return
 	respec_all()
 
@@ -242,6 +248,7 @@ func _disarm_respec() -> void:
 	_respec_armed = false
 	if respec_button != null:
 		respec_button.text = "RESPEC ALL"
+		respec_button.add_theme_color_override("font_color", MUTED)
 
 # ------------------------------------------------------------------ layout
 
@@ -304,8 +311,15 @@ func _build_ui() -> void:
 	root.add_child(message_label)
 	var hints := HBoxContainer.new()
 	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hints.add_theme_constant_override("separation", 18)
+	hints.add_theme_constant_override("separation", 14)
 	root.add_child(hints)
+	var legend := AshStatWidgets.label("✓ Owned   ● Ready   ○ Needs Cinders   ▣ Locked / later", 12, MUTED)
+	legend.name = "NodeStateLegend"
+	hints.add_child(legend)
+	var hint_spacer := Control.new()
+	hint_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hints.add_child(hint_spacer)
 	for pair: Array in [["UP / DOWN", "CHOOSE"], ["LEFT / RIGHT", "COLUMN"], ["ACCEPT", "ACTIONS"], ["ESC / B", "BACK"]]:
 		hints.add_child(_key_hint(pair[0], pair[1]))
 
@@ -343,7 +357,14 @@ func _build_column(style: SkillNode.Style) -> Control:
 	head.add_theme_constant_override("separation", 10)
 	box.add_child(head)
 	head.add_child(ICON.make(STYLE_ICONS[style], STYLE_ICON_SIZE, EMBER if enabled else DIM))
-	head.add_child(AshStatWidgets.label(AshUiTheme.spaced(String(SkillNode.STYLE_NAMES[style])), 22, EMBER if enabled else DIM, true))
+	var branch := VBoxContainer.new()
+	branch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	branch.add_theme_constant_override("separation", 0)
+	head.add_child(branch)
+	branch.add_child(AshStatWidgets.label(AshUiTheme.spaced(String(SkillNode.STYLE_NAMES[style])), 20, EMBER if enabled else DIM, true))
+	var role := AshStatWidgets.label(String(STYLE_BLURB[style]).capitalize(), 12, MUTED if enabled else DIM)
+	role.name = "Role_%s" % SkillNode.STYLE_NAMES[style]
+	branch.add_child(role)
 	if not enabled:
 		head.add_child(ICON.make(&"lock", 16.0, DIM))
 	box.add_child(_build_mastery_panel(style))
@@ -399,6 +420,37 @@ func _build_detail() -> Control:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 6)
 	panel.add_child(outer)
+
+	# Keep identity, actual price and eligibility in view while the player reads the longer rules.
+	var identity := HBoxContainer.new()
+	identity.name = "SelectedIdentity"
+	identity.add_theme_constant_override("separation", 10)
+	outer.add_child(identity)
+	_detail_art = _make_art(&"", SkillNode.Style.EDGE, &"tree", DETAIL_ART_SIZE)
+	_detail_art.name = "Illustration"
+	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_detail_art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	identity.add_child(_detail_art)
+	var nameplate := VBoxContainer.new()
+	nameplate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nameplate.add_theme_constant_override("separation", 3)
+	identity.add_child(nameplate)
+	_detail_name = AshStatWidgets.label("", 24, INK, true)
+	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nameplate.add_child(_detail_name)
+	_detail_meta = AshStatWidgets.label("", 13, MUTED)
+	_detail_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nameplate.add_child(_detail_meta)
+	_detail_status = AshStatWidgets.label("", 15, GOLD)
+	_detail_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var state_look := AshUiTheme.style(Color(0.115, 0.075, 0.065, 0.85), Color(0.57, 0.37, 0.28, 0.5), 2)
+	state_look.content_margin_left = 9.0
+	state_look.content_margin_right = 9.0
+	state_look.content_margin_top = 3.0
+	state_look.content_margin_bottom = 3.0
+	_detail_status.add_theme_stylebox_override("normal", state_look)
+	outer.add_child(_detail_status)
+
 	_detail_scroll = ScrollContainer.new()
 	_detail_scroll.name = "InfoScroll"
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -407,38 +459,47 @@ func _build_detail() -> Control:
 	outer.add_child(_detail_scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 3)
+	box.add_theme_constant_override("separation", 8)
 	_detail_scroll.add_child(box)
-	_detail_art = _make_art(&"", SkillNode.Style.EDGE, &"tree", DETAIL_ART_SIZE)
-	_detail_art.name = "Illustration"
-	_detail_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(_detail_art)
-	_detail_name = AshStatWidgets.label("", 26, INK, true)
-	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_detail_name)
-	_detail_meta = AshStatWidgets.label("", 13, MUTED)
-	box.add_child(_detail_meta)
-	_detail_status = AshStatWidgets.label("", 14, GOLD)
-	_detail_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_detail_status)
-	_detail_text = AshStatWidgets.label("", 14, INK)
+	_detail_text = AshStatWidgets.label("", 15, INK)
 	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_text)
-	_detail_effects = AshStatWidgets.label("", 12, MUTED)
-	_detail_effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_detail_effects)
-	_detail_needs = AshStatWidgets.label("", 12, MUTED)
+	# Prerequisites answer "why can't I buy it?" before the longer effect description.
+	var requirements := _detail_section(box, "RequirementsSection", "REQUIREMENTS")
+	_detail_needs = AshStatWidgets.label("", 14, INK)
 	_detail_needs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_detail_needs)
-	# These controls stay pinned below the scrollable information body.
+	requirements.add_child(_detail_needs)
+	var effects := _detail_section(box, "EffectsSection", "EFFECTS / TEMPER")
+	_detail_effects = AshStatWidgets.label("", 14, INK)
+	_detail_effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	effects.add_child(_detail_effects)
+
+	# The price is in the pinned nameplate. Keep actions reachable without repeating the number.
 	buy_a_button = _action_button(outer, "BUY", func() -> void: buy(&"a" if selected != null and selected.has_fork() else &""))
 	buy_b_button = _action_button(outer, "BUY B", func() -> void: buy(&"b"))
+	for button: Button in [buy_a_button, buy_b_button]:
+		button.add_theme_stylebox_override("normal", AshUiTheme.style(Color(0.20, 0.105, 0.065, 0.8), GOLD, 3, 1))
+		button.add_theme_stylebox_override("disabled", AshUiTheme.style(Color(0.08, 0.065, 0.07, 0.70), Color(0.24, 0.19, 0.18, 0.8), 1))
+		button.add_theme_color_override("font_color", GOLD)
+		button.add_theme_color_override("font_disabled_color", DIM)
 	refund_button = _action_button(outer, "REFUND", refund_selected)
 	respec_button = _action_button(outer, "RESPEC ALL", _on_respec_pressed)
+	# Destructive management remains a two-press action, visually quieter than learning.
+	respec_button.custom_minimum_size.y = 32.0
+	respec_button.add_theme_font_size_override("font_size", 14)
+	respec_button.add_theme_stylebox_override("normal", AshUiTheme.style(Color(0.06, 0.04, 0.05, 0.50), Color(0.4, 0.3, 0.29, 0.6), 1))
 	var share := "A refund returns %d%% of each node's price, rounded down." % (SkillProfile.ARSENAL.respec_refund_permille / 10)
 	refund_button.tooltip_text = share
 	respec_button.tooltip_text = share
 	return panel
+
+func _detail_section(parent: Control, name_: String, heading: String) -> VBoxContainer:
+	var section := VBoxContainer.new()
+	section.name = name_
+	section.add_theme_constant_override("separation", 2)
+	parent.add_child(section)
+	section.add_child(AshStatWidgets.label(heading, 12, EMBER))
+	return section
 
 ## The skill's own picture; `glyph` is what an id without one shows.
 func _make_art(id: StringName, style: SkillNode.Style, glyph: StringName, px: float) -> AshSkillIllustration:
@@ -630,12 +691,22 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 	b.add_theme_stylebox_override("pressed", AshUiTheme.style(Color(0.36, 0.16, 0.12, 0.24), EMBER, 2, 1))
 
 func _refresh_detail() -> void:
+	var focused_action: bool = _action_buttons.has(get_viewport().gui_get_focus_owner())
 	respec_button.disabled = profile.unlocked.is_empty()
 	if selected == null:
 		_detail_name.text = ""
+		_detail_meta.text = ""
+		_detail_status.text = ""
+		_detail_text.text = ""
+		_detail_needs.text = ""
+		_detail_effects.text = ""
 		_detail_art.skill_id = &""
 		_detail_art.kind = &"tree"
 		_detail_scroll_node = &""
+		buy_a_button.disabled = true
+		buy_b_button.disabled = true
+		refund_button.disabled = true
+		_wire_action_focus(focused_action)
 		return
 	var node := selected
 	if _detail_scroll_node != node.id:
@@ -646,7 +717,7 @@ func _refresh_detail() -> void:
 	_detail_art.kind = STYLE_ICONS[node.style]
 	var st := status_of(node)
 	_detail_name.text = node.display_name
-	_detail_meta.text = "%s   TIER %d   %d CINDERS%s" % [String(node.style_name()).to_upper(), node.tier, node.cost, "" if node.weapon == &"" else "   %s only" % String(node.weapon).replace("_", " ")]
+	_detail_meta.text = "%s · TIER %d\n%d CINDERS%s" % [String(node.style_name()).to_upper(), node.tier, node.cost, "" if node.weapon == &"" else "   %s only" % String(node.weapon).replace("_", " ")]
 	var status_text: String = STATUS_TEXT[st]
 	if st == SkillRuntime.Status.OWNED and node.has_fork():
 		status_text += "   (fork %s)" % String(profile.fork_of(node.id)).to_upper()
@@ -659,8 +730,9 @@ func _refresh_detail() -> void:
 	_detail_status.text = status_text
 	_detail_status.add_theme_color_override("font_color", GOLD if st == SkillRuntime.Status.OWNED or st == SkillRuntime.Status.AVAILABLE else EMBER if st == SkillRuntime.Status.UNAFFORDABLE or status_text.begins_with("NEEDS") else MUTED)
 	_detail_text.text = node.description
-	_detail_effects.text = effects_text(node)
-	_detail_needs.text = needs_text(node)
+	_detail_effects.text = effects_text(node).trim_prefix("Changes:  ")
+	var needs := needs_text(node)
+	_detail_needs.text = needs if not needs.is_empty() else "No prerequisites."
 	var buyable := SkillRuntime.is_buyable_kind(node)
 	var owned := profile.is_unlocked(node.id)
 	var forked := node.has_fork()
@@ -672,8 +744,8 @@ func _refresh_detail() -> void:
 		buy_a_button.disabled = current == &"a"
 		buy_b_button.disabled = current == &"b"
 	else:
-		buy_a_button.text = "BUY FORK A  -  %d" % node.cost if forked else "BUY  -  %d" % node.cost
-		buy_b_button.text = "BUY FORK B  -  %d" % node.cost
+		buy_a_button.text = "BUY FORK A" if forked else "BUY"
+		buy_b_button.text = "BUY FORK B"
 		var can := buyable and not owned and st == SkillRuntime.Status.AVAILABLE
 		buy_a_button.disabled = not can
 		buy_b_button.disabled = not can
@@ -684,12 +756,12 @@ func _refresh_detail() -> void:
 	refund_button.disabled = not owned or profile.why_not_refund(node.id, tree) != ""
 	if owned and refund_button.disabled:
 		refund_button.text = "REFUND  (other nodes need it)"
-	_wire_action_focus()
+	_wire_action_focus(focused_action)
 
-func _wire_action_focus() -> void:
+func _wire_action_focus(focused_action: bool = false) -> void:
 	var live: Array[Button] = []
 	for b in _action_buttons:
-		if b.visible:
+		if b.visible and not b.disabled:
 			live.append(b)
 	var node_button: Button = node_buttons.get(selected.id) if selected != null else null
 	for i in live.size():
@@ -698,10 +770,16 @@ func _wire_action_focus() -> void:
 		b.focus_neighbor_bottom = b.get_path_to(live[mini(i + 1, live.size() - 1)])
 		b.focus_neighbor_right = b.get_path_to(b)
 		b.focus_neighbor_left = b.get_path_to(node_button) if node_button != null else b.get_path_to(b)
-	# Right from the last column reaches the panel.
-	if not columns.is_empty() and not live.is_empty():
+	# Right from the last column reaches the first eligible action, or stays on the selected tile
+	# when nothing can be done. After a purchase/refund/fork switch, focus never remains on a disabled button.
+	if not columns.is_empty():
 		for b: Button in columns[columns.size() - 1]:
-			b.focus_neighbor_right = b.get_path_to(live[0])
+			b.focus_neighbor_right = b.get_path_to(live[0] if not live.is_empty() else b)
+	if focused_action and not live.has(get_viewport().gui_get_focus_owner()):
+		if not live.is_empty():
+			live[0].grab_focus()
+		elif node_button != null:
+			node_button.grab_focus()
 
 # ------------------------------------------------------------------ text
 
