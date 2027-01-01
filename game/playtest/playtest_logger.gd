@@ -29,7 +29,8 @@ const REPO_EVENTS := [
 	"player_state", "input_decision", "move_blocked", "grunt_spawn", "grunt_state", "hit_dealt",
 	"grunt_killed", "grunt_self_burst", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
 	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
-	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
+	"weapon_switch", "weapon_charge_release", "skill", "skill_answer", "ultimate", "skill_denied", "ultimate_denied",
+	"model_load", "interact", "group_start", "group_clear", "group_retreat",
 	"checkpoint", "corruption", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
 	"soul_dropped", "soul_expired", "absorb_refused", "run_end",
 ]
@@ -370,6 +371,10 @@ func bind_player(player: Node) -> void:
 		player.connect("died", _on_player_died)
 	if player.has_signal("dodge_denied"):
 		player.connect("dodge_denied", _on_dodge_denied)
+	if player.has_signal("skill_denied"):
+		player.connect("skill_denied", _on_skill_denied.bind(player))
+	if player.has_signal("ultimate_denied"):
+		player.connect("ultimate_denied", _on_ultimate_denied)
 	if player.has_signal("issen_performed"):
 		player.connect("issen_performed", _on_issen)
 	if player.has_signal("issen_chain"):
@@ -409,6 +414,20 @@ func _on_dodge_denied(reason: String) -> void:
 	var r := "dodge_" + reason
 	_stats.inputs_rejected[r] = int(_stats.inputs_rejected.get(r, 0)) + 1
 	_write({"event": "dodge_denied", "reason": reason})
+
+## The existing press path emits only locked/cooldown edges; do not infer denials from a held or discarded input.
+func _on_skill_denied(index: int, reason: String, player: Node) -> void:
+	if index not in [0, 1] or reason not in ["locked", "cooldown"]:
+		return
+	var key := "skill_" + reason
+	_stats.inputs_rejected[key] = int(_stats.inputs_rejected.get(key, 0)) + 1
+	_write({"event": "skill_denied", "weapon": _weapon_id(player), "slot": index, "reason": reason})
+
+## This signal is only emitted when an Ultimate press reaches a meter that is not full.
+func _on_ultimate_denied() -> void:
+	var key := "ultimate_not_full"
+	_stats.inputs_rejected[key] = int(_stats.inputs_rejected.get(key, 0)) + 1
+	_write({"event": "ultimate_denied", "reason": "not_full"})
 
 func _on_issen_chain(count: int, kind: String, _target: Node) -> void:
 	_stats.max_issen_chain = maxi(int(_stats.get("max_issen_chain", 0)), count)

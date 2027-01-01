@@ -30,6 +30,12 @@ class StubPlayer extends Node3D:
 	func get_state_label() -> String:
 		return state
 
+## Negative boundary fixture only: the real authored signals are exercised by skill_telemetry_smoke.
+class StubSkillSource extends Node:
+	signal skill_denied(index: int, reason: String)
+	func get_feedback_state() -> Dictionary:
+		return {"weapon_id": "katana"}
+
 class StubArena extends Node3D:
 	var player: Node
 	var grunts: Array = []
@@ -127,6 +133,25 @@ func _check_corruption(checkout: String) -> void:
 				and row.size() == 5 and row.has("t") and row.has("tick")
 		_check(valid, "only the three ordered Corruption rows, with numeric level and authored reason")
 	logger.queue_free()
+	await _frames(2)
+
+## A future reason or malformed skill index must not become published telemetry or a rejection counter.
+func _check_invalid_skill_denials(checkout: String) -> void:
+	var source := StubSkillSource.new()
+	root.add_child(source)
+	var logger := PlaytestLogger.new()
+	root.add_child(logger)
+	logger.bind_player(source)
+	source.skill_denied.emit(-1, "locked")
+	source.skill_denied.emit(2, "cooldown")
+	source.skill_denied.emit(0, "unapproved/reason")
+	source.skill_denied.emit(1, "busy")
+	logger.flush_now()
+	for path: String in [logger.log_path, checkout.path_join(logger.repo_log_path)]:
+		_check(_named(path, "skill_denied").is_empty(), "invalid slot/reason writes no diagnostic row")
+	_check((logger._stats.inputs_rejected as Dictionary).is_empty(), "invalid denials do not affect summary")
+	logger.queue_free()
+	source.queue_free()
 	await _frames(2)
 
 func _check_run(checkout: String) -> void:
@@ -269,6 +294,7 @@ func _run() -> void:
 	PlaytestLogger.repo_checkout_fixture = checkout
 	await _check_session_kinds(checkout)
 	await _check_corruption(checkout)
+	await _check_invalid_skill_denials(checkout)
 	await _check_run(checkout)
 	PlaytestLogger.log_dir = PlaytestLogger.LOG_DIR
 	PlaytestLogger.repo_checkout_fixture = ""
