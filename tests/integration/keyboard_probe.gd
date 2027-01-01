@@ -4,7 +4,7 @@ const ACTION_NAMES := [
 	&"move_up", &"move_down", &"move_left", &"move_right",
 	&"attack", &"heavy_attack", &"dodge", &"guard",
 	&"jump", &"launcher", &"slam", &"absorb_souls",
-	&"target_lock", &"target_switch", &"restart",
+	&"target_lock", &"target_switch",
 ]
 
 var _enabled := false

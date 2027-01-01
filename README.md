@@ -32,7 +32,7 @@ The version number is `config/version` in [project.godot](project.godot). Builds
 
 ## Default controls
 
-All bindings can be changed in **Controls & Settings**. `F1` shows the controls in game and `Esc` pauses.
+All bindings can be changed in **Controls & Settings**. `F1` shows the controls in game and `Esc` pauses. There is no restart key: in the Tutorial and the Lab, restart from the pause menu (`Esc` / gamepad Start).
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |

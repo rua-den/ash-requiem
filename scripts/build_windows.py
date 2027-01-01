@@ -138,6 +138,7 @@ def readme_text(version: str, beta: bool = False) -> str:
 HOW TO START
   Double-click AshRequiem.exe (Windows 10/11, 64-bit). No install needed.
   Keyboard or gamepad both work. Esc pauses; F1 shows the controls in game.
+  There is no restart key: in the Tutorial and the Lab, restart from the pause menu (Esc / Pad Start).
 
 WHAT TO PLAY
   CAMPAIGN is Part I, start to end: I Veyr, II The Garden, III Morthis, IV The Foundry,
