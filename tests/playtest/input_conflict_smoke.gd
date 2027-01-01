@@ -94,6 +94,76 @@ func _check_late_actions() -> void:
 		and InputSettings.last_load_conflicts.is_empty(), "an old restart binding is ignored")
 	_check(InputSettings.set_pad_binding("guard", JOY_BUTTON_START) == "Pause", "Start stays the pause button")
 
+## The runtime zoom defaults are newer than some players' keyboard configs. No pad axis may move with a key.
+func _check_zoom_migration() -> void:
+	InputSettings.reset_to_defaults()
+	_write_cfg({"attack": KEY_MINUS, "guard": KEY_EQUAL}, {"camera_zoom_in": "b4", "camera_zoom_out": "b12"})
+	var menu := ControlsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	for pass_name: String in ["first load", "after save/reload"]:
+		InputSettings.apply_saved()
+		menu.open()
+		_check(InputSettings.current_key("attack") == KEY_MINUS and InputSettings.current_key("guard") == KEY_EQUAL
+			and InputSettings.last_load_conflicts.is_empty(), pass_name + ": legacy attack/guard keep - and =")
+		_check(InputSettings.current_key("camera_zoom_in") == KEY_Z and InputSettings.current_key("camera_zoom_out") == KEY_X
+			and _unique_keys(), pass_name + ": both zooms get distinct spare keys")
+		_check(menu._moved_note.visible and menu._moved_note.text.contains("Camera Zoom In is on Z: Minus stays on your Light Attack binding.")
+			and menu._moved_note.text.contains("Camera Zoom Out is on X: Equal stays on your Guard binding."),
+			pass_name + ": Controls explains both moved zoom keys")
+		_check(InputSettings.current_pad("camera_zoom_in") == "a3-" and InputSettings.current_pad("camera_zoom_out") == "a3+"
+			and not InputSettings.is_pad_rebindable("camera_zoom_in") and not InputSettings.is_pad_rebindable("camera_zoom_out"),
+			pass_name + ": right-stick zoom axes stay fixed")
+		InputSettings.save()
+		var saved := _saved_keys()
+		_check(saved.has("attack") and saved.has("guard") and not saved.has("camera_zoom_in") and not saved.has("camera_zoom_out"),
+			pass_name + ": only the player's keyboard choices survive on disk")
+
+	# Either action may be the older explicit choice. Swapping the two is also a valid pair.
+	for fixture: Dictionary in [
+		{"saved": {"camera_zoom_in": KEY_SEMICOLON}, "zoom": KEY_SEMICOLON, "skill": KEY_Z, "moved": "Weapon Skill 1 is on Z"},
+		{"saved": {"skill_1": KEY_MINUS}, "zoom": KEY_Z, "skill": KEY_MINUS, "moved": "Camera Zoom In is on Z"},
+		{"saved": {"camera_zoom_in": KEY_SEMICOLON, "skill_1": KEY_MINUS}, "zoom": KEY_SEMICOLON, "skill": KEY_MINUS, "moved": ""},
+	]:
+		InputSettings.reset_to_defaults()
+		_write_cfg(fixture.saved, {})
+		InputSettings.apply_saved()
+		menu.refresh()
+		_check(InputSettings.current_key("camera_zoom_in") == fixture.zoom and InputSettings.current_key("skill_1") == fixture.skill
+			and _unique_keys() and InputSettings.last_load_conflicts.is_empty(), "saved zoom/skill intent wins: " + str(fixture.saved))
+		_check((not menu._moved_note.visible if fixture.moved == "" else menu._moved_note.visible and menu._moved_note.text.contains(fixture.moved)),
+			"Controls identifies only the displaced default: " + str(fixture.saved))
+
+	# The same rule holds when a later-listed saved action wants an earlier skill's unsaved default.
+	InputSettings.reset_to_defaults()
+	_write_cfg({"ultimate": KEY_SEMICOLON, "skill_2": KEY_V}, {})
+	InputSettings.apply_saved()
+	_check(InputSettings.current_key("ultimate") == KEY_SEMICOLON and InputSettings.current_key("skill_2") == KEY_V
+		and InputSettings.current_key("skill_1") == KEY_Z and InputSettings.last_load_conflicts.is_empty() and _unique_keys(),
+		"two distinct explicit late bindings beat an earlier unsaved skill default")
+
+	# This hand-edited pair really is invalid: keep the old duplicate-override resolution.
+	InputSettings.reset_to_defaults()
+	_write_cfg({"attack": KEY_Z, "camera_zoom_in": KEY_Z}, {})
+	InputSettings.apply_saved()
+	_check(InputSettings.current_key("camera_zoom_in") == KEY_Z and InputSettings.current_key("attack") == KEY_J
+		and InputSettings.last_load_conflicts == ["attack"] and _unique_keys(), "explicit duplicate of saved zoom keeps the established fallback")
+
+	# None of these thirteen spare keys can be reclaimed from an explicit binding.
+	InputSettings.reset_to_defaults()
+	_write_cfg({"attack": KEY_MINUS, "move_up": KEY_Z, "move_down": KEY_X, "move_left": KEY_T, "move_right": KEY_N,
+		"heavy_attack": KEY_M, "jump": KEY_B, "launcher": KEY_Y, "slam": KEY_BRACKETLEFT, "dodge": KEY_BRACKETRIGHT,
+		"guard": KEY_APOSTROPHE, "weapon_switch": KEY_COMMA, "character_ability": KEY_PERIOD, "absorb_souls": KEY_SLASH}, {})
+	InputSettings.apply_saved()
+	menu.refresh()
+	_check(InputSettings.current_key("attack") == KEY_MINUS and InputSettings.current_key("camera_zoom_in") == 0
+		and _unique_keys() and InputSettings.last_load_conflicts.is_empty(), "exhausted spares leave zoom unbound without stealing a key")
+	_check(menu._moved_note.visible and menu._moved_note.text.contains("Camera Zoom In has no key: Minus stays on your Light Attack binding."),
+		"Controls describes the unbound zoom, not a spare")
+	InputSettings.save()
+	_check(not _saved_keys().has("camera_zoom_in"), "an automatic unbind is not saved as a player override")
+	menu.queue_free()
+
 func _run() -> void:
 	InputSettings.config_path = "user://test_input_conflict.cfg"
 	var cfg_abs := ProjectSettings.globalize_path(InputSettings.config_path)
@@ -191,6 +261,7 @@ func _run() -> void:
 	_check(InputSettings.get_binding_text("attack") == "Y", "a numeric string key still loads")
 
 	await _check_late_actions()
+	await _check_zoom_migration()
 
 	InputSettings.reset_to_defaults()
 	if FileAccess.file_exists(InputSettings.config_path):

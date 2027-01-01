@@ -3,7 +3,7 @@ extends RefCounted
 ## Keyboard and gamepad-button rebinding on top of the project InputMap. Only the keyboard
 ## (or the joypad button) event of an action is replaced. A key or pad input can belong to one
 ## action only. Campaign Interact moves to a free input when another tracked action claims its binding, and so does
-## the default of a late action (LATE_ACTIONS) that a saved binding already holds.
+## an unsaved zoom or late-action default when a saved binding already holds it.
 
 static var config_path := "user://input_settings.cfg"
 ## Bumped whenever bindings change so UI can refresh live key names.
@@ -390,14 +390,22 @@ static func apply_saved() -> void:
 	var interact_pad: String = saved_pads.get(CAMPAIGN_INTERACT_ACTION, default_pad(CAMPAIGN_INTERACT_ACTION))
 	saved_keys.erase(CAMPAIGN_INTERACT_ACTION)
 	saved_pads.erase(CAMPAIGN_INTERACT_ACTION)
+	var late_keys: Array[String] = []
 	var late_pads: Array[String] = []
 	var spare_pads: Array[String] = []
 	for action in LATE_ACTIONS:
+		if saved_keys.has(action):
+			late_keys.append(action)
 		if is_pad_rebindable(action):
 			late_pads.append(action)
+	# Keep explicit zoom keys in normal duplicate validation. Only defer their unsaved defaults,
+	# after all the player's late-action choices. The fixed zoom axes never take part in this pass.
+	for action: String in LATE_ACTIONS + [ZOOM_IN_ACTION, ZOOM_OUT_ACTION]:
+		if not saved_keys.has(action):
+			late_keys.append(action)
 	for button in SPARE_BUTTONS:
 		spare_pads.append("b%d" % button)
-	var keys := _resolve_saved(_without_late(saved_keys), _without_late(_defaults), last_load_conflicts, "key", migrated_keys)
+	var keys := _resolve_saved(_without_late(saved_keys, late_keys), _without_late(_defaults, late_keys), last_load_conflicts, "key", migrated_keys)
 	var pads := _resolve_saved(_without_late(saved_pads), _without_late(_pad_defaults), last_load_conflicts, "gamepad")
 	# A saved Campaign Interact binding is the player's own too: late defaults step around it.
 	if interact_key_saved:
@@ -405,12 +413,12 @@ static func apply_saved() -> void:
 	if interact_pad_saved:
 		pads[CAMPAIGN_INTERACT_ACTION] = interact_pad
 	_moved = {}
-	_place_late(LATE_ACTIONS, saved_keys, _defaults, keys, SPARE_KEYS, 0, "key", last_load_conflicts, migrated_keys)
+	_place_late(late_keys, saved_keys, _defaults, keys, SPARE_KEYS, 0, "key", last_load_conflicts, migrated_keys)
 	_place_late(late_pads, saved_pads, _pad_defaults, pads, spare_pads, "", "gamepad", last_load_conflicts)
 	for action in tracked_actions():
 		if action == CAMPAIGN_INTERACT_ACTION:
 			continue
-		if (saved_keys.has(action) or LATE_ACTIONS.has(action)) and current_key(action) != int(keys[action]):
+		if (saved_keys.has(action) or late_keys.has(action)) and current_key(action) != int(keys[action]):
 			_set_event(action, int(keys[action]))
 		if (saved_pads.has(action) or late_pads.has(action)) and current_pad(action) != String(pads[action]):
 			_set_pad_event(action, String(pads[action]))
@@ -423,10 +431,10 @@ static func apply_saved() -> void:
 	revision += 1
 
 ## World interaction and late actions are placed after all other combat/menu bindings are restored.
-static func _without_late(bindings: Dictionary) -> Dictionary:
+static func _without_late(bindings: Dictionary, actions: Array[String] = LATE_ACTIONS) -> Dictionary:
 	var existing: Dictionary = bindings.duplicate()
 	existing.erase(CAMPAIGN_INTERACT_ACTION)
-	for action in LATE_ACTIONS:
+	for action in actions:
 		existing.erase(action)
 	return existing
 
