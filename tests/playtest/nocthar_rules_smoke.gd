@@ -6,6 +6,7 @@ const Route := preload("res://game/campaign/nocthar/route/vault_route.gd")
 const S := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const Ending := preload("res://game/campaign/nocthar/ending/ending.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 var arena: Node3D
 var route: Route
 var bot: Bot
@@ -34,6 +35,7 @@ func _run() -> void:
 	NoctharChapter.reset()
 	arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	route = Route.new(arena,9)
+	_check(Leg.complete(route.run),"the lamp street is behind this fixture (nocthar_leg_smoke walks it)")
 	arena._campaign_route = route
 	root.add_child(arena)
 	current_scene = arena
