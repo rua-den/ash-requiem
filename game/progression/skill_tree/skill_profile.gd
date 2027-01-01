@@ -1,9 +1,10 @@
 class_name SkillProfile
 extends RefCounted
-## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets, weapon upgrades.
+## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets, weapon upgrades,
+## chapter rewards already paid.
 ## Stored as a versioned ConfigFile at `config_path` (settable; tests redirect it). A missing, corrupt or
 ## wrong-version file loads as an empty profile. A malformed preset is dropped alone. Either kind of damaged file is
-## copied to "<path>.bak" (.bak2, ...) before a save replaces it.
+## copied to "<path>.bak" (.bak2, ...) before a save replaces it. A chapter reward is not paid into such a file at all.
 
 const VERSION := 1
 const SECTION := "skills"
@@ -24,7 +25,10 @@ var mastery_xp: Dictionary = {}
 var presets: Dictionary = {}
 ## weapon id (String) -> upgrade level bought. Bought once; no refund or respec touches it.
 var weapon_levels: Dictionary = {}
-## Set by `_read` when the file held presets or upgrade rows that had to be dropped.
+## chapter id (String) -> Cinders already paid for that chapter's best Style Rank (R02-05). Only rises; kept with the
+## Cinders so one cannot be saved without the other.
+var chapter_rewards: Dictionary = {}
+## Set by `_read` when the file held presets, upgrade or chapter reward rows that had to be dropped.
 var _dropped_parts := false
 
 func is_unlocked(node_id: StringName) -> bool:
@@ -111,6 +115,27 @@ func upgrade(weapon_id: StringName) -> String:
 	cinders -= ARSENAL.upgrade_costs[level]
 	weapon_levels[String(weapon_id)] = level + 1
 	return ""
+
+## Brings what was paid for `chapter` up to `total` Cinders and saves. Returns the Cinders added, 0 when nothing is
+## owed. -1 and nothing changes when the stored profile cannot be read whole or the save fails: it stays owed.
+func pay_chapter_reward(chapter: StringName, total: int) -> int:
+	var key := String(chapter)
+	var paid := int(chapter_rewards.get(key, 0))
+	var owed := total - paid
+	if owed <= 0:
+		return 0
+	if FileAccess.file_exists(config_path):
+		var stored := _read(config_path)
+		if stored == null or stored._dropped_parts:
+			return -1
+	var before := chapter_rewards.duplicate()
+	cinders += owed
+	chapter_rewards[key] = total
+	if save() != OK:
+		cinders -= owed
+		chapter_rewards = before
+		return -1
+	return owed
 
 ## Owned nodes that list `node_id` as a requirement.
 func dependents_of(node_id: StringName, tree: SkillTree) -> Array[StringName]:
@@ -230,6 +255,7 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, "mastery_xp", mastery_xp)
 	cfg.set_value(SECTION, "presets", presets)
 	cfg.set_value(SECTION, "weapon_levels", weapon_levels)
+	cfg.set_value(SECTION, "chapter_rewards", chapter_rewards)
 	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target):
 		var stored := _read(target)
 		if (stored == null or stored._dropped_parts) and not UserConfig.back_up(target):
@@ -245,7 +271,7 @@ static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProf
 	profile.sanitize(tree if tree != null else SkillTree.shared())
 	return profile
 
-## The stored profile without its malformed presets and upgrade rows, or null when the file is missing, unreadable or malformed.
+## The stored profile without its malformed presets, upgrade and chapter reward rows, or null when the file is missing, unreadable or malformed.
 static func _read(path: String) -> SkillProfile:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK or not cfg.has_section(SECTION):
@@ -269,21 +295,22 @@ static func _read(path: String) -> SkillProfile:
 	profile.unlocked = (u as Dictionary).duplicate()
 	profile.mastery_xp = (m as Dictionary).duplicate()
 	profile._read_presets(p)
-	# Absent in files written before upgrades existed.
-	profile._read_weapon_levels(cfg.get_value(SECTION, "weapon_levels", {}))
+	# Both absent in files written before they existed.
+	profile._read_counts(cfg.get_value(SECTION, "weapon_levels", {}), profile.weapon_levels)
+	profile._read_counts(cfg.get_value(SECTION, "chapter_rewards", {}), profile.chapter_rewards)
 	return profile
 
-## Takes the well-formed weapon id -> level rows of `value` and notes whether any had to be left out.
-func _read_weapon_levels(value: Variant) -> void:
+## Takes the well-formed id -> count rows of `value` into `out` and notes whether any had to be left out.
+func _read_counts(value: Variant, out: Dictionary) -> void:
 	if typeof(value) != TYPE_DICTIONARY:
 		_dropped_parts = true
 		return
-	for weapon: Variant in (value as Dictionary):
-		var level: Variant = (value as Dictionary)[weapon]
-		if typeof(weapon) != TYPE_STRING or typeof(level) != TYPE_INT or level < 0:
+	for id: Variant in (value as Dictionary):
+		var count: Variant = (value as Dictionary)[id]
+		if typeof(id) != TYPE_STRING or typeof(count) != TYPE_INT or count < 0:
 			_dropped_parts = true
 			continue
-		weapon_levels[weapon] = level
+		out[id] = count
 
 ## Takes the well-formed character -> slot -> build entries of `value` and notes whether any had to be left out.
 func _read_presets(value: Variant) -> void:

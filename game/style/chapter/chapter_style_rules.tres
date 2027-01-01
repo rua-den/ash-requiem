@@ -7,3 +7,4 @@ resource_name = "PROVISIONAL"
 script = ExtResource("1")
 status = "PROVISIONAL"
 rounding_bias = 0.0
+cinder_rewards = Array[int]([0, 0, 0, 20, 40, 80])

@@ -1,8 +1,9 @@
 extends Node
 ## R02-05: keeps a campaign chapter's Style Rank. The arena adds one per map. Each map holds the best rank reached on it
 ## in the current run of its chapter, so Retry, death and a cold Continue can only replace that value, never add to it.
-## Winning the chapter turns the map ranks into its rank and keeps the best one. A record only: it reads the run and
-## the run stats, writes its own file and grants nothing.
+## Winning the chapter turns the map ranks into its rank and keeps the best one. It reads the run and the run stats,
+## writes its own file and pays the chapter achievement reward for that best rank into the skill profile, which holds
+## what was already paid: replay, reload, retry or a lost style file cannot pay it twice.
 
 ## The Garden's store is the campaign's versioned, staged config writer.
 const Store := preload("res://game/campaign/garden/logic/run_store.gd")
@@ -12,6 +13,8 @@ const SECTION := "chapter_style"
 const REVISION := "Chapter Style R01"
 
 static var save_path := DEFAULT_SAVE_PATH
+## chapter -> Cinders paid during its current run, for the screen that ends it. Display only, not saved.
+static var _paid_now: Dictionary = {}
 
 var _chapter: String
 var _stage: int
@@ -34,6 +37,7 @@ func _ready() -> void:
 	var rooms: Variant = _run.get("rooms")
 	if not ((groups is Dictionary and (groups as Dictionary).is_empty()) or (rooms is int and rooms == 0)):
 		return
+	_paid_now.erase(_chapter)
 	var state := read_state()
 	if (state.maps as Dictionary).erase(_chapter):
 		_write(state)
@@ -42,8 +46,9 @@ func _exit_tree() -> void:
 	if not _settled:
 		record()
 
-## At Results. Adds `summary["chapter_style"]` = {rank, best, is_new_best} to a won chapter. Afterwards this arena
-## records nothing more: Replay resets the run before the arena leaves.
+## At Results. Adds `summary["chapter_style"]` = {rank, best, is_new_best, cinders, reward_unsaved} to a won chapter;
+## `cinders` is the reward paid during this chapter run. Afterwards this arena records nothing more: Replay resets the
+## run before the arena leaves.
 func settle(summary: Dictionary) -> void:
 	if String(summary.get("outcome", "")) != "VICTORY":
 		return
@@ -52,8 +57,8 @@ func settle(summary: Dictionary) -> void:
 	if not result.is_empty():
 		summary["chapter_style"] = result
 
-## Stores this map's rank and, once the chapter is won, its best. Safe to repeat. Returns the won chapter's
-## {rank, best, is_new_best}, else {}.
+## Stores this map's rank and, once the chapter is won, its best and any reward still owed for it. Safe to repeat.
+## Returns the won chapter's result (see `settle`), else {}.
 func record() -> Dictionary:
 	if _preview():
 		return {}
@@ -73,15 +78,24 @@ func record() -> Dictionary:
 		result = {"rank": names[rank], "best": names[maxi(standing, rank)], "is_new_best": rank > standing}
 	if state != before:
 		_write(state)
+	if not result.is_empty():
+		_pay(int(state.best[_chapter]), result)
 	return result
+
+func _pay(best: int, result: Dictionary) -> void:
+	var paid := SkillRuntime.current_profile().pay_chapter_reward(_chapter, RULES.cinder_reward(best))
+	if paid > 0:
+		_paid_now[_chapter] = int(_paid_now.get(_chapter, 0)) + paid
+	result["cinders"] = int(_paid_now.get(_chapter, 0))
+	result["reward_unsaved"] = paid < 0
 
 ## A map previewed with F6 plays a run held in memory only (its store has no file), so it keeps no record either.
 func _preview() -> bool:
 	var store: Variant = _run.get("_store")
 	return store is Object and String(store.get("_path")).is_empty()
 
-## {rank, best} of a won chapter's current run as letters, or {} with nothing recorded. For a chapter that ends
-## without Results.
+## {rank, best, cinders} of a won chapter's current run (letters, and the reward paid during it), or {} with nothing
+## recorded. For a chapter that ends without Results.
 static func standing(chapter: StringName) -> Dictionary:
 	var state := read_state()
 	var maps: Dictionary = state.maps.get(String(chapter), {})
@@ -89,7 +103,8 @@ static func standing(chapter: StringName) -> Dictionary:
 	if maps.is_empty() or best < 0:
 		return {}
 	var names := StyleConfig.new().rank_names
-	return {"rank": names[RULES.aggregate(maps.values())], "best": names[best]}
+	return {"rank": names[RULES.aggregate(maps.values())], "best": names[best],
+		"cinders": int(_paid_now.get(String(chapter), 0))}
 
 ## {"best": {chapter: rank index}, "maps": {chapter: {stage: rank index}}}. A missing, unreadable or malformed file
 ## reads as empty.
