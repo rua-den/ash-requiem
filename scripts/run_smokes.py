@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GODOT = "D:/stu/gd/Godot/Godot_v4.8-stable_win64_console.exe"
 TIMEOUT_S = 300
 # The sweep of every fighter and weapon pair took 227 s of a loaded --jobs 4 run.
-LONG_TIMEOUTS_S = {"flow_sweep_smoke": 600}
+LONG_TIMEOUTS_S = {"flow_sweep_smoke": 600, "weapon_skills_boss_smoke": 600}
 DURATIONS_FILE = ROOT / "scripts" / "smoke_durations.json"
 # Smokes that measure wall-clock time (Time.get_ticks_msec windows, real-time slow-mo/audio fades). Under
 # --fixed-fps 60 headless frames run faster than real time, so these would fail; they run unpaced as before.

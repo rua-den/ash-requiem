@@ -337,7 +337,7 @@ func _test_arena() -> void:
 	var training := await _scripted_run(true, "VICTORY")
 	_check(not training.has("economy") and not FileAccess.file_exists(PROFILE_PATH), "Training banks no Cinders and writes no profile")
 	_check(not bool(training["_results_economy_visible"]) and String(training["_results_text"]) == "", "Training results show no progression")
-	_check(SkillRuntime.profile == null and int(training["_tracker_value"]) == 0, "Training never loads or tracks a progression profile")
+	_check(int(training["_tracker_value"]) == 0, "Training tracks no progression; it only reads bought weapon upgrades")
 
 	# Normal PLAY, empty earned profile.
 	var on := await _scripted_run(false, "VICTORY")
