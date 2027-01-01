@@ -38,7 +38,7 @@ var _buttons: Array[Button] = []
 var enabled := true
 
 func can_edit_loadout() -> bool:
-	return PlaytestSession.is_training() and not PlaytestSession.tutorial
+	return PlaytestSession.is_training() and not PlaytestSession.tutorial and not AshR2TrainingSession.active_for(get_parent())
 
 func _ready() -> void:
 	InputSettings.apply_saved()
@@ -416,6 +416,9 @@ func resume() -> void:
 
 func _restart() -> void:
 	if not PlaytestSession.is_training():
+		return
+	if AshR2TrainingSession.active_for(get_parent()):
+		get_parent().call("restart")  # only a genuine arena reload may retain the RAM selection
 		return
 	_pending_loadout = false  # the reloaded arena reads the saved loadout itself
 	get_tree().paused = false
