@@ -33,6 +33,7 @@ func _run() -> void:
 	await _check_effects(false)
 	var second := await _trace()
 	_check(first == second and not first.is_empty(), "the same seed gives the same result\n%s\n%s" % [first, second])
+	await _check_subtitles_clear_of_cards()
 	await _close_arena()
 	IsolatedUserConfig.end()
 	_finish("WEAPON_SKILLS_SMOKE")
@@ -551,3 +552,48 @@ func _trace() -> Array:
 		var at: Vector3 = _player.motor.global_position
 		out.append([row[0], snappedf(at.x, 0.001), snappedf(at.z, 0.001), _lost(enemies[0]), _lost(enemies[1])])
 	return out
+
+
+## A campaign line must not run under the weapon skill cards at the bottom left: Skill B locked and open, at both
+## window sizes and after going back. A short line stays centred.
+func _check_subtitles_clear_of_cards() -> void:
+	var hud: Node = _arena.get("hud")
+	var cards: Control = hud.skill_slots
+	var subs := AshCampaignSubtitles.new()
+	_arena.add_child(subs)
+	subs.avoid(_player.motor)
+	var presence := AshGardenKagariPresence.new()
+	_arena.add_child(presence)
+	var window: Vector2i = root.size
+	for open in [false, true]:
+		_power["skill_b"] = open
+		await _equip([&"katana"])
+		for size: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1280, 720)]:
+			root.size = size
+			await _frames(3)
+			var at := "at %s, skill B %s" % [size, "open" if open else "locked"]
+			var screen := root.get_visible_rect()
+			# The widest line any story says.
+			subs.clear()
+			subs.say("KAGARI", "I know the sword in your hand. What about the one below?")
+			await _frames(3)
+			var box := subs.box()
+			_check(box.has_area() and screen.encloses(box) and cards.is_visible_in_tree() and not box.intersects(cards.get_global_rect()),
+					"a long line clears the skill cards %s (%s, cards %s)" % [at, box, cards.get_global_rect()])
+			for other: Control in [hud.controls_hint, hud.absorb_prompt]:
+				_check(not box.intersects(other.get_global_rect()), "and the %s band %s" % [other.get_global_rect(), at])
+			subs.clear()
+			subs.say("KANE", "I only want the war to stop.")
+			await _frames(3)
+			_check(absf(subs.box().get_center().x - screen.get_center().x) <= 1.0, "a short line stays centred %s (%s)" % [at, subs.box()])
+			# Kagari's own line in the Garden shares the band.
+			presence.say("You can still move in my time?", 60.0)
+			await _frames(3)
+			var label: Label = presence._label
+			var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x
+			var words := Rect2(label.get_global_rect().get_center().x - width * 0.5, label.get_global_rect().position.y, width, label.size.y)
+			_check(screen.encloses(words) and not words.intersects(cards.get_global_rect()), "Kagari's line clears the skill cards %s (%s)" % [at, words])
+	root.size = window
+	_reset_power()
+	subs.queue_free()
+	presence.queue_free()

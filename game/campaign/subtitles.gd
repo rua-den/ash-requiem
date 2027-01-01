@@ -2,8 +2,8 @@ class_name AshCampaignSubtitles
 extends CanvasLayer
 ## Spoken lines of the campaign: speaker and text on a dark backing, one line at a time, the rest queued. The band
 ## is Kagari's (garden/boss/kagari_presence.gd): low on the screen, or under the Campaign flash when a body added with
-## avoid() reaches into the low one. The clock is simulation time, so pause holds it and slow motion slows it.
-## Presentation only.
+## avoid() reaches into the low one. A line too wide to clear the HUD's bottom-left blocks in that band sits right of
+## them. The clock is simulation time, so pause holds it and slow motion slows it. Presentation only.
 
 signal line_started(speaker: String, text: String)
 
@@ -14,6 +14,9 @@ const UPPER_TOP := 0.125
 const UPPER_BOTTOM := 0.19
 ## Silence between two queued lines, in ticks.
 const GAP_TICKS := 12.0
+## HUD blocks a line must not run under (the weapon skill cards), and the room left beside them.
+const HUD_GROUP := &"ash_hud_subtitle_clear"
+const HUD_GAP := 12.0
 const FONT_SIZE := 26
 const BACKING := Color(0.05, 0.03, 0.04, 0.74)
 
@@ -105,6 +108,7 @@ func box() -> Rect2:
 func _physics_process(delta: float) -> void:
 	var ticks := AshGardenClock.ticks(delta)
 	if _left > 0.0:
+		_clear_hud()  # the cards can show up after the first line has started
 		_left -= ticks
 		if _left <= 0.0:
 			_band.visible = false
@@ -142,3 +146,17 @@ func _place() -> void:
 	# The bottom first, pushing the top along: an anchor cannot pass the opposite one.
 	_band.set_anchor(SIDE_BOTTOM, UPPER_BOTTOM if upper else LINE_BOTTOM, true, true)
 	_band.set_anchor(SIDE_TOP, UPPER_TOP if upper else LINE_TOP, true)
+	_clear_hud()
+
+## Centred, unless that puts the line over a HUD block at its height: then just far enough to the right.
+func _clear_hud() -> void:
+	var view := get_viewport().get_visible_rect()
+	var left := view.get_center().x - (_band.get_child(0) as Control).get_combined_minimum_size().x * 0.5
+	var x := left
+	for block: Control in get_tree().get_nodes_in_group(HUD_GROUP):
+		var rect := block.get_global_rect()
+		if block.is_visible_in_tree() and rect.position.y < _band.anchor_bottom * view.size.y \
+				and rect.end.y > _band.anchor_top * view.size.y:
+			x = maxf(x, rect.end.x + HUD_GAP)
+	_band.offset_left = x - left
+	_band.offset_right = x - left

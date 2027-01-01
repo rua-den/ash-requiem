@@ -606,6 +606,7 @@ func _ready() -> void:
 	skill_slots.offset_top = -156
 	skill_slots.offset_right = 370
 	skill_slots.visible = false
+	skill_slots.add_to_group(AshCampaignSubtitles.HUD_GROUP)
 	root.add_child(skill_slots)
 	ability_badge = AbilityBadge.new()
 	ability_badge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
