@@ -18,3 +18,7 @@ func _follow(motor:Node3D,delta:float)->void:
 		global_position=global_position.move_toward(screen,delta*6.8)
 		_face_at(watch,delta)
 		_set_pose(&"draw")
+
+## No bow of her own while she covers the soldier.
+func _scripted()->bool:
+	return screen.is_finite()

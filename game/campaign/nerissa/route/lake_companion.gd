@@ -32,3 +32,7 @@ func catch_hand(motor: Node3D) -> void:
 	_thread_left = THREAD_TICKS
 	_face_at(motor.global_position,1.0)
 	_set_pose(&"whip")
+
+## No bow of her own while she is offering her hand.
+func _scripted() -> bool:
+	return _station.is_finite()
