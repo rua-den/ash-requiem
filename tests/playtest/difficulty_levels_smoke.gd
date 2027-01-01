@@ -27,7 +27,7 @@ const POOLS := {
 	"res://game/campaign/gharoth/boss/gharoth.tscn": 150.0,
 	"res://game/campaign/nerissa/boss/nerissa.tscn": 105.0,
 	"res://game/campaign/nerissa/boss/tower_archer.tscn": 55.0,
-	"res://game/campaign/throne/boss/malachar.tscn": 172.0,
+	"res://game/campaign/throne/boss/malachar.tscn": 215.0,
 	"res://game/campaign/azrakar/boss/azrakar.tscn": 193.75,
 }
 const CrownReceiver := preload("res://game/campaign/throne/boss/crown_receiver.gd")
@@ -117,7 +117,7 @@ func _check_gates(id: StringName, level: AshDifficultyLevel, path: String, enemy
 		_check(is_equal_approx(floor_health, enemy.tuning.gate_health * level.enemy_hp), "%s Morthis gate %.1f" % [id, floor_health])
 	elif path.ends_with("malachar.tscn"):
 		enemy.call("set_wings")
-		_check(is_equal_approx(enemy.receiver.health, 64.0 * level.enemy_hp), "%s Malachar enters the wings phase at %.1f" % [id, enemy.receiver.health])
+		_check(is_equal_approx(enemy.receiver.health, 80.0 * level.enemy_hp), "%s Malachar enters the wings phase at %.1f" % [id, enemy.receiver.health])
 
 func _test_damage_and_pause() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

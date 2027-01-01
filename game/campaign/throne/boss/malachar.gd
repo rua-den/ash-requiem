@@ -5,12 +5,18 @@ const S:=preload("res://game/campaign/throne/logic/throne_plan.gd")
 const Guarded:=preload("res://game/campaign/throne/boss/crown_receiver.gd")
 const Look:=preload("res://game/campaign/throne/art/malachar_look.gd")
 const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
+const Tuning:=preload("res://game/campaign/throne/boss/malachar_tuning.gd")
+var _rhythm:AshBossRhythm
+## Simulation seconds the current blade waits at the top, and whether another attack follows this one.
+var _held:=0.0
+var _follow:=false
 var winged:=false
 var open:=false
 var submitted:=false
 var transferring:=false
 func _ready()->void:
 	super._ready()
+	_rhythm=AshBossRhythm.new(Tuning.SALT)
 	get_node("/root/AudioDirector").bind_hit_source(self)
 	Look.dress(self)
 	_phase(0)
@@ -42,6 +48,37 @@ func _on_hit(event:Dictionary)->void:
 	if not winged and receiver.health<Guarded.stone_health():
 		receiver.health=Guarded.stone_health()
 		_update_hp_bar()
+# ---- the duel: the elite's attacks, rolled --------------------------------
+
+func _pick_kind(dist:float)->void:
+	_kind="lunge" if dist>LUNGE_MIN_DIST else String(_rhythm.pick(["combo","combo","sweep"]))
+	_follow=_rhythm.chance(Tuning.FOLLOW_CHANCE)
+func _begin_windup(kind:String)->void:
+	super._begin_windup(kind)
+	_held=_rhythm.ticks(Tuning.HOLD_LOW,Tuning.HOLD_HIGH)/60.0 if _rhythm.chance(Tuning.HOLD_CHANCE) else 0.0
+	_windup_len+=_held
+	last_windup_seconds=_windup_len
+## The blade rises at its usual speed, then hangs until the held strike falls.
+func presentation_info()->Dictionary:
+	var info:=super.presentation_info()
+	if state==State.WINDUP and _combo_idx==1: info["progress"]=clampf(_timer/maxf(_windup_len-_held,0.001),0.0,1.0)
+	return info
+func _finish_active()->void:
+	var chain:=_follow and (_kind=="sweep" or _kind=="lunge")
+	super._finish_active()
+	if not chain or state!=State.RECOVERY: return
+	_follow=false
+	var foot:Variant=_player_position()
+	var far:bool=foot!=null and global_position.distance_to(foot)>Tuning.FOLLOW_LUNGE_OVER
+	_begin_windup("lunge" if far else "combo")
+func _recovery_len()->float:
+	return super._recovery_len()*Tuning.GAP
+## The elite's approach reads `delta` for its patience only.
+func _approach(delta:float,dir:Vector3,dist:float)->Vector3:
+	return super._approach(delta/Tuning.GAP,dir,dist)
+func _strike_at(target:Variant,dist:float,dmg:float,reach:float,cone_dot:float,unblockable:bool)->void:
+	super._strike_at(target,dist,dmg*Tuning.DAMAGE,reach,cone_dot,unblockable)
+
 func set_wings()->void:
 	_end_attack()
 	state=State.RECOVERY

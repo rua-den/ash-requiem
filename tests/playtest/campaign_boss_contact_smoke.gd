@@ -92,7 +92,7 @@ func _malachar() -> void:
 	royal.set_wings()
 	var receiver: HitReceiver = royal.receiver
 	var before: Dictionary = _feedback()
-	_check(receiver.apply_damage(_hit(10)).is_empty() and _feedback() == before and receiver.health == 64.0,
+	_check(receiver.apply_damage(_hit(10)).is_empty() and _feedback() == before and receiver.health == 80.0,
 		"sealed Stone Wings hold HP, style, and feedback")
 	royal.set_window(true)
 	_check(receiver.apply_damage(_hit(11, &"burn_tick")).is_empty() and _feedback() == before,

@@ -4,6 +4,7 @@ extends SmokeBase
 const Route := preload("res://game/campaign/throne/route/throne_route.gd")
 const Plan := preload("res://game/campaign/throne/logic/throne_plan.gd")
 const Gate := preload("res://game/campaign/throne/logic/seal_gate.gd")
+const CrownReceiver := preload("res://game/campaign/throne/boss/crown_receiver.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
 const ARCHIVE := "res://docs/campaign/endgame-r01/evidence/throne/independent-qa.zip"
 const ARCHIVE_SHA := "8ecec70d194888517de99ba5190dc4b6eefc1e6d522e590bf4f08da37884ab51"
@@ -118,7 +119,7 @@ func _earn_wings() -> bool:
 				_tap(KEY_K)
 		await physics_frame
 	_key(KEY_L, false)
-	var earned: bool = route.run.rooms == 2 and is_instance_valid(route.boss) and route.boss.receiver.health == 64
+	var earned: bool = route.run.rooms == 2 and is_instance_valid(route.boss) and route.boss.receiver.health == CrownReceiver.STONE_HEALTH
 	print("WARD_EARNED ", earned, " owner=", route.proof.earned, " CP_SHA=", FileAccess.get_sha256(ThroneChapter.save_path))
 	await _arena_close()
 	return earned
@@ -252,7 +253,7 @@ func _approach(pocket: int, road: String) -> void:
 		" rings=", entries, "/", exits, " trace=", trace)
 	_check(entries == (2 if road == "D" else (0 if road == "C" else 1)) and index == points.size() - 1,
 		"%s actual intended footway" % capture_id)
-	_check(pressed >= 0 and start_hp == 64 and (opening >= 0) == expected and (contact >= 0) == expected,
+	_check(pressed >= 0 and start_hp == CrownReceiver.STONE_HEALTH and (opening >= 0) == expected and (contact >= 0) == expected,
 		"%s only continuous through-ward approach opens and allows Vesper contact" % capture_id)
 	if options.has("pics") and options.has("resize_width") and options.has("resize_height"):
 		await _resize_after_route()
@@ -307,5 +308,5 @@ func _motion_control(kind: String, center: Vector3, forward: Vector3, side: Vect
 		previous_active = active
 		previous_walk = walked
 	print("WARD_MOTION ", kind, " interior motion frames=", counted, " moved=", moved, " stable=", stable)
-	_check(counted > 2 and moved > 0.12 and stable and not route.ward.window and route.boss.receiver.health == 64,
+	_check(counted > 2 and moved > 0.12 and stable and not route.ward.window and route.boss.receiver.health == CrownReceiver.STONE_HEALTH,
 		kind + " movement inside does not add walked shelter or open remotely")

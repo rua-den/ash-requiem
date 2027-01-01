@@ -10,6 +10,7 @@ const RADIUS:=1.72
 const EDGE_SLOP:=0.12 # Ignore small edge/sideways steps when resolving a retreat.
 const CYCLE_TICKS:=264.0
 const OPEN_TICKS:=138.0
+const Tuning:=preload("res://game/campaign/throne/boss/malachar_tuning.gd")
 var center:=Vector3.ZERO
 var running:=false
 var window:=false
@@ -25,6 +26,10 @@ var _visited:=false
 var _seed:=0
 var _last:=Vector3.ZERO
 var _push:=0.0
+## The backdraft's next rolled beat and the late feather's tick (-1: none).
+var _rhythm:AshBossRhythm
+var _press:=0.0
+var _late:=-1.0
 var _shown:Node3D
 var _shade:Node3D
 var _hero:Node
@@ -77,6 +82,7 @@ func setup(player:Node,her:Node3D,seed_value:int)->void:
 func start()->void:
 	running=true
 	cycle=0
+	_rhythm=AshBossRhythm.new(Tuning.WARD_SALT)
 	_begin()
 func _begin()->void:
 	_clear_shards()
@@ -85,6 +91,8 @@ func _begin()->void:
 	_inside_walk=0
 	_visited=false
 	_push=0
+	_press=_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH)
+	_late=_rhythm.ticks(Tuning.LATE_LOW,Tuning.LATE_HIGH) if _rhythm.chance(Tuning.LATE_CHANCE) else -1.0
 	center=S.ward_point(posmod(_seed+cycle,3))
 	_last=_hero.motor.global_position
 	_shown.position=center
@@ -94,7 +102,7 @@ func _begin()->void:
 	_shard(center,0) # this stone hangs; the other, simultaneously visible one does not.
 	_shard(S.OUTSIDE_FALL,0)
 	var player_at:Vector3=_hero.motor.global_position*Vector3(1,0,1)
-	if _flat(player_at,center)>RADIUS+0.4: _shard(player_at,18)
+	if _flat(player_at,center)>RADIUS+0.4: _shard(player_at,_rhythm.ticks(Tuning.STONE_WAIT_LOW,Tuning.STONE_WAIT_HIGH))
 func _shard(at:Vector3,wait:float)->void:
 	var body:=Node3D.new()
 	add_child(body)
@@ -117,7 +125,7 @@ func _advance_rocks(ticks:float)->void:
 			outside_impacts+=1
 			var foot:Vector3=_hero.motor.global_position
 			if _flat(foot,shot.at)<=0.69 and foot.y<1.9:
-				_hero.receive_enemy_attack({"damage":10.0,"attacker_position":shot.at,"attacker_id":111005,"attack":"stone_feather"})
+				_hero.receive_enemy_attack({"damage":10.0*Tuning.DAMAGE,"attacker_position":shot.at,"attacker_id":111005,"attack":"stone_feather"})
 		shot.body.position=shot.at+Vector3.UP*float(shot.y)
 func advance(delta:float)->void:
 	if not running: return
@@ -132,6 +140,9 @@ func advance(delta:float)->void:
 			cycle+=1
 			_begin()
 		return
+	if _late>=0 and age>=_late:
+		_late=-1.0
+		_shard(_hero.motor.global_position*Vector3(1,0,1),0)
 	var foot:Vector3=_hero.motor.global_position
 	var from_center:Vector3=(foot-center)*Vector3(1,0,1)
 	var radius:float=from_center.length()
@@ -154,9 +165,10 @@ func advance(delta:float)->void:
 		opened.emit()
 	elif not _visited and _flat(foot,S.THRONE_CENTER)<=2.48:
 		_push+=ticks
-		if _push>=79.0:
+		if _push>=_press:
 			_push=0.0
-			_hero.receive_enemy_attack({"damage":6.0,"attacker_position":S.THRONE_CENTER,"attacker_id":111006,"attack":"stone_backdraft"})
+			_press=_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH)
+			_hero.receive_enemy_attack({"damage":6.0*Tuning.DAMAGE,"attacker_position":S.THRONE_CENTER,"attacker_id":111006,"attack":"stone_backdraft"})
 	_last=foot
 	if not window and age>=CYCLE_TICKS:
 		failures+=1
