@@ -107,6 +107,9 @@ func _physics_process(_delta: float) -> void:
 			_did_hit = false
 			if _audio != null:
 				_audio.call("play", "hit_armor_heavy")
+			var fx := AshCombatFx.find(self)
+			if fx != null:
+				AshBossFx.forge_channel(fx.pool, global_position, global_basis.z, _size.y)
 		Phase.HOT:
 			_phase = Phase.COOL
 			_ticks_left = TUNING.demo_cooldown_ticks if _demo else TUNING.live_cooldown_ticks
