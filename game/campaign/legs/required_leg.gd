@@ -233,10 +233,11 @@ func note_death(body: Node) -> Dictionary:
 	if not _living.has(body) or not body.is_dead():
 		return {"accepted": false, "soul_awarded": false}
 	_living.erase(body)
-	_kills += 1
-	# A body that burst by itself drops no soul, so nothing else would take the flag off this pooled body.
+	# A body that burst by itself is no kill, and drops no soul that would take the flag off this pooled body.
 	if body.has_meta(AshBurster.SELF_BURST):
 		body.remove_meta(AshSoulRules.NO_CINDER)
+	else:
+		_kills += 1
 	if _living.is_empty():
 		_arena.director.max_attackers = _attackers
 	return {"accepted": true, "soul_awarded": true}
