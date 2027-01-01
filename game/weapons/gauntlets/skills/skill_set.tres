@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="AshSkillSet" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_set.gd" id="3_set"]
+
+[sub_resource type="Resource" id="act_a"]
+script = ExtResource("1_action")
+action_id = &"gauntlets_skill_break_heavy"
+animation_key = &"gauntlets_light_4_anim"
+startup_seconds = 0.36
+active_seconds = 0.1
+recovery_seconds = 0.38
+hit_windows = Array[Vector2]([Vector2(0.36, 0.46)])
+queue_windows = Array[Vector2]([Vector2(0.54, 0.8395)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_1"])
+payload = {&"damage": 30.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 3.0, &"hitstop_seconds": 0.14, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"gauntlets_skill_break_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 3
+arc_radius = 0.45
+arc_min_distance = 0.8
+arc_max_distance = 2
+arc_half_angle_degrees = 35
+contact_reach_m = 0.3
+
+[sub_resource type="Resource" id="act_b"]
+script = ExtResource("1_action")
+action_id = &"gauntlets_skill_quake_heavy"
+animation_key = &"gauntlets_heavy_dive_anim"
+startup_seconds = 0.4
+active_seconds = 0.1
+recovery_seconds = 0.45
+hit_windows = Array[Vector2]([Vector2(0.4, 0.5)])
+queue_windows = Array[Vector2]([Vector2(0.58, 0.9495)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_1"])
+payload = {&"damage": 25.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.9, &"knockback_speed_mps": 1.5, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"gauntlets_skill_quake_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+
+[sub_resource type="Resource" id="skill_a"]
+script = ExtResource("2_skill")
+id = &"gauntlets_armor_break"
+display_name = "Armor Break"
+description = "A slow punch that crushes posture and guard."
+action = SubResource("act_a")
+cooldown_ticks = 540
+posture = 70
+plus_range_m = 0.4
+fx_color = Color(0.65, 0.7, 1, 1)
+
+[sub_resource type="Resource" id="skill_b"]
+script = ExtResource("2_skill")
+id = &"gauntlets_quake"
+display_name = "Quake"
+description = "Slam the ground: a 3 m shock wave that stuns."
+action = SubResource("act_b")
+cooldown_ticks = 840
+radius_m = 3
+plus_range_m = 0.8
+fx_color = Color(0.72, 0.6, 1, 1)
+
+[resource]
+script = ExtResource("3_set")
+a = SubResource("skill_a")
+b = SubResource("skill_b")

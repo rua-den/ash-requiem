@@ -46,6 +46,7 @@ All bindings can be changed in **Controls & Settings**. `F1` shows the controls 
 | Weapon switch | Tab | RB |
 | Ability / companion | U | Y |
 | Ultimate (full Demon Energy) | V | D-pad left |
+| Weapon skill 1 / 2 | ; / P | Right stick left / right |
 | Camera zoom out / in | = / - | Right stick down / up |
 | Campaign interact | G | D-pad down |
 

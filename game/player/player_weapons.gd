@@ -6,6 +6,7 @@ extends RefCounted
 ## active slot.
 
 const PlayerUltimate = preload("res://game/player/player_ultimate.gd")
+const PlayerSkills = preload("res://game/player/player_skills.gd")
 const BUILTIN_SWORD_MESHES: Array[String] = ["Grip", "Tsuba", "Blade", "BladeEdge"]
 const SWITCH_COOLDOWN_TICKS := 6
 const SWITCH_CARRY_TICKS := 24
@@ -82,6 +83,7 @@ func build_slot(def: WeaponDef) -> Dictionary:
 	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_p._tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id, def.air_dive_pitch_degrees))
 	tuned = tuned.duplicate()
 	tuned.append(PlayerUltimate.action_for(tuned, def))
+	tuned.append_array(PlayerSkills.actions_for(def))
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
 	if not errors.is_empty():
@@ -128,6 +130,7 @@ func activate(index: int) -> void:
 	var def: WeaponDef = slot.def
 	active_slot = index
 	_p.action_runner = slot.runner
+	_p.skills.refresh_power()
 	apply_library(slot)
 	var sword := _p.get_node_or_null("Motor/ArmRig/Forearm/Sword") as Node3D
 	if sword != null:

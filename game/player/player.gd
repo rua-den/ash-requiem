@@ -22,6 +22,10 @@ signal aerial_event(kind: StringName, data: Dictionary)
 ## The Ultimate started; `ultimate_denied` is a press on a meter that is not full.
 signal ultimate_started
 signal ultimate_denied
+## A weapon skill started (slot 0 = Skill A, 1 = Skill B).
+signal skill_used(index: int, skill: AshSkillDef)
+## A skill press was refused: "cooldown" or "locked".
+signal skill_denied(index: int, reason: String)
 ## Emitted on touchdown after any air time (jump, launch, knock); fall_speed is the downward speed at impact (m/s).
 signal landed(fall_speed: float)
 
@@ -31,6 +35,7 @@ const PlayerGuard = preload("res://game/player/player_guard.gd")
 const PlayerIssenChain = preload("res://game/player/player_issen_chain.gd")
 const PlayerWeapons = preload("res://game/player/player_weapons.gd")
 const PlayerUltimate = preload("res://game/player/player_ultimate.gd")
+const PlayerSkills = preload("res://game/player/player_skills.gd")
 
 const DODGE_TICKS := 18
 ## Must exceed the 12-tick Issen cue so a pre-cue (mash-locked) dodge still covers the strike.
@@ -237,6 +242,8 @@ var _weapons := PlayerWeapons.new(self)
 ## Demon Energy meter; the arena's style and soul wiring fills it, the Ultimate spends it.
 var demon_energy := AshDemonEnergy.new()
 var _ultimate := PlayerUltimate.new(self)
+## The equipped weapon's two Active Skills: presses, cooldowns, strikes and the riposte.
+var skills := PlayerSkills.new(self)
 ## The current dodge was not part of a mash rhythm, so evading with it gives the charge back (once).
 var _dodge_refundable := false
 ## Compatibility properties for callers inspecting the slots (aerial controller, smokes, HUD feedback).
@@ -285,6 +292,9 @@ func _ready() -> void:
 		var ultimate_fx := AshUltimateFx.new()
 		ultimate_fx.name = "UltimateFx"
 		add_child(ultimate_fx)
+		var skill_fx := AshSkillFx.new()
+		skill_fx.name = "SkillFx"
+		add_child(skill_fx)
 	if not action_set.is_empty() or action_animation_library != null or action_opener_id != &"":
 		action_runner = ActionRunner.new()
 		action_runner.configure(action_set, action_animation_library, action_opener_id)
@@ -353,18 +363,24 @@ func apply_character_stats(def: CharacterDef) -> void:
 	last_stand_heal = def.last_stand_heal
 	_scaled_actions.clear()
 
-## Outgoing-damage multiplier: one cached payload copy per action (identity when damage_mult is 1).
+## Outgoing-damage multiplier (fighter and weapon upgrade): one cached payload copy per action (identity at 1).
+## The Ultimate takes the fighter's multiplier only.
 func _scaled(action: CombatAction) -> CombatAction:
-	if action == null or is_equal_approx(damage_mult, 1.0):
+	if action == null:
+		return action
+	var mult := damage_mult
+	if not action.tags.has(&"ultimate"):
+		mult *= skills.weapon_damage_mult()
+	if is_equal_approx(mult, 1.0):
 		return action
 	var key := action.get_instance_id()
 	var entry: Array = _scaled_actions.get(key, [])
-	if entry.is_empty() or entry[0] != action:
+	if entry.is_empty() or entry[0] != action or not is_equal_approx(float(entry[2]), mult):
 		var copy := action.duplicate() as CombatAction
 		var data := action.payload.duplicate()
-		data[&"damage"] = float(data.get(&"damage", 0.0)) * damage_mult
+		data[&"damage"] = float(data.get(&"damage", 0.0)) * mult
 		copy.payload = data
-		entry = [action, copy]
+		entry = [action, copy, mult]
 		_scaled_actions[key] = entry
 	return entry[1] as CombatAction
 
@@ -414,6 +430,7 @@ func reset_player() -> void:
 	_dodge_economy.reset()
 	_dodge_economy.clear_presses()
 	demon_energy.reset()
+	skills.reset_cooldowns()
 	clear_issen_slowmo()
 	if combat_extras and melee_hitbox != null:
 		melee_hitbox.reset()
@@ -604,6 +621,10 @@ func vertical_velocity() -> float:
 func is_dodging() -> bool:
 	return _dodge_left > 0
 
+## The riposte stance is up (presentation: the body and weapon take the guard pose).
+func is_parrying() -> bool:
+	return skills.parrying()
+
 func get_state_label() -> String:
 	if _dead:
 		return "dead"
@@ -615,7 +636,7 @@ func get_state_label() -> String:
 		return "zip"
 	if _dodge_left > 0:
 		return "dodge"
-	if _guarding:
+	if _guarding or skills.parrying():
 		return "guard"
 	if _aerial != null and _aerial.slam_active:
 		return "slam"
@@ -634,6 +655,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	var attacker_position: Vector3 = attack.get("attacker_position", Vector3.INF) if attack.get("attacker_position") is Vector3 else Vector3.INF
 	var outcome := "hit"
 	var unblockable := bool(attack.get("unblockable", false))
+	var riposte := false
 	if _issen_left > 0 or _zip_left > 0 or _ultimate.committed():
 		outcome = "invulnerable"
 	elif _dodge_left > 0 and _dodge_age <= dodge_invuln_ticks:
@@ -641,6 +663,11 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		if _dodge_refundable:
 			_dodge_refundable = false
 			refund_dodge_charge()
+	elif not unblockable and skills.parrying() and _is_frontal(attacker_position):
+		# A blocked strike to every attacker: it stops there, and the answer follows on the player's next tick.
+		outcome = "guard"
+		riposte = true
+		skills.answer(attacker_position)
 	elif _guarding and not unblockable and _is_frontal(attacker_position):
 		outcome = "perfect_guard" if _guard_state.is_perfect_at(physics_tick, _perfect_guard_ticks()) else "guard"
 		if outcome == "perfect_guard":
@@ -654,7 +681,7 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 	elif _invuln_left > 0:
 		outcome = "invulnerable"
 	var applied := damage if outcome == "hit" else 0.0
-	if outcome == "guard":
+	if outcome == "guard" and not riposte:
 		var chip := _guard_chip_fraction()
 		if chip > 0.0 and health > 1.0:
 			applied = minf(damage * chip, health - 1.0)
@@ -668,12 +695,13 @@ func receive_enemy_attack(attack: Dictionary) -> String:
 		var away := motor.global_position - attacker_position if attacker_position.is_finite() else -motor.facing
 		away.y = 0.0
 		_knock_dir = away.normalized() if away.length_squared() > 0.000001 else -motor.facing
-	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attack": String(attack.get("attack", "")), "unblockable": unblockable, "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick}
+	var result := {"outcome": outcome, "damage": applied, "raw_damage": damage, "attacker_id": int(attack.get("attacker_id", 0)), "attack": String(attack.get("attack", "")), "unblockable": unblockable, "attacker_position": attacker_position, "health": health, "max_health": max_health, "tick": physics_tick, "riposte": riposte}
 	damaged.emit(result)
 	if outcome == "hit" and health <= 0.0:
 		_dead = true
 		_hitstun_left = 0
 		_invuln_left = 0
+		skills.reset_cooldowns()
 		clear_issen_slowmo()
 		died.emit()
 	return outcome
@@ -714,6 +742,7 @@ func _interrupt_combat_state() -> void:
 	_hit_instance_id = -1
 	_dodge_buffer_tick = -1000
 	_ultimate.reset()
+	skills.reset()
 	_dash_lock_until = 0
 	_lunge_speed = 0.0
 	_clear_issen_travel()
@@ -875,7 +904,13 @@ func _physics_combat(delta: float) -> void:
 				snapshot = _weapons.step_charge(snapshot)
 			if melee_hitbox != null:
 				var action: CombatAction = action_runner.current_action
-				var events := _ultimate.strike(_scaled(action), snapshot) if _ultimate.running() else melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
+				var events: Array[Dictionary] = []
+				if _ultimate.running():
+					events = _ultimate.strike(_scaled(action), snapshot)
+				elif skills.running():
+					events = skills.strike(action, snapshot)
+				else:
+					events = melee_hitbox.step_hit(_scaled(action), snapshot, motor.global_position, _facing_for_instance(action, snapshot))
 				if not events.is_empty():
 					_hit_instance_id = int(snapshot.get("instance_id", 0))
 					if action != null and action.action_id == _dash_id():
@@ -890,7 +925,7 @@ func _physics_combat(delta: float) -> void:
 		animation_driver.update(action_runner.snapshot() if action_runner != null else {}, horizontal_speed(motor.velocity))
 
 func _drain_edges() -> void:
-	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump", &"ultimate"]:
+	for action in [&"dodge", &"attack", &"heavy_attack", &"weapon_switch", &"jump", &"ultimate", &"skill_1", &"skill_2"]:
 		while _consume_edge(action):
 			if action == &"dodge":
 				_dodge_economy.record_press(physics_tick)  # Swallowed presses still count as rhythm.
@@ -901,6 +936,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 	var fresh_dodge := _pull_dodge_buffer()
 	_weapons.pull_buffer()
 	_ultimate.pull_press()
+	skills.pull_press()
 	if _issen_left > 0:
 		return _issen_step()
 	if _zip_left > 0:
@@ -913,7 +949,7 @@ func _decide_request(dir: Vector3) -> Dictionary:
 		if _start_issen("deflect", _deflect_target):
 			return _issen_step()
 	_weapons.step_switch()
-	if _ultimate.try_start():
+	if skills.start_answer() or _ultimate.try_start() or skills.try_start():
 		return _action_request(dir)
 	if fresh_dodge and grounded and _dodge_left == 0 and not is_committed() and _dodge_economy.issen_allowed(physics_tick):
 		var threat := _issen_candidate()
@@ -1008,6 +1044,9 @@ func _action_request(dir: Vector3) -> Dictionary:
 			return {"velocity": _dash_dir * (action.movement_distance_m / span), "facing": _dash_dir, "attack": true}
 		return {}
 	var phase := String(action_runner.snapshot().get("phase", "neutral"))
+	# A skill is planted: no startup steering.
+	if action.tags.has(&"skill") and (phase == "startup" or phase == "active"):
+		return {"velocity": Vector3.ZERO}
 	if phase == "startup":
 		if _charge_frozen:
 			var charge_lock := _lock_facing()
@@ -1468,6 +1507,7 @@ func _finish_issen() -> void:
 		_invuln_left = maxi(_invuln_left, 6)
 		link = _chain_advance(target)
 	var payload := _issen_payload(kind)
+	payload["damage"] = float(payload.get("damage", 0.0)) * skills.weapon_damage_mult()
 	var elite_bonus := _def().elite_true_issen_posture if _def() != null else 0.0
 	if kind == "true" and elite_bonus > 0.0 and target is AshElite:
 		payload["posture"] = float(payload.get("posture", 0.0)) + elite_bonus * float(_issen_payload("deflect").get("posture", 0.0))

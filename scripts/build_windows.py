@@ -36,7 +36,7 @@ PAD_BUTTONS = {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L-stic
 PAD_AXES = {0: "L-stick X", 1: "L-stick Y", 2: "R-stick X", 3: "R-stick Y", 4: "LT", 5: "RT"}
 ACTION_LABELS = {"absorb_souls": "absorb souls", "target_lock": "target lock", "target_switch": "target switch",
                  "weapon_switch": "weapon switch", "character_ability": "ability / companion",
-                 "heavy_attack": "heavy attack", "ultimate": "ultimate", "camera_zoom_in": "camera zoom in",
+                 "heavy_attack": "heavy attack", "ultimate": "ultimate", "skill_1": "weapon skill 1", "skill_2": "weapon skill 2", "camera_zoom_in": "camera zoom in",
                  "camera_zoom_out": "camera zoom out", "ui_campaign_interact": "campaign interact"}
 # Named constants of the actions game/settings/input_settings.gd registers at runtime (not in project.godot).
 GODOT_KEYS = {"KEY_MINUS": "-", "KEY_EQUAL": "=", "KEY_G": "G"}
@@ -89,7 +89,11 @@ def parse_controls() -> list[tuple[str, str]]:
                 inputs.append("Pad " + PAD_BUTTONS.get(idx, f"button {idx}"))
             elif kind == "InputEventJoypadMotion":
                 sign = "+" if float(prop(props, "axis_value") or 0) > 0 else "-"
-                inputs.append(f"Pad {PAD_AXES.get(int(prop(props, 'axis') or 0), 'axis')} {sign}")
+                axis = int(prop(props, "axis") or 0)
+                if axis == 2:
+                    inputs.append("Pad R-stick " + ("right" if sign == "+" else "left"))
+                else:
+                    inputs.append(f"Pad {PAD_AXES.get(axis, 'axis')} {sign}")
             elif kind == "InputEventMouseButton":
                 inputs.append("Mouse " + (prop(props, "button_index") or "?"))
         rows.append((ACTION_LABELS.get(name, name.replace("_", " ")), ", ".join(inputs)))
@@ -149,6 +153,10 @@ CONTROLS (defaults)
 ULTIMATE
   Varied attacks, Issen and absorbed souls fill Demon Energy. When it is full, the ultimate
   button (V, Pad D-left) strikes everything around you once.
+
+WEAPON SKILLS
+  Each weapon has two skills on their own cooldowns (; and P, Pad right stick left / right).
+  Switching weapon switches the pair, and a stowed weapon's cooldown keeps running.
 
 LOGS AND FEEDBACK
   Please report anything that feels unfair or unreadable, and attach the logs.

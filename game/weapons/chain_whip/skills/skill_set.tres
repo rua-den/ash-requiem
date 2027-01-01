@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="AshSkillSet" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_set.gd" id="3_set"]
+
+[sub_resource type="Resource" id="act_a"]
+script = ExtResource("1_action")
+action_id = &"chain_whip_skill_hook"
+animation_key = &"chain_whip_grapple_anim"
+startup_seconds = 0.22
+active_seconds = 0.15
+recovery_seconds = 0.33
+hit_windows = Array[Vector2]([Vector2(0.22, 0.37)])
+queue_windows = Array[Vector2]([Vector2(0.45, 0.6995)])
+follow_up_ids = Array[StringName]([&"chain_whip_light_1"])
+payload = {&"damage": 16.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.08, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"chain_whip_skill_hook_grapple_hit"}
+tags = Array[StringName]([&"skill", &"grapple"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 7
+arc_radius = 0.5
+arc_min_distance = 1.8
+arc_max_distance = 6
+arc_half_angle_degrees = 12
+contact_reach_m = 0.5
+
+[sub_resource type="Resource" id="act_b"]
+script = ExtResource("1_action")
+action_id = &"chain_whip_skill_cyclone_heavy_spin"
+animation_key = &"chain_whip_heavy_spin_anim"
+startup_seconds = 0.3
+active_seconds = 0.15
+recovery_seconds = 0.45
+hit_windows = Array[Vector2]([Vector2(0.3, 0.45)])
+queue_windows = Array[Vector2]([Vector2(0.53, 0.8995)])
+follow_up_ids = Array[StringName]([&"chain_whip_light_1"])
+payload = {&"damage": 30.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 7.0, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"chain_whip_skill_cyclone_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+
+[sub_resource type="Resource" id="skill_a"]
+script = ExtResource("2_skill")
+id = &"chain_whip_hook_pull"
+display_name = "Hook Pull"
+description = "Throw the chain 6 m and drag what it catches into reach."
+action = SubResource("act_a")
+cooldown_ticks = 420
+posture = 30
+plus_range_m = 1
+status_profiles = {"chain_whip_skill_hook_grapple_hit": {"grapple": {"pull_m": 1.2}}}
+fx_color = Color(1, 0.32, 0.16, 1)
+
+[sub_resource type="Resource" id="skill_b"]
+script = ExtResource("2_skill")
+id = &"chain_whip_cyclone"
+display_name = "Chain Cyclone"
+description = "Sweep 360 degrees, 4 m, throwing everything back."
+action = SubResource("act_b")
+cooldown_ticks = 840
+radius_m = 4
+plus_range_m = 0.8
+fx_color = Color(1, 0.45, 0.2, 1)
+
+[resource]
+script = ExtResource("3_set")
+a = SubResource("skill_a")
+b = SubResource("skill_b")

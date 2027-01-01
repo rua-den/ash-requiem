@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="AshSkillSet" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_set.gd" id="3_set"]
+
+[sub_resource type="Curve" id="Curve_linear"]
+_data = [Vector2(0, 0), 0.0, 1.0, 0, 1, Vector2(1, 1), 1.0, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="act_a"]
+script = ExtResource("1_action")
+action_id = &"twin_blades_skill_pass_dash"
+animation_key = &"twin_blades_dash_attack_anim"
+startup_seconds = 0.08
+active_seconds = 0.24
+recovery_seconds = 0.28
+hit_windows = Array[Vector2]([Vector2(0.08, 0.17), Vector2(0.2, 0.32)])
+queue_windows = Array[Vector2]([Vector2(0.4, 0.5995)])
+follow_up_ids = Array[StringName]([&"twin_blades_light_1"])
+movement_distance_m = 3
+movement_curve = SubResource("Curve_linear")
+payload = {&"damage": 18.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.4, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.07, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"twin_blades_skill_pass_fire_hit"}
+tags = Array[StringName]([&"skill", &"dash"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+multi_hit = true
+hit_reset_policy = 1
+arc_angle_samples = 5
+arc_distance_samples = 3
+arc_radius = 0.4
+arc_min_distance = 0.5
+arc_max_distance = 1.7
+arc_half_angle_degrees = 80
+contact_reach_m = 0.3
+
+[sub_resource type="Resource" id="act_b"]
+script = ExtResource("1_action")
+action_id = &"twin_blades_skill_ring_spin"
+animation_key = &"twin_blades_heavy_orbit_anim"
+startup_seconds = 0.18
+active_seconds = 0.2
+recovery_seconds = 0.35
+hit_windows = Array[Vector2]([Vector2(0.18, 0.38)])
+queue_windows = Array[Vector2]([Vector2(0.46, 0.7295)])
+follow_up_ids = Array[StringName]([&"twin_blades_light_1"])
+payload = {&"damage": 35.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.45, &"knockback_speed_mps": 2.0, &"hitstop_seconds": 0.1, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"twin_blades_skill_ring_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+
+[sub_resource type="Resource" id="skill_a"]
+script = ExtResource("2_skill")
+id = &"twin_blades_pass"
+display_name = "Twin Pass"
+description = "Dash 3 m cutting twice: fire, then ice, which shatters."
+action = SubResource("act_a")
+cooldown_ticks = 480
+plus_range_m = 0.4
+window_styles = Array[StringName]([&"twin_blades_skill_pass_fire_hit", &"twin_blades_skill_pass_ice_hit"])
+status_profiles = {"twin_blades_skill_pass_fire_hit": {"burn": {"dps": 5, "seconds": 3}}, "twin_blades_skill_pass_ice_hit": {"chill": {"slow": 0.4, "seconds": 3}}}
+fx_color = Color(1, 0.45, 0.2, 1)
+
+[sub_resource type="Resource" id="skill_b"]
+script = ExtResource("2_skill")
+id = &"twin_blades_ash_frost_ring"
+display_name = "Ash-Frost Ring"
+description = "A full circle of ember and rime, 2.2 m."
+action = SubResource("act_b")
+cooldown_ticks = 720
+radius_m = 2.2
+plus_range_m = 0.5
+status_profiles = {"twin_blades_skill_ring_heavy_hit": {"burn": {"dps": 5, "seconds": 3}, "chill": {"slow": 0.4, "seconds": 3}}}
+fx_color = Color(0.55, 0.8, 1, 1)
+
+[resource]
+script = ExtResource("3_set")
+a = SubResource("skill_a")
+b = SubResource("skill_b")

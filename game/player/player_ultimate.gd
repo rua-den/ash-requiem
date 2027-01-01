@@ -107,14 +107,19 @@ func strike(action: CombatAction, snapshot: Dictionary) -> Array[Dictionary]:
 	if instance <= 0 or instance == _struck_instance or String(snapshot.get("phase", "")) != "active":
 		return events
 	_struck_instance = instance
-	var motor: CharacterBody3D = _p.motor
-	var hitbox: MeleeHitbox = _p.melee_hitbox
-	for receiver: HitReceiver in _targets(motor, hitbox):
+	var data := action.payload.duplicate(true)
+	data["posture_gain"] = AshDemonTuning.shared().posture_gain
+	return strike_area(_p.motor, _p.melee_hitbox, data, instance, AshDemonTuning.shared().radius_m)
+
+## One hit on every live enemy within `radius` of the player, under the walls and projection rules. Area weapon
+## skills strike through here too, so they answer the same way the Ultimate does.
+static func strike_area(motor: CharacterBody3D, hitbox: MeleeHitbox, data: Dictionary, instance: int, radius: float) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for receiver: HitReceiver in _targets(motor, hitbox, radius):
 		var target := receiver.get_parent() as Node3D
 		var to: Vector3 = target.global_position - motor.global_position if target != null else motor.facing
 		to.y = 0.0
-		var payload := action.payload.duplicate(true)
-		payload["posture_gain"] = AshDemonTuning.shared().posture_gain
+		var payload := data.duplicate(true)
 		payload["attack_instance"] = instance
 		payload["receiver_id"] = receiver.receiver_id
 		payload["window_index"] = 0
@@ -130,11 +135,11 @@ func strike(action: CombatAction, snapshot: Dictionary) -> Array[Dictionary]:
 	return events
 
 ## Live enemy receivers inside the radius with no wall between, in receiver-id order.
-func _targets(motor: CharacterBody3D, hitbox: MeleeHitbox) -> Array[HitReceiver]:
+static func _targets(motor: CharacterBody3D, hitbox: MeleeHitbox, radius: float) -> Array[HitReceiver]:
 	var found: Array[HitReceiver] = []
 	var space := motor.get_world_3d().direct_space_state
 	var shape := SphereShape3D.new()
-	shape.radius = AshDemonTuning.shared().radius_m
+	shape.radius = radius
 	var params := PhysicsShapeQueryParameters3D.new()
 	params.shape = shape
 	params.transform = Transform3D(Basis.IDENTITY, motor.global_position)

@@ -27,7 +27,7 @@ static func controls_text() -> String:
 		return _campaign_controls_text()
 	var t := InputSettings.get_binding_text
 	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
-	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability   |   %s Ultimate (full Demon Energy)\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("ultimate"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
+	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability   |   %s Ultimate (full Demon Energy)\n%s / %s weapon skills (right stick left / right; each weapon has its own two)\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("ultimate"), t.call("skill_1"), t.call("skill_2"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
 
 static func _campaign_controls_text() -> String:
 	var key: Callable = AshTutorialKeys.both
@@ -42,6 +42,7 @@ static func _campaign_controls_text() -> String:
 		lines.append("%s %s" % [key.call("character_ability"), CharacterRegistry.companion_text("Call Kagari")])
 	if CampaignBook.chapter == AzrakarChapter.ID:
 		lines.append("Hold Guard [%s] beneath the palm until the soldier clears it." % key.call("guard"))
+	lines.append("%s / %s Weapon Skills (right stick left / right)" % [InputSettings.get_binding_text("skill_1"), InputSettings.get_binding_text("skill_2")])
 	lines.append("%s Ultimate when Demon Energy is full (hit with varied attacks, Issen, absorb)" % key.call("ultimate"))
 	lines.append("%s / %s Camera Zoom" % [key.call("camera_zoom_in"), key.call("camera_zoom_out")])
 	return "\n".join(lines)
@@ -183,6 +184,7 @@ class DemonMeter extends Control:
 var dodge_pips: DodgePips
 var demon_meter: DemonMeter
 var weapon_slots: WeaponSlots
+var skill_slots: SkillSlots
 var ability_badge: AbilityBadge
 var hp_bar: HpBar
 var hp_label: Label
@@ -315,6 +317,77 @@ class AbilityBadge extends Control:
 		var sub_text := "READY" if ready else "%.1fs" % float(data.get("cooldown_left", 0.0))
 		draw_string_outline(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, 4, Color("191219"))
 		draw_string(_font, Vector2(64, 46), sub_text, HORIZONTAL_ALIGNMENT_LEFT, 160, 12, Color(0.95, 0.55, 0.22) if ready else Color(0.6, 0.57, 0.58))
+
+## The equipped weapon's two skills, above the weapon slots: key cap, name, cooldown fill and seconds.
+class SkillSlots extends Control:
+	const SLOT := Vector2(160.0, 40.0)
+	const GAP := 12.0
+	var data: Array = []
+	var keys: Array[String] = ["", ""]
+	var _deny: Array[float] = [0.0, 0.0]
+	var _used: Array[float] = [0.0, 0.0]
+	var _font: Font = ThemeDB.fallback_font
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(SLOT.x * 2.0 + GAP + 12.0, SLOT.y)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func set_data(next: Array, next_keys: Array[String]) -> void:
+		visible = not next.is_empty()
+		if next != data or next_keys != keys:
+			data = next.duplicate(true)
+			keys = next_keys.duplicate()
+			queue_redraw()
+
+	func deny(index: int) -> void:
+		_deny[index] = 0.45
+
+	func used(index: int) -> void:
+		_used[index] = 0.35
+
+	## The line under a skill's name.
+	func status_text(index: int) -> String:
+		var slot: Dictionary = data[index]
+		if bool(slot.locked):
+			return "LOCKED"
+		return "READY" if bool(slot.ready) else "%.1fs" % float(slot.seconds)
+
+	func _process(delta: float) -> void:
+		for i in 2:
+			if _deny[i] > 0.0 or _used[i] > 0.0:
+				_deny[i] = maxf(_deny[i] - delta, 0.0)
+				_used[i] = maxf(_used[i] - delta, 0.0)
+				queue_redraw()
+
+	func _slab(x: float, w: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(x + 7, 0), Vector2(x + w + 7, 0), Vector2(x + w, SLOT.y), Vector2(x, SLOT.y)])
+
+	func _text(at: Vector2, text: String, width: float, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+		draw_string_outline(_font, at, text, align, width, size, 3, Color("191219"))
+		draw_string(_font, at, text, align, width, size, color)
+
+	func _draw() -> void:
+		for i in mini(data.size(), 2):
+			var slot: Dictionary = data[i]
+			var x := 4.0 + i * (SLOT.x + GAP) + sin(_deny[i] * 90.0) * 3.0 * (_deny[i] / 0.45)
+			var usable := bool(slot.ready) and not bool(slot.locked)
+			draw_colored_polygon(_slab(x, SLOT.x), Color(0.16, 0.07, 0.05, 0.9) if usable else Color(0.04, 0.035, 0.05, 0.85))
+			var left := 0.0 if bool(slot.locked) else clampf(float(slot.ratio), 0.0, 1.0)
+			if left > 0.0:
+				draw_colored_polygon(_slab(x, SLOT.x * (1.0 - left)), Color(0.42, 0.2, 0.12, 0.55))
+			var edge := Color(0.95, 0.55, 0.3) if usable else Color(0.45, 0.32, 0.29, 0.7)
+			edge = edge.lerp(Color(1.0, 0.92, 0.65), _used[i] / 0.35)
+			if _deny[i] > 0.0:
+				edge = Color(0.95, 0.12, 0.1)
+			var outline := _slab(x, SLOT.x)
+			outline.append(outline[0])
+			draw_polyline(outline, edge, 2.0 if usable else 1.0, true)
+			var cap := Rect2(x + 8, 7, 28, 26)
+			draw_rect(cap, Color(0.95, 0.55, 0.22, 0.95) if usable else Color(0.24, 0.21, 0.23, 0.95))
+			_text(Vector2(cap.position.x, 26), keys[i], cap.size.x, 16, Color(1.0, 0.95, 0.88), HORIZONTAL_ALIGNMENT_CENTER)
+			_text(Vector2(x + 43, 17), String(slot.name).to_upper(), SLOT.x - 46, 12, Color(0.97, 0.9, 0.8) if usable else Color(0.66, 0.6, 0.6))
+			_text(Vector2(x + 43, 33), status_text(i), SLOT.x - 46, 12, Color(0.95, 0.55, 0.22) if usable else Color(0.72, 0.68, 0.68))
+			_text(Vector2(x + SLOT.x - 30, 33), "R←" if i == 0 else "R→", 26, 11, Color(0.7, 0.64, 0.6, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
 
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]
@@ -525,6 +598,15 @@ func _ready() -> void:
 	weapon_slots.offset_top = -74
 	weapon_slots.offset_right = 360
 	root.add_child(weapon_slots)
+	skill_slots = SkillSlots.new()
+	skill_slots.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	skill_slots.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	skill_slots.offset_left = 22
+	skill_slots.offset_bottom = -116
+	skill_slots.offset_top = -156
+	skill_slots.offset_right = 370
+	skill_slots.visible = false
+	root.add_child(skill_slots)
 	ability_badge = AbilityBadge.new()
 	ability_badge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	ability_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -571,6 +653,7 @@ func refresh_controls() -> void:
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)
 	_update_demon_meter()
+	_update_skill_slots()
 	if _rhythm_cue_left > 0.0:
 		_rhythm_cue_left -= delta
 		if _rhythm_cue_left <= 0.0:
@@ -707,6 +790,23 @@ func _update_demon_meter() -> void:
 	if energy != null:
 		demon_meter.set_energy(energy.ratio(), action_label("ultimate"))
 
+## Polls the bound player's weapon skills; presentation only.
+func _update_skill_slots() -> void:
+	if skill_slots == null:
+		return
+	var skills: Variant = _soul_player.get("skills") if _soul_player != null and is_instance_valid(_soul_player) else null
+	var keys: Array[String] = [InputSettings.get_binding_text("skill_1"), InputSettings.get_binding_text("skill_2")]
+	var state: Array = skills.hud_state() if skills != null else []
+	skill_slots.set_data(state, keys)
+
+func _on_skill_used(index: int, _skill: AshSkillDef) -> void:
+	skill_slots.used(index)
+
+func _on_skill_denied(index: int, reason: String) -> void:
+	skill_slots.deny(index)
+	if reason == "locked":
+		flash("Skill locked", 0.8)
+
 ## Called on an Ultimate press while the meter is not full.
 func ultimate_denied() -> void:
 	if demon_meter != null:
@@ -747,7 +847,7 @@ static func absorb_prompt_text() -> String:
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
-	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Ultimate   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), action_label("ultimate"), zoom_keys_text()]
+	return "%s%s%s%s Move   |   %s Attack   |   %s Dodge   |   %s Guard   |   %s Jump   |   %s Launch   |   %s Absorb souls (pulls every soul)   |   %s Ultimate   |   %s %s Skills   |   %s Zoom" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("dodge"), t.call("guard"), t.call("jump"), t.call("launcher"), action_label("absorb_souls"), action_label("ultimate"), t.call("skill_1"), t.call("skill_2"), zoom_keys_text()]
 
 ## Arena calls this once after building the soul director and player. Hints poll it; the HUD never writes to it.
 func bind_souls(director: Node, player: Node) -> void:
@@ -756,6 +856,9 @@ func bind_souls(director: Node, player: Node) -> void:
 		_souls.disconnect("absorb_lost", _on_soul_absorb_lost)
 	_souls = director
 	_soul_player = player
+	if player != null and player.has_signal("skill_used") and not player.is_connected("skill_used", _on_skill_used):
+		player.connect("skill_used", _on_skill_used)
+		player.connect("skill_denied", _on_skill_denied)
 	if _souls != null:
 		_souls.connect("absorbed", _on_soul_absorbed)
 		_souls.connect("absorb_lost", _on_soul_absorb_lost)

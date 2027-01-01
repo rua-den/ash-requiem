@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="AshSkillSet" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_set.gd" id="3_set"]
+
+[sub_resource type="Curve" id="Curve_linear"]
+_data = [Vector2(0, 0), 0.0, 1.0, 0, 1, Vector2(1, 1), 1.0, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="act_a"]
+script = ExtResource("1_action")
+action_id = &"katana_skill_riposte"
+animation_key = &"idle_anim"
+startup_seconds = 0
+active_seconds = 0.5
+recovery_seconds = 0.25
+hit_windows = Array[Vector2]([])
+queue_windows = Array[Vector2]([Vector2(0.58, 0.7495)])
+follow_up_ids = Array[StringName]([&"light_opener"])
+payload = {&"damage": 0.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.0, &"knockback_speed_mps": 0.0, &"hitstop_seconds": 0.0, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"katana_skill_riposte_hit"}
+tags = Array[StringName]([&"skill"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+
+[sub_resource type="Resource" id="act_a2"]
+script = ExtResource("1_action")
+action_id = &"katana_skill_riposte_answer"
+animation_key = &"heavy_neutral_anim"
+startup_seconds = 0.08
+active_seconds = 0.12
+recovery_seconds = 0.3
+hit_windows = Array[Vector2]([Vector2(0.08, 0.2)])
+queue_windows = Array[Vector2]([Vector2(0.28, 0.4995)])
+follow_up_ids = Array[StringName]([&"light_opener"])
+payload = {&"damage": 45.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 3.0, &"hitstop_seconds": 0.13, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"katana_skill_riposte_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy", &"counter"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 5
+arc_distance_samples = 3
+arc_radius = 0.45
+arc_min_distance = 0.8
+arc_max_distance = 2.4
+arc_half_angle_degrees = 70
+contact_reach_m = 0.3
+
+[sub_resource type="Resource" id="act_b"]
+script = ExtResource("1_action")
+action_id = &"katana_skill_point_heavy"
+animation_key = &"dash_attack_anim"
+startup_seconds = 0.12
+active_seconds = 0.16
+recovery_seconds = 0.32
+hit_windows = Array[Vector2]([Vector2(0.12, 0.28)])
+queue_windows = Array[Vector2]([Vector2(0.36, 0.5995)])
+follow_up_ids = Array[StringName]([&"light_opener"])
+movement_distance_m = 3
+movement_curve = SubResource("Curve_linear")
+payload = {&"damage": 50.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 2.0, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"katana_skill_point_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 3
+arc_radius = 0.3
+arc_min_distance = 0.8
+arc_max_distance = 1.7
+arc_half_angle_degrees = 12
+contact_reach_m = 0.3
+
+[sub_resource type="Resource" id="skill_a"]
+script = ExtResource("2_skill")
+id = &"katana_riposte"
+display_name = "Riposte"
+description = "Raise the blade for half a second. A blockable strike from the front does nothing and is answered."
+action = SubResource("act_a")
+cooldown_ticks = 480
+follow_action = SubResource("act_a2")
+parry_ticks = 30
+posture = 50
+plus_range_m = 0.6
+fx_color = Color(1, 0.82, 0.4, 1)
+
+[sub_resource type="Resource" id="skill_b"]
+script = ExtResource("2_skill")
+id = &"katana_single_point"
+display_name = "Single Point"
+description = "A 3 m lunging thrust down a narrow line."
+action = SubResource("act_b")
+cooldown_ticks = 600
+plus_range_m = 0.6
+fx_color = Color(1, 0.9, 0.65, 1)
+
+[resource]
+script = ExtResource("3_set")
+a = SubResource("skill_a")
+b = SubResource("skill_b")
