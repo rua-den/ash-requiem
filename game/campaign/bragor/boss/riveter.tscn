@@ -3,3 +3,6 @@
 [ext_resource type="Script" path="res://game/campaign/bragor/boss/riveter.gd" id="2"]
 [node name="Riveter" instance=ExtResource("1")]
 script = ExtResource("2")
+
+[node name="HitReceiver" parent="."]
+max_health = 75.0

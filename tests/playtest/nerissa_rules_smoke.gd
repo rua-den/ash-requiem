@@ -8,6 +8,21 @@ const Her := preload("res://game/campaign/nerissa/route/lake_companion.gd")
 const Ink := preload("res://game/campaign/nerissa/route/ink_echo.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
 const MASK := preload("res://game/campaign/nerissa/boss/nerissa.tscn")
+const ARCHER := preload("res://game/campaign/nerissa/boss/tower_archer.tscn")
+const Rolls := preload("res://tests/playtest/support/boss_rhythm_rolls.gd")
+
+func _draws(seed_value: int) -> Array[Vector2i]:
+	var before := PlaytestSession.fixed_seed
+	PlaytestSession.fixed_seed = seed_value
+	var archer := ARCHER.instantiate() as AshGrunt
+	root.add_child(archer)
+	PlaytestSession.fixed_seed = before
+	archer.set_physics_process(false)
+	var out: Array[Vector2i] = []
+	for i in 40:
+		out.append(archer._plan_shot())
+	archer.free()
+	return out
 
 func _run() -> void:
 	var test_path := "user://nerissa-contract-%d-%d.cfg" % [OS.get_process_id(),Time.get_ticks_usec()]
@@ -118,5 +133,22 @@ func _run() -> void:
 		"a fresh nearby inspection reads the optional physical windowsill")
 	_check(not memory.observe(sill, true, false) and not memory.observe(sill, true, true), "no repeat credit or dialogue")
 	memory.free()
+	_check(Rolls.fair_and_seeded(root, MASK), "Nerissa's choices and holds vary by seed, repeat with it, never wind up under 0.35 s")
+	var draws := _draws(3)
+	_check(draws == _draws(3) and draws != _draws(4), "the tower archer's draws vary by seed and repeat with it")
+	var held := 0
+	var doubles := 0
+	for i in draws.size():
+		held += int(draws[i].x > 45)
+		doubles += int(draws[i].y == 12)
+		_check(draws[i].x >= 45 and (i == 0 or draws[i].y != 12 or draws[i-1].y != 12), "draw %d keeps its full tell and never chains a third arrow" % i)
+	_check(held > 0 and held < draws.size() and doubles > 0 and doubles < draws.size() / 2, "held releases %d and second arrows %d only sometimes come" % [held, doubles])
+	var archer := arena._spawn_grunt(ARCHER, center+Vector3.LEFT*3) as AshGrunt
+	for i in 120:
+		await physics_frame
+		if archer.shots > 0:
+			break
+	_check(archer.shots == 1 and is_instance_valid(archer.arrow) and is_equal_approx(archer.arrow.def.damage, 13.8), "a live first arrow flies inside two seconds and hits for 15% more")
+	arena.despawn_enemy(archer)
 	DirAccess.remove_absolute(test_path)
 	_finish("nerissa_rules_smoke")

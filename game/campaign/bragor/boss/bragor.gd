@@ -1,4 +1,4 @@
-extends AshElite
+extends "res://game/campaign/bragor/boss/tempo_elite.gd"
 ## Damage travels through the normal hit receiver and receipt. Plates may react only to
 ## accepted hits, one plate per opening. Its final state emits subdued, not an arena kill.
 signal subdued(body: Node3D)
@@ -6,6 +6,7 @@ signal plate_broken(remaining: int)
 signal hammer_pinned
 
 const RULES := preload("res://game/campaign/bragor/boss/forge_rules.tres")
+const TEMPO := preload("res://game/campaign/bragor/boss/bragor_tempo.tres")
 const Look := preload("res://game/campaign/bragor/art/bragor_look.gd")
 const Arc := preload("res://game/campaign/veyr/logic/slam_arc.gd")
 @export var smith_name := "BRAGOR"
@@ -30,6 +31,10 @@ func _ready() -> void:
 	_arc.name = "HammerStampFan"
 	_arc.forge_embers = true
 	add_child(_arc)
+	# The lord alone presses; the apprentice in the workshop keeps the plain lesson.
+	if is_lord:
+		tempo = TEMPO
+		rhythm_salt = 41
 	super._ready()
 	chain = Node3D.new()
 	chain.name = "HammerChain"
@@ -65,9 +70,12 @@ func _show_plates() -> void:
 func seam_open() -> bool:
 	return not _spent and plates_left > 0 and state in [State.RECOVERY, State.STAGGER] and not yielded
 
+func _close_attacks() -> Array:
+	return ["sweep", "combo"]
+
 func _pick_kind(dist: float) -> void:
-	if dist > LUNGE_MIN_DIST:
-		_kind = "lunge"
+	if tempo != null or dist > LUNGE_MIN_DIST:
+		super._pick_kind(dist)
 	else:
 		_kind = "sweep" if attacks_started % 2 == 0 else "combo"
 
@@ -142,6 +150,8 @@ func _finish_active() -> void:
 func _recovery_len() -> float:
 	if _pinned:
 		return RULES.pinned_seconds
+	if tempo != null:
+		return tempo.recovery_seconds if plates_left > 1 else tempo.last_recovery_seconds
 	return RULES.recovery_seconds if plates_left > 1 else RULES.last_recovery_seconds
 
 func _apply_visuals() -> void:

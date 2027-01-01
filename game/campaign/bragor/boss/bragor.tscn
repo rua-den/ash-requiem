@@ -18,4 +18,4 @@ eye_color = Color(1, 0.45, 0.1, 1)
 
 [node name="HitReceiver" parent="." index="2"]
 script = ExtResource("3")
-max_health = 115.0
+max_health = 144.0

@@ -1,12 +1,15 @@
-extends AshElite
+extends "res://game/campaign/bragor/boss/tempo_elite.gd"
 ## One body for this entire fight. During the memory the Hurtbox and receiver are off;
 ## the reflection is scenery. A true step offers a short physical window, not free damage.
 signal yielded(body: Node3D)
 const Look := preload("res://game/campaign/nerissa/art/nerissa_look.gd")
+const TEMPO := preload("res://game/campaign/nerissa/boss/nerissa_tempo.tres")
 var exposed := false
 var subdued := false
 
 func _ready() -> void:
+	tempo = TEMPO
+	rhythm_salt = 51
 	super._ready()
 	Look.dress(self)
 
@@ -46,9 +49,6 @@ func reveal(at: Vector3) -> void:
 	show()
 	set_physics_process(true)
 	Look.set_exposed(self,true)
-
-func _recovery_len() -> float:
-	return 1.45
 
 func _can_be_launched() -> bool:
 	return false

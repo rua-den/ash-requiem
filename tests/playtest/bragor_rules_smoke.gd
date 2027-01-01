@@ -4,6 +4,8 @@ extends SmokeBase
 const Run := preload("res://game/campaign/bragor/logic/run.gd")
 const BOSS := preload("res://game/campaign/bragor/boss/bragor.tscn")
 const Boss := preload("res://game/campaign/bragor/boss/bragor.gd")
+const Rolls := preload("res://tests/playtest/support/boss_rhythm_rolls.gd")
+const RIVETER := preload("res://game/campaign/bragor/boss/riveter.tscn")
 
 func _run() -> void:
 	_check_ack_gate()
@@ -99,9 +101,31 @@ func _run() -> void:
 	boss.died.connect(func(node: Node) -> void: deaths.append(node))
 	_hit(boss, "heavy", 9999.0)
 	_check(boss.yielded and yields.size() == 1 and deaths.is_empty(), "exposed real receiver yields, no kill or soul")
+	_check_rhythm()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(broken_path)
 	_finish("bragor_rules_smoke")
+
+func _check_rhythm() -> void:
+	_check(Rolls.fair_and_seeded(root, BOSS), "Bragor's choices and holds vary by seed, repeat with it, never wind up under 0.35 s")
+	var seen := "".join(Rolls.elite(root, BOSS, 3))
+	_check(seen.contains("sweep|") and seen.contains("combo|"), "both the stamp and the combo are rolled")
+	_check(_stamps(3) == _stamps(3) and _stamps(3) != _stamps(4), "the riveter's held stamps vary by seed and repeat with it")
+
+func _stamps(seed_value: int) -> Array[int]:
+	var before := PlaytestSession.fixed_seed
+	PlaytestSession.fixed_seed = seed_value
+	var smith := RIVETER.instantiate() as AshGrunt
+	root.add_child(smith)
+	PlaytestSession.fixed_seed = before
+	smith.set_physics_process(false)
+	var out: Array[int] = []
+	for i in 30:
+		smith._windup_len = smith.tuning.windup_seconds
+		smith.attack_telegraphed.emit(smith, smith._windup_len)
+		out.append(roundi(smith._windup_len * 60.0))
+	smith.free()
+	return out
 
 ## Component instrument: two live pooled enemies; the hammer is held in recovery to
 ## isolate the riveter's actual timed approach/stamp and damage-interrupt callback.

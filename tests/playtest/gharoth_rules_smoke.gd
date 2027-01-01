@@ -6,6 +6,8 @@ const Route := preload("res://game/campaign/gharoth/route/grove_route.gd")
 const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Ending := preload("res://game/campaign/gharoth/ending/ending.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const KEEPER := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
+const Rolls := preload("res://tests/playtest/support/boss_rhythm_rolls.gd")
 var arena: Node3D
 var route: Route
 var bot: Bot
@@ -81,6 +83,37 @@ func _run() -> void:
 	await _frames(90)
 	print("GHAROTH_ARROW flights=",route.flights," landed=",route.landings," safe=",route.rescued," cuts=",route.cuts," rooms=",route.run.rooms," loc=",arena.player.motor.global_position)
 	_check(route.landings == 1 and route.rescued and route.run.rooms == 3 and route.boss.exposed and not route.run.seal and arena.kills == kills,"three real interruptions and cart escape open live boss without score or Seal VI")
+	await _check_rhythm()
 	GharothChapter.reset()
 	DirAccess.remove_absolute(path)
 	_finish("gharoth_rules_smoke")
+
+## Seed checks, then one live keeper: a held third swing and the lunge that sometimes follows the combo.
+func _check_rhythm() -> void:
+	_check(Rolls.fair_and_seeded(root, KEEPER), "Gharoth's choices and holds vary by seed, repeat with it, never wind up under 0.35 s")
+	var rolled := Rolls.elite(root, KEEPER, 3)
+	var follows := 0
+	for line: String in rolled:
+		follows += int(line.ends_with("|lunge"))
+	_check(follows > 0 and follows < rolled.size(), "the follow-up lunge only sometimes comes (%d of %d)" % [follows, rolled.size()])
+	if is_instance_valid(route.boss):
+		route.boss.set_physics_process(false)
+	var keeper: AshGrunt = arena._spawn_grunt(KEEPER, arena.player.motor.global_position * Vector3(1,0,1) + Vector3(1.8,0,0))
+	keeper.shell(true, [] as Array[StringName])
+	keeper._begin_windup("combo")
+	keeper._hold = 0.5
+	keeper._held_swing = 3
+	keeper._follow = "lunge"
+	var third := 0.0
+	var followed := false
+	for i in 420:
+		await physics_frame
+		if keeper.state == AshGrunt.State.WINDUP and keeper._kind == "combo" and keeper._combo_idx == 3:
+			third = keeper._windup_len
+		if keeper.state == AshGrunt.State.WINDUP and keeper._kind == "lunge":
+			followed = true
+			break
+	print("GHAROTH_MIXUP third=%.2f followed=%s" % [third, followed])
+	_check(is_equal_approx(third, 0.85), "the third swing hangs half a second longer in live physics")
+	_check(followed, "the lunge comes out of the combo's recovery")
+	arena.despawn_enemy(keeper)
