@@ -111,10 +111,12 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	# A skill's "+" version carries its extra arrows and pierce on the action it was cast as.
 	var arrows := spec.arrows + int(action.get_meta(&"extra_arrows", 0))
 	var extra_pierce := int(action.get_meta(&"extra_pierce", 0))
+	var volley: Dictionary = {} # receiver id -> arrows of this volley that hit it (boss_arrow_cap)
 	for i in arrows:
 		var yaw := (float(i) - float(arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg) * spread_scale
 		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, _scaled_payload(action), attacker_id, team, runner.instance_id, i)
 		arrow.hits_left += extra_pierce
+		arrow.volley_hits = volley
 		arrow.hit.connect(_on_arrow_hit)
 	arrows_fired += arrows
 	last_shot["arrows"] = arrows

@@ -163,14 +163,15 @@ func _upgrades() -> void:
 	_check(is_equal_approx(_state(&"katana")["cooldown_mult"], 0.8 * 0.85), "Mastery and upgrade cooldowns multiply")
 	_xp(&"katana", 0)
 
-	# Where the skill tree's passives do not count, neither does an upgrade.
-	for mode: int in [PlaytestSession.Mode.TRAINING, PlaytestSession.Mode.LAB, PlaytestSession.Mode.CAMPAIGN]:
+	# A bought upgrade counts in every mode, the campaign included; only the tutorial takes the plain weapon.
+	for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.TRAINING, PlaytestSession.Mode.LAB, PlaytestSession.Mode.CAMPAIGN]:
 		PlaytestSession.mode = mode
 		s = _state(&"katana")
-		_check(not SkillRuntime.active() and is_equal_approx(s["damage_mult"], 1.0) and is_equal_approx(s["cooldown_mult"], 1.0), "no upgrade in mode %d" % mode)
+		_check(is_equal_approx(s["damage_mult"], 1.1) and is_equal_approx(s["cooldown_mult"], 0.85), "the upgrade counts in mode %d: %s" % [mode, s])
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY
 	PlaytestSession.tutorial = true
-	_check(is_equal_approx(_state(&"katana")["damage_mult"], 1.0), "no upgrade in the tutorial")
+	s = _state(&"katana")
+	_check(is_equal_approx(s["damage_mult"], 1.0) and is_equal_approx(s["cooldown_mult"], 1.0), "no upgrade in the tutorial")
 	PlaytestSession.tutorial = false
 	SkillRuntime.profile = null
 
@@ -416,6 +417,7 @@ func _armory() -> void:
 	_check((progress.skill_cards["a"]["note"] as Label).text == "Plus: +25% damage and posture", "the earned plus version is spelled out: " + (progress.skill_cards["a"]["note"] as Label).text)
 	_check(progress.next_label.text == "Next, rank 2: Nhất Điểm+", progress.next_label.text)
 	_check(_inside(progress), "the panel fits 1280x720")
+	_check(progress.cinder_label.text.ends_with("Upgrades count in every mode but the tutorial."), progress.cinder_label.text)
 
 	await _keyboard(KEY_ENTER)
 	_check(progress.is_armed() and progress.profile.cinders == 130 and progress.upgrade_button.text.begins_with("CONFIRM"), "the first press asks")

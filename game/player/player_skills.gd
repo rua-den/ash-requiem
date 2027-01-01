@@ -159,6 +159,7 @@ func _dressed(base: CombatAction) -> CombatAction:
 		return _cast_variant[cache]
 	var copy := base.duplicate() as CombatAction
 	var data := base.payload.duplicate()
+	data[&"skill_cast"] = String(base.action_id) # boss_limits.gd: one cast never takes a whole boss phase
 	var bonus := _casting.plus_damage_mult if _casting_plus else 1.0
 	data[&"damage"] = float(data.get(&"damage", 0.0)) * bonus
 	if _casting.posture > 0.0:

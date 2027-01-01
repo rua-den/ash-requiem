@@ -3,7 +3,8 @@ extends "res://tests/playtest/support/issen_arena_harness.gd"
 ## top weapon level, the strongest fighter with every damage node). Shields, plates, shells, strings, gates, wards,
 ## projections and surrenders must answer a skill as they answer a swing: no phase skipped or stalled, no kill or
 ## soul miscredited. Boss brains are frozen (except the riposte check and Morthis) so each state holds.
-## NUM rows are health taken by one cast; TRIVIAL rows are casts that cleared a whole phase (balance, not a failure).
+## NUM rows are health taken by one cast. No cast, fully upgraded or not, may take a whole boss phase from full, and one
+## Scatter volley puts at most two arrows into a boss.
 ##   godot --headless --fixed-fps 60 --path . --script res://tests/playtest/weapon_skills_boss_smoke.gd
 
 const SHIELD := preload("res://game/campaign/veyr/logic/shield.tscn")
@@ -47,7 +48,6 @@ var _signals := 0
 var _souls := 0
 ## "<variant> <skill>" -> ["boss=damage", ...]
 var _numbers: Dictionary = {}
-var _trivial: Array[String] = []
 
 
 func _run() -> void:
@@ -88,8 +88,6 @@ func _run() -> void:
 		await _grove_knots(row)
 	for key: String in _numbers:
 		print("NUM %-22s %s" % [key, " ".join(_numbers[key])])
-	for line in _trivial:
-		print("TRIVIAL ", line)
 	print("NUM casts=%d" % _casts)
 	IsolatedUserConfig.end()
 	_finish("WEAPON_SKILLS_BOSS_SMOKE")
@@ -190,8 +188,8 @@ func _note(boss_label: String, before: float, receiver: HitReceiver, pool := 0.0
 	if not _numbers.has(_tag()):
 		_numbers[_tag()] = []
 	(_numbers[_tag()] as Array).append("%s=%.0f" % [boss_label, lost])
-	if pool > 0.0 and lost >= pool - 0.01:
-		_trivial.append("%s clears %s in one cast (%.0f of %.0f)" % [_tag(), boss_label, lost, pool])
+	if pool > 0.0:
+		_check(lost < pool - 0.01, "%s leaves %s in its phase (%.0f of %.0f)" % [_tag(), boss_label, lost, pool])
 	return lost
 
 
@@ -234,6 +232,8 @@ func _veyr_shield() -> void:
 	health = receiver.health
 	await _cast(_drain(shield))
 	_check(_note("shield_back", health, receiver) > 0.0, "%s: from behind it lands" % _tag())
+	if _row["name"] == "scatter": # an elite shield is no boss: the whole fan lands
+		_check(receiver.hit_count > 2, "%s: every arrow hits an ordinary enemy (%d)" % [_tag(), receiver.hit_count])
 	await _drop(shield)
 
 
@@ -252,6 +252,8 @@ func _varkhan_and_veyr() -> void:
 		var health := receiver.health
 		await _cast(tick)
 		var lost := _note(row[1], health, receiver, receiver.max_health)
+		if _row["name"] == "scatter":
+			_check(receiver.hit_count == 2, "%s: two arrows of the volley hit %s (%d)" % [_tag(), row[1], receiver.hit_count])
 		_check(lost > 0.0 and not boss.is_dead(), "%s: %s takes a hit and lives (%.0f)" % [_tag(), row[1], lost])
 		if row[1] == "veyr":
 			receiver.health = 1.0
@@ -427,8 +429,7 @@ func _place_forms(watch: Node, spots: Dictionary) -> void:
 
 func _note_pool(boss_label: String, lost: float, pool: float) -> void:
 	(_numbers.get_or_add(_tag(), []) as Array).append("%s=%.0f" % [boss_label, lost])
-	if lost >= pool - 0.01:
-		_trivial.append("%s clears %s in one cast (%.0f of %.0f)" % [_tag(), boss_label, lost, pool])
+	_check(lost < pool - 0.01, "%s leaves %s in its phase (%.0f of %.0f)" % [_tag(), boss_label, lost, pool])
 
 
 func _azrakar() -> void:

@@ -7,8 +7,8 @@ extends RefCounted
 ## not the Ultimate.
 ##
 ## Campaign: Skill B comes from a boss seal, or from Mastery for a weapon whose ladder holds it. Everywhere else both
-## skills are open. Mastery rewards count in every mode. Bought upgrades count only where the skill tree's passives
-## do (SkillRuntime.active()). The tutorial gets the plain weapon.
+## skills are open. Mastery rewards and bought upgrades count in every mode, the campaign included (the skill tree's
+## passives do not follow them there). The tutorial gets the plain weapon.
 ##
 ## Cheap to call: Mastery XP and the boss seals are read once and kept until invalidate().
 
@@ -30,11 +30,10 @@ static func state(weapon_id: StringName) -> Dictionary:
 		out["cooldown_mult"] = RULES.technique_cooldown_mult
 	if PlaytestSession.is_campaign():
 		out["skill_b"] = story_skill_b(weapon_id)
-	if SkillRuntime.active():
-		var level := SkillRuntime.current_profile().weapon_level(weapon_id)
-		if level > 0:
-			out["damage_mult"] = RULES.upgrade_damage_mults[level - 1]
-			out["cooldown_mult"] = float(out["cooldown_mult"]) * RULES.upgrade_cooldown_mults[level - 1]
+	var level := SkillRuntime.current_profile().weapon_level(weapon_id)
+	if level > 0:
+		out["damage_mult"] = RULES.upgrade_damage_mults[level - 1]
+		out["cooldown_mult"] = float(out["cooldown_mult"]) * RULES.upgrade_cooldown_mults[level - 1]
 	return out
 
 ## Whether the campaign has taught this weapon's Skill B.
