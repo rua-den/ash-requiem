@@ -112,7 +112,6 @@ var _kills := 0
 var _saving := false
 var _retry := 0.0
 var _leaving := false
-var _bolts_out := false
 
 func _init(arena: Node3D, chapter_run: RefCounted, road: Plan) -> void:
 	assert(road.steps.size() == STEPS)
@@ -192,8 +191,7 @@ func used(index: int) -> bool:
 ## One tick. Returns the objective line, or "" once the leg is behind.
 func advance(delta: float, foot: Vector3, use_pressed: bool) -> String:
 	var flat := Vector2(foot.x, foot.z)
-	if active() or _bolts_out:
-		_recount_bolts()
+	_recount_bolts()
 	if not active():
 		if _leaving and plan.beyond.has_point(flat):
 			_leaving = false
@@ -230,14 +228,14 @@ func advance(delta: float, foot: Vector3, use_pressed: bool) -> String:
 	return step.hint
 
 ## A campaign caster holds an attack turn for each bolt it looses and leaves the recount to the map. Without it
-## two shots leave every later body unable to strike. Runs on until the last bolt of the road has gone.
+## two shots leave every later body unable to strike. Runs for the whole map: the chapter's optional post has
+## casters too, and its route recounts nothing of its own.
 func _recount_bolts() -> void:
 	var bolts := 0
 	for child: Node in _arena.get_children():
 		if child is AshCasterBolt and not child.is_queued_for_deletion():
 			bolts += 1
 	_arena.director.reserved_threats = bolts
-	_bolts_out = bolts > 0
 
 func owns(body: Node) -> bool:
 	return _living.has(body)

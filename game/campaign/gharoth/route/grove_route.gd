@@ -167,6 +167,8 @@ func advance(delta: float) -> void:
 		_advance_leg(delta, at, repair)
 		_companion_status(at)
 		return
+	# Past the road it offers nothing, but it still recounts the caster shots of the optional post.
+	leg.advance(delta, at, repair)
 	if press:
 		if run.rooms == 2 and cart_running and _distance(at,S.COMMAND_LEDGE) <= 2.5 and not cuts.has(S.HIGH): _command(at)
 		else: companion.command()

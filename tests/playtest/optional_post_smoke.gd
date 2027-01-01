@@ -83,6 +83,11 @@ func _place(name: String) -> void:
 	_check(pair.size() == 2 and fixture.kinds.all(func(kind: Variant) -> bool: return _count(pair, kind) == 1),
 		"%s: walking in wakes the authored pair (%d)" % [name, pair.size()])
 	_check(_arena.director.max_attackers == 2 and _hint() == _spec.held_hint, "%s: the pair may overlap and the way out is said" % name)
+	# What two loosed bolts leave behind once both have landed.
+	_arena.director.reserved_threats = 2
+	await _frames(2)
+	var bolts := _arena.get_children().filter(func(child: Node) -> bool: return child is AshCasterBolt).size()
+	_check(_arena.director.reserved_threats == bolts, "%s: spent caster shots give their attack turns back" % name)
 
 	for at: Vector3 in fixture.out:
 		await _walk(at, 0.5, 600)
