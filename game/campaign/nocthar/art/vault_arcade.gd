@@ -41,9 +41,9 @@ static func dress(owner: Node3D) -> void:
 			masonry.box(STONE, Vector3(side * 8.28, 0.10, z), Vector3(0.50, 0.30, 3.97), ASHLAR.darkened(0.045 * (span % 4)))
 		masonry.box(STONE, Vector3(side * 8.31, -0.18, -25.0), Vector3(0.81, 0.28, 60.0), SHALE)
 		masonry.box(RECESS, Vector3(side * 8.71, -0.53, -25.0), Vector3(1.60, 0.45, 60.0), BASALT)
-	for z: float in [-53.98, 4.88]:
-		masonry.box(STONE, Vector3(0, 0.05, z), Vector3(16.82, 0.33, 0.33), SHALE)
-		masonry.box(STONE, Vector3(0, 0.23, z), Vector3(16.98, 0.09, 0.42), ASHLAR)
+	# Only the apse is curbed: the other end opens onto the lamp street.
+	masonry.box(STONE, Vector3(0, 0.05, -53.98), Vector3(16.82, 0.33, 0.33), SHALE)
+	masonry.box(STONE, Vector3(0, 0.23, -53.98), Vector3(16.98, 0.09, 0.42), ASHLAR)
 	masonry.commit(arcade, {STONE: _material(0.82), RECESS: _material(0.94)})
 
 

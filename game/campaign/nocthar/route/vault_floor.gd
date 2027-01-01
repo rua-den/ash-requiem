@@ -27,7 +27,6 @@ func build() -> void:
 	_side("Side1",5.0,Posts.VAULT_MOUTH.y)
 	_side("Side1Far",Posts.VAULT_MOUTH.x,-54.0)
 	_watch_alcove()
-	_solid("Rear",Vector3(0,1,5),Vector3(16,2,0.3))
 	_solid("Apse",Vector3(0,1,-54),Vector3(16,2,0.3))
 	for x: int in [-1,1]:
 		for z: float in [-11.8,-18.0,-25.5,-34.0,-46.8]:

@@ -6,11 +6,15 @@ const Story := preload("res://game/campaign/nocthar/story/nocthar_story.gd")
 const Counter := preload("res://game/campaign/nocthar/art/petition_counter.gd")
 const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
+const Street := preload("res://game/campaign/nocthar/leg/lamp_street.gd")
+const StreetLook := preload("res://game/campaign/nocthar/art/lamp_street_look.gd")
 var layout := Floor.new()
 var watch := Watch.new()
 var run: NoctharChapter.Run
 var companion: AshCompanionKagari
 var post: OptionalPost
+var leg: Leg
 var subs := AshCampaignSubtitles.new()
 var _arena: Node3D
 var _hint: Label
@@ -25,6 +29,7 @@ func _init(arena: Node3D,_stage: int) -> void:
 	_arena = arena
 	run = NoctharChapter.for_map()
 	post = OptionalPost.new(arena, Posts.vault())
+	leg = Leg.new(arena, run, Street.plan())
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
 	enc.id = NoctharChapter.ID
@@ -32,10 +37,17 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
+	StreetLook.dress(leg.build(layout), layout)
+	# Lamps lit on steps already behind stay lit after a reload.
+	for index: int in run.leg:
+		for i: int in leg.plan.steps[index].uses.size():
+			if leg.plan.steps[index].uses[i].required:
+				leg.props[index][i].call("set_used",true)
 	Counter.make(layout)
 	_sync()
 func place_player(motor: CharacterBody3D) -> Vector3:
-	motor.global_position = Floor.CP[run.rooms]+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
+	var foot: Vector3 = leg.spawn_point() if leg.active() else Floor.CP[run.rooms]
+	motor.global_position = foot+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
 	motor.reset_physics_interpolation()
 	return motor.global_position
 func start() -> void:
@@ -61,6 +73,8 @@ func start() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
 	_mount_late_badge(_arena)
+	# `leg.left` is not connected: the opening words are the lamp beat, said past z -3.5, beyond the last gate.
+	leg.start()
 	if run.chapter_complete: _end = 0.4
 
 func advance(delta: float) -> void:
@@ -89,6 +103,11 @@ func advance(delta: float) -> void:
 				companion.set_meta(&"pointed_cycle",[run.rooms,watch.cycle])
 				companion.shoot_at(watch.forms[watch.real_slot].global_position + Vector3.UP*0.15)
 		else: companion.command()
+	var road_hint: String = leg.advance(delta,at,use)
+	if leg.active():
+		_hint.text = road_hint
+		_companion_status(at)
+		return
 	match run.rooms:
 		0:
 			_hint.text = "%s   ·   Inspect the shadows beneath the first lamp" % AshCampaignInteract.label()
@@ -201,11 +220,14 @@ func _show_ending() -> void:
 		_arena._on_encounter_completed())
 
 func cleared() -> bool: return run.chapter_complete
-func note_death(body: Node) -> Dictionary: return post.note_death(body)
+func note_death(body: Node) -> Dictionary: return leg.note_death(body) if leg.owns(body) else post.note_death(body)
 func recover_fall(body: Node3D) -> void:
-	if post.owns(body): post.recover(body)
-func unique_kills() -> int: return 0
+	if leg.owns(body): leg.recover(body)
+	elif post.owns(body): post.recover(body)
+func unique_kills() -> int: return leg.kills()
 func local_checkpoint() -> String: return run.local_checkpoint()
+func include_earlier_maps(summary: Dictionary) -> void:
+	if summary.get("outcome") == "DEFEAT" and leg.active(): summary["defeat_tip"] = leg.defeat_tip()
 
 
 func _companion_status(at: Vector3) -> void:

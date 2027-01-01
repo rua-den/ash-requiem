@@ -7,6 +7,7 @@ const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const Route := preload("res://game/campaign/nocthar/route/vault_route.gd")
 const Run := preload("res://game/campaign/nocthar/logic/run.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const MAP := preload("res://game/campaign/nocthar/route/vault.tscn")
 const OLD := Vector3(-5.8,1.4,-18)
 const MOVED := Vector3(-.8,1.4,-18)
@@ -171,6 +172,7 @@ func _open(seed:int, fresh:=false) -> void:
 	NoctharChapter.save_path=path
 	var fixture:=Run.new(path)
 	_check(fixture.start_new(),"isolated authored chapter fixture")
+	_check(Leg.complete(fixture),"the lamp street is behind this fixture")
 	if not fresh:
 		_check(fixture.read_lamp(),"explicit isolated lamp-complete CP1 fixture")
 	NoctharChapter.run=fixture
