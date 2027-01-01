@@ -200,7 +200,11 @@ func _events(path: String) -> Array:
 	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
 		var row: Variant = JSON.parse_string(line)
 		if row is Dictionary and row.get("event") == "corruption":
-			events.append([row.get("reason"), row.get("level")])
+			# Godot JSON numbers are floats; preserve malformed values so an exact sequence still fails.
+			var level: Variant = row.get("level")
+			if level is float and level == floorf(level):
+				level = int(level)
+			events.append([row.get("reason"), level])
 	return events
 
 func _expect_log(arena: Node, expected: Array, label: String) -> void:
