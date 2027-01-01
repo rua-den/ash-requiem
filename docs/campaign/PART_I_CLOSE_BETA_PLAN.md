@@ -15,7 +15,7 @@
 - **Đề xuất lúc đầu (không còn áp dụng):** Kagari playable sau khi hoàn thành game, kể cả Training và Combat Lab.
 - **Bản dev hiện tại:** mở sẵn để test.
 - **KHOÁ KHI RELEASE CLOSE BETA:** build beta không có cờ `dev_roster`. Chặn bằng test trên preset beta.
-- Hiện trạng: `character_registry.gd:52-64` mở cô khi `OS.is_debug_build()` hoặc `dev_roster`. Zip do `build_windows.py` tạo là release với `custom_features=""`, nên đang bị khoá. Preset "Windows Debug" đang mở cô. Chưa có gate theo hoàn thành game.
+- Hiện trạng **lúc đề xuất (lịch sử, đã được Q3/Q4 và triển khai sau đó thay thế)**: `character_registry.gd:52-64` mở cô khi `OS.is_debug_build()` hoặc `dev_roster`. Zip do `build_windows.py` tạo là release với `custom_features=""`, nên đang bị khoá. Preset "Windows Debug" đang mở cô. Chưa có gate theo hoàn thành game.
 - Việc: gate = `dev_roster` hoặc `CampaignBook.new_game_plus_available()`; thêm `dev_roster` vào preset dev; thêm preset close beta không có cờ; sửa `character_smoke.gd`.
 
 ## Bước 0 — Chuẩn bị
@@ -128,3 +128,7 @@ Các số tạm trong handoff giữ nguyên tới khi chủ dự án đổi: bos
 - Audit 2027-01-01 trên `main` `6a1d8a48`: chủ yếu đọc code. Chỉ đo được lunge/dash (`dodge_distance_smoke` 182/182) và chạy `validate_project.py`.
 - Số liệu input lấy từ `docs/playtests/*.jsonl` (16–29/12, bản Editor, nhiều log trước lần tuning hiện tại): heavy bị rớt 73/289 (25%), attack khoảng 3,5%; 187 lần dodge bị từ chối vì hết charge so với 188 lượt bị tấn công; 79/136 đòn trúng người chơi xảy ra lúc đang đánh.
 - Chưa ai xem: animation trúng đòn, mix SFX, boss fight, độ đọc được của telegraph.
+
+## RC 2027-01-01–02
+
+Xem [báo cáo RC](../qa/PART_I_CLOSE_BETA_RC_REPORT.md): source và canonical suite đã qua gate kỹ thuật trên Linux, hai Windows ZIP 0.9.0 mới đã export và kiểm archive; chưa có Windows boot/render, tay cầm thật, GPU hoặc human acceptance. Không dùng ZIP 0.9.0 lịch sử bị hỏng.
