@@ -110,6 +110,8 @@ func _seed_replay(slot: int) -> void:
 			_groups(run, ["10a", "10b", "10c", "10d", "10e", "10f", "10z"])
 			_check(run.finish_ending(), "Morthis ending")
 	_check(run.chapter_complete and run.has_entitlement(Gate.IDS[slot]), "earned seal")
+	if slot == 0:
+		_seed_paid_clear(run)
 	var first: String = run.run_id
 	_check(run.start_new(), "start replay")
 	if slot == 0:
@@ -119,6 +121,25 @@ func _seed_replay(slot: int) -> void:
 		"unfinished replay still grants the rematch")
 	_replays[slot] = {"map": run.current_map, "checkpoint": run.local_checkpoint(), "id": run.run_id,
 		"cleared": run.cleared_groups.duplicate(), "store": _owners[slot].save_path}
+
+## Settle a real recorder on the completed Veyr fixture before Replay. One XP in each system unlocks no modifier.
+func _seed_paid_clear(run: VeyrChapter.Run) -> void:
+	var profile := SkillRuntime.current_profile()
+	profile.add_mastery_xp(SkillNode.Style.EDGE, 1, SkillTree.shared())
+	var stats := AshRunStats.new()
+	stats.observe_style({"rank_index": 3, "rank": "A", "best_combo": 4})
+	var recorder := ChapterStyle.new(VeyrChapter.ID, run.current_map, run, stats)
+	root.add_child(recorder)
+	var result := {"outcome": "VICTORY"}
+	recorder.settle(result)
+	recorder.free()
+	var mastery := AshWeaponMastery.load_saved()
+	mastery.add(&"katana", 1)
+	_check(mastery.save() == OK and AshWeaponMastery.load_saved().xp_of(&"katana") == 1, "fixture already has Vesper XP")
+	var paid := SkillProfile.load_profile()
+	_check(result.get("chapter_style", {}).get("cinders") == 20 and paid.cinders == 20 and paid.mastery_xp == {"edge": 1}
+		and paid.chapter_rewards.get(String(VeyrChapter.ID)) == 20 and ChapterStyle.standing(VeyrChapter.ID).get("best") == "A",
+		"fixture already has a paid rank, its balance, reward ledger and Edge XP")
 
 func _seed(slot: int) -> void:
 	if slot < 3:
@@ -185,7 +206,8 @@ func _rematches() -> void:
 	var blocked := UserConfig.blocked_count
 	_before = _snapshot()
 	print("REMATCH_BEFORE snapshot_sha256=", JSON.stringify(_before).sha256_text())
-	_check(_before.size() >= 9, "the snapshot holds the chapter saves")
+	_check(_before.size() >= 9 and _before.has(SkillProfile.config_path) and _before.has(ChapterStyle.save_path)
+		and _before.has(AshWeaponMastery.save_path), "snapshot covers the saves and all three populated progression files")
 
 	var index := 0
 	for id: StringName in BossRematch.BOSSES:
