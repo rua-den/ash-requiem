@@ -59,7 +59,7 @@ static func plan() -> Leg.Plan:
 
 	var relief := Leg.Step.new()
 	relief.spawn = Vector3(0, 0, 22.0)
-	relief.uses = [_fragment(FRAGMENTS[0], 0.35), _fragment(FRAGMENTS[1], -0.35)]
+	relief.uses = [_fragment(FRAGMENTS[0], 0.5), _fragment(FRAGMENTS[1], 0.65)]
 	relief.after = [[SHIELD, Vector3(0, 0, 8.0)], [CHAIN, Vector3(-3.5, 0, 21.0)], [GRUNT, Vector3(3.0, 0, 8.0)]]
 	relief.gate = Vector3(0, 0, 5.2)
 	relief.gate_width = GATE_WIDTH

@@ -5,7 +5,7 @@ extends Node3D
 const Memory := preload("res://game/campaign/azrakar/art/memory_relief.gd")
 const SLATE := Color("#55474b")
 const BORDER := Color("#b49a85")
-const GLOW := Color("#e0b978")
+const GLOW := Color("#b88f58")
 const RAISE_S := 0.35
 const FLAT := -1.42
 const UPRIGHT := -0.22
@@ -58,7 +58,7 @@ func _build(yaw: float) -> void:
 	var lit := _mark.material_override as StandardMaterial3D
 	lit.emission_enabled = true
 	lit.emission = GLOW
-	lit.emission_energy_multiplier = 1.6
+	lit.emission_energy_multiplier = 0.45
 	set_used(false)
 
 func set_used(on: bool) -> void:
