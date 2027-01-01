@@ -16,3 +16,7 @@ func _follow(motor:Node3D,delta:float)->void:
 		global_position=global_position.move_toward(station,delta*7.0)
 		_face_at(point,delta)
 		_set_pose(&"whip")
+
+## No bow of her own while she holds the ward.
+func _scripted() -> bool:
+	return station.is_finite()

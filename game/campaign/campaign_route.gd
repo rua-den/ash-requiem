@@ -41,7 +41,7 @@ func _late_progress(title: String, state: Dictionary) -> void:
 	var detail := String(state.get("reason",""))
 	var ready := phase in ["still","pull"] and detail.is_empty()
 	if detail.is_empty():
-		detail = String({"still":"Still ready","pull":"Pull ready","warn":"Still forming","spent":"Pull spent","recharge":"Recharging","hushed":"Unavailable"}.get(phase,"Wait"))
+		detail = String({"still":"Still ready","pull":"Pull ready","warn":"Still forming","spent":"Pull spent","recharge":"Recharging","hushed":"Unavailable","interrupted":"Interrupted"}.get(phase,"Wait"))
 	_late_context(title,detail,ready,&"character_ability",float(state.get("seconds_left",0.0)),float(state.get("ratio",0.0)))
 
 func _end_late_badge(objective: Label = null, receipt: String = "") -> void:

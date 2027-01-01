@@ -6,3 +6,21 @@
 [resource]
 script = ExtResource("1_t")
 zone = ExtResource("2_zone")
+bow_enabled = true
+bow_damage = 6.0
+bow_period_ticks = 150.0
+bow_range_m = 10.0
+bow_min_health = 1.0
+bow_volley_ticks = 8.0
+interrupt_enabled = true
+interrupt_ticks = 45.0
+interrupt_grace_ticks = 90.0
+interrupt_breaks_still = true
+bond_enabled = true
+bond_thresholds = PackedInt32Array(1, 3, 5)
+bond_recharge_tier = 1
+bond_recharge_scale = 0.85
+bond_still_tier = 2
+bond_still_extra_ticks = 60.0
+bond_arrow_tier = 3
+bond_arrows = 2

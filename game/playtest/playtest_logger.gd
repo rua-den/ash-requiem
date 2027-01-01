@@ -806,6 +806,12 @@ func _on_enemy_hit(enemy: Node, event: Dictionary) -> void:
 		after = receiver.health
 	_account_hp(id, after, String(event.get("style_event", "")), int(event.get("attack_instance", 0)))
 
+## Health the companion took (design lock R04): logged as hers, never counted as the player's damage or hit.
+func note_ally_hit(id: int, before: float, after: float) -> void:
+	_account_hp(id, before, "status", 0)
+	_grunt_hp[id] = after
+	_write({"event": "ally_hit", "grunt": id, "damage": snappedf(before - after, 0.01), "hp_after": snappedf(after, 0.01)})
+
 ## A status tick can kill without `hit_taken`.
 func _on_enemy_died(enemy: Node) -> void:
 	var receiver: Node = enemy.get_node_or_null("HitReceiver")
