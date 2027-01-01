@@ -1,7 +1,8 @@
 extends RefCounted
-## A forge run is two cleared rooms, an inspected blade mark, a subdued smith and an
-## acknowledged ending. Store publishes the whole transition or nothing; Seal IV lasts across replays.
+## A forge run is the three steps of the casting road, two cleared rooms, an inspected blade mark, a subdued smith and
+## an acknowledged ending. Store publishes the whole transition or nothing; Seal IV lasts across replays.
 const Store := preload("res://game/campaign/garden/logic/run_store.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const DEFAULT_SAVE_PATH := "user://bragor_r01.cfg"
 const SEAL_IV := "Bragor.Seal.IV"
 const ENDING_ACK := "Bragor.Ending.Acknowledged"
@@ -9,6 +10,11 @@ const FIRST_MAP := 6
 const ACTORS := [["sentry", "smith"], ["shield", "winder"]]
 const CPS := ["M6_ENTRY", "M6_PRESS", "M6_ANVIL"]
 const NAMES := ["Cold foundry", "Stamping press", "Scarred anvil"]
+const LEG_CPS := ["M6_LEG1", "M6_LEG2", "M6_LEG3"]
+const LEG_NAMES := ["Casting channels", "Casting floor", "Release sluice"]
+
+## Steps of the casting road cleared (0..Leg.STEPS).
+var leg := 0
 
 var rooms := 0
 var mark_seen := false
@@ -28,7 +34,7 @@ func _init(path: String = "") -> void:
 
 func _snapshot() -> Dictionary:
 	return {"rooms": rooms, "mark_seen": mark_seen, "seal": seal, "ending_pending": ending_pending, "ending_ack": ending_ack,
-		"chapter_complete": chapter_complete, "credited": credited.duplicate()}
+		"chapter_complete": chapter_complete, "credited": credited.duplicate(), "leg": leg}
 
 func _valid(s: Dictionary) -> bool:
 	if typeof(s.get("rooms")) != TYPE_INT or s.rooms < 0 or s.rooms > ACTORS.size() or typeof(s.get("credited")) != TYPE_DICTIONARY:
@@ -39,6 +45,8 @@ func _valid(s: Dictionary) -> bool:
 	if typeof(s.get("ending_ack", false)) != TYPE_BOOL or (s.get("ending_ack", false) and not s.seal):
 		return false
 	if (s.mark_seen and s.rooms != 2) or (s.chapter_complete and not (s.mark_seen and s.seal)) or (s.ending_pending and not s.chapter_complete):
+		return false
+	if not Leg.valid_progress(s, s.rooms > 0 or s.chapter_complete):
 		return false
 	for id: Variant in s.credited:
 		if typeof(id) != TYPE_STRING or typeof(s.credited[id]) != TYPE_BOOL or not s.credited[id]:
@@ -59,6 +67,7 @@ func _restore(s: Dictionary) -> void:
 	ending_pending = s.ending_pending
 	ending_ack = s.get("ending_ack", false) or (s.chapter_complete and not s.ending_pending)
 	credited = s.credited.duplicate()
+	leg = Leg.read_progress(s, rooms > 0 or chapter_complete)
 
 func load_save() -> Error:
 	var record := _store.read()
@@ -83,7 +92,15 @@ func start_new() -> bool:
 	if not _read:
 		load_save()
 	return _write({"rooms": 0, "mark_seen": false, "seal": seal, "chapter_complete": false,
-		"ending_pending": false, "ending_ack": ending_ack, "credited": {}})
+		"ending_pending": false, "ending_ack": ending_ack, "credited": {}, "leg": 0})
+
+## One step of the casting road, in order.
+func accept_leg(step: int) -> bool:
+	if step != leg or leg >= Leg.STEPS:
+		return false
+	var s := _snapshot()
+	s.leg = step + 1
+	return _write(s)
 
 ## Room clear and the last credit commit together. Earlier partial credits survive a wipe,
 ## but enemies in a partial room all respawn and must all fall again for the door to open.
@@ -92,6 +109,7 @@ func accept_actor(room: int, id: String, last: bool) -> bool:
 		return false
 	var s := _snapshot()
 	s.credited[id] = true
+	s.leg = Leg.STEPS  # a kill in the foundry proves the road to it is behind
 	if last:
 		for other: String in ACTORS[room]:
 			if not s.credited.has(other):
@@ -128,9 +146,12 @@ func finish_ending() -> bool:
 	return _write(s)
 
 func local_checkpoint() -> String:
-	return CPS[rooms]
+	return LEG_CPS[leg] if leg < Leg.STEPS else CPS[rooms]
 
 static func checkpoint_name(id: String) -> String:
+	var step := LEG_CPS.find(id)
+	if step >= 0:
+		return LEG_NAMES[step]
 	var i := CPS.find(id)
 	return NAMES[i] if i >= 0 else ""
 

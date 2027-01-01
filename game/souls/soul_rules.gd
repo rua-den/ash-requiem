@@ -3,6 +3,9 @@ extends RefCounted
 ## Pure soul rules (P5-F06): spawn, expiry, absorb wind-up, pull-nearest flight with per-soul arrival credit,
 ## bounded reward. No nodes, no clock: callers pass the sim tick, so identical inputs replay identically.
 
+## Meta on a body, and key on its soul: it heals and feeds Demon Energy as usual but never counts toward Cinders.
+const NO_CINDER := &"no_cinder"
+
 var tuning: AshSoulTuning
 ## Live souls: {id, pos, value, expire_tick, launch_tick, arrive_tick}; arrive_tick >= 0 means in flight.
 var souls: Array[Dictionary] = []
@@ -31,12 +34,12 @@ func begin_wave() -> void:
 	_ledger_used = false
 
 ## Drops a soul worth `value` at `pos`. `lifetime_bonus` adds ticks to its life (chain-pulled enemies);
-## `issen_kill` marks it for the once-per-wave Issen-kill heal. Returns its id.
-func spawn(pos: Vector3, value: int, tick: int, lifetime_bonus: int = 0, issen_kill: bool = false) -> int:
+## `issen_kill` marks it for the once-per-wave Issen-kill heal, `no_cinder` keeps it out of Cinder income. Returns its id.
+func spawn(pos: Vector3, value: int, tick: int, lifetime_bonus: int = 0, issen_kill: bool = false, no_cinder: bool = false) -> int:
 	var id := _next_id
 	_next_id += 1
 	souls.append({"id": id, "pos": pos, "value": maxi(value, 1), "expire_tick": tick + tuning.lifetime_ticks + maxi(lifetime_bonus, 0),
-		"launch_tick": -1, "arrive_tick": -1, "issen_kill": issen_kill})
+		"launch_tick": -1, "arrive_tick": -1, "issen_kill": issen_kill, NO_CINDER: no_cinder})
 	# Cap live souls by evicting the oldest grounded one; souls in flight are owed
 	# to the player and the new soul is kept, so the cap may be exceeded briefly.
 	while souls.size() > tuning.max_live_souls:
