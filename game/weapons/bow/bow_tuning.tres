@@ -125,6 +125,22 @@ hop_ticks = 0
 glow = 2.6
 radius_m = 0.2
 
+[sub_resource type="Resource" id="shot_twin_rail"]
+script = ExtResource("2_spec")
+fire_time_s = 0.2
+speed_mps = 34.0
+gravity_mps2 = 8.0
+pitch_deg = 1.5
+max_aim_pitch_deg = 25.0
+arrows = 2
+spread_deg = 0.0
+pierce = 1
+boss_arrow_cap = 1
+glow = 1.6
+parallel_offset_m = 0.8
+lock_parallel_cast_heading = true
+volley_receiver_cap = 1
+
 [resource]
 script = ExtResource("1_tun")
 shots = {
@@ -135,7 +151,8 @@ shots = {
 &"bow_dash_attack": SubResource("shot_4"),
 &"air_light_1": SubResource("shot_5"),
 &"bow_skill_scatter": SubResource("shot_skill_a"),
-&"bow_skill_lance_heavy": SubResource("shot_skill_b")
+&"bow_skill_lance_heavy": SubResource("shot_skill_b"),
+&"bow_skill_twin_rail_r2": SubResource("shot_twin_rail")
 }
 bash_payload = {
 &"damage": 4.0,

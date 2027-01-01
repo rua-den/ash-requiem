@@ -30,3 +30,9 @@ extends Resource
 @export var hop_ticks := 0
 ## Visual glow multiplier of the arrow.
 @export var glow := 1.0
+
+## Opt-in parallel rails; all older shots keep their original origin, aim and caps.
+@export var parallel_offset_m := 0.0
+@export var lock_parallel_cast_heading := false
+## Most accepted hits per receiver across this volley (0 keeps the original behavior).
+@export var volley_receiver_cap := 0

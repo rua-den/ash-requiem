@@ -23,6 +23,10 @@ var _instance := 0
 var _fired := false
 var _hop_left := 0
 var _hop_step := Vector3.ZERO
+var _parallel_heading := Vector3.ZERO
+var _parallel_pitch := 0.0
+var _parallel_aimed := false
+var _parallel_spec: BowShotSpec
 ## Recent positions of the locked target (one per tick), for the lead estimate.
 var _track_id := 0
 var _track: Array[Vector3] = []
@@ -41,6 +45,7 @@ func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
 	var runner: ActionRunner = _p.get("action_runner") as ActionRunner
 	if runner == null or runner.current_action == null or phase == "neutral":
 		_instance = 0
+		_parallel_spec = null
 		_hop_left = 0
 		return
 	var spec := tuning.shot_for(action_id)
@@ -57,6 +62,30 @@ func on_action(action_id: StringName, phase: String, elapsed: float) -> void:
 
 func _begin(spec: BowShotSpec) -> void:
 	_hop_left = 0
+	_parallel_heading = Vector3.ZERO
+	_parallel_spec = null
+	if spec.lock_parallel_cast_heading and spec.parallel_offset_m > 0.0:
+		_parallel_spec = spec
+		var motor: CharacterBody3D = _p.motor
+		var flat: Vector3 = motor.facing
+		flat.y = 0.0
+		if not flat.is_finite() or flat.length_squared() <= 0.000001:
+			return # Invalid cast facing: fail closed at release, never recenter.
+		_parallel_heading = flat.normalized()
+		_parallel_pitch = deg_to_rad(spec.pitch_deg)
+		_parallel_aimed = false
+		var target := _locked_target()
+		if target == null:
+			target = _target()
+		if target != null:
+			var point := _target_point(target)
+			var origin := motor.global_position + Vector3.UP * tuning.muzzle_up_m
+			var run := (point - origin).dot(_parallel_heading) - tuning.muzzle_forward_m
+			if run > 0.05:
+				_parallel_pitch = solve_pitch(run, point.y - origin.y, spec.speed_mps, spec.gravity_mps2,
+					deg_to_rad(spec.max_aim_pitch_deg))
+				_parallel_aimed = true
+		return
 	if spec.hop_ticks <= 0 or spec.hop_distance_m <= 0.0:
 		return
 	var aim := _aim_flat()
@@ -76,6 +105,9 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	var motor: CharacterBody3D = _p.motor
 	var runner: ActionRunner = _p.action_runner
 	last_shot = {"action": action.action_id, "instance": runner.instance_id, "arrows": 0, "aimed": false, "pitch_deg": 0.0, "bash": false}
+	if spec.lock_parallel_cast_heading and spec.parallel_offset_m > 0.0:
+		_fire_parallel(action, spec)
+		return
 	if spec.bash_range_m > 0.0 and _bash(action, spec, runner.instance_id):
 		last_shot["bash"] = true
 		return
@@ -123,6 +155,72 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	last_shot["pitch_deg"] = rad_to_deg(pitch)
 	if _p.has_signal("weapon_log"):
 		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": arrows, "aimed": last_shot["aimed"], "lock": last_shot["lock"], "lead_m": snappedf(float(last_shot["lead_m"]), 0.01)})
+
+## Left then right, in cast-local coordinates. No fallback to the center rail.
+static func parallel_launch_points(center: Vector3, flat: Vector3, offset_m: float) -> Array[Vector3]:
+	var planar := Vector3(flat.x, 0.0, flat.z)
+	if not center.is_finite() or not planar.is_finite() or planar.length_squared() <= 0.000001 or not is_finite(offset_m) or offset_m <= 0.0:
+		return []
+	planar = planar.normalized()
+	var right := Vector3(-planar.z, 0.0, planar.x)
+	return [center - right * offset_m, center + right * offset_m]
+
+## The actual cast/launch record. T13 presentation reads it without changing gameplay.
+func parallel_snapshot() -> Dictionary:
+	if _parallel_spec == null:
+		return {}
+	if _fired:
+		return last_shot.duplicate(true) if last_shot.has("rail_origins") else {}
+	var flat := _parallel_heading
+	var chest: Vector3 = _p.motor.global_position + Vector3.UP * tuning.muzzle_up_m
+	var center := chest + flat * tuning.muzzle_forward_m
+	# During windup these are planned paths only. Occlusion is resolved at actual release.
+	return {"instance":_instance, "released":false, "rail_heading":flat,
+		"rail_direction":Vector3(flat.x * cos(_parallel_pitch), sin(_parallel_pitch), flat.z * cos(_parallel_pitch)),
+		"rail_origins":parallel_launch_points(center, flat, _parallel_spec.parallel_offset_m),
+		"rail_offset_m":_parallel_spec.parallel_offset_m}
+
+func _fire_parallel(action: CombatAction, spec: BowShotSpec) -> void:
+	var motor: CharacterBody3D = _p.motor
+	var runner: ActionRunner = _p.action_runner
+	var chest := motor.global_position + Vector3.UP * tuning.muzzle_up_m
+	var flat := _parallel_heading
+	var center := chest + flat * tuning.muzzle_forward_m
+	var origins := parallel_launch_points(center, flat, spec.parallel_offset_m)
+	var lateral := parallel_launch_points(chest, flat, spec.parallel_offset_m)
+	var dir := Vector3(flat.x * cos(_parallel_pitch), sin(_parallel_pitch), flat.z * cos(_parallel_pitch))
+	var blocked: Array[int] = []
+	var spawned: Array[Vector3] = []
+	var spawned_indices: Array[int] = []
+	var parent := _p.get_parent() if _p.get_parent() != null else _p.get_tree().root
+	var melee := _p.get("melee_hitbox") as MeleeHitbox
+	var attacker_id := melee.attacker_receiver_id if melee != null else 0
+	var team := melee.attacker_team if melee != null else 0
+	var volley: Dictionary = {}
+	var space := motor.get_world_3d().direct_space_state
+	var ignored: Array[RID] = [motor.get_rid()]
+	for i: int in 2:
+		# Validate the full chest-to-spawn route including sideways clearance, not just a central ray.
+		if origins.size() != 2 or not BowArrow.sweep_world_sphere(space, chest, origins[i], spec.radius_m, ignored).is_empty() \
+				or not BowArrow.sweep_world_sphere(space, chest, lateral[i], spec.radius_m, ignored).is_empty() \
+				or not BowArrow.sweep_world_sphere(space, lateral[i], origins[i], spec.radius_m, ignored).is_empty():
+			blocked.append(i)
+			continue
+		var arrow := BowArrow.spawn(parent, origins[i], dir * spec.speed_mps, spec, _scaled_payload(action), attacker_id, team, runner.instance_id, i)
+		# This opt-in sidegrade never inherits + metadata or a fan/pierce upgrade.
+		arrow.hits_left = 1
+		arrow.volley_hits = volley
+		arrow.hit.connect(_on_arrow_hit)
+		spawned.append(origins[i])
+		spawned_indices.append(i)
+	arrows_fired += spawned.size()
+	last_shot.merge({"arrows":spawned.size(), "aimed":_parallel_aimed, "pitch_deg":rad_to_deg(_parallel_pitch),
+		"lock":"cast", "lead_m":0.0, "rail_heading":flat, "rail_direction":dir,
+		"released":true, "rail_origins":origins, "rail_spawned":spawned, "rail_indices":spawned_indices,
+		"rail_blocked":blocked, "rail_offset_m":spec.parallel_offset_m}, true)
+	if _p.has_signal("weapon_log"):
+		_p.emit_signal("weapon_log", "bow_shot", {"action":String(action.action_id), "arrows":spawned.size(),
+			"aimed":_parallel_aimed,"lock":"cast","lead_m":0.0, "rail_blocked":blocked, "rail_indices":spawned_indices})
 
 func _on_arrow_hit(event: Dictionary, _receiver: HitReceiver) -> void:
 	arrow_hit.emit(event)
