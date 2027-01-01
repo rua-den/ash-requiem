@@ -218,6 +218,10 @@ func _save_profile(output: String) -> bool:
 
 func _stage_checkpoint(stage: int, route: RefCounted) -> bool:
 	var run: RefCounted = route.get("run")
+	# Chapters IV to VIII open on a required leg; these frames stage the ground past it.
+	var leg: Variant = route.get("leg")
+	if leg != null and not leg.skip():
+		return false
 	match stage:
 		8:
 			if not bool(run.call("clear_demo")):
