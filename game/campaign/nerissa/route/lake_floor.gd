@@ -14,7 +14,7 @@ func build() -> void:
 	_shore("EastShore",5.0,Posts.LAKE_MOUTH.y)
 	_shore("EastShoreFar",Posts.LAKE_MOUTH.x,-53.0)
 	_shore_shelf()
-	_block("Back",Vector3(0,1,5.1),Vector3(16,2,0.2),Color("#373c44"))
+	# No back wall: the tide wharf's last gate stands at z +5.2 (nerissa/leg/tide_wharf.gd).
 	_block("Head",Vector3(0,1,-53.1),Vector3(16,2,0.2),Color("#373c44"))
 	_block("TowerPier",Vector3(5.8,0.6,-16),Vector3(4,1.2,5),Color("#677078"))
 	_block("DryFooting",Vector3(-4,-0.046,-7),Vector3(2.8,0.1,6),Color("#71726b"))
@@ -47,8 +47,8 @@ func _shore_shelf() -> void:
 func _block(label: String, at: Vector3, size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
 	body.name = label
+	body.position = at # before the tree: a body moved after it joins sits at the origin for the first physics tick
 	add_child(body)
-	body.position = at
 	var coll := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = size
