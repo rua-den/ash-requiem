@@ -7,6 +7,12 @@ const S:=preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Ending:=preload("res://game/campaign/azrakar/ending/ending.gd")
 const Bot:=preload("res://tests/playtest/support/morthis_bot.gd")
 const Leg:=preload("res://game/campaign/legs/required_leg.gd")
+const Hands:=preload("res://game/campaign/azrakar/boss/pairs.gd")
+## A still hero for the palms' dice alone.
+class StillHero extends Node:
+	var motor:=Node3D.new()
+	func _init()->void: add_child(motor)
+	func receive_enemy_attack(_attack:Dictionary)->void: pass
 var arena:Node3D
 var route:Route
 var bot:Bot
@@ -14,7 +20,47 @@ var tick:=0
 func first_escape()->bool: return true
 func seed_value()->int: return 21
 func report_name()->String: return "azrakar_rules_smoke"
+## Each blow of the fight as [tick it landed, windup ticks, pair, cycle, footprint x].
+func _blows(value:int)->Array:
+	PlaytestSession.fixed_seed=value
+	var hero:=StillHero.new()
+	root.add_child(hero)
+	var field:=Hands.new()
+	root.add_child(field)
+	field.build(hero,21)
+	field.zone(Hands.Kind.FIGHT,S.YIELDING_BOSS)
+	var blows:Array=[]
+	var span:=0
+	var struck:=0
+	for at in 6000:
+		field.advance(1.0/60.0)
+		if field.strikes>struck:
+			struck=field.strikes
+			blows.append([at,span,field.pair,field.cycle,snappedf(field.hands[field.pair*2].heel.x,0.01)])
+			span=0
+		elif field.warning and not field._did_hit: span+=1
+	field.free()
+	hero.free()
+	return blows
+
+func _rhythm()->void:
+	var blows:=_blows(21)
+	_check(blows.size()>20 and blows==_blows(21),"one seed rolls one palm fight (%d blows)" % blows.size())
+	_check(blows!=_blows(22),"another seed rolls another fight")
+	var hung:=0
+	var followed:=0
+	var shortest:=999
+	var pairs:={}
+	for i in blows.size():
+		shortest=mini(shortest,blows[i][1])
+		pairs[blows[i][2]]=true
+		if blows[i][1]>int(Hands.LIFT+Hands.FALL)+1: hung+=1
+		if i>0 and blows[i][3]==blows[i-1][3]: followed+=1
+	_check(hung>0 and followed>0 and followed<blows.size()/2 and pairs.size()==3 and shortest>=21,
+		"hanging palms %d, second blows %d, shortest windup %d ticks" % [hung,followed,shortest])
+
 func _run()->void:
+	_rhythm()
 	var path:="user://azrakar-course-%d-%d.cfg"%[OS.get_process_id(),Time.get_ticks_usec()]
 	var original:String=NoctharChapter.save_path
 	NoctharChapter.save_path=path+".seven"

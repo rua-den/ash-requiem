@@ -236,6 +236,9 @@ func _azrakar() -> void:
 	_check(receiver.hit_count == 1 and not boss.yielded, "one Ultimate does not end a full keeper")
 	await _ultimate()
 	_settle(boss, &"_received")
+	_check(not boss.yielded, "nor do two")
+	await _ultimate()
+	_settle(boss, &"_received")
 	_check(boss.yielded and _signals == 1 and not receiver.enabled and not boss.is_dead(), "he surrenders, alive, once")
 	var hits := receiver.hit_count
 	var soldier := SOLDIER.instantiate() as Node3D # the rescue's unarmed man, as mercy.gd stands him

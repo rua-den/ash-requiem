@@ -10,6 +10,103 @@ const Store:=preload("res://game/campaign/garden/logic/run_store.gd")
 const Gate:=preload("res://game/campaign/throne/logic/seal_gate.gd")
 const Bot:=preload("res://tests/playtest/support/morthis_bot.gd")
 const Story := preload("res://game/campaign/throne/story/throne_story.gd")
+const Ward := preload("res://game/campaign/throne/boss/local_ward.gd")
+const KING: PackedScene = preload("res://game/campaign/throne/boss/malachar.tscn")
+## A still hero and a silent ally for the king's dice alone.
+class StillHero extends Node:
+	var motor := Node3D.new()
+	var blows: Array = []
+	func _init() -> void:
+		add_child(motor)
+	func is_dead() -> bool: return false
+	func receive_enemy_attack(attack: Dictionary) -> String:
+		blows.append(attack.damage)
+		return "hit"
+class StillAlly extends Node3D:
+	func offer_ward(_at: Vector3, _look: Vector3) -> void: pass
+	func release_ward() -> void: pass
+
+## Each swing of the duel as [tick it left the windup, kind, windup ticks, follows another, damage seen so far].
+func _swings_of(value: int) -> Array:
+	PlaytestSession.fixed_seed = value
+	var hall := Node3D.new()
+	root.add_child(hall)
+	var hero := StillHero.new()
+	hall.add_child(hero)
+	var king := KING.instantiate() as AshElite
+	hall.add_child(king)
+	king.set_physics_process(false)
+	king.setup(hero, null, 1, 40.0)
+	var swings: Array = []
+	var was := AshGrunt.State.APPROACH
+	for tick in 9000:
+		# Near for the sword, now and then far enough for the lunge.
+		hero.motor.global_position = king.global_position + Vector3(0, 0, 7.0 if tick % 900 > 780 else 1.6)
+		king._physics_process(1.0 / 60.0)
+		if king.state == AshGrunt.State.ACTIVE and was == AshGrunt.State.WINDUP and king._combo_idx == 1:
+			swings.append([tick, king.last_kind, roundi(king.last_windup_seconds * 60.0), was, hero.blows.size()])
+		if king.state == AshGrunt.State.WINDUP and was == AshGrunt.State.ACTIVE and not swings.is_empty():
+			swings.back()[3] = -1 # the follow-up came straight out of that swing
+		was = king.state
+	var hits := hero.blows
+	hall.free()
+	swings.append(hits)
+	return swings
+
+## The wings volleys as [tick, volley, shards in the air, hits on the hero].
+func _volleys_of(value: int) -> Array:
+	PlaytestSession.fixed_seed = value
+	var hall := Node3D.new()
+	root.add_child(hall)
+	var hero := StillHero.new()
+	hall.add_child(hero)
+	var ally := StillAlly.new()
+	hall.add_child(ally)
+	var ward := Ward.new()
+	hall.add_child(ward)
+	ward.setup(hero, ally, 23)
+	hero.motor.global_position = S.THRONE_CENTER + Vector3(0, 0, 1.0)
+	ward.start()
+	var volleys: Array = []
+	var seen: Array = []
+	for tick in 4000:
+		ward.advance(1.0 / 60.0)
+		var now: Array = [ward.cycle, ward._shards.size(), hero.blows.size()]
+		if now != seen:
+			seen = now
+			volleys.append([tick] + now)
+	ward.stop()
+	hall.free()
+	return volleys
+
+func _rhythm() -> void:
+	var swings := _swings_of(23)
+	var hits: Array = swings.pop_back()
+	var again := _swings_of(23)
+	again.pop_back()
+	var other := _swings_of(24)
+	other.pop_back()
+	_check(swings.size() > 20 and swings == again, "one seed rolls one duel (%d swings)" % swings.size())
+	_check(swings != other, "another seed rolls another duel")
+	var kinds := {}
+	var held := 0
+	var followed := 0
+	var shortest := 999
+	for swing: Array in swings:
+		kinds[swing[1]] = true
+		var plain := {"combo": 48, "sweep": 66, "lunge": 42}
+		if swing[2] > plain[swing[1]]:
+			held += 1
+		if swing[3] == -1:
+			followed += 1
+		shortest = mini(shortest, swing[2])
+	_check(kinds.size() == 3 and held > 0 and followed > 0 and shortest >= 42,
+		"held blades %d, follow-ups %d, shortest opening windup %d ticks" % [held, followed, shortest])
+	_check(hits.any(func(damage: float) -> bool: return is_equal_approx(damage, 18.0 * 1.15)), "the king's blade hits 15% harder")
+	var volleys := _volleys_of(23)
+	_check(volleys.size() > 30 and volleys == _volleys_of(23) and volleys != _volleys_of(24),
+		"the wings volleys repeat with the seed and differ between seeds (%d changes)" % volleys.size())
+
 var home:=Home.new()
 var arena:Node3D
 var route:Route
@@ -17,6 +114,7 @@ var bot:Bot
 var old_path:String
 var hero:Node
 func _run()->void:
+	_rhythm()
 	old_path=ThroneChapter.save_path
 	ThroneChapter.save_path="user://throne-course-%d-%d.cfg"%[OS.get_process_id(),Time.get_ticks_usec()]
 	ThroneChapter.reset()
@@ -85,7 +183,7 @@ func _run()->void:
 	_check(refused and receiver.health==prior_hp and receiver.hit_count==prior_hits and route.run.rooms==1 and bar._hp_ratio==prior_ratio,"malformed/non-positive damage cannot be clamped into a valid hit or advance the duel")
 	# Match the independent organic heavy course that originally crossed at 40.
 	# No phase health/state setter: heavy contacts must really break posture.
-	# Four heavies reach the stone threshold at 80 posture, so the bot lands one perfect guard (+25) before swinging.
+	# Heavies break posture on the way to the stone threshold; the bot also guards while the king winds up.
 	var last_heavy:=-999
 	var observed_stagger:=false
 	for i in 2000:
@@ -107,7 +205,7 @@ func _run()->void:
 		_close()
 		return
 	_check(costume.current==1 and costume.wings.size()==2 and costume.wings[0].visible and costume.wings[1].visible and costume.crown.visible and not costume.sword.visible and costume.city.get_ref()==route.layout.city,"same real actor now unfolds both wings, holds city and loses dueling blade")
-	_check(observed_stagger and receiver.health==CrownReceiver.STONE_HEALTH and is_equal_approx(bar._hp_ratio,receiver.health/receiver.max_health) and bar._rows[0].visible and not bar._rows[1].visible,"actual native heavy posture break crosses to exact 64 stone HP, not pre-floor 40")
+	_check(observed_stagger and receiver.health==CrownReceiver.STONE_HEALTH and is_equal_approx(bar._hp_ratio,receiver.health/receiver.max_health) and bar._rows[0].visible and not bar._rows[1].visible,"actual native heavy posture break crosses to exact 80 stone HP, not pre-floor 40")
 	# A fresh map from the earned wing checkpoint must start with the same HP
 	# and a sealed receiver, before the first actual local ward.
 	bot.release()
@@ -125,7 +223,7 @@ func _run()->void:
 	costume=route.boss.get_meta(&"malachar_visual_state")
 	receiver=route.boss.receiver
 	bar=route.boss.get_node("PostureBar")
-	_check(receiver.health==CrownReceiver.STONE_HEALTH and route.boss.winged and not route.boss.open and is_equal_approx(bar._hp_ratio,receiver.health/receiver.max_health) and bar._rows[0].visible and not bar._rows[1].visible,"cold wings enter sealed at identical exact 64 HP, one real HP row and no disabled posture row")
+	_check(receiver.health==CrownReceiver.STONE_HEALTH and route.boss.winged and not route.boss.open and is_equal_approx(bar._hp_ratio,receiver.health/receiver.max_health) and bar._rows[0].visible and not bar._rows[1].visible,"cold wings enter sealed at identical exact 80 HP, one real HP row and no disabled posture row")
 	var before:float=route.boss.receiver.health
 	var unobstructed_ward := false
 	for i in 460:

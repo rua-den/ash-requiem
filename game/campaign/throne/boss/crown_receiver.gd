@@ -1,5 +1,5 @@
 extends HitReceiver
-const STONE_HEALTH:=64.0
+const STONE_HEALTH:=80.0
 ## STONE_HEALTH is the authored (Normal) threshold; the pool it cuts scales with difficulty.
 static func stone_health()->float: return STONE_HEALTH*AshDifficulty.enemy_hp()
 func apply_damage(payload:Dictionary)->Dictionary:

@@ -27,8 +27,8 @@ const POOLS := {
 	"res://game/campaign/gharoth/boss/gharoth.tscn": 188.0,
 	"res://game/campaign/nerissa/boss/nerissa.tscn": 131.0,
 	"res://game/campaign/nerissa/boss/tower_archer.tscn": 69.0,
-	"res://game/campaign/throne/boss/malachar.tscn": 172.0,
-	"res://game/campaign/azrakar/boss/azrakar.tscn": 155.0,
+	"res://game/campaign/throne/boss/malachar.tscn": 215.0,
+	"res://game/campaign/azrakar/boss/azrakar.tscn": 193.75,
 }
 const CrownReceiver := preload("res://game/campaign/throne/boss/crown_receiver.gd")
 const NoctharWatch := preload("res://game/campaign/nocthar/boss/watch.gd")
@@ -102,7 +102,7 @@ func _check_watch(id: StringName, level: AshDifficultyLevel) -> void:
 	var player := Node.new()
 	root.add_child(watch)
 	watch.setup(player, 1)
-	_check(is_equal_approx(watch.pool.max_health, 145.0 * level.enemy_hp) and watch.pool.health == watch.pool.max_health,
+	_check(is_equal_approx(watch.pool.max_health, 181.25 * level.enemy_hp) and watch.pool.health == watch.pool.max_health,
 		"%s Nocthar pool %.2f" % [id, watch.pool.max_health])
 	watch.free()
 	player.free()
@@ -117,7 +117,7 @@ func _check_gates(id: StringName, level: AshDifficultyLevel, path: String, enemy
 		_check(is_equal_approx(floor_health, enemy.tuning.gate_health * level.enemy_hp), "%s Morthis gate %.1f" % [id, floor_health])
 	elif path.ends_with("malachar.tscn"):
 		enemy.call("set_wings")
-		_check(is_equal_approx(enemy.receiver.health, 64.0 * level.enemy_hp), "%s Malachar enters the wings phase at %.1f" % [id, enemy.receiver.health])
+		_check(is_equal_approx(enemy.receiver.health, 80.0 * level.enemy_hp), "%s Malachar enters the wings phase at %.1f" % [id, enemy.receiver.health])
 
 func _test_damage_and_pause() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

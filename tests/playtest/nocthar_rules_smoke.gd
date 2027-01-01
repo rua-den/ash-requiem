@@ -7,11 +7,20 @@ const S := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
 const Ending := preload("res://game/campaign/nocthar/ending/ending.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
 const Leg := preload("res://game/campaign/legs/required_leg.gd")
+const Watch := preload("res://game/campaign/nocthar/boss/watch.gd")
+const Tuning := preload("res://game/campaign/nocthar/boss/watch_tuning.gd")
+## A still hero for the keeper's dice alone.
+class StillHero extends Node:
+	var motor := Node3D.new()
+	func _init() -> void: add_child(motor)
+	func is_dead() -> bool: return false
+	func receive_enemy_attack(_attack: Dictionary) -> void: pass
 var arena: Node3D
 var route: Route
 var bot: Bot
 var ticks := 0
 func _run() -> void:
+	_rhythm()
 	var path := "user://nocthar-contract-%d-%d.cfg" % [OS.get_process_id(),Time.get_ticks_usec()]
 	var g := Run.new(path)
 	_check(g.start_new() and not g.subdue() and not g.open_case() and g.read_lamp() and g.clear_columns() and g.subdue() and not g.seal,"first subdual persists separately without issuing a crescent")
@@ -111,6 +120,41 @@ func _run() -> void:
 	_check(route.run.seal and route.run.ending_pending and route.layout.papers.visible and route._hint.text=="Courier case secured" and not route._late_badge.visible,"separate local inspection retry commits VII and clears imperative text")
 	NoctharChapter.reset()
 	_finish("nocthar_rules_smoke")
+
+## Each knife as [tick it fell, windup ticks, true body, light].
+func _knives(seed_value: int) -> Array:
+	PlaytestSession.fixed_seed = seed_value
+	var hero := StillHero.new()
+	root.add_child(hero)
+	var watch := Watch.new()
+	root.add_child(watch)
+	watch.setup(hero,14)
+	watch.begin(false)
+	var knives: Array = []
+	var span := 0
+	for tick in 6000:
+		watch.advance(1.0/60.0)
+		if watch.attacking: span += 1
+		elif span > 0:
+			knives.append([tick,span+1,watch.real_slot,watch.cycle])
+			span = 0
+	watch.free()
+	hero.free()
+	return knives
+
+func _rhythm() -> void:
+	var knives := _knives(14)
+	_check(knives.size() > 20 and knives == _knives(14),"one seed rolls one fight (%d knives)" % knives.size())
+	_check(knives != _knives(15),"another seed rolls another fight")
+	var held := 0
+	var followed := 0
+	var shortest := 999
+	for i in knives.size():
+		shortest = mini(shortest,knives[i][1])
+		if knives[i][1] > int(Tuning.WINDUP): held += 1
+		if i > 0 and knives[i][3] == knives[i-1][3]: followed += 1
+	_check(held > 0 and followed > 0 and followed < knives.size()/2 and shortest >= 21,
+		"held knives %d, second knives %d, shortest windup %d ticks" % [held,followed,shortest])
 
 func _swings(slot:int,total:int,budget:int)->void:
 	var at:Vector3 = route.watch.forms[slot].global_position

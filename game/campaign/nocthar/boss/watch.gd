@@ -11,9 +11,10 @@ const BossContact := preload("res://game/campaign/feedback/boss_contact.gd")
 const RECEIVER_ID: int = 92900
 const Form := preload("res://game/campaign/nocthar/boss/shade_form.gd")
 const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
+const Tuning := preload("res://game/campaign/nocthar/boss/watch_tuning.gd")
+## The gallery lesson's light and dark.
 const LIGHT := 272.0
 const DIM := 40.0
-const WINDUP := 46.0
 const RANGE := 4.9
 const HALF_WIDTH := 0.66
 var forms: Array[Form] = []
@@ -41,11 +42,18 @@ var _answered := false
 var _gallery := false
 var lesson := Form.new()
 var lesson_t := 0.0
+var _rhythm: AshBossRhythm
+## The keeper fight's rolled cycle: when the next knife rises, how long it takes, and when the light ends.
+var _swing_at := 0.0
+var _swing_len := 0.0
+var _follow := false
+var _struck := -1.0
+var _lit := 0.0
 
 func setup(player: Node,seed_value: int) -> void:
 	_player = player
 	_seed = seed_value
-	pool.max_health = 145.0 * AshDifficulty.enemy_hp()
+	pool.max_health = Tuning.HEALTH * AshDifficulty.enemy_hp()
 	pool.receiver_id = RECEIVER_ID
 	pool.team_id = 2
 	add_child(pool)
@@ -120,6 +128,7 @@ func begin(gallery: bool) -> void:
 	active = true
 	finished = false
 	count = 2 if gallery else 3
+	_rhythm = AshBossRhythm.new(Tuning.SALT)
 	cycle = -1
 	real_slot = -1
 	_last_paid = -1
@@ -140,8 +149,22 @@ func _relight() -> void:
 	attacking = false
 	_answered = false
 	read_cycle = -1
+	_struck = -1.0
+	if _gallery:
+		_lit = LIGHT+108.0 if cycle == 0 else LIGHT
+	else:
+		_swing_at = _rhythm.ticks(Tuning.FIRST_LOW,Tuning.FIRST_HIGH)
+		_swing_len = Tuning.WINDUP
+		if _rhythm.chance(Tuning.HOLD_CHANCE): _swing_len += _rhythm.ticks(Tuning.HOLD_LOW,Tuning.HOLD_HIGH)
+		_follow = _rhythm.chance(Tuning.FOLLOW_CHANCE)
+		_lit = INF # set when the last knife has fallen
 	# Real never switches while a cue, contact, punish or footstep is live.
-	real_slot = posmod(_seed,count) if cycle == 0 else posmod(real_slot+1+(1 if count == 3 and posmod(cycle+_seed,3)==0 else 0),count)
+	if cycle == 0:
+		real_slot = posmod(_seed,count)
+	elif _gallery:
+		real_slot = posmod(real_slot+1,count)
+	else:
+		real_slot = _rhythm.pick(range(count).filter(func(slot: int) -> bool: return slot != real_slot))
 	for i in count:
 		var dir := (_player.motor.global_position-forms[i].global_position) as Vector3
 		forms[i].rotation.y = atan2(-dir.x,-dir.z)
@@ -165,23 +188,30 @@ func advance(delta: float) -> void:
 	for i in count: forms[i].step(ticks)
 	time += ticks
 	if darkened:
-		if time >= DIM: _relight()
+		if time >= (DIM if _gallery else Tuning.DIM): _relight()
 		return
-	var attack_at := 108.0
-	if not _gallery and time >= attack_at and not _answered:
+	if not _gallery and time >= _swing_at and not _answered:
 		if not attacking: _begin_attack()
 		_hold += ticks
-		if _hold >= WINDUP:
+		if _hold >= _swing_len:
 			_attack()
 			attacking = false
-			_answered = true
+			_struck = time
+			_hold = 0
+			if _follow:
+				_follow = false
+				_swing_at = time+Tuning.FOLLOW_GAP
+				_swing_len = Tuning.FOLLOW_WINDUP
+			else:
+				_answered = true
+				_lit = time+_rhythm.ticks(Tuning.TAIL_LOW,Tuning.TAIL_HIGH)
 	for i in count:
-		if attacking: forms[i].pose("Sword_Attack",0.04+0.39*clampf(_hold/WINDUP,0,1))
-		elif _answered and time < attack_at+WINDUP+25: forms[i].pose("Sword_Attack",lerpf(0.43,0.96,clampf((time-attack_at-WINDUP)/25,0,1)))
+		# The blade reaches the top on the usual beat and waits there when the knife is held.
+		if attacking: forms[i].pose("Sword_Attack",0.04+0.39*clampf(_hold/minf(_swing_len,Tuning.WINDUP),0,1))
+		elif _struck >= 0 and time-_struck < 25: forms[i].pose("Sword_Attack",lerpf(0.43,0.96,clampf((time-_struck)/25,0,1)))
 		else: forms[i].pose("Idle",0.20+0.33*fposmod(time/135,1.0))
-	var lit_ticks := LIGHT+108.0 if _gallery and cycle==0 else LIGHT
-	if time > lit_ticks-40: lamps.emit(lerpf(1.0,0.13,(time-(lit_ticks-40))/40.0))
-	if time >= lit_ticks:
+	if time > _lit-40: lamps.emit(lerpf(1.0,0.13,(time-(_lit-40))/40.0))
+	if time >= _lit:
 		for i in count: forms[i].dark()
 		lamps.emit(0.08)
 		attacking = false
@@ -204,7 +234,7 @@ func _attack() -> void:
 	var dir := _aim[real_slot]
 	var along := p.dot(dir)
 	if along >= 0.0 and along <= RANGE and absf(p.dot(Vector3(-dir.z,0,dir.x))) <= HALF_WIDTH and p.y < 1.8:
-		_player.receive_enemy_attack({"damage":14.0,"attack":"nocthar_true_knife","attacker_position":at,"attacker_id":92900})
+		_player.receive_enemy_attack({"damage":Tuning.KNIFE_DAMAGE,"attack":"nocthar_true_knife","attacker_position":at,"attacker_id":92900})
 
 func _contact(slot: int,payload: Dictionary) -> Dictionary:
 	if not active or darkened or finished or slot < 0 or slot >= count or _player.is_dead(): return {}
