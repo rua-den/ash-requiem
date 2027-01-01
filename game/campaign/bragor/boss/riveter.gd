@@ -3,15 +3,23 @@ extends AshGrunt
 ## Damage interrupts him. No healing and no rebuilding a permanently shed plate.
 const RULES := preload("res://game/campaign/bragor/boss/forge_rules.tres")
 const Armored := preload("res://game/campaign/bragor/boss/bragor.gd")
+const TEMPO := preload("res://game/campaign/bragor/boss/riveter_tempo.tres")
 var smith: Armored
 var _label: Label3D
 var _stamp: MeshInstance3D
 var _clock := 0.0
 var _lockout := 0.0
 var repairs := 0
+var _rhythm: AshBossRhythm
+var _rest := 0.0
 
 func _ready() -> void:
+	tuning = tuning.duplicate()
+	tuning.attack_damage *= TEMPO.damage_scale
+	tuning.recovery_seconds = TEMPO.recovery_seconds
 	super._ready()
+	attack_telegraphed.connect(_hold_swing)
+	_rhythm = AshBossRhythm.new(42)
 	_stamp = MeshInstance3D.new()
 	_stamp.name = "RivetHead"
 	var box := BoxMesh.new()
@@ -30,6 +38,28 @@ func reset_for_reuse() -> void:
 	_clock = 0.0
 	_lockout = 0.0
 	repairs = 0
+	_rest = 0.0
+	_rhythm = AshBossRhythm.new(42)
+
+## A held swing: sometimes the stamp hangs before it falls.
+func _hold_swing(_body: Node, _seconds: float) -> void:
+	if _rhythm.chance(TEMPO.hold_chance):
+		_windup_len += _rhythm.ticks(TEMPO.hold_ticks.x, TEMPO.hold_ticks.y) / 60.0
+		last_windup_seconds = _windup_len
+
+## The rolled rest replaces the director's fixed cooldown between this body's swings.
+func _end_attack() -> void:
+	var swung := _has_token and is_instance_valid(_director) and state == State.RECOVERY
+	super._end_attack()
+	if swung:
+		_director.end_cooldown(self)
+		_rest = _rhythm.ticks(TEMPO.rest_ticks.x, TEMPO.rest_ticks.y) / 60.0
+
+func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
+	_rest = maxf(0.0, _rest - delta)
+	if state == State.CIRCLE and _rest > 0.0 and dist <= tuning.engage_range + 1.0:
+		return Vector3(-dir.z, 0.0, dir.x) * _strafe_sign * tuning.circle_speed
+	return super._locomotion(delta, dir, dist)
 
 func _physics_process(delta: float) -> void:
 	_lockout = maxf(0.0, _lockout - delta)
