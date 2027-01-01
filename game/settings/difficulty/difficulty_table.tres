@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AshDifficultyTable" load_steps=6 format=3]
 
-; PROVISIONAL numbers (R01-06 / R05-07): the owner has not decided them. Normal must stay exactly 1.0 / 1.0.
+; PROVISIONAL numbers (R01-06 / R05-07): the owner has not decided them. Normal must stay exactly 1.0 everywhere.
 
 [ext_resource type="Script" path="res://game/settings/difficulty/difficulty_table.gd" id="1"]
 [ext_resource type="Script" path="res://game/settings/difficulty/difficulty_level.gd" id="2"]
@@ -9,9 +9,12 @@
 script = ExtResource("2")
 id = &"story"
 title = "Story"
-description = "Enemies have less health and hit softer."
+description = "Enemies have less health, hit softer, move slower and give more warning."
 enemy_hp = 0.75
 enemy_damage = 0.6
+enemy_move_speed = 0.9
+enemy_windup = 1.2
+enemy_recovery = 1.25
 
 [sub_resource type="Resource" id="normal"]
 script = ExtResource("2")
@@ -20,16 +23,23 @@ title = "Normal"
 description = "The intended fight."
 enemy_hp = 1.0
 enemy_damage = 1.0
+enemy_move_speed = 1.0
+enemy_windup = 1.0
+enemy_recovery = 1.0
 
 [sub_resource type="Resource" id="hard"]
 script = ExtResource("2")
 id = &"hard"
 title = "Hard"
-description = "Enemies have more health and hit harder."
+description = "Enemies have more health, hit harder, move faster and give less warning."
 enemy_hp = 1.25
 enemy_damage = 1.4
+enemy_move_speed = 1.1
+enemy_windup = 0.9
+enemy_recovery = 0.85
 
 [resource]
 script = ExtResource("1")
 status = "PROVISIONAL: numbers not yet decided by the owner"
+min_windup_ticks = 18.0
 levels = Array[ExtResource("2")]([SubResource("story"), SubResource("normal"), SubResource("hard")])

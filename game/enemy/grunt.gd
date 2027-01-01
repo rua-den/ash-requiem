@@ -122,9 +122,9 @@ func get_threat() -> Dictionary:
 		secs = maxf(_windup_len - _timer, 0.0)
 		out["in_cue"] = secs <= tuning.cue_seconds
 	elif state == State.LINK:
-		secs = maxf(tuning.string_link_seconds - _timer, 0.0) + tuning.string_windup_seconds
+		secs = maxf(tuning.string_link_seconds - _timer, 0.0) + _string_windup()
 	elif state == State.ACTIVE and _is_string and _strike_idx == 1:
-		secs = maxf(tuning.active_seconds - _timer, 0.0) + tuning.string_link_seconds + tuning.string_windup_seconds
+		secs = maxf(tuning.active_seconds - _timer, 0.0) + tuning.string_link_seconds + _string_windup()
 	if secs >= 0.0:
 		out["threatening"] = true
 		out["seconds_to_strike"] = secs
@@ -281,7 +281,7 @@ func _physics_process(delta: float) -> void:
 				_end_attack()
 				state = State.CIRCLE
 			else:
-				move = _locomotion(delta, dir, dist) * speed_mult
+				move = _locomotion(delta, dir, dist) * _walk_scale()
 			_face(dir, delta)
 		State.WINDUP:
 			if _timer < _windup_len * 0.5:
@@ -310,7 +310,7 @@ func _physics_process(delta: float) -> void:
 			_timer += delta
 			if _timer >= tuning.string_link_seconds:
 				_strike_idx = 2
-				_windup_len = tuning.string_windup_seconds
+				_windup_len = _string_windup()
 				last_windup_seconds = _windup_len
 				state = State.WINDUP
 				_timer = 0.0
@@ -318,7 +318,7 @@ func _physics_process(delta: float) -> void:
 				attack_telegraphed.emit(self, _windup_len)
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= tuning.recovery_seconds:
+			if _timer >= AshDifficulty.recovery(tuning.recovery_seconds):
 				_end_attack()
 				state = State.CIRCLE
 		State.HITSTUN, State.STAGGER:
@@ -361,7 +361,7 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			move = dir * tuning.approach_speed
 		var string_next: bool = _director != null and _director.get_wave() >= 2 and (attacks_started + 1 + stable_id) % 2 == 0
 		var punish := dist <= tuning.attack_start_range and _player_is_committed(dist)
-		var windup := tuning.punish_windup_seconds if punish else tuning.windup_seconds
+		var windup := AshDifficulty.windup(tuning.punish_windup_seconds if punish else tuning.windup_seconds)
 		# In range but another blow is due at the same moment: hold here and start a beat later.
 		if dist <= tuning.attack_start_range and _slot_free(_planned_blows(windup, string_next)):
 			state = State.WINDUP
@@ -380,17 +380,30 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 			state = State.CIRCLE
 	return move
 
+## Walk factor: the Vow's and the difficulty's.
+func _walk_scale() -> float:
+	return speed_mult * AshDifficulty.enemy_move_speed()
+
+## The wind-up of a string's second blow.
+func _string_windup() -> float:
+	return AshDifficulty.windup(tuning.string_windup_seconds)
+
+## A held swing: lengthens the wind-up under way, scaled like the wind-up itself.
+func _extend_windup(seconds: float) -> void:
+	_windup_len += AshDifficulty.windup_extra(seconds)
+	last_windup_seconds = _windup_len
+
 ## Seconds from a windup of this length starting now to each blow it brings.
 func _planned_blows(windup: float, is_string: bool) -> Array[float]:
 	var out: Array[float] = [windup]
 	if is_string:
-		out.append(windup + tuning.active_seconds + tuning.string_link_seconds + tuning.string_windup_seconds)
+		out.append(windup + tuning.active_seconds + tuning.string_link_seconds + _string_windup())
 	return out
 
 ## Seconds until each blow this body is already committed to (the director spaces attack turns by these).
 func committed_blows() -> Array[float]:
 	var out: Array[float] = []
-	var second := tuning.string_link_seconds + tuning.string_windup_seconds
+	var second := tuning.string_link_seconds + _string_windup()
 	match state:
 		State.WINDUP:
 			out = _planned_blows(_windup_len - _timer, _is_string and _strike_idx == 1)

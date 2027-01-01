@@ -45,7 +45,7 @@ func _begin_windup(kind: String) -> void:
 	_kind = SLAM
 	last_kind = SLAM
 	attacks_started += 1
-	_windup_len = TUNING.boss_windup
+	_windup_len = AshDifficulty.windup(TUNING.boss_windup)
 	last_windup_seconds = _windup_len
 	last_was_string = false
 	last_was_punish = false

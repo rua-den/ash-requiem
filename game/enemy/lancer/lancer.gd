@@ -192,7 +192,7 @@ func _physics_process(delta: float) -> void:
 				_end_attack()
 				state = State.CIRCLE
 			else:
-				move = _locomotion(delta, dir, dist) * speed_mult
+				move = _locomotion(delta, dir, dist) * _walk_scale()
 		State.WINDUP:
 			# Dashed off screen: drop the thrust and the turn, but never once the timing window opens.
 			if _windup_len - _timer > tuning.cue_seconds and not _on_screen():
@@ -216,7 +216,7 @@ func _physics_process(delta: float) -> void:
 				telegraph.visible = false
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= tuning.recovery_seconds:
+			if _timer >= AshDifficulty.recovery(tuning.recovery_seconds):
 				_end_attack()
 				state = State.CIRCLE
 		State.HITSTUN, State.STAGGER:
@@ -283,7 +283,7 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var target := _player_position() as Vector3
 	if dist <= t.thrust_start_range and absf(target.y - global_position.y) <= t.strike_height and _sight_clear(target) \
 			and _on_screen():
-		if _slot_free([tuning.windup_seconds]):
+		if _slot_free([AshDifficulty.windup(tuning.windup_seconds)]):
 			_begin_windup(dir)
 		return Vector3.ZERO
 	return _steer(dir) * t.approach_speed
@@ -292,7 +292,7 @@ func _begin_windup(dir: Vector3) -> void:
 	state = State.WINDUP
 	_timer = 0.0
 	_locked = false
-	_windup_len = tuning.windup_seconds
+	_windup_len = AshDifficulty.windup(tuning.windup_seconds)
 	last_windup_seconds = _windup_len
 	last_was_punish = false
 	last_was_string = false

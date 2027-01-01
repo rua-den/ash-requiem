@@ -197,7 +197,8 @@ func _start_burst() -> void:
 	state = State.BURST
 	_ticks = 0.0
 	_face_player()
-	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self)
+	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self,
+		AshDifficulty.windup_ticks(tuning.burst.warn_ticks))
 	burst.auto_step = false
 	burst.damage_scale = tuning.damage_multiplier
 	burst.struck.connect(_on_burst_struck.bind(burst))
@@ -260,7 +261,7 @@ func _open_attack() -> void:
 			_sweeping_back = false
 			_start_sweep(-1.0)
 		&"held_arrows":
-			_draw_ticks = tuning.volley_draw_ticks + _held_ticks()
+			_draw_ticks = AshDifficulty.windup_ticks(tuning.volley_draw_ticks + _held_ticks())
 			_lanes.clear()
 			for degrees in tuning.volley_lane_degrees:
 				var dir := _aim.rotated(Vector3.UP, deg_to_rad(-degrees))
@@ -348,7 +349,8 @@ func _face_player() -> void:
 func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
 	var base := warn_ticks if warn_ticks >= 0.0 else tuning.low_arc.warn_ticks
-	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, base + _held_ticks())
+	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self,
+		AshDifficulty.windup_ticks(base + _held_ticks()))
 	arc.auto_step = false
 	arc.damage_scale = tuning.damage_multiplier
 	arc.struck.connect(_on_arc_struck.bind(arc, _sweeping_back))
@@ -577,7 +579,7 @@ func _stance(at: Vector3, distance: float) -> Vector3:
 ## A walking step toward `move`; false when something is in the way.
 func _walk(move: Vector3, delta: float) -> bool:
 	var before := global_position
-	AshEnemyMotion.move_clamped(self, move * tuning.walk_speed * delta, 0.0, _arena_radius)
+	AshEnemyMotion.move_clamped(self, move * tuning.walk_speed * AshDifficulty.enemy_move_speed() * delta, 0.0, _arena_radius)
 	return global_position.distance_to(before) > 0.001
 
 func _idle(delta: float, step_ticks: float) -> void:
@@ -665,7 +667,7 @@ func _windup() -> void:
 			if AshGardenClock.reached(_ticks, _draw_ticks):
 				var order := _release_order()
 				for i in _lanes.size():
-					_loose(i).hold(tuning.arrow.hang_ticks + tuning.volley_release_interval_ticks * order[i])
+					_loose(i).hold(AshDifficulty.windup_ticks(tuning.arrow.hang_ticks) + tuning.volley_release_interval_ticks * order[i])
 				_enter(State.RECOVERY)
 		&"still_zone":
 			_pose = &"cast"
@@ -706,7 +708,7 @@ func _recovery() -> void:
 	else:
 		length = tuning.volley_recovery_ticks if attack == &"held_arrows" else tuning.zone_recovery_ticks
 		_pose = &"loose" if _ticks < SWING_TICKS else &"recover"
-	if AshGardenClock.reached(_ticks, length + _gap_roll):
+	if AshGardenClock.reached(_ticks, AshDifficulty.recovery(length + _gap_roll)):
 		_end_attack()
 
 func _enter(next: State) -> void:
@@ -726,7 +728,7 @@ func _present() -> void:
 		&"draw":
 			progress = _ticks / _draw_ticks if state == State.WINDUP else 1.0
 		&"cast":
-			progress = _ticks / tuning.zone.warn_ticks
+			progress = _ticks / (zone.def if is_instance_valid(zone) else tuning.zone).warn_ticks
 		&"hop":
 			progress = _ticks / tuning.hop_ticks
 		&"burst":
@@ -785,12 +787,21 @@ func _start_zone() -> void:
 	if spill > 0.0 and _exit_spill(center, -side) < spill:
 		side = -side
 	var gap := _aim.rotated(Vector3.UP, -deg_to_rad(side * tuning.zone_gap_from_degrees))
-	zone = AshGardenStillZone.spawn(get_parent(), tuning.zone, center, gap, side)
+	zone = AshGardenStillZone.spawn(get_parent(), _zone_def(), center, gap, side)
 	_lanes.clear()
 	for offset in tuning.zone_lane_offsets_m:
 		var from := _nock(offset * tuning.zone_nock_share)
 		var through := center + right * offset + Vector3.UP * tuning.arrow.height_m
 		_add_lane(from, AshGardenShape.flat_dir(through - from))
+
+## The zone with this difficulty's warning; the authored Resource itself when nothing changes it.
+func _zone_def() -> AshGardenZoneDef:
+	var warn := AshDifficulty.windup_ticks(tuning.zone.warn_ticks)
+	if warn == tuning.zone.warn_ticks:
+		return tuning.zone
+	var def := tuning.zone.duplicate() as AshGardenZoneDef
+	def.warn_ticks = warn
+	return def
 
 ## How far past the floor's edge the way out reaches on `side`, over its whole slide.
 func _exit_spill(center: Vector3, side: float) -> float:

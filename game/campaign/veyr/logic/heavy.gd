@@ -47,7 +47,7 @@ func _start_slam(aim: Vector3) -> void:
 	_kind = "sweep"
 	last_kind = _kind
 	attacks_started += 1
-	_windup_len = TUNING.heavy_windup
+	_windup_len = AshDifficulty.windup(TUNING.heavy_windup)
 	last_windup_seconds = _windup_len
 	state = State.WINDUP
 	_timer = 0.0

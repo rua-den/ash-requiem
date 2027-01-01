@@ -35,7 +35,7 @@ func _go_round(body: AshGrunt, kane: Vector3, delta: float) -> void:
 		if _clear(box, here, goal):
 			continue
 		var way := (_corner(box, here, goal) - here).normalized()
-		var stride := SPEED * body.speed_mult * (body.status.speed_scale() if body.status != null else 1.0) * delta
+		var stride := SPEED * body._walk_scale() * (body.status.speed_scale() if body.status != null else 1.0) * delta
 		# Only what the body's own movement did not already cover of the way.
 		var walked: float = (from - (_last.get(body, from) as Vector3)).dot(way)
 		AshEnemyMotion.move_clamped(body, way * clampf(stride - walked, 0.0, stride * 2.0), body.air.height, 0.0)
