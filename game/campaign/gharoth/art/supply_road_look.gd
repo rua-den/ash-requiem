@@ -13,14 +13,14 @@ const SHALE := Color("756c5d")
 const STONE := Color("9a8f7c")
 const OAK := Color("806347")
 const SACK := Color("a8895c")
+const RUT := Color("5c5347")
+const LICHEN := Color("77745a")
 
 ## `layout` is the grove floor, already built and dressed; `road` is the node the leg built its blocks under.
 static func dress(layout: Node3D, road: Node3D) -> void:
 	var loam := _material_of(layout.get_node("Loam"))
 	var shelf := loam.duplicate() as ShaderMaterial
 	shelf.set_shader_parameter("shale_shelf", true)
-	var upright := loam.duplicate() as ShaderMaterial
-	upright.set_shader_parameter("upright", true)
 	for body: Node in road.get_children():
 		var id := String(body.name)
 		if not (body is StaticBody3D) or not (id.begins_with("Floor") or id.begins_with("Wall")):
@@ -30,10 +30,8 @@ static func dress(layout: Node3D, road: Node3D) -> void:
 				var mesh := child as MeshInstance3D
 				if id.begins_with("Floor"):
 					mesh.material_override = loam
-				elif id == "Wall2":
-					mesh.material_override = upright
 				else:
-					# Banks, cart and trunk replace the box; its body still owns the boundary.
+					# Banks, boulders, cart and trunk replace the box; its body still owns the boundary.
 					mesh.hide()
 	var art := Node3D.new()
 	art.name = "SupplyRoadDressing"
@@ -42,6 +40,8 @@ static func dress(layout: Node3D, road: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8061
 	_banks(batch, rng)
+	_road_end(batch, rng)
+	_track(batch, rng)
 	_gates(batch)
 	_knots(batch)
 	_cart_yard(batch, rng)
@@ -91,6 +91,44 @@ static func _banks(batch: Batch, rng: RandomNumberGenerator) -> void:
 			leading_z = trailing_z
 			station += 1
 
+## A low fall of rock closes the road behind the start. Nothing tall: it is on the camera's side.
+static func _road_end(batch: Batch, rng: RandomNumberGenerator) -> void:
+	var x := -8.4
+	while x < 8.6:
+		var radius := rng.randf_range(0.3, 1.1)
+		batch.clump(&"stone", Vector3(x, -0.08, 65.35 + rng.randf_range(-0.2, 0.45)),
+			Vector3(radius, radius * rng.randf_range(0.28, 0.6), radius * rng.randf_range(0.45, 0.8)),
+			SHALE.darkened(rng.randf_range(0.08, 0.4)), rng)
+		batch.clump(&"stone", Vector3(x + rng.randf_range(-0.5, 0.5), -0.75, 66.2 + rng.randf_range(0.0, 1.0)),
+			Vector3(radius * 1.2, radius * 0.4, radius), SHALE.darkened(rng.randf_range(0.35, 0.55)), rng)
+		x += radius * rng.randf_range(0.9, 1.3)
+
+## Old wheel ruts down to where the cart stopped, and dead roots that crept in from both banks. All flat.
+static func _track(batch: Batch, rng: RandomNumberGenerator) -> void:
+	var cart: Vector3 = Road.CART_COVER[0]
+	for wheel: float in [-0.9, 0.9]:
+		var z := 64.6
+		var last := Vector3(wheel + 0.6, 0.006, z)
+		while z > cart.z + 2.8:
+			z = maxf(cart.z + 2.8, z - 2.2)
+			var drift := 0.6 * sin(z * 0.17) + (cart.x - 0.6 * sin(z * 0.17)) * smoothstep(44.0, cart.z + 3.0, z)
+			var next := Vector3(wheel + drift, 0.006, z)
+			var along := next - last
+			batch.box(&"stone", (last + next) * 0.5, Vector3(rng.randf_range(0.11, 0.17), 0.008, along.length() + 0.02),
+				RUT.darkened(rng.randf_range(0.0, 0.08)), atan2(along.x, along.z))
+			last = next
+	for z: float in [58.0, 53.5, 40.5, 36.0, 21.5, 17.0, 7.5]:
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var at := Vector3(side * 7.9, 0.03, z + rng.randf_range(-1.0, 1.0))
+		var width := 0.13
+		for i: int in 4:
+			var next := at + Vector3(-side * rng.randf_range(0.7, 1.2), -0.006, rng.randf_range(-0.7, 0.7))
+			batch.limb(&"stone", at, next, width, width * 0.6, BARK, 5)
+			if i == 1:
+				batch.limb(&"stone", next, next + Vector3(-side * 0.5, -0.01, rng.randf_range(-0.9, 0.9)), width * 0.4, 0.01, BARK, 4)
+			at = next
+			width *= 0.6
+
 ## Two dead trunks stand at the ends of every gate, so the bars read as a way held shut.
 static func _gates(batch: Batch) -> void:
 	for z: float in Road.GATES:
@@ -107,7 +145,7 @@ static func _knots(batch: Batch) -> void:
 	for x: float in [-4.6, 4.6]:
 		var at := Vector3(x, 0.0, 46.5)
 		batch.limb(&"stone", at, at + Vector3.UP * 0.34, 0.5, 0.36, ROOT, 9)
-		batch.limb(&"stone", at + Vector3.UP * 0.34, at + Vector3.UP * 0.37, 0.27, 0.27, HEART, 9)
+		batch.limb(&"stone", at + Vector3.UP * 0.34, at + Vector3.UP * 0.36, 0.36, 0.0, HEART, 9)
 		for reach: Vector3 in [Vector3(-1.3, 0.03, 0.5), Vector3(1.2, 0.03, 0.7), Vector3(-0.6, 0.03, -1.3),
 				Vector3(0.8, 0.03, -1.3)]:
 			batch.limb(&"stone", at + Vector3.UP * 0.18, at + reach, 0.14, 0.025, BARK, 6)
@@ -133,23 +171,32 @@ static func _cart_yard(batch: Batch, rng: RandomNumberGenerator) -> void:
 		if i % 2 == 0:
 			batch.limb(&"stone", hub, hub + Vector3(cos(a), 0, sin(a)) * 0.5, 0.04, 0.03, OAK, 4)
 
-## The tree that came down: one log on the cover box's footprint, its flush cuts, and the torn root plate.
+## The tree that came down: one log on the cover box's footprint, its sawn heart at the near end, the torn root
+## plate at the far end and the stumps of its branches.
 static func _trunk(batch: Batch, rng: RandomNumberGenerator) -> void:
 	var mid: Vector3 = Road.TRUNK_COVER[0]
 	var size: Vector3 = Road.TRUNK_COVER[1]
 	var left := mid - Vector3(size.x * 0.5, 0.06, 0.0)
 	var right := mid + Vector3(size.x * 0.5, -0.06, 0.0)
-	batch.limb(&"stone", left, right, 0.72, 0.6, BARK, 11)
-	for end: Array in [[left, -1.0, 0.52], [right, 1.0, 0.43]]:
-		var cut: Vector3 = end[0]
-		for i: int in 4:
-			batch.limb(&"stone", cut + Vector3(0.009 * i * end[1], 0, 0), cut + Vector3(0.009 * (i + 1) * end[1], 0, 0),
-				end[2] - i * 0.1, end[2] - i * 0.1, STONE.darkened(i * 0.1), 12)
-	for i: int in 7:
-		var a := -0.4 + i * 0.55
+	batch.limb(&"stone", left, right, 0.72, 0.6, ROOT, 12)
+	# Caps are flat cones: a limb has no end faces of its own. Each ring sits a hair proud of the one under it.
+	batch.limb(&"stone", left, left - Vector3(0.02, 0, 0), 0.72, 0.0, BARK.darkened(0.3), 12)
+	for i: int in 4:
+		var face := right + Vector3(0.012 * i, 0, 0)
+		batch.limb(&"stone", face, face + Vector3(0.012, 0, 0), 0.6 - i * 0.16, 0.0,
+			HEART.lightened(0.12) if i % 2 == 0 else HEART.darkened(0.22), 12)
+	for i: int in 5:
+		var a := -0.9 + i * 0.75
 		var out := Vector3(0, cos(a), sin(a))
-		batch.limb(&"stone", left + out * 0.68, right + out.rotated(Vector3.RIGHT, 0.12) * 0.57, 0.07, 0.06,
-			SHALE.darkened(0.06 * (i % 3)), 5)
+		batch.limb(&"stone", left + out * 0.7 + Vector3(rng.randf_range(0.0, 0.7), 0, 0),
+			right + out * 0.58 - Vector3(rng.randf_range(0.1, 1.2), 0, 0), 0.05, 0.03, BARK.darkened(0.12), 4)
+	for stub: Array in [[0.9, Vector3(0.35, 1.15, -0.2)], [2.3, Vector3(-0.2, 0.55, 0.95)], [3.2, Vector3(0.45, 0.8, -0.75)]]:
+		var from := left + Vector3(stub[0], 0.1, 0)
+		var tip := from + (stub[1] as Vector3)
+		batch.limb(&"stone", from, tip, 0.22, 0.13, ROOT, 8)
+		batch.limb(&"stone", tip, tip + (tip - from).normalized() * 0.02, 0.13, 0.0, HEART, 8)
+	for at_x: float in [1.4, 2.8]:
+		batch.clump(&"stone", left + Vector3(at_x, 0.66, rng.randf_range(-0.2, 0.2)), Vector3(0.38, 0.09, 0.28), LICHEN, rng)
 	for reach: Vector3 in [Vector3(-0.8, 0.6, 0.7), Vector3(-0.9, 0.35, -0.8), Vector3(-1.0, -0.4, 0.2),
 			Vector3(-0.5, 0.9, -0.15)]:
 		batch.limb(&"stone", left, left + reach, 0.24, 0.04, ROOT, 7)
