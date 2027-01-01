@@ -22,6 +22,7 @@ var _ready_tick: Dictionary = {}
 var _cooldown_ticks: Dictionary = {}
 var _press_tick := -1000
 var _press_index := -1
+var _press_weapon := &""
 ## The skill last cast, and whether it was the "+" version.
 var _casting: AshSkillDef
 var _casting_plus := false
@@ -36,23 +37,24 @@ func _init(player: Object) -> void:
 	_p = player
 
 ## The actions a weapon's slot needs for its skills.
-static func actions_for(def: WeaponDef) -> Array[CombatAction]:
+static func actions_for(def: WeaponDef, player: Object = null) -> Array[CombatAction]:
 	var out: Array[CombatAction] = []
-	var set_ := AshSkillSet.for_weapon(def)
-	if set_ == null:
-		return out
-	for skill in set_.list():
-		if skill == null:
+	for index: int in ACTIONS.size():
+		var chosen := _selected_skill(def, index, player)
+		if chosen == null:
 			continue
-		for action in [skill.action, skill.follow_action]:
+		for action: CombatAction in [chosen.action, chosen.follow_action]:
 			if action != null:
 				out.append(action)
 	return out
 
+static func _selected_skill(def: WeaponDef, index: int, player: Object) -> AshSkillDef:
+	var selection := AshR2TrainingSession.chosen_for(player as Node, def.id) if def != null and player is Node else &""
+	return AshR2SkillCatalog.resolve(def, index, selection)
+
 ## The skill in `index` (0 = A, 1 = B) of the equipped weapon, or null.
 func skill(index: int) -> AshSkillDef:
-	var set_ := AshSkillSet.for_weapon(_p._def())
-	return set_.list()[index] if set_ != null and index >= 0 and index < ACTIONS.size() else null
+	return _selected_skill(_p._def(), index, _p)
 
 ## Re-reads what progression gives the equipped weapon. Called on equip, on reset and on every skill press.
 func refresh_power() -> void:
@@ -90,9 +92,15 @@ func hud_state() -> Array[Dictionary]:
 
 ## A hit, a reset or a focus loss: the buffered press and a pending answer go. Cooldowns stay.
 func reset() -> void:
+	clear_buffered_press()
+	_answer_pending = false
+
+## An accepted switch discards only the outgoing press: cooldowns, current cast,
+## pending answer and the ordinary light-combo carry are not reset here.
+func clear_buffered_press() -> void:
 	_press_tick = -1000
 	_press_index = -1
-	_answer_pending = false
+	_press_weapon = &""
 
 ## Death and restart.
 func reset_cooldowns() -> void:
@@ -115,10 +123,15 @@ func pull_press() -> void:
 			else:
 				_press_tick = _p.physics_tick
 				_press_index = index
+				_press_weapon = _p._def().id
 
 ## Casts a buffered press once the player stands free of a committed action. True when it started.
 func try_start() -> bool:
 	if _press_index < 0 or _p.physics_tick - _press_tick > _p.INPUT_BUFFER_TICKS or _p._dodge_left > 0 or not _p.motor.is_on_floor():
+		return false
+	var equipped: WeaponDef = _p._def()
+	if equipped == null or equipped.id != _press_weapon:
+		clear_buffered_press()
 		return false
 	var index := _press_index
 	var def := skill(index)
@@ -126,7 +139,7 @@ func try_start() -> bool:
 	if def == null or runner == null or not runner.has_action(def.action.action_id) or not unlocked(index) \
 			or cooldown_left_ticks(index) > 0 or not _p._can_interrupt_action():
 		return false
-	_press_index = -1
+	clear_buffered_press()
 	var facing := _aim(def)
 	_casting = def
 	_casting_plus = is_plus(index)

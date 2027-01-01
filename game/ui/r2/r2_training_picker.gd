@@ -17,6 +17,7 @@ var confirm_button: Button
 var back_button: Button
 
 var _slot_titles: Array[Label] = []
+var _alternate_buttons: Array[Button] = []
 var _status: Label
 var _ring: Array[Button] = []
 
@@ -49,7 +50,7 @@ func _ready() -> void:
 	panel.add_child(outer)
 	heading = _label(outer, "SKILL TRAINING · PROTOTYPE", 30, AshUiTheme.GOLD)
 	notice = _label(outer, "No rewards / choices last for this training session. Kane · clean profile.", 16, AshUiTheme.INK)
-	_label(outer, "Choose one or two distinct weapons. Original skills are shown below each choice.", 15, AshUiTheme.MUTED)
+	_label(outer, "Choose one or two distinct weapons. An available alternate replaces its A or B.", 15, AshUiTheme.MUTED)
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 16)
 	outer.add_child(cards)
@@ -111,6 +112,13 @@ func _build_slot(parent: Control, slot: int) -> void:
 	var skills := _label(column, "", 16, AshUiTheme.GOLD)
 	skills.custom_minimum_size.y = 48.0
 	skill_lines.append(skills)
+	var alternate := Button.new()
+	alternate.custom_minimum_size.y = 31.0
+	AshUiTheme.style_button(alternate, 16)
+	alternate.pressed.connect(_on_alternate_pressed.bind(slot))
+	alternate.hide()
+	column.add_child(alternate)
+	_alternate_buttons.append(alternate)
 
 func _add_weapon_button(parent: Control, slot: int, id: StringName, name_: String) -> void:
 	var button := Button.new()
@@ -157,14 +165,25 @@ func choose_weapon(slot: int, id: StringName) -> bool:
 	_refresh()
 	return true
 
-## At T6 there is no alternate catalog yet. Originals are the only valid choices;
-## T7 can accept specifically authored candidate IDs without changing this RAM draft contract.
+## Only the exact authored alternate of a selected weapon is eligible.
+## Empty means the original for that slot, not a third skill.
 func choose_alternate(weapon_id: StringName, id: StringName) -> bool:
-	if not visible or weapon_id == &"" or not ids.has(weapon_id) or id != &"":
+	if not visible or weapon_id == &"" or not ids.has(weapon_id):
 		return false
-	choices.erase(weapon_id)
+	if id == &"":
+		choices.erase(weapon_id)
+	else:
+		var alternate := AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(weapon_id))
+		if alternate == null or alternate.id != id or id != AshR2SkillCatalog.alternate_id(weapon_id):
+			return false
+		choices[weapon_id] = id
 	_refresh()
 	return true
+
+func _on_alternate_pressed(slot: int) -> void:
+	var weapon_id: StringName = ids[slot]
+	var id := AshR2SkillCatalog.alternate_id(weapon_id)
+	choose_alternate(weapon_id, &"" if choices.get(weapon_id, &"") == id else id)
 
 func _selected_ids() -> Array[StringName]:
 	var selected: Array[StringName] = []
@@ -202,10 +221,21 @@ func _refresh() -> void:
 			button.set_pressed_no_signal(id == selected)
 		var def: WeaponDef = WeaponRegistry.get_def(selected)
 		_slot_titles[slot].text = def.display_name if def != null else "—"
-		var skills: AshSkillSet = AshSkillSet.for_weapon(def)
-		var a_name: String = skills.a.display_name if skills != null and skills.a != null else "—"
-		var b_name: String = skills.b.display_name if skills != null and skills.b != null else "—"
-		skill_lines[slot].text = "A  ·  %s\nB  ·  %s" % [a_name, b_name]
+		var alternate := AshR2SkillCatalog.load_alternate(def)
+		var toggle: Button = _alternate_buttons[slot]
+		toggle.visible = alternate != null
+		toggle.disabled = alternate == null
+		if alternate == null:
+			choices.erase(selected)
+		var chosen := StringName(choices.get(selected, &""))
+		var a := AshR2SkillCatalog.resolve(def, 0, chosen)
+		var b := AshR2SkillCatalog.resolve(def, 1, chosen)
+		skill_lines[slot].text = "A  ·  %s\nB  ·  %s" % [a.display_name if a != null else "—", b.display_name if b != null else "—"]
+		if alternate != null:
+			var index := AshR2SkillCatalog.alternate_slot(selected)
+			var original := AshR2SkillCatalog.resolve(def, index, &"")
+			toggle.text = "Use %s: %s" % ["A" if index == 0 else "B",
+				original.display_name if chosen == alternate.id else alternate.display_name]
 	confirm_button.disabled = not WeaponRegistry.is_valid_loadout_ids(_selected_ids())
 	_link_focus()
 
@@ -214,6 +244,9 @@ func _options(slot: int) -> Array[Button]:
 	for button: Button in weapon_buttons[slot].values():
 		if not button.disabled:
 			out.append(button)
+	var alternate: Button = _alternate_buttons[slot]
+	if alternate.visible and not alternate.disabled:
+		out.append(alternate)
 	return out
 
 ## A two-column focus graph uses only enabled buttons. Stick motion can use normal GUI navigation;

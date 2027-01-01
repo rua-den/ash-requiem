@@ -1169,6 +1169,7 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 			break
 	if first < 0:
 		return false
+	skills.reset()  # an accepted loadout replacement cannot inherit buffered intent or a pending answer
 	_weapons.teardown()
 	weapon_loadout = loadout
 	if loadout.active_def() == null:

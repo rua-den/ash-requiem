@@ -44,6 +44,10 @@ func _open_prototype(ids: Array[StringName], choices: Dictionary, seed_value: in
 
 ## Native actor with stock collision, receiver and floor; only geometry cases freeze its brain.
 func _spawn_prototype_enemy(kind: StringName, offset: Vector3) -> Node3D:
-	var foe := _arena.spawn_enemy(kind, _player.motor.global_position + offset) as Node3D
+	# The motor origin is the player's capsule centre (0.9 m above the floor).
+	# Native enemy roots are at their feet; frozen actors cannot fall those 0.9 m.
+	var origin: Vector3 = _player.motor.global_position
+	var at := Vector3(origin.x + offset.x, offset.y, origin.z + offset.z)
+	var foe := _arena.spawn_enemy(kind, at) as Node3D
 	foe.set_physics_process(not _prototype_geometry)
 	return foe
