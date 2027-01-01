@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://game/campaign/bragor/boss/tempo.gd" id="1"]
+[resource]
+script = ExtResource("1")
+damage_scale = 1.15
+rest_ticks = Vector2i(42, 66)
+recovery_seconds = 0.89
+hold_chance = 0.35
+hold_ticks = Vector2i(24, 36)
+follow_chance = 0.35
+follow_beat_seconds = 0.3
+follow_reach = 5.5
