@@ -727,7 +727,7 @@ func _build_once() -> void:
 	_defeat_reason_row.visible = false
 	titles.add_child(_defeat_reason_row)
 	_defeat_reason_row.add_child(ICON.make(&"skull", 22.0, AshUiTheme.CRIMSON))
-	_defeat_reason_label = _label("", 18, AshUiTheme.CRIMSON)
+	_defeat_reason_label = _label("", 18, AshUiTheme.INK)
 	_defeat_reason_label.clip_text = true
 	_defeat_reason_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_defeat_reason_row.add_child(_defeat_reason_label)

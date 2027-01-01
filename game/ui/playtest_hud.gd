@@ -194,6 +194,8 @@ var skill_slots: SkillSlots
 var ability_badge: AbilityBadge
 var hp_bar: HpBar
 var hp_label: Label
+var _vitals_backing: Panel
+var _vitals_column: VBoxContainer
 var corruption_label: Label
 var dodge_label: Label
 var info_label: Label
@@ -526,13 +528,21 @@ func _corner(l: Label, bottom: bool, margin_x: float, margin_y: float) -> void:
 
 func _ready() -> void:
 	InputSettings.apply_saved()
+	if not Input.joy_connection_changed.is_connected(AshTutorialKeys.on_joy_connection_changed):
+		Input.joy_connection_changed.connect(AshTutorialKeys.on_joy_connection_changed)
 	layer = 10
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	_vitals_backing = Panel.new()
+	_vitals_backing.name = "VitalsBacking"
+	_vitals_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vitals_backing.add_theme_stylebox_override("panel", _readability_style(0.90))
+	root.add_child(_vitals_backing)
 	var top := VBoxContainer.new()
+	_vitals_column = top
 	top.position = Vector2(24, 18)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 4)
@@ -541,7 +551,7 @@ func _ready() -> void:
 	title.text = AshUiTheme.spaced("vitality")
 	hp_bar = HpBar.new()
 	top.add_child(hp_bar)
-	hp_label = _label(top, 13, MUTED)
+	hp_label = _label(top, 14, INK)
 	corruption_label = _label(top, 13, EMBER)
 	corruption_label.visible = false
 	dodge_label = _label(top, 11, MUTED)
@@ -554,6 +564,9 @@ func _ready() -> void:
 	info_label = _label(top, 15, INK)
 	state_label = _label(top, 11, Color(MUTED, 0.65))
 	style_label = _label(top, 26, EMBER)
+	top.minimum_size_changed.connect(_fit_vitals_backing)
+	top.resized.connect(_fit_vitals_backing)
+	_fit_vitals_backing.call_deferred()
 
 	center_label = _label(root, 48, INK)
 	center_label.anchor_left = 0.0
@@ -637,6 +650,14 @@ func _ready() -> void:
 	absorb_ring.visible = false
 	root.add_child(absorb_ring)
 	absorb_prompt = _centered_label(root, 20, GOLD_SOUL, 150)
+	# Fit the shadowed background to the actual prompt, never the full-width center of gameplay.
+	absorb_prompt.anchor_left = 0.5
+	absorb_prompt.anchor_right = 0.5
+	absorb_prompt.offset_left = -120.0
+	absorb_prompt.offset_right = 120.0
+	absorb_prompt.add_theme_stylebox_override("normal", _readability_style(0.90))
+	absorb_prompt.add_theme_constant_override("outline_size", 3)
+	absorb_prompt.add_theme_color_override("font_outline_color", Color("191219"))
 	absorb_prompt.visible = false
 	_absorb_flash_label = _centered_label(root, 28, GOLD_SOUL, 150)
 	_absorb_flash_label.modulate.a = 0.0
@@ -656,6 +677,35 @@ func _ready() -> void:
 	death_label.add_theme_constant_override("outline_size", 8)
 	death_label.add_theme_color_override("font_outline_color", Color(0.05, 0.0, 0.0, 0.9))
 	death_hint = _centered_label(death_overlay, 24, INK, 70)
+
+## Passive device observation; gameplay and UI actions retain their existing input handlers.
+func _input(event: InputEvent) -> void:
+	AshTutorialKeys.note_event(event)
+
+func _readability_style(alpha: float) -> StyleBoxFlat:
+	var look := AshUiTheme.style(Color(0.05, 0.036, 0.05, alpha), Color(0.48, 0.30, 0.26, 0.55), 1)
+	look.set_corner_radius_all(4)
+	look.content_margin_left = 9.0
+	look.content_margin_right = 9.0
+	look.content_margin_top = 3.0
+	look.content_margin_bottom = 3.0
+	return look
+
+## The backplate follows the existing HUD cluster rather than drawing a new full-screen wash.
+func _fit_vitals_backing() -> void:
+	if _vitals_backing == null or _vitals_column == null:
+		return
+	var content_size: Vector2 = _vitals_column.size.max(_vitals_column.get_combined_minimum_size())
+	_vitals_backing.position = _vitals_column.position - Vector2(8, 6)
+	_vitals_backing.size = content_size + Vector2(16, 12)
+
+func _refresh_absorb_prompt() -> void:
+	var text: String = absorb_prompt_text()
+	if absorb_prompt.text != text:
+		absorb_prompt.text = text
+		var width: float = maxf(40.0, absorb_prompt.get_combined_minimum_size().x)
+		absorb_prompt.offset_left = -width * 0.5
+		absorb_prompt.offset_right = width * 0.5
 
 func refresh_controls() -> void:
 	_shown_revision = InputSettings.revision
@@ -861,7 +911,7 @@ const PAD_NAMES := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "L
 	9: "LB", 10: "RB", 11: "D-Up", 12: "D-Down", 13: "D-Left", 14: "D-Right"}
 
 static func absorb_prompt_text() -> String:
-	return "Press [%s] Absorb Souls" % action_label("absorb_souls")
+	return "Press [%s] Absorb Souls" % AshTutorialKeys.both("absorb_souls")
 
 static func controls_hint_text() -> String:
 	var t := InputSettings.get_binding_text
@@ -935,6 +985,6 @@ func _update_soul_hints(delta: float) -> void:
 			near = not absorbing and not rules.souls_in_range(anchor.global_position).is_empty()
 	absorb_prompt.visible = near
 	if near:
-		absorb_prompt.text = absorb_prompt_text()
+		_refresh_absorb_prompt()
 	absorb_ring.visible = absorbing
 	absorb_ring.set_progress(progress, offering)
