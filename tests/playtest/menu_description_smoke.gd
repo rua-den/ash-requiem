@@ -119,32 +119,6 @@ func _check_credits(menu: Node) -> void:
 			await _key(KEY_ESCAPE)
 		_check(not controls.credits.visible and controls.visible and _focused() == controls.credits_button, "back from credits lands on its button (pad %s)" % by_pad)
 
-## CREDITS opens from Controls by pad and by key, B and Esc close only it, and the CC BY music is attributed.
-func _check_credits(menu: Node) -> void:
-	var controls: ControlsMenu = menu.controls_menu
-	for by_pad in [true, false]:
-		controls.credits_button.grab_focus()
-		await _frames(2)
-		if by_pad:
-			await _pad(JOY_BUTTON_A)
-		else:
-			await _key(KEY_ENTER)
-		await _frames(2)
-		_check(controls.credits.visible and _focused() == controls.credits.back_button, "credits open with BACK focused (pad %s)" % by_pad)
-		var words := PackedStringArray()
-		for label: Node in controls.credits.find_children("*", "Label", true, false):
-			words.append((label as Label).text)
-		var text := " ".join(words)
-		for needed: String in ["Lightless Dawn", "Five Armies", "Mountain Emperor", "Halls of the Undead", "Song Of The Forge", "Kevin MacLeod", "Scott Buckley",
-				"https://creativecommons.org/licenses/by/4.0/", "incompetech.com", "scottbuckley.com.au", "Edited"]:
-			_check(text.contains(needed), "credits name %s" % needed)
-		_check(root.get_visible_rect().encloses(controls.credits.back_button.get_global_rect()), "credits BACK is on screen")
-		if by_pad:
-			await _pad(JOY_BUTTON_B)
-		else:
-			await _key(KEY_ESCAPE)
-		_check(not controls.credits.visible and controls.visible and _focused() == controls.credits_button, "back from credits lands on its button (pad %s)" % by_pad)
-
 func _run() -> void:
 	IsolatedUserConfig.begin("menu_description")
 	change_scene_to_file(PlaytestSession.MENU_SCENE)

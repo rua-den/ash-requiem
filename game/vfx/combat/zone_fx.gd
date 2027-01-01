@@ -1,6 +1,6 @@
 class_name AshZoneFx
 extends Node3D
-## The look of a held still zone beside its rim: a stopped clock face on the floor, motes hanging dead in the
+## The look of a still zone beside its rim: a clock face on the floor that winds up and stops, motes hanging dead in the
 ## air, and a glass break when time starts again. A child of the zone, listening to its phase; it changes nothing.
 
 const CLOCK := preload("res://game/vfx/combat/fx_clock.gdshader")
@@ -14,6 +14,7 @@ var _material := ShaderMaterial.new()
 var _motes := MultiMeshInstance3D.new()
 var _mote_material := StandardMaterial3D.new()
 var _age := 0.0
+var _turn := 0.0
 var _active := false
 var _broken := false
 
@@ -63,8 +64,6 @@ func _ready() -> void:
 
 func _on_phase(phase: int) -> void:
 	_active = phase == AshGardenStillZone.Phase.ACTIVE
-	if _active:
-		_age = 0.0
 	var fx := AshCombatFx.find(self)
 	if _active and fx != null:
 		fx.time_stops(_zone.global_position, _radius)
@@ -75,7 +74,10 @@ func _on_phase(phase: int) -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	# Nothing is drawn while it forms: the warning is the zone's own rim.
-	var strength := minf(_age / 0.3, 1.0) * (0.55 if _active and not _broken else 0.0)
+	# The hands race while it forms and are dead still once time is held.
+	if not _active and not _broken:
+		_turn += delta * 9.0
+	var strength := minf(_age / 0.3, 1.0) * (0.0 if _broken else 0.55)
+	_material.set_shader_parameter(&"turn", _turn)
 	_material.set_shader_parameter(&"strength", strength)
 	_mote_material.albedo_color.a = strength
