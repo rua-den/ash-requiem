@@ -104,8 +104,8 @@ func _screen() -> void:
 	var screen: AshStoryArsenalScreen = _menu.arsenal_screen
 	_check(screen != null and screen.visible and _focus_within(screen) and root.gui_get_focus_owner() == screen.slot_buttons[1], "Enter opens the weapons with slot 2 focused")
 	_check(screen.ids() == _ids(["katana", "bow"]), "it shows the default: Vesper and the Seal VII bow")
-	_check(screen.mastery_labels[&"gauntlets"].text == "Mastery 142 / 300 XP  ·  rank 1 of 3", "Mastery shows XP, next threshold and rank: " + screen.mastery_labels[&"gauntlets"].text)
-	_check(screen.mastery_labels[&"katana"].text == "Mastery 0 / 100 XP  ·  rank 0 of 3", "an unused weapon shows the first threshold")
+	_check(screen.mastery_labels[&"gauntlets"].text == "Mastery 142 / 180 XP  ·  rank 1 of 3", "Mastery shows XP, next threshold and rank: " + screen.mastery_labels[&"gauntlets"].text)
+	_check(screen.mastery_labels[&"katana"].text == "Mastery 0 / 60 XP  ·  rank 0 of 3", "an unused weapon shows the first threshold")
 	_check(screen.mastery_labels[&"bow"].text == "Mastery 900 XP  ·  rank 3 of 3  ·  highest", "past the last threshold: " + screen.mastery_labels[&"bow"].text)
 	# Keyboard, game bindings: S moves down, J picks.
 	await _walk_to(screen.weapon_buttons[&"gauntlets"], KEY_S)

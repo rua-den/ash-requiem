@@ -85,10 +85,10 @@ func _run() -> void:
 	_check(tree.refund_selected() == "could not save skill progress" and tree.profile.cinders == before and tree.profile.is_unlocked(&"edge_honed_edge"), "failed profile write does not bank a phantom refund or remove the node")
 	SkillProfile.config_path = profile_path
 	var cost := tree.tree.find(&"edge_honed_edge").cost
-	_check(tree.refund_selected() == "" and tree.profile.cinders == before + cost, "refund applies once")
-	_check(tree.refund_selected() != "" and tree.profile.cinders == before + cost, "a repeated refund gives no extra Cinders")
+	_check(tree.refund_selected() == "" and tree.profile.cinders == before + SkillProfile.refund_value(cost), "refund applies once")
+	_check(tree.refund_selected() != "" and tree.profile.cinders == before + SkillProfile.refund_value(cost), "a repeated refund gives no extra Cinders")
 	var reloaded := SkillProfile.load_profile()
-	_check(reloaded.cinders == before + cost and not reloaded.is_unlocked(&"edge_honed_edge") and reloaded.mastery_xp == profile.mastery_xp, "normal refund persists, Mastery preserved")
+	_check(reloaded.cinders == before + SkillProfile.refund_value(cost) and not reloaded.is_unlocked(&"edge_honed_edge") and reloaded.mastery_xp == profile.mastery_xp, "normal refund persists, Mastery preserved")
 	var synthetic := SkillSandbox.maxed(&"a")
 	_check(synthetic.save("user://%s_synthetic.cfg" % fixture) == ERR_UNAUTHORIZED, "even an explicitly injected max fixture cannot save")
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING

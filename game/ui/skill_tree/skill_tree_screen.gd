@@ -202,12 +202,13 @@ func refund_selected() -> String:
 		return "nothing selected"
 	var name := selected.display_name
 	var before := _balances()
-	return _finish(profile.refund(selected.id, tree), "Refunded %s" % name, before)
+	return _finish(profile.refund(selected.id, tree), "Refunded %s (+%d Cinders)" % [name, SkillProfile.refund_value(selected.cost)], before)
 
 func respec_all() -> void:
 	var before := _balances()
+	var back := profile.respec_value(tree)
 	profile.respec(tree)
-	_finish("", "Every node refunded", before)
+	_finish("", "Every node refunded (+%d Cinders)" % back, before)
 
 func _balances() -> Dictionary:
 	# Menu transactions can only alter the balance and owned forks, not Mastery.
@@ -233,7 +234,7 @@ func _on_respec_pressed() -> void:
 		return
 	if not _respec_armed:
 		_respec_armed = true
-		respec_button.text = "CONFIRM: REFUND ALL"
+		respec_button.text = "CONFIRM: REFUND ALL  +%d" % profile.respec_value(tree)
 		return
 	respec_all()
 
@@ -434,6 +435,9 @@ func _build_detail() -> Control:
 	buy_b_button = _action_button(outer, "BUY B", func() -> void: buy(&"b"))
 	refund_button = _action_button(outer, "REFUND", refund_selected)
 	respec_button = _action_button(outer, "RESPEC ALL", _on_respec_pressed)
+	var share := "A refund returns %d%% of each node's price, rounded down." % (SkillProfile.ARSENAL.respec_refund_permille / 10)
+	refund_button.tooltip_text = share
+	respec_button.tooltip_text = share
 	return panel
 
 ## The skill's own picture; `glyph` is what an id without one shows.
@@ -676,7 +680,7 @@ func _refresh_detail() -> void:
 	if owned and not forked:
 		buy_a_button.text = "OWNED"
 		buy_a_button.disabled = true
-	refund_button.text = "REFUND  +%d" % node.cost
+	refund_button.text = "REFUND  +%d  (%d%%)" % [SkillProfile.refund_value(node.cost), SkillProfile.ARSENAL.respec_refund_permille / 10]
 	refund_button.disabled = not owned or profile.why_not_refund(node.id, tree) != ""
 	if owned and refund_button.disabled:
 		refund_button.text = "REFUND  (other nodes need it)"

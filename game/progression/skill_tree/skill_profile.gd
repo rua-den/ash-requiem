@@ -1,6 +1,6 @@
 class_name SkillProfile
 extends RefCounted
-## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets.
+## Persistent skill progress: Cinders, owned nodes with their Temper fork, Mastery per Style, presets, weapon upgrades.
 ## Stored as a versioned ConfigFile at `config_path` (settable; tests redirect it). A missing, corrupt or
 ## wrong-version file loads as an empty profile. A malformed preset is dropped alone. Either kind of damaged file is
 ## copied to "<path>.bak" (.bak2, ...) before a save replaces it.
@@ -8,6 +8,8 @@ extends RefCounted
 const VERSION := 1
 const SECTION := "skills"
 const PRESET_SLOTS := 3
+## Weapon upgrade prices and the refund share.
+const ARSENAL: AshArsenalRules = preload("res://game/progression/arsenal/arsenal_rules.tres")
 
 const DEFAULT_PATH := "user://skills.cfg"
 
@@ -20,8 +22,10 @@ var unlocked: Dictionary = {}
 var mastery_xp: Dictionary = {}
 ## character id (String) -> slot (String "0".."2") -> {node id -> fork}.
 var presets: Dictionary = {}
-## Set by `_read` when the file held presets that had to be dropped.
-var _dropped_presets := false
+## weapon id (String) -> upgrade level bought. Bought once; no refund or respec touches it.
+var weapon_levels: Dictionary = {}
+## Set by `_read` when the file held presets or upgrade rows that had to be dropped.
+var _dropped_parts := false
 
 func is_unlocked(node_id: StringName) -> bool:
 	return unlocked.has(String(node_id))
@@ -83,6 +87,31 @@ func set_fork(node_id: StringName, fork: StringName, tree: SkillTree) -> String:
 	unlocked[String(node_id)] = String(fork)
 	return ""
 
+## Upgrade level of one weapon (0 = none), never past what this build sells.
+func weapon_level(weapon_id: StringName) -> int:
+	return clampi(int(weapon_levels.get(String(weapon_id), 0)), 0, ARSENAL.upgrade_costs.size())
+
+## "" when the weapon's next upgrade can be bought, otherwise the reason.
+func why_not_upgrade(weapon_id: StringName) -> String:
+	if not WeaponRegistry.is_available(weapon_id):
+		return "unknown weapon"
+	var level := weapon_level(weapon_id)
+	if level >= ARSENAL.upgrade_costs.size():
+		return "fully upgraded"
+	if cinders < ARSENAL.upgrade_costs[level]:
+		return "not enough Cinders"
+	return ""
+
+## Buys the weapon's next upgrade level. Returns "" on success, otherwise the refusal reason (nothing changes).
+func upgrade(weapon_id: StringName) -> String:
+	var reason := why_not_upgrade(weapon_id)
+	if reason != "":
+		return reason
+	var level := weapon_level(weapon_id)
+	cinders -= ARSENAL.upgrade_costs[level]
+	weapon_levels[String(weapon_id)] = level + 1
+	return ""
+
 ## Owned nodes that list `node_id` as a requirement.
 func dependents_of(node_id: StringName, tree: SkillTree) -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -100,21 +129,31 @@ func why_not_refund(node_id: StringName, tree: SkillTree) -> String:
 		return "other owned nodes need it"
 	return ""
 
-## Refunds one node in full. Returns "" on success, otherwise the refusal reason (nothing changes).
+## Cinders a refund of a node costing `cost` gives back.
+static func refund_value(cost: int) -> int:
+	return cost * ARSENAL.respec_refund_permille / 1000
+
+## Cinders a respec of everything owned gives back (floored node by node).
+func respec_value(tree: SkillTree) -> int:
+	var total := 0
+	for id: String in unlocked:
+		var node := tree.find(StringName(id))
+		if node != null:
+			total += refund_value(node.cost)
+	return total
+
+## Refunds one node at the refund share. Returns "" on success, otherwise the refusal reason (nothing changes).
 func refund(node_id: StringName, tree: SkillTree) -> String:
 	var reason := why_not_refund(node_id, tree)
 	if reason != "":
 		return reason
-	cinders += tree.find(node_id).cost
+	cinders += refund_value(tree.find(node_id).cost)
 	unlocked.erase(String(node_id))
 	return ""
 
-## Free respec: every owned node is refunded in full. Mastery is kept.
+## Every owned node is refunded at the refund share. Mastery and weapon upgrades are kept.
 func respec(tree: SkillTree) -> void:
-	for id: String in unlocked:
-		var node := tree.find(StringName(id))
-		if node != null:
-			cinders += node.cost
+	cinders += respec_value(tree)
 	unlocked = {}
 
 func save_preset(character_id: StringName, slot: int) -> bool:
@@ -125,19 +164,28 @@ func save_preset(character_id: StringName, slot: int) -> bool:
 	presets[String(character_id)] = by_slot
 	return true
 
-## Respecs, then buys the preset's nodes in tier order. Returns the ids that could not be bought.
+## Refunds (at the refund share) only the owned nodes the preset leaves out, switches kept forks for free, then buys
+## the rest in tier order. Returns the ids that could not be bought.
 func load_preset(character_id: StringName, slot: int, tree: SkillTree) -> Array[String]:
 	var skipped: Array[String] = []
 	var saved: Dictionary = (presets.get(String(character_id), {}) as Dictionary).get(str(slot), {})
-	respec(tree)
-	var ids: Array = saved.keys()
-	ids.sort_custom(func(a: Variant, b: Variant) -> bool:
-		var na := tree.find(StringName(a))
-		var nb := tree.find(StringName(b))
-		var ta := na.tier if na != null else 99
-		var tb := nb.tier if nb != null else 99
-		return ta < tb or (ta == tb and String(a) < String(b)))
+	var ids: Array = _tier_order(saved.keys(), tree)
+	var kept: Dictionary = {}
 	for id: String in ids:
+		var node := tree.find(StringName(id))
+		if node == null or not unlocked.has(id) or not node.requires.all(func(req: StringName) -> bool: return kept.has(String(req))):
+			continue
+		var fork := String(saved[id])
+		var valid := (fork == "a" or fork == "b") if node.has_fork() else fork == ""
+		kept[id] = fork if valid else String(unlocked[id])
+	for id: String in unlocked:
+		var node := tree.find(StringName(id))
+		if node != null and not kept.has(id):
+			cinders += refund_value(node.cost)
+	unlocked = kept
+	for id: String in ids:
+		if kept.has(id):
+			continue
 		if unlock(StringName(id), StringName(String(saved[id])), tree) != "":
 			skipped.append(id)
 	return skipped
@@ -145,13 +193,7 @@ func load_preset(character_id: StringName, slot: int, tree: SkillTree) -> Array[
 ## Drops owned nodes that are unknown or whose requirements or Mastery rank are not met (hand-edited files).
 func sanitize(tree: SkillTree) -> void:
 	var clean: Dictionary = {}
-	var ids: Array = unlocked.keys()
-	ids.sort_custom(func(a: Variant, b: Variant) -> bool:
-		var na := tree.find(StringName(a))
-		var nb := tree.find(StringName(b))
-		var ta := na.tier if na != null else 99
-		var tb := nb.tier if nb != null else 99
-		return ta < tb or (ta == tb and String(a) < String(b)))
+	var ids: Array = _tier_order(unlocked.keys(), tree)
 	for id: String in ids:
 		var node := tree.find(StringName(id))
 		if node == null:
@@ -168,6 +210,17 @@ func sanitize(tree: SkillTree) -> void:
 			clean[id] = fork
 	unlocked = clean
 
+## Node ids with requirements before the nodes that need them (unknown ids last).
+static func _tier_order(ids: Array, tree: SkillTree) -> Array:
+	var out := ids.duplicate()
+	out.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var na := tree.find(StringName(a))
+		var nb := tree.find(StringName(b))
+		var ta := na.tier if na != null else 99
+		var tb := nb.tier if nb != null else 99
+		return ta < tb or (ta == tb and String(a) < String(b)))
+	return out
+
 func save(path: String = "") -> int:
 	var target := path if path != "" else config_path
 	var cfg := ConfigFile.new()
@@ -176,13 +229,15 @@ func save(path: String = "") -> int:
 	cfg.set_value(SECTION, "unlocked", unlocked)
 	cfg.set_value(SECTION, "mastery_xp", mastery_xp)
 	cfg.set_value(SECTION, "presets", presets)
+	cfg.set_value(SECTION, "weapon_levels", weapon_levels)
 	if not UserConfig.is_blocked(target) and FileAccess.file_exists(target):
 		var stored := _read(target)
-		if (stored == null or stored._dropped_presets) and not UserConfig.back_up(target):
+		if (stored == null or stored._dropped_parts) and not UserConfig.back_up(target):
 			return ERR_CANT_CREATE
 	return UserConfig.save(cfg, target)
 
-## Never fails: an unreadable file or malformed progress yields an empty profile; a malformed preset is left out.
+## Never fails: an unreadable file or malformed progress yields an empty profile; a malformed preset or upgrade row is
+## left out.
 static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProfile:
 	var profile := _read(path if path != "" else config_path)
 	if profile == null:
@@ -190,7 +245,7 @@ static func load_profile(path: String = "", tree: SkillTree = null) -> SkillProf
 	profile.sanitize(tree if tree != null else SkillTree.shared())
 	return profile
 
-## The stored profile without its malformed presets, or null when the file is missing, unreadable or malformed.
+## The stored profile without its malformed presets and upgrade rows, or null when the file is missing, unreadable or malformed.
 static func _read(path: String) -> SkillProfile:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK or not cfg.has_section(SECTION):
@@ -214,23 +269,37 @@ static func _read(path: String) -> SkillProfile:
 	profile.unlocked = (u as Dictionary).duplicate()
 	profile.mastery_xp = (m as Dictionary).duplicate()
 	profile._read_presets(p)
+	# Absent in files written before upgrades existed.
+	profile._read_weapon_levels(cfg.get_value(SECTION, "weapon_levels", {}))
 	return profile
+
+## Takes the well-formed weapon id -> level rows of `value` and notes whether any had to be left out.
+func _read_weapon_levels(value: Variant) -> void:
+	if typeof(value) != TYPE_DICTIONARY:
+		_dropped_parts = true
+		return
+	for weapon: Variant in (value as Dictionary):
+		var level: Variant = (value as Dictionary)[weapon]
+		if typeof(weapon) != TYPE_STRING or typeof(level) != TYPE_INT or level < 0:
+			_dropped_parts = true
+			continue
+		weapon_levels[weapon] = level
 
 ## Takes the well-formed character -> slot -> build entries of `value` and notes whether any had to be left out.
 func _read_presets(value: Variant) -> void:
 	if typeof(value) != TYPE_DICTIONARY:
-		_dropped_presets = true
+		_dropped_parts = true
 		return
 	for character: Variant in (value as Dictionary):
 		var slots: Variant = (value as Dictionary)[character]
 		if typeof(character) != TYPE_STRING or typeof(slots) != TYPE_DICTIONARY:
-			_dropped_presets = true
+			_dropped_parts = true
 			continue
 		var kept: Dictionary = {}
 		for slot: Variant in (slots as Dictionary):
 			var build: Variant = (slots as Dictionary)[slot]
 			if typeof(slot) != TYPE_STRING or not _is_build(build):
-				_dropped_presets = true
+				_dropped_parts = true
 				continue
 			kept[slot] = (build as Dictionary).duplicate()
 		presets[character] = kept

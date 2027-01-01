@@ -148,6 +148,11 @@ func _hits() -> void:
 	_check(saved.xp_of(&"katana") == melee and saved.xp_of(&"bow") == 1, "a flush writes the XP once")
 
 	_player.issen_performed.emit("true", far)
+	_check(observer.pending_xp(&"katana") == 0, "an Issen that took no health pays nothing")
+	_check(far.receive_issen("true", {"damage": 1.0}).has("killed"), "an Issen strike lands")
+	_player.issen_performed.emit("true", far)
+	_player.issen_performed.emit("true", far)
+	_check(observer.pending_xp(&"katana") == 1, "an Issen that took health pays once")
 	_holder.queue_free()
 	await process_frame
 	await process_frame

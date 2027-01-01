@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-note = "PROVISIONAL: the owner has not decided which boss gives which weapon or technique (R03-01), nor the Mastery XP curve. Every value here is a placeholder. Seals without a row are left free for technique rewards."
+note = "PROVISIONAL: every value here is a placeholder to be tuned after playtests (boss weapons and techniques, Mastery curve and rewards, upgrade prices and strength, refund share). Nothing here raises Cinder income."
 seal_weapons = Dictionary[String, StringName]({
 "Veyr.Seal.I": &"gauntlets",
 "Morthis.Seal.III": &"twin_blades",
@@ -12,4 +12,20 @@ seal_weapons = Dictionary[String, StringName]({
 "Nocthar.Seal.VII": &"bow"
 })
 xp_per_hit = 1
-rank_thresholds = PackedInt32Array(100, 300, 750)
+rank_thresholds = PackedInt32Array(60, 180, 450)
+run_xp_cap = 120
+seal_techniques = Dictionary[String, StringName]({
+"Garden.Seal.II": &"katana",
+"Bragor.Seal.IV": &"gauntlets",
+"Gharoth.Seal.VI": &"chain_whip",
+"Azrakar.Seal.VIII": &"bow"
+})
+technique_ladder = PackedStringArray("a_plus", "b_plus", "cooldown")
+weapon_ladders = Dictionary[StringName, PackedStringArray]({
+&"twin_blades": PackedStringArray("skill_b", "a_plus", "b_plus")
+})
+technique_cooldown_mult = 0.8
+upgrade_costs = PackedInt32Array(120, 240)
+upgrade_damage_mults = PackedFloat32Array(1.1, 1.1)
+upgrade_cooldown_mults = PackedFloat32Array(1.0, 0.85)
+respec_refund_permille = 700

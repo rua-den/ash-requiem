@@ -226,7 +226,8 @@ func _run() -> void:
 	screen.select(&"pyre_open_hand")
 	_check(screen.refund_button.disabled and screen.refund_selected() != "" and profile.is_unlocked(&"pyre_open_hand"), "Open Hand cannot be refunded while Quicker Rite needs it")
 	screen.select(&"pyre_quicker_rite")
-	_check(screen.refund_selected() == "" and not profile.is_unlocked(&"pyre_quicker_rite") and profile.cinders == 490, "refund returns the full cost")
+	_check(screen.refund_button.text == "REFUND  +14  (70%)", "the button names what a refund returns: %s" % screen.refund_button.text)
+	_check(screen.refund_selected() == "" and not profile.is_unlocked(&"pyre_quicker_rite") and profile.cinders == 484, "refund returns 70% of the cost")
 
 	# --- Mastery gate and affordability
 	var hold := tree.find(&"pyre_greater_hold")
@@ -350,7 +351,7 @@ func _run() -> void:
 	screen.select(vigil_root.id)
 	_check(screen.refund_button.disabled and screen.refund_selected() != "" and profile.is_unlocked(vigil_root.id), "Steady Guard held by Thin Margin")
 	screen.select(vigil_fork.id)
-	_check(screen.refund_selected() == "" and not profile.is_unlocked(vigil_fork.id) and profile.cinders == 990, "Vigil refund returns full cost")
+	_check(screen.refund_selected() == "" and not profile.is_unlocked(vigil_fork.id) and profile.cinders == 984, "Vigil refund returns 70%")
 	_check(SkillProfile.load_profile(PROFILE_PATH, tree).is_unlocked(vigil_root.id), "Vigil purchase persisted")
 	# Full chain to the capstone (Mastery gates need rank 3).
 	profile.mastery_xp["vigil"] = 100000
@@ -366,9 +367,9 @@ func _run() -> void:
 	screen.refresh()
 	_check(not screen.respec_button.disabled, "respec enabled with Vigil nodes")
 	screen.respec_button.pressed.emit()
-	_check(profile.unlocked.size() == 9 and screen.respec_button.text.begins_with("CONFIRM"), "Vigil respec first press only arms")
+	_check(profile.unlocked.size() == 9 and screen.respec_button.text == "CONFIRM: REFUND ALL  +300", "Vigil respec first press only arms: %s" % screen.respec_button.text)
 	screen.respec_button.pressed.emit()
-	_check(profile.unlocked.is_empty() and profile.cinders == 10 + 20 + 20 + 35 + 35 + 50 + 70 + 70 + 120, "Vigil respec refunds everything")
+	_check(profile.unlocked.is_empty() and profile.cinders == 7 + 14 + 14 + 24 + 24 + 35 + 49 + 49 + 84, "Vigil respec refunds 70% node by node")
 	# Pending nodes stay "soon" and are not buyable (marked on a copy so the check does not depend on shipped data).
 	var pending_node := tree.find(&"vigil_last_stand")
 	pending_node.pending_field = true
@@ -404,7 +405,7 @@ func _run() -> void:
 	screen.respec_button.pressed.emit()
 	_check(profile.unlocked.size() == 2 and screen.respec_button.text.begins_with("CONFIRM"), "first respec press only arms")
 	screen.respec_button.pressed.emit()
-	_check(profile.unlocked.is_empty() and profile.cinders == 30, "second press refunds everything (+30)")
+	_check(profile.unlocked.is_empty() and profile.cinders == 21, "second press refunds 70% (+7 +14)")
 
 	# A click outside the centered art still reaches the full-width icon tile and shows its details.
 	var locked_tile: Button = screen.node_buttons[&"edge_ruinous_chain"]
