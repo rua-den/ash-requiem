@@ -10,7 +10,7 @@ extends SceneTree
 #         phase=sample scenario=lab|endless seed=N bot=baseline|guard weapon=katana waves=8
 #
 #   phase=sim     A spending simulation over the measured samples (no arena). Each simulated run settles one sample through the
-#                 real MasteryTracker.settle on a real SkillProfile (temp state in memory), then a greedy player buys nodes with
+#                 measured paid Cinders and post-scale Style XP on a real SkillProfile (temp state in memory), then a greedy player buys nodes with
 #                 SkillProfile.unlock (requires, Mastery rank gating and the Temper fork choice A all enforced by the profile).
 #                 Prints  PROGRESSION_CURVE {json}  per sample group and strategy.
 #     godot --headless --path . --script res://tests/tools/balance/progression_curve.gd -- \
@@ -84,12 +84,12 @@ func _main() -> void:
 		_sim_phase()
 		quit(0)
 		return
-	await _sample_phase()
-	quit(0)
+	var sampled := await _sample_phase()
+	quit(0 if sampled else 1)
 
 # ------------------------------------------------------------------ sample phase (real arena)
 
-func _sample_phase() -> void:
+func _sample_phase() -> bool:
 	var scenario := _arg("scenario", "lab")
 	var seed_value := int(_arg("seed", "1"))
 	var bot := _arg("bot", "baseline")
@@ -105,17 +105,20 @@ func _sample_phase() -> void:
 	SkillRuntime.profile = SkillProfile.new()
 	await _build_arena(weapon_id)
 	var result := await _play(scenario, seed_value, bot, wave_target)
-	result["scenario"] = scenario
-	result["seed"] = seed_value
-	result["bot"] = bot
-	result["waves"] = wave_target if scenario == "endless" else 0
-	result["weapon"] = String(weapon_id)
-	print("PROGRESSION_SAMPLE ", JSON.stringify(result))
+	var valid := not result.is_empty()
+	if valid:
+		result["scenario"] = scenario
+		result["seed"] = seed_value
+		result["bot"] = bot
+		result["waves"] = wave_target if scenario == "endless" else 0
+		result["weapon"] = String(weapon_id)
+		print("PROGRESSION_SAMPLE ", JSON.stringify(result))
 	_wipe_profile()
 	SkillRuntime.profile = null
 	PlaytestSession.endless = false
 	PlaytestSession.fixed_seed = -1
 	IsolatedUserConfig.end()
+	return valid
 
 func _wipe_profile() -> void:
 	if FileAccess.file_exists(PROFILE_PATH):
@@ -284,19 +287,59 @@ func _play(scenario: String, seed_value: int, bot: String, wave_target: int) -> 
 		# Ran out of ticks (lab) or hit the endless wave cap: settle as a loss through the arena's own path.
 		outcome = "TIMEOUT" if forced == "" else forced
 		_arena.call("_finish", "DEFEAT")
+	# The native arena defers settlement to the next process frame. Never read an
+	# unpaid summary or force a flush: allow the actual disk commit to finish.
 	var summary: Dictionary = _arena.get("_last_summary")
+	for _frame in 8:
+		if summary.has("economy") or bool(summary.get("progression_save_failed", false)):
+			break
+		await process_frame
+		summary = _arena.get("_last_summary")
 	var economy: Dictionary = summary.get("economy", {})
+	if economy.is_empty() or bool(summary.get("progression_save_failed", false)):
+		push_error("progression sample has no successful native settlement (%s)" % outcome)
+		return {}
 	var bank: Dictionary = economy.get("cinders", {})
 	var mastery: Dictionary = economy.get("mastery", {})
 	var tracker := _arena.get("mastery") as MasteryTracker
+	# The sample starts from a new empty profile in its private user directory.
+	# Verify the raw saved award, not load_profile's empty-on-corruption fallback.
+	var saved := SkillProfile._read(PROFILE_PATH)
+	var current := SkillRuntime.current_profile()
+	if saved == null or bank.is_empty() or int(bank.get("base", -1)) != tracker.absorbed_base_value \
+			or int(bank.get("base", -1)) < 0 or int(bank.get("total", -1)) < 0 \
+			or int(bank["total"]) > CinderBanking.RUN_CAP or int(bank.get("balance", -1)) != int(bank["total"]) \
+			or saved.cinders != int(bank["balance"]) or current.cinders != saved.cinders:
+		push_error("progression sample saved Cinders do not match the actual settlement")
+		return {}
+	var lab := load("res://game/playtest/encounter/combat_lab.tres") as AshEncounterDef if scenario == "lab" else null
+	var xp_scales := [lab.edge_xp_permille, lab.vigil_xp_permille, lab.pyre_xp_permille] if lab != null else [1000, 1000, 1000]
+	if int(bank.get("encounter_permille", -1)) != (lab.cinder_permille if lab != null else 1000):
+		push_error("progression sample has the wrong encounter payout scale")
+		return {}
 	var xp: Dictionary = {}
-	for key in ["edge", "vigil", "pyre"]:
-		xp[key] = int((mastery.get(key, {}) as Dictionary).get("xp", 0))
+	var raw_xp: Dictionary = {}
+	for i: int in STYLES.size():
+		var style := STYLES[i]
+		var key := String(SkillNode.STYLE_NAMES[style])
+		var paid: Dictionary = mastery.get(key, {})
+		var raw := tracker.run_xp(style)
+		var gain := int(paid.get("xp", -1))
+		if raw < 0 or raw > MasteryTracker.RUN_XP_CAP or gain != MasteryTracker.scaled_xp(raw, int(xp_scales[i])) \
+				or int(paid.get("total", -1)) != gain or int(saved.mastery_xp.get(key, -1)) != gain \
+				or int(current.mastery_xp.get(key, -1)) != gain:
+			push_error("progression sample saved Style XP does not match the actual settlement: " + key)
+			return {}
+		xp[key] = gain
+		raw_xp[key] = raw
 	return {
 		"outcome": outcome, "won": String(summary.get("outcome", "")) == "VICTORY", "rank": String(summary.get("rank", "D")),
 		"base": int(bank.get("base", -1)), "cinders": int(bank.get("total", -1)), "souls_absorbed": tracker.souls_absorbed,
 		"kills": int(_arena.get("kills")), "wave": int(_arena.get("wave")), "ticks": tick, "xp": xp,
 		"max_combo": int(summary.get("max_combo", 0)), "hits_taken": _hits_taken, "perfect_guards": _perfect_guards, "issens": _issens,
+		"summary_outcome": summary.get("outcome", ""), "banking_rank": _arena.style_meter.banking_rank(String(summary.get("rank", "D"))),
+		"raw_style_xp": raw_xp, "saved_cinders": saved.cinders, "saved_style_xp": saved.mastery_xp.duplicate(),
+		"settlement_bank": bank.duplicate(), "settlement_mastery": mastery.duplicate(true), "progression_save_failed": false,
 	}
 
 # ------------------------------------------------------------------ sim phase (no arena)
@@ -418,15 +461,13 @@ func _simulate(list: Array, tree: SkillTree, focus: int, max_runs: int, gated: b
 	var stalled_runs := 0
 	for run in range(1, max_runs + 1):
 		var sample: Dictionary = list[(run - 1) % list.size()]
-		var tracker := MasteryTracker.new()
-		tracker.absorbed_base_value = int(sample["base"])
+		# Replay the paid sample, not its base soul value. The arena already
+		# applied encounter scales, loss, banking rank and caps to this payout.
+		var banked := int(sample.get("flat_cinders", sample["cinders"]))
+		profile.cinders += banked
 		var xp := sample["xp"] as Dictionary
-		tracker.set("_xp", {SkillNode.Style.EDGE: int(xp["edge"]), SkillNode.Style.VIGIL: int(xp["vigil"]), SkillNode.Style.PYRE: int(xp["pyre"])})
-		var before := profile.cinders
-		tracker.settle(profile, bool(sample["won"]), String(sample["rank"]), tree)
-		if sample.has("flat_cinders"):
-			profile.cinders = before + int(sample["flat_cinders"])
-		var banked := profile.cinders - before
+		for style in STYLES:
+			profile.add_mastery_xp(style, int(xp[String(SkillNode.STYLE_NAMES[style])]), tree)
 		var bought := _buy_all(profile, tree, buyable, focus)
 		_note_milestones(milestones, run, profile, tree, buyable, bought)
 		var stalled := _stalled_by_mastery(profile, tree, buyable)
