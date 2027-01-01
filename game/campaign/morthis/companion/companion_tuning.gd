@@ -23,6 +23,39 @@ extends Resource
 ## Recharge ticks one soul value takes off.
 @export var offer_value_ticks := 300.0
 
+@export_group("Own bow (late chapters, PROVISIONAL)")
+## Off: she only shoots what a route asks her to.
+@export var bow_enabled := true
+@export var bow_damage := 6.0
+@export var bow_period_ticks := 150.0
+@export var bow_range_m := 10.0
+## Health her arrow always leaves on a body.
+@export var bow_min_health := 1.0
+## Gap between the arrows of one Bond volley.
+@export var bow_volley_ticks := 8.0
+
+@export_group("Struck (late chapters, PROVISIONAL)")
+@export var interrupt_enabled := true
+@export var interrupt_ticks := 45.0
+## After recovering she cannot be broken off again for this long.
+@export var interrupt_grace_ticks := 90.0
+## A Still that is still forming breaks, with no recharge owed.
+@export var interrupt_breaks_still := true
+
+@export_group("Bond (late chapters, PROVISIONAL)")
+@export var bond_enabled := true
+## Chapters finished after Morthis needed for tier 1, 2 and 3.
+@export var bond_thresholds := PackedInt32Array([1, 3, 5])
+## From this tier the Still recharge is multiplied by the scale (1 = no change).
+@export var bond_recharge_tier := 1
+@export var bond_recharge_scale := 0.85
+## From this tier the open zone lasts this many ticks longer (0 = no change).
+@export var bond_still_tier := 2
+@export var bond_still_extra_ticks := 60.0
+## From this tier one draw looses this many arrows (1 = no change).
+@export var bond_arrow_tier := 3
+@export var bond_arrows := 2
+
 @export_group("Arrow")
 @export var arrow_speed_mps := 24.0
 @export var arrow_min_ticks := 14.0

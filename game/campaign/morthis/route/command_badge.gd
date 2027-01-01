@@ -9,11 +9,12 @@ const PHASES: Dictionary = {
 	"spent": ["Pull spent", "Still is active"],
 	"recharge": ["Recharging", "Still returns next"],
 	"hushed": ["Hushed", ""],
+	"interrupted": ["Interrupted", "Kagari was struck"],
 	"knot": ["Mark the knot", "Kagari takes the shot"],
 	"arrow": ["Knot marked", ""],
 	"context": ["", ""],
 }
-const TIMED: Array[String] = ["warn", "pull", "spent", "recharge", "knot"]
+const TIMED: Array[String] = ["warn", "pull", "spent", "recharge", "knot", "interrupted"]
 const ACTIONS: Array[String] = ["still", "pull", "knot"]
 const DARK: Color = Color(0.062, 0.046, 0.053, 0.94)
 const BORDER: Color = Color(0.64, 0.50, 0.32, 0.55)
@@ -23,6 +24,7 @@ const TEXT_X: float = 49.0
 const PAD: float = 10.0
 const KEY_HEIGHT: float = 17.0
 const KEY_MAX_WIDTH: float = 96.0
+const BOND_MARKS: Array[String] = ["", "I", "II", "III"]
 
 var phase: String = ""
 var _seconds: float = 0.0
@@ -54,7 +56,6 @@ func _ready() -> void:
 	_cap.set_border_width_all(1)
 	_cap.set_corner_radius_all(3)
 	_eyebrow = _make_label("Speaker", 11, AshUiTheme.GOLD)
-	_eyebrow.text = CharacterRegistry.companion_text("KAGARI")
 	_title = _make_label("Command", 17, AshUiTheme.INK)
 	_sub = _make_label("Status", 12, DIM)
 	_time = _make_label("Remaining", 13, AshUiTheme.GOLD)
@@ -109,6 +110,8 @@ func _make_label(node_name: String, pixels: int, color: Color) -> Label:
 	return label
 
 func _refresh() -> void:
+	var bond: int = AshCompanionKagari.card_tier
+	_eyebrow.text = CharacterRegistry.companion_text("KAGARI") + ("  ·  BOND " + BOND_MARKS[bond] if bond > 0 else "")
 	visible = PHASES.has(phase)
 	if not visible:
 		return
@@ -191,7 +194,7 @@ func _draw_glyph(c: Vector2, ink: Color) -> void:
 		"context":
 			_trace(c, [Vector2(-6, 5), Vector2(0, -6), Vector2(6, 5)], ink)
 			if _context_ready: draw_circle(c, 2.0, ink)
-		"hushed":
+		"hushed", "interrupted":
 			_trace(c, [Vector2(-6, 0), Vector2(6, 0)], ink)
 
 func _trace(origin: Vector2, points: Array[Vector2], ink: Color) -> void:

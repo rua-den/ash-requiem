@@ -95,6 +95,7 @@
 - ADR-0029 là luật **riêng cho chương Morthis hiện tại**: Kagari không gây HP damage, không nhận kill/style/soul credit, không có collider/hurtbox và không thể bị target.
 - Design Lock R04 mô tả hướng companion cấp toàn game. Các chương ngoài Morthis có thể mở rộng theo lựa chọn này; không tự sửa hoặc xóa các quy tắc Morthis đã được chấp nhận.
 - Cung gây damage, interrupt và autonomous combat AI cần đặc tả riêng trước khi triển khai. Cần quyết định thêm cách tính kill credit, Style, soul và interaction với Kane.
+- Bản đặc tả và triển khai **PROVISIONAL** cho các chương sau Morthis (chờ owner chốt): [ADR-0030](adr/0030-kagari-companion-after-morthis.md).
 
 ### Clarification — điều khiển Kagari và NG+
 

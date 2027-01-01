@@ -63,6 +63,12 @@ An unreadable chapter save is never overwritten: the chooser offers **Set the sa
 keeps it. Finishing the finale offers New Game Plus. F6 on a map scene plays it with a run held in memory: no chapter
 save and no chapter Style record.
 
+**Boss rematch** ([campaign/rematch](campaign/rematch/), menu flow PROVISIONAL): once a campaign boss is beaten, the
+title screen lists **Boss Rematch**. [boss_rematch.gd](campaign/rematch/boss_rematch.gd) reads which bosses are down
+from the chapter saves, then plays that chapter with a run held in memory, placed at the boss, with the campaign's
+numbers, story weapons, fighter and chosen difficulty. It writes nothing: no chapter save, Style record or reward,
+Mastery XP or play log. A win or a fall offers **Retry** or the boss list.
+
 **Optional encounters** ([campaign/optional](campaign/optional/)): [optional_post.gd](campaign/optional/optional_post.gd)
 is one place that wakes its bodies when Kane walks in and stands them down when Kane leaves, pays and saves nothing, and
 never raises a body already killed until the map loads again. Positions and text for IV to VIII are in

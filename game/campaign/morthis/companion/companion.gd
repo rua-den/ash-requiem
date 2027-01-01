@@ -1,10 +1,14 @@
 class_name AshCompanionKagari
 extends Node3D
 ## Kagari at Kane's side in Morthis (plan 2.2, 2.3 and 5). When Kagari is the player (New Game+), Kane wears this role
-## with the same mechanics, so no chapter has two of her. She holds, pulls and shoots knots; she never deals damage
-## and earns Kane nothing. She is not in `arena.grunts`, has no body, hurtbox or collider and no physics of her own:
-## the route steps her with step(delta). Time is the Garden clock (logical ticks), so pause stops her and True Issen
-## slows her. No RNG. `arena` is anything with `player` and `grunts`.
+## with the same mechanics, so no chapter has two of her. She holds, pulls and shoots knots; in Morthis (ADR-0029) she
+## never deals damage and earns Kane nothing. She is not in `arena.grunts`, has no body, hurtbox or collider and no
+## physics of her own: the route steps her with step(delta). Time is the Garden clock (logical ticks), so pause stops
+## her and True Issen slows her. No RNG. `arena` is anything with `player` and `grunts`.
+##
+## In the campaign chapters after Morthis, and only while she is Kagari, design lock R04 adds (all PROVISIONAL, each
+## with its own switch in companion_tuning.tres): low bow damage on targets she picks (never a boss, never a kill, no
+## credit for Kane), an interrupt when an enemy attack lands on her spot (she has no HP), and the Bond tier.
 ##
 ## The route calls: spawn(), step() every physics tick, take_press() -> command() for the button, holds() for the
 ## puppets, shoot_at() for knots, clear() on retry, and souls.offer_to(self) for offering.
@@ -34,9 +38,28 @@ const GOLD := Color(1.0, 0.76, 0.24)
 const AMBER := Color(0.95, 0.68, 0.08)
 const IVORY := Color(1.0, 0.95, 0.78)
 const UMBER := Color(0.16, 0.1, 0.02)
+const BOSSES := preload("res://game/weapons/framework/boss_limits.gd")
+## An enemy blow further above or below her than this misses her spot.
+const STRUCK_HEIGHT_M := 1.5
+## Where her bow arrows aim above a body's feet.
+const AIM_HEIGHT_M := 1.0
+
+## The Bond tier her HUD card shows; 0 hides it.
+static var card_tier := 0
 
 ## No command while true (the last knot: the route reads the button itself).
 var hushed := false
+
+## True when the R04 companion rules apply to this one.
+var _ally := false
+## The R04 numbers, read at run time: a property read on the TUNING constant is folded when the script compiles.
+var _r04: AshCompanionTuning = TUNING
+var _bond := 0
+var _bow_left := 0.0
+var _hurt_left := 0.0
+var _hurt_immune_left := 0.0
+## Blows that have already reached her: enemy stable id or bolt instance id -> true.
+var _felt: Dictionary = {}
 
 var _arena: Node3D
 var _zone: AshGardenStillZone
@@ -93,8 +116,15 @@ func _ready() -> void:
 	_body.position.y = BODY_HEIGHT  # the rig hangs its feet this far under its origin
 	_build_look()
 	_light_her_edge()
+	_ally = _body is AshGardenKagariBody and PlaytestSession.is_campaign() \
+		and AshLateChapters.by_id(CampaignBook.chapter) != null
+	if _ally and _r04.bond_enabled:
+		_bond = AshCompanionBond.tier_for(AshCompanionBond.chapters_cleared(), _r04.bond_thresholds)
+	card_tier = _bond
+	_bow_left = _r04.bow_period_ticks
 
 func _exit_tree() -> void:
+	card_tier = 0
 	_drop_zone()
 
 # ---- the command -------------------------------------------------------------
@@ -115,6 +145,9 @@ func take_press() -> bool:
 func command() -> String:
 	if not _command_block_reason().is_empty():
 		return "refused"
+	if _hurt_left > 0.0:
+		_show_sign([])
+		return "not_ready"
 	if is_instance_valid(_zone) and _zone.phase != AshGardenStillZone.Phase.DONE and _zone.phase != AshGardenStillZone.Phase.CRACK:
 		if _zone.phase == AshGardenStillZone.Phase.WARN or _pull_used:
 			_show_sign([])
@@ -131,6 +164,8 @@ func command_state() -> Dictionary:
 	var blocked: String = _command_block_reason()
 	if not blocked.is_empty():
 		return _command_view("hushed", 0.0, 0.0, blocked)
+	if _hurt_left > 0.0:
+		return _command_view("interrupted", _hurt_left, _r04.interrupt_ticks, "STRUCK")
 	if is_instance_valid(_zone):
 		var def: AshGardenZoneDef = _zone.def
 		if _zone.phase == AshGardenStillZone.Phase.WARN:
@@ -144,7 +179,7 @@ func command_state() -> Dictionary:
 			var left: float = def.warn_ticks + def.active_ticks + def.crack_ticks - _zone.age_ticks
 			return _command_view("spent", left, def.crack_ticks, "WAIT FOR ZONE")
 	if _recharge_left > 0.0:
-		return _command_view("recharge", _recharge_left, TUNING.recharge_ticks, "RECHARGING")
+		return _command_view("recharge", _recharge_left, _recharge_total(), "RECHARGING")
 	return _command_view("still", 0.0, 0.0, "")
 
 static func _command_view(phase: String, ticks_left: float, phase_ticks: float, reason: String) -> Dictionary:
@@ -167,7 +202,7 @@ func holds(at: Vector3) -> bool:
 func recharge_ratio() -> float:
 	if is_instance_valid(_zone) and _zone.phase != AshGardenStillZone.Phase.CRACK:
 		return 0.0
-	return clampf(1.0 - _recharge_left / maxf(TUNING.recharge_ticks, 1.0), 0.0, 1.0)
+	return clampf(1.0 - _recharge_left / maxf(_recharge_total(), 1.0), 0.0, 1.0)
 
 ## Ticks to hold absorb past the wind-up (the souls ask).
 func offer_ticks() -> int:
@@ -194,6 +229,10 @@ func clear() -> void:
 	_recharge_left = 0.0
 	_recharge_started = false
 	_pull_used = false
+	_bow_left = _r04.bow_period_ticks
+	_hurt_left = 0.0
+	_hurt_immune_left = 0.0
+	_felt.clear()
 	for shot: Dictionary in _arrows:
 		if is_instance_valid(shot.node):
 			(shot.node as Node).queue_free()
@@ -217,6 +256,8 @@ func step(delta: float) -> void:
 		return
 	if bool(_player().call("is_dead")):
 		_drop_zone()
+	if _ally:
+		_step_hurt(ticks)
 	if is_instance_valid(_zone):
 		_zone.step(delta)
 	if is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.ACTIVE:
@@ -226,11 +267,13 @@ func step(delta: float) -> void:
 	if _zone_spent():
 		if not _recharge_started:
 			_recharge_started = true
-			_recharge_left = TUNING.recharge_ticks
+			_recharge_left = _recharge_total()
 		else:
 			_recharge_left = maxf(_recharge_left - ticks, 0.0)
 	_pose_age += ticks
 	_follow(motor, delta)
+	if _ally:
+		_step_bow(ticks)
 	_advance_arrows(ticks)
 	_present(ticks)
 
@@ -254,7 +297,7 @@ func _still() -> void:
 		var ground := _floor_under(ahead, at.y, 1.0)
 		if is_finite(ground):
 			at = Vector3(ahead.x, ground, ahead.z)
-	_zone = AshGardenStillZone.spawn(get_parent(), TUNING.zone, at, Vector3.RIGHT, 1.0, true)
+	_zone = AshGardenStillZone.spawn(get_parent(), _zone_def(), at, Vector3.RIGHT, 1.0, true)
 	_zone.auto_step = false
 	_zone.enemy_provider = _slowable
 	_pull_used = false
@@ -355,6 +398,152 @@ func _pull() -> String:
 	_set_pose(&"whip")
 	Sound.play("swing_finish")
 	return "pull"
+
+# ---- bond --------------------------------------------------------------------
+
+func _recharge_total() -> float:
+	if _bond > 0 and _bond >= _r04.bond_recharge_tier:
+		return TUNING.recharge_ticks * _r04.bond_recharge_scale
+	return TUNING.recharge_ticks
+
+func _zone_def() -> AshGardenZoneDef:
+	if _bond <= 0 or _bond < _r04.bond_still_tier or _r04.bond_still_extra_ticks == 0.0:
+		return TUNING.zone
+	var longer := TUNING.zone.duplicate() as AshGardenZoneDef
+	longer.active_ticks += _r04.bond_still_extra_ticks
+	return longer
+
+# ---- her own bow -------------------------------------------------------------
+
+## True while a route holds her to a scripted spot: she does not shoot then.
+func _scripted() -> bool:
+	return false
+
+## She picks the target and looses on her own clock. No command, no RNG.
+func _step_bow(ticks: float) -> void:
+	if not _r04.bow_enabled or _r04.bow_damage <= 0.0:
+		return
+	_bow_left = maxf(_bow_left - ticks, 0.0)
+	if _bow_left > 0.0 or hushed or _hurt_left > 0.0 or _busy() or _scripted() or not _arrows.is_empty() \
+			or bool(_player().call("is_dead")):
+		return
+	var targets := _bow_targets()
+	if targets.is_empty():
+		return
+	var count := maxi(_r04.bond_arrows, 1) if _bond >= _r04.bond_arrow_tier else 1
+	for i: int in count:
+		var foe: Node3D = targets[mini(i, targets.size() - 1)]
+		_arrows.append({"at": foe.global_position + Vector3.UP * AIM_HEIGHT_M,
+			"age": -DRAW_TICKS - _r04.bow_volley_ticks * i, "flight": 0.0, "from": Vector3.ZERO, "node": null,
+			"foe": foe, "id": int(foe.get("stable_id"))})
+	_bow_left = _r04.bow_period_ticks
+	_face_at(targets[0].global_position, 1.0)
+	_set_pose(&"draw")
+	Sound.play("bow_shot")
+
+## Who she may shoot: Kane's selected enemy first, then the nearest to him.
+func _bow_targets() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var kane := AshGardenTarget.motor_of(_player()).global_position
+	for foe: Node3D in _foes():
+		if _may_shoot(foe):
+			out.append(foe)
+	var chosen := _selected()
+	out.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		if (a == chosen) != (b == chosen):
+			return a == chosen
+		var da := _flat(a.global_position - kane)
+		var db := _flat(b.global_position - kane)
+		return int(a.get("stable_id")) < int(b.get("stable_id")) if da == db else da < db)
+	return out
+
+## Never a boss (so no phase gate is ever crossed), never a body her arrow could not leave alive.
+func _may_shoot(foe: Node3D) -> bool:
+	var receiver := foe.get_node_or_null("HitReceiver") as HitReceiver
+	if receiver == null or not receiver.is_alive() or receiver.health <= _r04.bow_min_health:
+		return false
+	if not foe.visible or _ignores(foe) or BOSSES.boss_of(receiver) != null:
+		return false
+	if foe.has_method("is_targetable") and not bool(foe.call("is_targetable")):
+		return false
+	return _flat(foe.global_position - global_position) <= _r04.bow_range_m and not _wall_between(global_position,
+		Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z))
+
+## Her damage goes straight to health and never through apply_damage: no hit event, so no Style, Demon Energy, Mastery
+## or soul comes of it, and it cannot take the last point.
+func _wound(shot: Dictionary) -> void:
+	if not _same_life(shot.foe, shot.id):
+		return
+	var foe: Node3D = shot.foe
+	var receiver := foe.get_node_or_null("HitReceiver") as HitReceiver
+	if receiver == null or not receiver.enabled or receiver.health <= _r04.bow_min_health \
+			or BOSSES.boss_of(receiver) != null:
+		return
+	var before := receiver.health
+	receiver.health = maxf(before - _r04.bow_damage, _r04.bow_min_health)
+	var logger: Variant = _arena.get("logger")
+	if logger != null:
+		logger.note_ally_hit(int(shot.id), before, receiver.health)
+	if foe.has_method("_update_hp_bar"):
+		foe.call("_update_hp_bar")
+	AshDamageNumber.spawn(foe.get_parent(), foe.global_position + Vector3.UP * 2.2, before - receiver.health, false, GOLD)
+
+# ---- struck ------------------------------------------------------------------
+
+## She has no HP and no body: an enemy blow that lands on her spot only breaks off what she is doing (R04-08).
+func _step_hurt(ticks: float) -> void:
+	_hurt_left = maxf(_hurt_left - ticks, 0.0)
+	_hurt_immune_left = maxf(_hurt_immune_left - ticks, 0.0)
+	if _hurt_left <= 0.0 and _pose == &"hurt":
+		_set_pose(&"idle")
+	if not _r04.interrupt_enabled:
+		return
+	if _blow_lands() and _hurt_immune_left <= 0.0:
+		_interrupt()
+
+## True on the tick a swing, bolt or arrow first reaches her. Each one counts once.
+func _blow_lands() -> bool:
+	var landed := false
+	for foe: Node3D in _foes():
+		var id := int(foe.get("stable_id"))
+		var swinging: bool = foe is AshGrunt and not foe is AshCaster and (foe as AshGrunt).state == AshGrunt.State.ACTIVE
+		if not swinging:
+			_felt.erase(id)
+		elif not _felt.has(id) and absf(_floor_of(foe) - global_position.y) <= STRUCK_HEIGHT_M \
+				and bool(foe.call("strike_contains", global_position)):
+			_felt[id] = true
+			landed = true
+	for shot: Node in _arena.get_children():
+		var reach := 0.0
+		if shot is AshCasterBolt:
+			reach = (shot as AshCasterBolt).hit_radius
+		elif shot is AshGardenArrow and (shot as AshGardenArrow).state == AshGardenArrow.State.FLYING:
+			reach = (shot as AshGardenArrow).def.hit_radius_m
+		else:
+			continue
+		var at := (shot as Node3D).global_position
+		if _felt.has(shot.get_instance_id()) or _flat(at - global_position) > reach \
+				or absf(at.y - global_position.y - AIM_HEIGHT_M) > STRUCK_HEIGHT_M:
+			continue
+		_felt[shot.get_instance_id()] = true
+		landed = true
+	return landed
+
+## The draw, the cast and a forming Still break. An arrow already in the air, a route's shot, a pulled body and an
+## open zone stay as they are.
+func _interrupt() -> void:
+	_hurt_left = _r04.interrupt_ticks
+	_hurt_immune_left = _r04.interrupt_ticks + _r04.interrupt_grace_ticks
+	_arrows = _arrows.filter(func(s: Dictionary) -> bool: return not (s.has("foe") and s.node == null))
+	_bow_left = _r04.bow_period_ticks
+	if _r04.interrupt_breaks_still and is_instance_valid(_zone) and _zone.phase == AshGardenStillZone.Phase.WARN:
+		_drop_zone()
+		_recharge_left = 0.0
+		_recharge_started = false
+	_thread_left = 0.0
+	_set_pose(&"hurt")
+	_show_sign([])
+	Sound.play("hit_armored_clank")
 
 # ---- who is who --------------------------------------------------------------
 
@@ -575,7 +764,7 @@ func _turn_toward(direction: Vector3, weight: float) -> void:
 # ---- poses -------------------------------------------------------------------
 
 func _busy() -> bool:
-	return _pose == &"cast" or _pose == &"whip" or _pose == &"draw" or _pose == &"loose"
+	return _pose == &"cast" or _pose == &"whip" or _pose == &"draw" or _pose == &"loose" or _pose == &"hurt"
 
 func _set_pose(pose: StringName) -> void:
 	if pose != _pose:
@@ -603,6 +792,8 @@ func _present_body() -> void:
 			_body.call(&"present", &"loose", _pose_age / LOOSE_TICKS)
 			if _pose_age >= LOOSE_TICKS:
 				_set_pose(&"idle")
+		&"hurt":
+			_body.call(&"present", &"hop", _pose_age / maxf(_r04.interrupt_ticks, 1.0))
 		&"run":
 			_body.call(&"present", &"run", 0.0, _jog_rate)
 		&"walk":
@@ -618,6 +809,9 @@ func _advance_arrows(ticks: float) -> void:
 		shot.age += ticks
 		if shot.age < 0.0:
 			continue
+		# Her own arrows follow the body they were loosed at.
+		if shot.has("foe") and _same_life(shot.foe, shot.id):
+			shot.at = (shot.foe as Node3D).global_position + Vector3.UP * AIM_HEIGHT_M
 		var at: Vector3 = shot.at
 		if shot.node == null:
 			shot.from = global_position + Vector3.UP * 1.35
@@ -633,9 +827,17 @@ func _advance_arrows(ticks: float) -> void:
 		if not ahead.is_zero_approx():
 			node.global_basis = Basis.looking_at(ahead.normalized(), Vector3.RIGHT if absf(ahead.normalized().y) > 0.99 else Vector3.UP)
 		if t >= 1.0:
+			# Wait out Kane's unsettled hit on the same body, so her damage never feeds its weapon-matchup correction.
+			if shot.has("foe") and _same_life(shot.foe, shot.id):
+				var receiver := (shot.foe as Node).get_node_or_null("HitReceiver") as HitReceiver
+				if receiver != null and receiver.has_pending_reactions():
+					continue
 			node.queue_free()
 			shot.done = true
-			landed.append(at)
+			if shot.has("foe"):
+				_wound(shot)
+			else:
+				landed.append(at)  # a route's shot: routes listen for arrow_landed
 			var fx := AshCombatFx.find(self)
 			if fx != null:
 				fx.arrow_lands(at, from)
