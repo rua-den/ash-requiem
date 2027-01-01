@@ -1,0 +1,12 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/assassin/assassin.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/optional/mini_bosses/watch_knife.gd" id="2"]
+[ext_resource type="Resource" path="res://game/campaign/optional/mini_bosses/watch_knife_tuning.tres" id="3"]
+[ext_resource type="Resource" path="res://game/campaign/optional/mini_bosses/watch_knife_bolt.tres" id="4"]
+
+[node name="WatchKnife" instance=ExtResource("1")]
+script = ExtResource("2")
+tuning = ExtResource("3")
+bolt = ExtResource("4")
+size = 1.15

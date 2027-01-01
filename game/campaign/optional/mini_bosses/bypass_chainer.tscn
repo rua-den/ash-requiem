@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/chainbearer/chainbearer.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/optional/mini_bosses/bypass_chainer.gd" id="2"]
+[ext_resource type="Resource" path="res://game/campaign/optional/mini_bosses/bypass_chainer_tuning.tres" id="3"]
+
+[ext_resource type="Resource" path="res://game/campaign/optional/mini_bosses/bypass_chainer_return.tres" id="4"]
+
+[node name="BypassChainer" instance=ExtResource("1")]
+script = ExtResource("2")
+tuning = ExtResource("3")
+return_sweep = ExtResource("4")
+size = 1.15
+leash = Rect2(1.4, -30.6, 6.2, 5.4)

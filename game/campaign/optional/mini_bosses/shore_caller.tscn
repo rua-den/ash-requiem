@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/enemy/caster/caster.tscn" id="1"]
+[ext_resource type="Script" path="res://game/campaign/optional/mini_bosses/shore_caller.gd" id="2"]
+[ext_resource type="Resource" path="res://game/campaign/optional/mini_bosses/shore_caller_tuning.tres" id="3"]
+
+[node name="ShoreCaller" instance=ExtResource("1")]
+script = ExtResource("2")
+tuning = ExtResource("3")
+spread_degrees = 22.0
+brace_after_hits = 3
+brace_seconds = 2.0
+size = 1.15

@@ -63,7 +63,10 @@ func _run() -> void:
 			break
 		_room.enemies = _arena.grunts
 		for body: Node in _arena.grunts:
-			attacks[body.get_script().get_global_name()] = body.attacks_started
+			# The post's spear is a mini-boss built on the lancer.
+			var script: Script = body.get_script()
+			var kind := script.get_global_name()
+			attacks[kind if kind != &"" else script.get_base_script().get_global_name()] = body.attacks_started
 		_bot.step()
 		await physics_frame
 	_bot.release()
