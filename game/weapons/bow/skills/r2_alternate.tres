@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AshSkillDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+
+[sub_resource type="Resource" id="act_rail"]
+script = ExtResource("1_action")
+action_id = &"bow_skill_twin_rail_r2"
+animation_key = &"bow_heavy_release_anim"
+startup_seconds = 0.2
+active_seconds = 0.1
+recovery_seconds = 0.35
+hit_windows = Array[Vector2]([])
+queue_windows = Array[Vector2]([Vector2(0.38, 0.6495)])
+follow_up_ids = Array[StringName]([&"bow_light"])
+payload = {&"damage": 12.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.35, &"knockback_speed_mps": 2.0, &"hitstop_seconds": 0.05, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"bow_skill_scatter_hit"}
+tags = Array[StringName]([&"skill"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+
+[resource]
+script = ExtResource("2_skill")
+id = &"bow_twin_rail"
+display_name = "Twin Rail"
+description = "Fire two parallel arrows along separate rails. The center lane is open; each enemy can take only one arrow."
+action = SubResource("act_rail")
+cooldown_ticks = 540
+plus_damage_mult = 1.0
+fx_color = Color(1, 0.85, 0.35, 1)

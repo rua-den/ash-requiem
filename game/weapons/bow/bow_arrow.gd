@@ -96,11 +96,11 @@ func _step_flight() -> void:
 	var end := to
 	var world_hit := false
 	if space != null:
-		var world := _world_hit(space, from, to)
+		var world := sweep_world_sphere(space, from, to, spec.radius_m) if spec.parallel_offset_m > 0.0 else _world_hit(space, from, to)
 		if not world.is_empty():
 			end = world["position"]
 			world_hit = true
-		var stop_at := _hit_enemies(space, from, end)
+		var stop_at := -1.0 if spec.parallel_offset_m > 0.0 and world_hit and from.is_equal_approx(end) else _hit_enemies(space, from, end)
 		if stop_at >= 0.0:
 			end = from.lerp(end, stop_at)
 			world_hit = false
@@ -126,6 +126,58 @@ func _orient() -> void:
 	dir = dir.normalized()
 	var up := Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT
 	global_basis = Basis.looking_at(dir, up)
+
+## Exact sphere motion for optional rails only, including initial/endpoint overlap.
+## World layer also includes non-static actors. Ignore these by RID; a saturated or ambiguous
+## query fails closed rather than allowing a rail to clip through geometry.
+static func sweep_world_sphere(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3,
+		radius: float, ignored: Array[RID] = []) -> Dictionary:
+	if space == null or not from.is_finite() or not to.is_finite() or not is_finite(radius) or radius <= 0.0:
+		return {"position": from}
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = shape
+	params.collision_mask = WORLD_MASK
+	params.collide_with_areas = false
+	params.collide_with_bodies = true
+	var excluded: Array[RID] = ignored.duplicate()
+	for attempt: int in MAX_WORLD_RETRIES:
+		params.exclude = excluded
+		params.motion = Vector3.ZERO
+		params.transform = Transform3D(Basis.IDENTITY, from)
+		var initial := space.intersect_shape(params, MAX_RESULTS)
+		if initial.size() >= MAX_RESULTS:
+			return {"position": from}
+		for row: Dictionary in initial:
+			if row.collider is StaticBody3D:
+				return {"position": from}
+			excluded.append(row.rid)
+		params.exclude = excluded
+		params.motion = to - from
+		var motion := space.cast_motion(params)
+		if motion.size() < 2:
+			return {"position": from}
+		var safe := from.lerp(to, motion[0])
+		var blocked := motion[0] < 1.0 or motion[1] < 1.0
+		var probe := from.lerp(to, motion[1]) if blocked else to
+		# Probe just beyond contact to identify its collider (the unsafe fraction can be tangent).
+		if blocked:
+			probe += (to - from).normalized() * 0.001
+		params.motion = Vector3.ZERO
+		params.transform = Transform3D(Basis.IDENTITY, probe)
+		var touched := space.intersect_shape(params, MAX_RESULTS)
+		if touched.size() >= MAX_RESULTS:
+			return {"position": safe}
+		var skipped := false
+		for row: Dictionary in touched:
+			if row.collider is StaticBody3D:
+				return {"position": safe}
+			excluded.append(row.rid)
+			skipped = true
+		if not skipped:
+			return {"position": safe} if blocked else {}
+	return {"position": from}
 
 ## First arena static on the segment (enemy bodies share layer 1 and are skipped).
 func _world_hit(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
@@ -160,7 +212,9 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 		for result in space.intersect_shape(params, MAX_RESULTS):
 			var hurtbox := result.get("collider") as Hurtbox
 			var receiver: HitReceiver = hurtbox.get_hit_receiver() if hurtbox != null else null
-			if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0 or not receiver.is_alive():
+			if receiver == null or receiver.receiver_id <= 0 or receiver.team_id <= 0:
+				continue
+			if not receiver.is_alive() and not _volley_capped(receiver.receiver_id):
 				continue
 			if receiver.receiver_id == attacker_receiver_id or receiver.team_id == attacker_team:
 				continue
@@ -181,8 +235,8 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 			return float(entry["t"])
 		var receiver := entry["receiver"] as HitReceiver
 		var on_boss := spec.boss_arrow_cap > 0 and BossLimits.boss_of(receiver) != null
-		if on_boss and int(volley_hits.get(receiver.receiver_id, 0)) >= spec.boss_arrow_cap:
-			# The boss has had its share of this volley: the arrow stops on it and does nothing.
+		if _volley_capped(receiver.receiver_id) or (on_boss and int(volley_hits.get(receiver.receiver_id, 0)) >= spec.boss_arrow_cap):
+			# This receiver has had its share of this volley; contact still stops the arrow.
 			accepted_receiver_ids[receiver.receiver_id] = true
 			hits_left -= 1
 			if hits_left <= 0:
@@ -199,7 +253,7 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 		if event.is_empty():
 			continue
 		accepted_receiver_ids[receiver.receiver_id] = true
-		if on_boss:
+		if on_boss or spec.volley_receiver_cap > 0:
 			volley_hits[receiver.receiver_id] = int(volley_hits.get(receiver.receiver_id, 0)) + 1
 		last_events.append(event)
 		receiver.request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
@@ -208,3 +262,6 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 		if hits_left <= 0:
 			return float(entry["t"])
 	return -1.0
+
+func _volley_capped(receiver_id: int) -> bool:
+	return spec.volley_receiver_cap > 0 and int(volley_hits.get(receiver_id, 0)) >= spec.volley_receiver_cap
