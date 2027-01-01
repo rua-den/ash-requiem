@@ -1,12 +1,12 @@
 extends SmokeBase
 ## R05-08 boss rematch. Every boss is started from the title screen with real key, pad or mouse events, walked to until
-## it is live, ended, and left through the choice it offers. No user:// file may change by a byte from the first rematch to
-## the last.
-## FIXTURES: the chapter saves that prove the bosses beaten; each win and loss is forced (the boss's own yield signal or
-## the memory run's transaction, and the player's `died` signal), no fight is played out.
+## it is live, ended, and left through the choice it offers. No non-engine user:// file may change during any rematch.
+## I–III complete and replay via save transactions. Varkhan's win/loss are real input-driven fights;
+## the remaining bosses use fixture outcomes. Campaign Continue is separate from the byte-for-byte rematch check.
 
 const Gate := preload("res://game/campaign/throne/logic/seal_gate.gd")
 const ChapterStyle := preload("res://game/style/chapter/chapter_style.gd")
+const Corruption := preload("res://game/progression/corruption/corruption.gd")
 const DIR := "user://rematch_smoke"
 ## Engine-owned folders of user://, written by Godot itself.
 const ENGINE_DIRS: Array[String] = ["logs", "shader_cache", "vulkan"]
@@ -20,12 +20,15 @@ var _owners: Array[GDScript] = []
 var _old: Array[String] = []
 var _old_paths := {}
 var _before: Dictionary = {}
+var _replays: Dictionary = {}
 var _arena: Node3D
 var _held := {}
 
 func _run() -> void:
 	IsolatedUserConfig.begin("boss_rematch")
 	InputSettings.reset_to_defaults()
+	PlaytestSession.fixed_seed = 17
+	seed(17)
 	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_KEYBOARD
 	_redirect()
 	await _rematches()
@@ -42,11 +45,12 @@ func _redirect() -> void:
 		_old.append(owner.save_path)
 		owner.save_path = "%s/slot%d.cfg" % [DIR, _owners.size()]
 	_old_paths = {"style": ChapterStyle.save_path, "mastery": AshWeaponMastery.save_path, "records": RunRecords.config_path,
-		"arsenal": AshStoryArsenal.choice_path, "logs": PlaytestLogger.log_dir}
+		"arsenal": AshStoryArsenal.choice_path, "logs": PlaytestLogger.log_dir, "corruption": Corruption.save_path}
 	ChapterStyle.save_path = DIR + "/style.cfg"
 	AshWeaponMastery.save_path = DIR + "/mastery.cfg"
 	RunRecords.config_path = DIR + "/records.cfg"
 	AshStoryArsenal.choice_path = DIR + "/arsenal.cfg"
+	Corruption.save_path = DIR + "/corruption.cfg"
 	PlaytestLogger.log_dir = DIR + "/logs"
 
 func _restore() -> void:
@@ -57,6 +61,7 @@ func _restore() -> void:
 	AshWeaponMastery.save_path = _old_paths.mastery
 	RunRecords.config_path = _old_paths.records
 	AshStoryArsenal.choice_path = _old_paths.arsenal
+	Corruption.save_path = _old_paths.corruption
 	PlaytestLogger.log_dir = _old_paths.logs
 	_wipe(DIR)
 
@@ -69,17 +74,59 @@ func _wipe(folder: String) -> void:
 
 # ---- fixtures ------------------------------------------------------------------
 
-## A beaten boss as its chapter's own save records it.
+## Credit authored encounter actors through the same progression transactions as the field.
+func _groups(run: Variant, ids: Array) -> void:
+	for id: String in ids:
+		if not run.activate(id):
+			_check(false, "fixture cannot activate " + id)
+			return
+		for actor: Dictionary in run.actors(id):
+			_check(run.register_spawn(actor.id, run.active_attempt)
+				and run.record_death(actor.id, run.active_attempt).accepted, "fixture credits " + String(actor.id))
+
+## An earned seal in a different, unfinished replay, not a seal patched into a blank slot.
+func _seed_replay(slot: int) -> void:
+	var run: Variant = _owners[slot].Run.new(_owners[slot].save_path)
+	_check(run.start_new(), "start first clear")
+	match slot:
+		0:
+			_check(run.complete_opening(), "opening")
+			_groups(run, ["01a", "01b", "02a", "02b", "A1", "A2", "A3", "A4", "04a", "04b"])
+			_check(run.operate_court_winch(), "court winch")
+			_groups(run, ["04c"])
+			_check(run.change_map(2), "Veyr second map")
+			_groups(run, ["05a", "05b"])
+			_check(run.stop_machine(), "machine")
+			_groups(run, ["05c", "05d", "05e"])
+			_check(run.open_red_door(), "red door")
+			_groups(run, ["06"])
+			_check(run.mark_outro_seen(), "Veyr ending")
+		1:
+			_groups(run, ["07a", "07b", "07c", "07d", "07e", "07f", "07g"])
+			_check(run.change_map(4), "Garden second map")
+			_groups(run, ["08a", "08b", "U1", "U2", "U3", "08c", "08d", "09"])
+			_check(run.finish_rebirth(), "Garden ending")
+		2:
+			_groups(run, ["10a", "10b", "10c", "10d", "10e", "10f", "10z"])
+			_check(run.finish_ending(), "Morthis ending")
+	_check(run.chapter_complete and run.has_entitlement(Gate.IDS[slot]), "earned seal")
+	var first: String = run.run_id
+	_check(run.start_new(), "start replay")
+	if slot == 0:
+		_check(run.complete_opening(), "replay past films")
+	_groups(run, [["01a", "01b", "02a", "02b"], ["07a", "07b", "07c"], ["10a", "10b", "10c"]][slot])
+	_check(run.run_id != first and not run.chapter_complete and run.has_entitlement(Gate.IDS[slot]),
+		"unfinished replay still grants the rematch")
+	_replays[slot] = {"map": run.current_map, "checkpoint": run.local_checkpoint(), "id": run.run_id,
+		"cleared": run.cleared_groups.duplicate(), "store": _owners[slot].save_path}
+
 func _seed(slot: int) -> void:
+	if slot < 3:
+		_seed_replay(slot)
+		return
 	var run: RefCounted = _owners[slot].Run.new(_owners[slot].save_path)
 	var state: Dictionary = run.call("_snapshot")
-	if slot < 3:
-		state.entitlements[Gate.IDS[slot]] = true
-		if slot == 1:
-			state.kagari_reborn = true
-		if slot == 2:
-			state.entitlements[MorthisChapter.Run.ENDING_ACK] = true
-	elif slot < 8:
+	if slot < 8:
 		state.seal = true
 		state.ending_ack = true
 	else:
@@ -91,7 +138,7 @@ func _seed(slot: int) -> void:
 func _snapshot(folder: String = "user://") -> Dictionary:
 	var found := {}
 	for file: String in DirAccess.get_files_at(folder):
-		found[folder.path_join(file)] = FileAccess.get_md5(folder.path_join(file))
+		found[folder.path_join(file)] = FileAccess.get_sha256(folder.path_join(file))
 	for sub: String in DirAccess.get_directories_at(folder):
 		if not (folder == "user://" and sub in ENGINE_DIRS):
 			found.merge(_snapshot(folder.path_join(sub)))
@@ -129,17 +176,26 @@ func _rematches() -> void:
 		"nine bosses beaten: %s" % str(BossRematch.beaten()))
 	await _close_kagari_notice(menu)
 	await _check_ten_rows_fit(menu)
+	var high: RefCounted = Corruption.load_saved()
+	high.join(_replays[0].id)
+	for i: int in Corruption.rules.max_level:
+		high.add_death()
+	_check(high.flush() == OK and Corruption.load_saved().level == Corruption.rules.max_level
+		and AshCompanionBond.chapters_cleared() >= 5, "real save has max Corruption and enough seals for Bond III")
 	var blocked := UserConfig.blocked_count
 	_before = _snapshot()
+	print("REMATCH_BEFORE snapshot_sha256=", JSON.stringify(_before).sha256_text())
 	_check(_before.size() >= 9, "the snapshot holds the chapter saves")
 
 	var index := 0
 	for id: StringName in BossRematch.BOSSES:
 		if not await _rematch(id, index):
 			return
+		if index < 3:
+			if not await _quit_midfight(id, index) or not await _continue_replay(index):
+				return
 		index += 1
 
-	await _quit_midfight()
 	_check(UserConfig.blocked_count == blocked, "no write to a real config was even tried")
 	await _preview_replay()
 
@@ -176,7 +232,11 @@ func _rematch(id: StringName, index: int) -> bool:
 	_check(AshCompanionKagari.card_tier == 0, label + ": Kagari brings no Bond")
 	_unchanged(label + " fight")
 
-	_win(id)
+	if index == 0:
+		if not await _live_veyr(true):
+			return false
+	else:
+		_win(id)
 	if not await _choice():
 		_check(false, label + ": the win offers a choice")
 		return false
@@ -186,7 +246,7 @@ func _rematch(id: StringName, index: int) -> bool:
 		and current_scene == _arena, label + ": no ending or results follow")
 	_unchanged(label + " win")
 
-	if index == 0 or id == ThroneChapter.ID:
+	if index < 3 or id == ThroneChapter.ID:
 		await _accept(pad)  # RETRY holds the focus
 		if not await _arena_up():
 			_check(false, label + ": retry reloads")
@@ -194,7 +254,11 @@ func _rematch(id: StringName, index: int) -> bool:
 		if not await _reach_boss(id):
 			_check(false, label + ": the boss stands again after retry")
 			return false
-		_arena.player.died.emit()
+		if index == 0:
+			if not await _live_veyr(false):
+				return false
+		else:
+			_arena.player.died.emit()
 		if not await _choice():
 			_check(false, label + ": the loss offers a choice")
 			return false
@@ -224,28 +288,63 @@ func _rematch(id: StringName, index: int) -> bool:
 	return true
 
 ## Leaving through the pause menu ends the rematch too: the next Campaign reads the real saves again.
-func _quit_midfight() -> void:
+func _quit_midfight(id: StringName, index: int) -> bool:
 	var menu: Variant = current_scene
 	await _click(menu.rematch_button)
-	await _click(menu.rematch_list.choices[0])
-	if not await _arena_up() or not await _reach_boss(VeyrChapter.ID):
+	await _click(menu.rematch_list.choices[index])
+	if not await _arena_up() or not await _reach_boss(id):
 		_check(false, "mid-fight quit: the fight starts")
-		return
+		return false
 	await _tap_key(KEY_ESCAPE)
 	var button := _find(_arena, func(node: Node) -> bool: return node is Button and node.text == "MAIN MENU" and node.is_visible_in_tree())
 	if button == null:
 		_check(false, "mid-fight quit: the pause menu offers Main Menu")
-		return
+		return false
 	(button as Button).grab_focus()
 	await _accept(false)
 	if not await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == PlaytestSession.MENU_SCENE, 1200):
 		_check(false, "mid-fight quit: the title opens")
-		return
+		return false
 	await _frames(5)
-	_check(not BossRematch.active() and not paused and VeyrChapter.run == null
+	_check(not BossRematch.active() and not paused and _owners[index].run == null
 		and (current_scene.rematch_list == null or not current_scene.rematch_list.visible),
 		"mid-fight quit: the memory run is dropped")
 	_unchanged("mid-fight quit")
+	return true
+
+## Select Continue on the real chooser. Snapshot before this: a real campaign is *supposed* to log.
+func _continue_replay(slot: int) -> bool:
+	var menu: Variant = current_scene
+	await _click(menu.campaign_button)
+	var button: Button = [menu.veyr_continue_button, menu.garden_continue_button, menu.morthis_continue_button][slot]
+	if button == null or not button.is_visible_in_tree() or button.disabled:
+		_check(false, "earned replay Continue not offered: %s" % slot)
+		return false
+	button.grab_focus()
+	if not await _until(func() -> bool: return menu._chapter_visible(button), 120):
+		_check(false, "Continue focus did not scroll into view: rect=%s viewport=%s focus=%s" % [
+			button.get_global_rect(), menu._chapter_scroll.get_global_rect(), root.gui_get_focus_owner()])
+		return false
+	await _accept(false)
+	if not await _arena_up():
+		_check(false, "Continue did not open the native arena for slot %s" % slot)
+		return false
+	var run: Variant = _arena.get("_campaign_route").run
+	var want: Dictionary = _replays[slot]
+	_check(_arena.campaign_stage == want.map and run.current_map == want.map and run.local_checkpoint() == want.checkpoint
+		and run.run_id == want.id and run.cleared_groups == want.cleared and run._store._path == want.store
+		and not BossRematch.active(), "real Continue restores map, checkpoint, groups, replay ID and durable store: %s" % slot)
+	var corruption: RefCounted = _arena.get("_corruption")
+	var fighter := CharacterRegistry.get_def(CharacterRegistry.campaign_fighter())
+	_check(corruption != null and corruption.level == Corruption.rules.max_level
+		and is_equal_approx(_arena.player.max_health, roundf(fighter.max_health * corruption.vitality_scale(AshDifficulty.current().id)))
+		and is_equal_approx(_arena.player.demon_energy.gain_scale, corruption.demon_gain_scale()),
+		"Continue reapplies the real campaign's high Corruption, unlike the rematch")
+	print("REMATCH_CONTINUE chapter=", CampaignBook.chapter, " map=", run.current_map, " cp=", run.local_checkpoint(),
+		" groups=", run.cleared_groups.size(), " replay_id_preserved=", run.run_id == want.id, " store=", run._store._path)
+	await _title()
+	_before = _snapshot()  # new reference after legitimate gameplay
+	return true
 
 ## F6 on a late map, then Replay on its Results: the replay keeps to memory.
 func _preview_replay() -> void:
@@ -302,6 +401,9 @@ func _arena_up() -> bool:
 
 ## The campaign's fighter and story weapons, and none of the recorders.
 func _check_kit(label: String) -> void:
+	var fighter := CharacterRegistry.get_def(CharacterRegistry.campaign_fighter())
+	_check(_arena.get("_corruption") == null and is_equal_approx(_arena.player.max_health, fighter.max_health)
+		and is_equal_approx(_arena.player.demon_energy.gain_scale, 1.0), label + ": unmodified vitality and Demon gain")
 	var expected := AshStoryArsenal.loadout().slots.map(func(def: WeaponDef) -> StringName: return def.id if def else &"")
 	var held: Array = _arena.player.weapon_loadout.slots.map(func(def: WeaponDef) -> StringName: return def.id if def else &"")
 	_check(held == expected, "%s: story weapons %s" % [label, held])
@@ -369,6 +471,49 @@ func _steer(world: Vector3) -> void:
 		if _held.get(pair[0], false) != pair[1]:
 			_held[pair[0]] = pair[1]
 			_send_key(pair[0], pair[1])
+
+## Drive the native Varkhan with the same physical keys used to reach him. Never set health, move a body or emit a result.
+func _live_veyr(attack: bool) -> bool:
+	var boss := _live_boss(VeyrChapter.ID) as AshElite
+	var hits := 0
+	var damage := [0.0]
+	_arena.player.damaged.connect(func(event: Dictionary) -> void: damage[0] += float(event.damage))
+	var ticks := 0
+	var guarding := false
+	var last_dodge := -60
+	while ticks < 5400 and is_instance_valid(boss) and not _arena.finished:
+		var off: Vector3 = (boss.global_position - _arena.player.motor.global_position) * Vector3(1, 0, 1)
+		var threat := boss.get_threat()
+		var impending := attack and bool(threat.get("threatening", false)) and float(threat.get("seconds_to_strike", 1)) < 0.16
+		var block := impending and not bool(threat.get("unblockable", false))
+		if block != guarding:
+			_send_key(KEY_L, block)
+			guarding = block
+		if impending and not block and ticks - last_dodge > 24:
+			_steer(-off)
+			_send_key(KEY_F, true)
+			_send_key(KEY_F, false)
+			last_dodge = ticks
+		else:
+			_steer(off if off.length() > 1.55 or _arena.player.motor.facing.dot(off.normalized()) < 0.5 else Vector3.ZERO)
+			if attack and not impending and off.length() < 2.35 and ticks % 14 == 0:
+				var key := KEY_K if ticks % 56 == 0 else KEY_J
+				_send_key(key, true)
+				_send_key(key, false)
+		hits = maxi(hits, boss.receiver.hit_count)
+		ticks += 1
+		await physics_frame
+	_steer(Vector3.ZERO)
+	if guarding:
+		_send_key(KEY_L, false)
+	var won := BossRematch.won()
+	var passed: bool = _arena.finished and ((won and hits > 0) if attack else (_arena.player.is_dead() and damage[0] > 0))
+	var label := "native Varkhan attack=%s won=%s ticks=%d hits=%d damage_taken=%.1f HP=%.1f difficulty=%s weapon=%s snapshot_sha256=%s" % [
+		attack, won, ticks, hits, damage[0], _arena.player.health, AshDifficulty.current().id, _arena.player.weapon_loadout.slots[0].id,
+		JSON.stringify(_snapshot()).sha256_text()]
+	print(label)
+	_check(passed, label)
+	return passed
 
 func _win(id: StringName) -> void:
 	var route: Variant = _arena.get("_campaign_route")
