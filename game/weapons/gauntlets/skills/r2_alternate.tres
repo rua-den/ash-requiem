@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AshSkillDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+
+[sub_resource type="Resource" id="anvil_action"]
+script = ExtResource("1_action")
+action_id = &"gauntlets_skill_anvil_gate_r2"
+animation_key = &"gauntlets_heavy_dive_anim"
+startup_seconds = 0.4
+active_seconds = 0.1
+recovery_seconds = 0.45
+hit_windows = Array[Vector2]([Vector2(0.4, 0.5)])
+queue_windows = Array[Vector2]([Vector2(0.6, 0.9495)])
+follow_up_ids = Array[StringName]([&"gauntlets_light_1"])
+payload = {&"damage": 20.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.35, &"knockback_speed_mps": 1.5, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"gauntlets_skill_anvil_gate_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 5
+arc_distance_samples = 4
+arc_radius = 0.4
+arc_min_distance = 0.65
+arc_max_distance = 2.5
+arc_half_angle_degrees = 30
+contact_reach_m = 0.3
+requires_world_clear = true
+
+[resource]
+script = ExtResource("2_skill")
+id = &"gauntlets_anvil_gate"
+display_name = "Anvil Gate"
+description = "Commit to a short frontal strike with added posture. An exposed opening matters; a raised shield still blocks."
+action = SubResource("anvil_action")
+cooldown_ticks = 840
+posture = 45
+fx_color = Color(0.72, 0.6, 1, 1)
