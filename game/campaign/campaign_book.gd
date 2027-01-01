@@ -107,6 +107,7 @@ static func new_game_plus_active() -> bool:
 	return saved.load_save() == OK and saved.has_entitlement(VeyrChapter.Run.NEW_GAME_PLUS)
 
 static func reset() -> void:
+	BossRematch.leave()
 	chapter = VeyrChapter.ID
 	VeyrChapter.reset_opening()
 	GardenChapter.reset()

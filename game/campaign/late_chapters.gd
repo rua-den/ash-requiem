@@ -33,6 +33,11 @@ class Entry:
 		return adapter.call("peek")
 
 	func enter(restart: bool) -> Error:
+		# Replay from the Results of an F6 preview: its run has no file, and must not turn into the real save.
+		var held: RefCounted = adapter.get("run")
+		if restart and held != null and String(held.get("_store").get("_path")).is_empty():
+			adapter.call("reset")
+			return OK
 		if not available():
 			return ERR_UNAUTHORIZED
 		return adapter.call("replay" if restart else "resume")
