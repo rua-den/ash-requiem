@@ -348,7 +348,7 @@ func _pull() -> String:
 	_pull_used = true
 	var fx := AshCombatFx.find(self)
 	if fx != null:
-		fx.pull(from, centre)
+		fx.pull(Vector3(foe.global_position.x, _floor_of(foe), foe.global_position.z), _zone.global_position)
 	_thread_to = foe
 	_thread_left = THREAD_TICKS
 	_face_at(foe.global_position, 1.0)
