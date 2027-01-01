@@ -89,6 +89,7 @@ var _style_wiring := StyleWiring.new(style_meter, stats, mastery)
 var _roster := Roster.new(_rng, FIRST_STABLE_ID, SPAWN_RADIUS)
 var _waves := Waves.new(self)
 var _lab_range: LabRange
+var _r2_prototype := false
 var results: AshResultsScreen
 var finished := false
 ## Legacy diagnostic field. Normal Combat Lab entry starts without a modal intro.
@@ -124,6 +125,8 @@ func _ready() -> void:
 		PlaytestSession.endless = false
 		PlaytestSession.tutorial = false
 		CampaignBook.reset()
+	_r2_prototype = AshR2TrainingSession.claim(self)
+	var practice_range := PlaytestSession.is_lab() or _r2_prototype
 	if PlaytestSession.is_campaign():
 		campaign_stage = maxi(1, campaign_stage)
 		if BossRematch.active():
@@ -153,7 +156,7 @@ func _ready() -> void:
 		_elite_scene = load(ELITE_SCENE) as PackedScene
 	if ResourceLoader.exists(caster_scene_path):
 		_caster_scene = load(caster_scene_path) as PackedScene
-	if PlaytestSession.is_lab() or (PlaytestSession.endless and not training and _campaign_route == null):
+	if practice_range or (PlaytestSession.endless and not training and _campaign_route == null):
 		_variety = load(VARIETY_PATH) as EndlessVariety
 	var camera_scene := _load_scene(CAMERA_SCENE)
 	if camera_scene != null:
@@ -179,7 +182,7 @@ func _ready() -> void:
 		director = director_script.new()
 		add_child(director)
 		# Ranged enemies hold fire off screen: the scored challenge and Endless.
-		var gated := encounter != null or (_variety != null and not PlaytestSession.is_lab())
+		var gated := encounter != null or (_variety != null and not practice_range)
 		if gated and _campaign_route == null and camera_rig != null:
 			director.set("ranged_view", camera_rig.is_in_logical_viewport)
 	selector = AshTargetSelector.new()
@@ -188,17 +191,19 @@ func _ready() -> void:
 	_pool.prewarm(_grunt_scene, GRUNT_POOL)
 	if _elite_scene != null:
 		_pool.prewarm(_elite_scene, ELITE_POOL)
-	if _caster_scene != null and (encounter != null or PlaytestSession.is_lab()):
+	if _caster_scene != null and (encounter != null or practice_range):
 		_pool.prewarm(_caster_scene, CASTER_POOL)
 	if _variety != null:
 		for kind: StringName in _variety.scenes:
-			_pool.prewarm(_variety.scenes[kind], 1 if PlaytestSession.is_lab() else _variety.pool_size(kind))
-		if not PlaytestSession.is_lab():
+			_pool.prewarm(_variety.scenes[kind], 1 if practice_range else _variety.pool_size(kind))
+		if not practice_range:
 			for kind: StringName in _variety.endless_scenes:
 				_pool.prewarm(_variety.endless_scenes[kind], _variety.pool_size(kind))
 			if _caster_scene != null:
 				_pool.prewarm(_caster_scene, _variety.pool_size(&"caster"))
 	player = player_scene.instantiate()
+	if _r2_prototype:
+		player.skills.power_source = AshR2TrainingSession.clean_power
 	add_child(player)
 	if encounter != null and _campaign_route == null:
 		# Built after the player so these kinds still tick after them, as a body built on spawn does (dodge timing).
@@ -243,6 +248,9 @@ func _ready() -> void:
 			player.set_loadout(AshStoryArsenal.loadout())
 		var fighter := CharacterRegistry.campaign_fighter()
 		character_kit = CharacterRegistry.apply_to(player, fighter, VeyrChapter.skin() if fighter == VeyrChapter.FIGHTER_ID else null)
+	elif _r2_prototype:
+		player.set_loadout(AshR2TrainingSession.loadout_for(self))
+		character_kit = CharacterRegistry.apply_to(player, CharacterRegistry.DEFAULT_ID)
 	else:
 		if player.has_method("set_loadout"):
 			player.set_loadout(WeaponRegistry.load_loadout())
@@ -255,7 +263,7 @@ func _ready() -> void:
 		pause_menu.set("player", player)
 	# Practice modes award no progression, and neither does a fighter only the dev flag offers.
 	var dev_only := CharacterRegistry.is_dev_only(StringName(player.get_meta("character_id", &"")))
-	_settlement.banks_progress = not dev_only
+	_settlement.banks_progress = not dev_only and not _r2_prototype
 	if not PlaytestSession.is_training() and not dev_only and _rematch == null:
 		var weapon_mastery := AshMasteryObserver.new()
 		weapon_mastery.name = "WeaponMastery"
@@ -316,7 +324,7 @@ func _ready() -> void:
 		tutorial.bind(self)
 	else:
 		_prepare_wave_one()
-		if PlaytestSession.is_lab():
+		if practice_range:
 			_lab_range = LabRange.new(self)
 			_lab_range.start()
 
@@ -649,6 +657,7 @@ func _flush_settlement() -> void:
 		_corruption.flush()
 
 func _exit_tree() -> void:
+	AshR2TrainingSession.release(self)
 	if _corruption != null:
 		_corruption.arena_left()
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
@@ -707,18 +716,27 @@ func _continue_to_region(id: StringName) -> void:
 
 ## Immediate clean new run: the scene reload frees every enemy, soul, style and timer.
 func restart() -> void:
+	if _r2_prototype and not AshR2TrainingSession.prepare_restart(self):
+		return
 	get_tree().paused = false
 	Engine.time_scale = 1.0
-	get_tree().reload_current_scene()
+	var error := get_tree().reload_current_scene()
+	if error != OK and _r2_prototype:
+		AshR2TrainingSession.clear()
 
 ## Leaving an unfinished Endless run from Pause still enters it on the local board.
 func abandon_run() -> void:
+	if AshR2TrainingSession.active_for(self):
+		AshR2TrainingSession.clear()
+		return
 	if finished or not PlaytestSession.endless:
 		return
 	finished = true
 	_settlement.record_abandoned(elapsed, wave)
 
 func _to_menu() -> void:
+	if AshR2TrainingSession.active_for(self):
+		AshR2TrainingSession.clear()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file(PlaytestSession.MENU_SCENE)
