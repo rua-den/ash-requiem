@@ -175,7 +175,7 @@ func _fill_skill(slot: String, skills: AshSkillSet, gained: PackedStringArray) -
 		cooldown.text = "%s s" % _number(seconds)
 		var level := profile.weapon_level(weapon.id)
 		if level > 0 and rules.upgrade_cooldown_mults[level - 1] < 1.0:
-			cooldown.text += "  (Lab %s s)" % _number(seconds * rules.upgrade_cooldown_mults[level - 1])
+			cooldown.text += "  (upgraded %s s)" % _number(seconds * rules.upgrade_cooldown_mults[level - 1])
 	var notes: PackedStringArray = []
 	if slot == "b":
 		notes.append(story_note(weapon.id))
@@ -243,7 +243,7 @@ func _fill_upgrade() -> void:
 		upgrade_button.text = "CONFIRM: SPEND %d, NO REFUND" % rules.upgrade_costs[level]
 	else:
 		upgrade_button.text = "BUY UPGRADE %s  ·  %d" % [ROMAN[level], rules.upgrade_costs[level]]
-	cinder_label.text = "You have %d Cinders. Upgrades count in The Lab and Endless, like the Skill Tree." % profile.cinders
+	cinder_label.text = "You have %d Cinders. Upgrades count in every mode but the tutorial." % profile.cinders
 
 ## The first press asks, the second buys: an upgrade is never refunded.
 func press_upgrade() -> void:
