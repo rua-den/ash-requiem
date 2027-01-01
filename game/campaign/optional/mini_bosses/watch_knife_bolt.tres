@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AshCasterTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/enemy/caster/caster_tuning.gd" id="1_tuning"]
+
+; PROVISIONAL (R05-05): the bolt the Watch Knife throws. Only the windup and the bolt's fields are read.
+
+[resource]
+script = ExtResource("1_tuning")
+windup_seconds = 0.6
+damage = 12.0
+bolt_speed = 10.0

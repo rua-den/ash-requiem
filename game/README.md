@@ -73,7 +73,12 @@ Mastery XP or play log. A win or a fall offers **Retry** or the boss list.
 is one place that wakes its bodies when Kane walks in and stands them down when Kane leaves, pays and saves nothing, and
 never raises a body already killed until the map loads again. Positions and text for IV to VIII are in
 [posts.gd](campaign/optional/posts.gd); [side_yard.gd](campaign/optional/side_yard.gd) builds a yard off a chapter's
-east edge. IV's proof-bearer is the optional mini-boss.
+east edge. The optional mini-bosses (R05-05, PROVISIONAL; count, place and reward are not decided by the owner) are IV's
+proof-bearer and, in [mini_bosses](campaign/optional/mini_bosses/), one body of the pair in V to VIII: V's Shore Caller (one
+shot leaves three wide), VI's Bypass Chainer (the chain comes round twice, the second with no safe middle), VII's Watch
+Knife (a bolt after the lunge) and VIII's Post Captain (the haft after the thrust). Their reward is IV's: the place's one
+line to read, with no soul, Cinders or save. Smoke: `tests/playtest/optional_mini_boss_smoke.gd`, which also holds their
+difficulty timing.
 
 See the [playable opening, controls and media](campaign/README.md#playable-opening).
 

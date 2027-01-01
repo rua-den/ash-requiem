@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AshCasterTuning" load_steps=2 format=3]
+
+; PROVISIONAL (R05-05): V's optional mini-boss. Fields not listed keep the Ash Caster's.
+
+[ext_resource type="Script" path="res://game/enemy/caster/caster_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+max_health = 260.0
+cooldown_seconds = 1.8
