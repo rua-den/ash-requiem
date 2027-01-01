@@ -36,6 +36,7 @@ func _run()->void:
 	sixth_state.rooms = 3
 	sixth_state.chapter_complete = true
 	sixth_state.road = false
+	sixth_state.leg = 3
 	_check(sixth._store.write(sixth_state) == OK, "fixture VI with the washout left in place")
 	var unrepaired_digest: String = FileAccess.get_sha256(GharothChapter.save_path)
 	var spare:=Run.new()
