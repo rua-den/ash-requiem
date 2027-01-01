@@ -315,6 +315,7 @@ func _ready() -> void:
 		set_loadout(preset)
 
 func _exit_tree() -> void:
+	skills.clear_r2_effects()
 	_stop_deflect_slowmo_preview(_deflect_slowmo_preview)
 	clear_issen_slowmo()
 
@@ -394,6 +395,7 @@ func _scaled(action: CombatAction) -> CombatAction:
 
 func _physics_process(delta: float) -> void:
 	physics_tick += 1
+	skills.advance_r2_effects()
 	if _slowmo_end_tick >= 0 and physics_tick >= _slowmo_end_tick:
 		clear_issen_slowmo()
 	collector.advance_collector_ticks()
@@ -1170,6 +1172,7 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 	if first < 0:
 		return false
 	skills.reset()  # an accepted loadout replacement cannot inherit buffered intent or a pending answer
+	skills.clear_r2_effects()
 	_weapons.teardown()
 	weapon_loadout = loadout
 	if loadout.active_def() == null:
@@ -1182,6 +1185,7 @@ func set_loadout(loadout: WeaponLoadout) -> bool:
 	_latched_facing_instance = 0
 	_weapons.clear_switch_state()
 	_weapons.activate(_active_slot)
+	skills.bind_r2_effects()
 	loadout_changed.emit(loadout)
 	weapon_log.emit("loadout_set", {"slots": loadout.ids()})
 	return true

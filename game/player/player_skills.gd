@@ -32,6 +32,10 @@ var _window_variant: Dictionary = {}  # [action instance id, window] -> the same
 var _struck_instance := 0
 var _answer_from := Vector3.INF
 var _answer_pending := false
+# Optional effects are owned by this player, never by saved progression.
+var _r2_seam: AshR2EpitaphSeam
+var _r2_reave: AshR2ReaveEffect
+var _r2_facing := Vector3.FORWARD
 
 func _init(player: Object) -> void:
 	_p = player
@@ -102,6 +106,61 @@ func clear_buffered_press() -> void:
 	_press_index = -1
 	_press_weapon = &""
 
+## Real-hit prototype effects belong to the actual admitted player and its RAM choices.
+## Ordinary modes never install a hook or run a geometry/LOS check on their behalf.
+func bind_r2_effects() -> void:
+	clear_r2_effects()
+	if not AshR2TrainingSession.active_for_player(_p as Node) or _p.is_dead() or _p.melee_hitbox == null:
+		return
+	if AshR2TrainingSession.chosen_for(_p as Node, &"katana") == AshR2EpitaphSeam.SKILL_ID:
+		_r2_seam = AshR2EpitaphSeam.new()
+		_r2_seam.bind(_p as Node)
+	if AshR2TrainingSession.chosen_for(_p as Node, &"chain_whip") == AshR2ReaveEffect.SKILL_ID:
+		_r2_reave = AshR2ReaveEffect.new()
+		_r2_reave.bind(_p as Node)
+	if _r2_seam != null or _r2_reave != null:
+		_p.melee_hitbox.set_r2_hit_hooks(_r2_prepare, _r2_accepted)
+
+func clear_r2_effects() -> void:
+	if (_r2_seam != null or _r2_reave != null) and is_instance_valid(_p.melee_hitbox):
+		_p.melee_hitbox.clear_r2_hit_hooks()
+	if _r2_seam != null:
+		_r2_seam.clear()
+		_r2_seam = null
+	if _r2_reave != null:
+		_r2_reave.clear()
+		_r2_reave = null
+
+func advance_r2_effects() -> void:
+	if _r2_seam == null and _r2_reave == null:
+		return
+	if not AshR2TrainingSession.active_for_player(_p as Node) or _p.is_dead():
+		clear_r2_effects()
+	elif _r2_seam != null:
+		_r2_seam.advance(int(_p.physics_tick))
+
+func _r2_prepare(action: CombatAction, receiver: HitReceiver, payload: Dictionary,
+		origin: Vector3, facing: Vector3, contact_clear: bool) -> Dictionary:
+	if _r2_seam != null:
+		payload = _r2_seam.prepare(action, receiver, payload, origin, facing, contact_clear)
+	if _r2_reave != null:
+		payload = _r2_reave.prepare(action, receiver, payload, origin, facing, contact_clear)
+	return payload
+
+func _r2_accepted(action: CombatAction, receiver: HitReceiver, event: Dictionary,
+		origin: Vector3, facing: Vector3, contact_clear: bool) -> void:
+	if _r2_seam != null:
+		_r2_seam.accepted(action, receiver, event, origin, facing, contact_clear)
+	if _r2_reave != null:
+		_r2_reave.accepted(action, receiver, event, origin, facing, contact_clear)
+
+## Read-only cue sources; no hit or movement authority.
+func r2_seam_snapshot() -> Dictionary:
+	return _r2_seam.snapshot() if _r2_seam != null else {}
+
+func r2_cast_facing() -> Vector3:
+	return _r2_facing
+
 ## Death and restart.
 func reset_cooldowns() -> void:
 	_ready_tick.clear()
@@ -109,6 +168,7 @@ func reset_cooldowns() -> void:
 	_casting = null
 	reset()
 	refresh_power()
+	bind_r2_effects()
 
 func pull_press() -> void:
 	for index in ACTIONS.size():
@@ -161,6 +221,7 @@ func _start(action: CombatAction, facing: Vector3) -> void:
 	_p._hit_instance_id = -1
 	_p._lunge_speed = 0.0
 	_p.motor.facing = facing
+	_r2_facing = facing
 	_p._dash_dir = facing # movement skills travel along _dash_dir
 	runner.force_start(action.action_id)
 	runner.current_action = _dressed(runner.current_action)
