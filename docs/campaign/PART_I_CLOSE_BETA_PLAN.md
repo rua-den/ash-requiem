@@ -10,9 +10,9 @@
 - OC giao subagent (tối đa 4 Sonnet) rồi tự integrate, tối đa 2 job Godot.
 - Usage 5h ≥ 98%: dừng, đợi reset, tự làm tiếp. Usage 7d ≥ 98%: dừng hết.
 
-## Kagari playable (quyết định mới, phải khoá trước close beta)
+## Kagari playable (đề xuất ban đầu, đã được Q3/Q4 bên dưới thay thế)
 
-- **Luật cuối:** Kagari playable sau khi hoàn thành game, kể cả Training và Combat Lab.
+- **Đề xuất lúc đầu (không còn áp dụng):** Kagari playable sau khi hoàn thành game, kể cả Training và Combat Lab.
 - **Bản dev hiện tại:** mở sẵn để test.
 - **KHOÁ KHI RELEASE CLOSE BETA:** build beta không có cờ `dev_roster`. Chặn bằng test trên preset beta.
 - Hiện trạng: `character_registry.gd:52-64` mở cô khi `OS.is_debug_build()` hoặc `dev_roster`. Zip do `build_windows.py` tạo là release với `custom_features=""`, nên đang bị khoá. Preset "Windows Debug" đang mở cô. Chưa có gate theo hoàn thành game.
@@ -63,9 +63,9 @@ Song song được (không đụng file nhau): Kagari gate; sửa `README-PLAY.t
 - [ ] Chốt định dạng save trước khi phát cho tester.
 - [ ] Story: màn chọn vũ khí (hiện chỉ Vesper + ấn mới nhất, sau ấn III mất Moon); thử boss bằng vũ khí khác.
 - [ ] README, version, nhãn "DEVELOPMENT BUILD"/"combat lab"; xoay vòng log; mời vào tutorial khi mở Campaign.
-- [ ] Logger ghi thêm Difficulty (`PILOT_PLAYTEST.md` đang yêu cầu).
+- [x] Logger hiện ghi `difficulty` ở `session_start`. **Feedback & Logs** đã có; tester tự chọn chia sẻ, game không tải log lên.
 
-**Để sau:** Mastery có UI/tác dụng, Kagari đồng hành toàn game, Difficulty cho tốc độ/telegraph/recovery, rematch ở Hub, Corruption (R06), dọn `PROJECT_STATUS.json`/`STATUS.md`.
+**Thay cho danh sách “Để sau” lúc duyệt:** Armory đã hiển thị Mastery và nâng cấp; Kagari có cung, interrupt và Bond sau Morthis; Difficulty đã chỉnh cả tốc độ di chuyển, wind-up và recovery; Corruption và rematch từ menu đã có. Chưa có Hub, không mở rộng vai trò Kagari sang mọi chương. Các số vẫn tạm; việc dọn `PROJECT_STATUS.json`/`STATUS.md` không thuộc RC.
 
 ## Tiến độ — 2027-01-01, xong đợt này
 
@@ -75,7 +75,7 @@ Phần "Đợt 1–4" và bảng "Câu hỏi" bên dưới là plan lúc duyệt
 
 **Kiểm thử:** full smoke trên `ff3448cb` đạt 286/289. Ba cái đỏ chỉ cần sửa test (`183672cf`), chạy lại đúng ba cái đó đạt 3/3. Không chạy lại full. `ash-review` một lượt trên `6a1d8a48..bcf062af` (một blocker, đã sửa); phần gộp sau đó chưa review riêng. Build dev và beta: exe khởi động headless không lỗi. Chưa ai chơi thật, chưa thử tay cầm thật, GPU thật.
 
-**Gói build:** `build/AshRequiem-0.9.0-win64.zip` (dev, Kagari mở sẵn), `build/AshRequiem-0.9.0-beta-win64.zip` (Kagari khoá).
+**Gói build lịch sử (đã biết hỏng; không phát cho tester, xem [handoff](../HANDOFF_2027-01-01.md)):** `build/AshRequiem-0.9.0-win64.zip` (dev, Kagari mở sẵn), `build/AshRequiem-0.9.0-beta-win64.zip` (Kagari khoá).
 
 **Chủ dự án cần xem khi playtest (số tạm):**
 - Ultimate: phím V / D-pad trái, 80 sát thương, bất tử trong lúc ra đòn. Một phát qua hết 64 máu pha cánh của Malachar, và cắt cả hai feeder của Gharoth.
@@ -85,7 +85,7 @@ Phần "Đợt 1–4" và bảng "Câu hỏi" bên dưới là plan lúc duyệt
 - Kháng/nhược ×0,75/×1,25; brace 3 hit/1,4 s; thưởng trận phụ chỉ là một dòng lore.
 - Chơi bằng Kagari: lời thoại vẫn của Kane; từ chương III tắt Sigil Ward; chọn fighter ở New Game+ cũng đổi fighter của Lab.
 
-**Còn mở:** kênh nhận phản hồi; company/copyright của exe để trống; đổi revision hoặc tên file save sau khi phát build sẽ mất tiến trình không báo trước (`docs/SAVE_FORMATS.md`); whip dash hụt quái ở 1,8 m; Kagari chưa được chơi liền mạch cả campaign (45/51 smoke chương đạt khi ép dùng cô, trên bản trước khi gộp các lane khác); Active Skill và nâng cấp vũ khí để sau beta.
+**Còn mở:** kênh nhận phản hồi; company/copyright của exe để trống; đổi revision hoặc tên file save sau khi phát build sẽ mất tiến trình không báo trước (`docs/SAVE_FORMATS.md`); whip dash hụt quái ở 1,8 m; Kagari chưa được chơi liền mạch cả campaign (45/51 smoke chương đạt khi ép dùng cô, trên bản trước khi gộp các lane khác); Active Skill và nâng cấp vũ khí khi đó được để sau, nay đã triển khai (xem [plan chiều sâu](PART_I_DEPTH_WAVES_PLAN.md)).
 
 ## Đợt "làm hết" — tối 2027-01-01 (tạm dừng 21:57 vì usage 5h 98%)
 

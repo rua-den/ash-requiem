@@ -101,6 +101,34 @@ func _check_session_kinds(checkout: String) -> void:
 	PlaytestSession.endless = false
 	PlaytestSession.tutorial = false
 
+## Read the actual JSONL sinks: these are the only authored fields beyond the clock.
+func _check_corruption(checkout: String) -> void:
+	var logger := PlaytestLogger.new()
+	var reasons := ["arena_start", "death", "chapter_win"]
+	var levels := [0, 5, 0]
+	var raw_before := DirAccess.get_files_at(PlaytestLogger.log_dir)
+	var repo_dir := checkout.path_join(PlaytestLogger.REPO_LOG_DIR)
+	var repo_before := DirAccess.get_files_at(repo_dir)
+	logger.log_corruption(4, "death")
+	_check(logger.log_path.is_empty() and logger.repo_log_path.is_empty()
+		and DirAccess.get_files_at(PlaytestLogger.log_dir) == raw_before and DirAccess.get_files_at(repo_dir) == repo_before,
+		"a detached logger creates no file")
+	root.add_child(logger)
+	for i: int in reasons.size():
+		logger.log_corruption(levels[i], reasons[i])
+	logger.log_corruption(5, "not/an/authored/reason")
+	logger.flush_now()
+	for path: String in [logger.log_path, checkout.path_join(logger.repo_log_path)]:
+		var rows := _named(path, "corruption")
+		var valid := rows.size() == reasons.size()
+		for i: int in mini(rows.size(), reasons.size()):
+			var row := rows[i]
+			valid = valid and row.get("reason") == reasons[i] and row.get("level") == levels[i] \
+				and row.size() == 5 and row.has("t") and row.has("tick")
+		_check(valid, "only the three ordered Corruption rows, with numeric level and authored reason")
+	logger.queue_free()
+	await _frames(2)
+
 func _check_run(checkout: String) -> void:
 	var arena := StubArena.new()
 	var player := StubPlayer.new()
@@ -240,6 +268,7 @@ func _run() -> void:
 	PlaytestLogger.log_dir = fixture.path_join("raw")
 	PlaytestLogger.repo_checkout_fixture = checkout
 	await _check_session_kinds(checkout)
+	await _check_corruption(checkout)
 	await _check_run(checkout)
 	PlaytestLogger.log_dir = PlaytestLogger.LOG_DIR
 	PlaytestLogger.repo_checkout_fixture = ""
