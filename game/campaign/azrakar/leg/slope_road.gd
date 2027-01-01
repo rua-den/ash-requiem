@@ -21,6 +21,11 @@ const PASSAGES := [Vector2(-3.4, 1.6), Vector2(-1.6, 3.4)]
 const BANK_AHEAD := 2.0
 const BANK_BEHIND := 2.8
 const BANK_HEIGHT := 1.8
+## A broken stone closes the far end of the gap between a field's two prints: the gap is a place to wait, and the way
+## on leads over a print. Depth (z), and how far behind the band's centre it stands.
+const PLUG_DEPTH := 0.6
+const PLUG_BEHIND := 2.5
+const PLUG_HEIGHT := 1.1
 ## The second field starts half a cycle late.
 const BAND_OFFSET := 75
 ## Standing stones along both edges (z), solid.
@@ -34,6 +39,7 @@ static func plan() -> Leg.Plan:
 	road.walls = [[Vector3(-8.18, 1.0, 35.1), Vector3(0.35, 2.0, 59.9)], [Vector3(8.18, 1.0, 35.1), Vector3(0.35, 2.0, 59.9)],
 		[Vector3(0, 1.0, 65.2), Vector3(16.5, 2.0, 0.4)]]
 	road.walls.append_array(banks())
+	road.walls.append_array(plugs())
 	for z: float in SHELTERS:
 		for x: float in [-6.7, 6.7]:
 			road.walls.append([Vector3(x, 1.1, z), Vector3(0.83, 2.2, 1.2)])
@@ -78,6 +84,17 @@ static func banks() -> Array:
 		var depth := BANK_AHEAD + BANK_BEHIND
 		for span: Vector2 in [Vector2(FLOOR.position.x, PASSAGES[i].x), Vector2(PASSAGES[i].y, FLOOR.end.x)]:
 			out.append([Vector3((span.x + span.y) * 0.5, BANK_HEIGHT * 0.5, z), Vector3(span.y - span.x, BANK_HEIGHT, depth)])
+	return out
+
+## [[centre, size], ...] for the stone in each field's gap, as wide as the gap: Kane's body cannot pass it without
+## standing on a print.
+static func plugs() -> Array:
+	var out: Array = []
+	for band: Vector3 in BANDS:
+		var west: float = HandField.Hands.pillar_print(band, 0)[0].x + HandField.Hands.PRINT_HALF
+		var east: float = HandField.Hands.pillar_print(band, 1)[0].x - HandField.Hands.PRINT_HALF
+		out.append([Vector3((west + east) * 0.5, PLUG_HEIGHT * 0.5, band.z - PLUG_BEHIND),
+			Vector3(east - west, PLUG_HEIGHT, PLUG_DEPTH)])
 	return out
 
 static func _field(host: Node3D, player: Node, origin: Vector3, offset: int, index: int) -> Node:

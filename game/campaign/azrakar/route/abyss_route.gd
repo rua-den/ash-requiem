@@ -43,7 +43,7 @@ func encounter_from(_base:AshEncounterDef)->AshEncounterDef:
 func build_art()->void:
 	_arena.add_child(layout)
 	layout.build()
-	RoadLook.dress(leg.build(layout),Road.banks().size())
+	RoadLook.dress(leg.build(layout),Road.banks().size(),Road.plugs().size())
 	_sync()
 func place_player(motor:CharacterBody3D)->Vector3:
 	var foot:Vector3=leg.spawn_point() if leg.active() else Floor.CP[run.rooms]
