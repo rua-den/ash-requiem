@@ -50,7 +50,7 @@ static var entries: Array[Entry] = [
 		"Watch where each root feeds. The sacks on the cart are food, not targets."),
 	Entry.new(NoctharChapter, GharothChapter.ID, 9, "VII  ·  THE NIGHT KINGDOM", "the Night Kingdom", "the dark lamps",
 		"Trace the light down to the heel. A shadow can wear a crown but cannot plant its foot."),
-	Entry.new(AzrakarChapter, NoctharChapter.ID, 10, "VIII  ·  THE FIRST ABYSS", "the First Abyss", "the fallen slabs",
+	Entry.new(AzrakarChapter, NoctharChapter.ID, 10, "VIII  ·  THE FIRST ABYSS", "the First Abyss", "the falling palms",
 		"A hand that can crush the fallen can also be held up for one more person."),
 	Entry.new(ThroneChapter, AzrakarChapter.ID, 11, "FINALE  ·  THE ASH THRONE", "the Ash Throne", "the eight grooves",
 		"Beyond the throne are lit windows. Watch the hand that never leaves them."),

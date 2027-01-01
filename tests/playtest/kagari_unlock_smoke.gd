@@ -103,7 +103,7 @@ func _earned_from_the_save() -> void:
 	var run := AzrakarChapter.Run.new(AzrakarChapter.save_path)
 	var state: Dictionary = run._snapshot()
 	state.merge({"rooms": 4, "surrender_side": 1, "seal": true, "chapter_complete": true, "ending_pending": false,
-		"ending_ack": true}, true)
+		"ending_ack": true, "leg": 3}, true)
 	_check(run._store.write(state) == OK, "fixture: map VIII cleared")
 	_check(CharacterRegistry.kagari_earned() and not CharacterRegistry.is_dev_only(&"kagari"), "the seal in the save earns her")
 	for mode: int in [PlaytestSession.Mode.PLAY, PlaytestSession.Mode.TRAINING, PlaytestSession.Mode.LAB]:

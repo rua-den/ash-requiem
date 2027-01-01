@@ -264,6 +264,10 @@ func _walk_the_leg() -> void:
 
 	# 3. release sluice, east lever first
 	await _walk(Vector3(4.9, 0, 12.0), 0.35, 600)
+	# What two loosed bolts leave behind once both have landed.
+	arena.director.reserved_threats = 2
+	await _frames(2)
+	_check(arena.director.reserved_threats == 0, "spent caster shots give their attack turns back")
 	await _interact()
 	_check(route.leg.used(1) and route.leg.foes().size() == 2, "the east lever calls its part of the watch")
 	await _interact()

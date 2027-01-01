@@ -40,7 +40,7 @@ One file per chapter. Each carries `schema = 1` and a `revision` string; the sta
 | VIII | `azrakar_r01.cfg` | Azrakar R01 |
 | Finale | `throne_r01.cfg` | Throne R01 |
 
-`bragor_r01.cfg` may hold `leg` (int 0..3, steps cleared on the required road before the chapter; no schema or revision change). Absent reads as 3 when the save has moved on (`rooms > 0` or the chapter is complete), else 0; when present on a moved-on save it must be 3. Checkpoints are `M6_LEG1..3`.
+The saves of chapters IV to VIII may hold `leg` (int 0..3, steps cleared on the required road before the chapter; no schema or revision change). Absent reads as 3 when the save has moved on (`rooms > 0` or the chapter is complete), else 0; when present on a moved-on save it must be 3. Checkpoints are `M6_LEG1..3` (IV) to `M10_LEG1..3` (VIII).
 
 An unreadable chapter save (parse error, other revision, or state the content no longer allows) is **never overwritten**. The chapter chooser shows `Save error` and **Set the save aside**, which renames it to `<file>.unreadable-<time>-<ticks>`. Setting Veyr aside locks the later chapters until Veyr is finished again.
 
