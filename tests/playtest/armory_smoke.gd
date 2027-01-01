@@ -27,7 +27,15 @@ func _cycle(armory: AshArmory) -> void:
 			armory.select(id)
 			await _frames(2)
 
+func _hint_words(armory: AshArmory) -> Array[String]:
+	var words: Array[String] = []
+	for hint: Node in armory._hint_bar.get_children():
+		if not hint.is_queued_for_deletion():
+			words.append((hint.get_child(-1) as Label).text)
+	return words
+
 func _run() -> void:
+	IsolatedUserConfig.begin("armory")
 	var menu: Node = (load("res://game/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
 	await _frames(3)
@@ -118,6 +126,25 @@ func _run() -> void:
 	armory._input(_action_event("ui_left"))
 	_check(armory.tab == AshArmory.Tab.WEAPONS, "ui_left switches back to weapons")
 
+	# The right card turns to the weapon's skills: accept on its row opens it, cancel only turns it back.
+	_check(_hint_words(armory).has("Skills") and armory.progress_button.visible, "weapons advertise Skills")
+	armory.entry_buttons[0].grab_focus()
+	armory._input(_action_event("ui_accept"))
+	await _frames(2)
+	_check(armory.progress.is_visible_in_tree(), "accept on a weapon opens its skills card")
+	for id in armory.entry_ids.duplicate():
+		armory.select(id)
+		await _frames(2)
+		_check(armory.progress.is_visible_in_tree() and armory.progress.name_label.text == WeaponRegistry.get_def(id).display_name, "weapon/%s: skills card follows the list" % id)
+	armory._input(_action_event("ui_cancel"))
+	await _frames(2)
+	_check(armory.visible and not armory.progress.is_visible_in_tree(), "cancel turns the card back without leaving the Armory")
+	armory.set_tab(AshArmory.Tab.CHARACTERS)
+	await _frames(2)
+	_check(not _hint_words(armory).has("Skills") and not armory.progress_button.visible, "fighters offer no Skills")
+	armory.set_tab(AshArmory.Tab.WEAPONS)
+	await _frames(2)
+
 	# No node leaks over repeated full cycles (first pass warms caches).
 	await _cycle(armory)
 	await _frames(3)
@@ -135,6 +162,7 @@ func _run() -> void:
 	_check(root.gui_get_focus_owner() == armory_button, "focus returns to ARMORY button")
 	menu.queue_free()
 	await _frames(2)
+	IsolatedUserConfig.end()
 	print("ARMORY_SMOKE %s checks=%d fails=%d" % ["FAILED" if _fails > 0 else "OK", _checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
