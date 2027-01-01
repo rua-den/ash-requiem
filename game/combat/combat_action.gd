@@ -59,3 +59,36 @@ enum HitResetPolicy { NONE, RESET_PER_WINDOW }
 ## Arc actions only: > 0 also samples straight ahead from this distance out to the arc start, so a body touching the
 ## attacker is not in a blind spot. The arc start itself (where a grapple step-in stops) is unchanged.
 @export var contact_reach_m: float = 0.0
+
+## Optional explicitly authored samples per hit window. x = right, y = up (grounded samples use zero),
+## positive z = forward. Both arrays empty keeps the original single sphere / arc exactly.
+const MAX_WINDOW_SAMPLES := 16
+const MAX_WINDOW_OFFSET_M := 4.0
+@export var window_sample_offsets: Array[PackedVector3Array] = []
+@export var window_sample_radii: PackedFloat32Array = PackedFloat32Array()
+@export var requires_world_clear := false
+
+func has_window_geometry() -> bool:
+	return not window_sample_offsets.is_empty() or not window_sample_radii.is_empty()
+
+## One deterministic issue shared by authoring validation and runtime. Reject the whole override,
+## never silently substitute a different geometry for a malformed authored cut.
+func window_geometry_issue() -> Dictionary:
+	if not has_window_geometry():
+		return {}
+	if window_sample_offsets.size() != hit_windows.size():
+		return {"field": &"window_sample_offsets", "reason": "requires one sample array per hit window"}
+	if window_sample_radii.size() != hit_windows.size():
+		return {"field": &"window_sample_radii", "reason": "requires one radius per hit window"}
+	for index: int in hit_windows.size():
+		var points := window_sample_offsets[index]
+		var field := StringName("window_sample_offsets[%d]" % index)
+		if points.is_empty() or points.size() > MAX_WINDOW_SAMPLES:
+			return {"field": field, "reason": "requires 1 to %d samples" % MAX_WINDOW_SAMPLES}
+		for point: Vector3 in points:
+			if not point.is_finite() or point.y != 0.0 or point.length() > MAX_WINDOW_OFFSET_M:
+				return {"field": field, "reason": "sample must be finite, planar, and within %s metres" % MAX_WINDOW_OFFSET_M}
+		var radius := window_sample_radii[index]
+		if not is_finite(radius) or radius <= 0.0:
+			return {"field": StringName("window_sample_radii[%d]" % index), "reason": "radius must be finite and positive"}
+	return {}
