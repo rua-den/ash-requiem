@@ -69,6 +69,7 @@ func _posed_top(boss: Node3D, clip: String, fraction: float) -> float:
 	return top - boss.global_position.y
 
 func _run() -> void:
+	PlaytestSession.fixed_seed = 27 # one fixed set of Varkhan's rolls
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var floor_body := StaticBody3D.new()
