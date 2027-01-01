@@ -11,10 +11,11 @@ const DARK := Color("#46474a")
 const PRINT_EDGE := Color("#a88a70")
 const PRINT_BED := Color("#5b4d50")
 const PRINT_HAND := Color("#352b30")
-## Walls 0..2 of the plan are the two edges and the far end; the banks follow, then the standing stones.
+## Walls 0..2 of the plan are the two edges and the far end; the banks follow, then the stones in the gaps, then the
+## standing stones.
 const EDGE_WALLS := 3
 
-static func dress(road: Node3D, banks: int) -> void:
+static func dress(road: Node3D, banks: int, plugs: int) -> void:
 	var shared := AbyssLook.materials()
 	var batch := Batch.new()
 	var rng := RandomNumberGenerator.new()
@@ -35,8 +36,10 @@ static func dress(road: Node3D, banks: int) -> void:
 		elif label.begins_with("Wall"):
 			view.hide()
 			var index := label.trim_prefix("Wall").to_int()
-			if index >= EDGE_WALLS + banks:
+			if index >= EDGE_WALLS + banks + plugs:
 				AbyssLook.shelter_pillar(batch, Vector3(body.position.x, 0, body.position.z), rng)
+			elif index >= EDGE_WALLS + banks:
+				_plug(batch, Vector3(body.position.x, 0, body.position.z), size, rng)
 			elif index >= EDGE_WALLS:
 				_bank(batch, Vector3(body.position.x, 0, body.position.z), size, rng)
 	_scatter(batch, rng)
@@ -76,6 +79,19 @@ static func _bank(batch: RefCounted, at: Vector3, size: Vector3, rng: RandomNumb
 		var tip := knee + Vector3(signf(at.x) * rng.randf_range(0.22, 0.46), rng.randf_range(0.24, 0.5), -0.1)
 		batch.limb(STONE, foot, knee, 0.16, 0.11, BONE.darkened(0.12), 6)
 		batch.limb(STONE, knee, tip, 0.11, 0.035, BONE, 6)
+
+## A heap of the banks' rubble across the gap, over the whole solid box and tall enough to read as a stop.
+static func _plug(batch: RefCounted, at: Vector3, size: Vector3, rng: RandomNumberGenerator) -> void:
+	var half := size * 0.5
+	var corners := PackedVector3Array()
+	for y: float in [1.0, 0.0]:
+		for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			corners.append(at + Vector3(corner.x * half.x, y * rng.randf_range(0.22, 0.4), corner.y * half.z))
+	batch.prism(STONE, corners, RUBBLE.darkened(0.3))
+	for k: int in 4:
+		var radius := Vector3(size.x * rng.randf_range(0.27, 0.32), rng.randf_range(0.38, 0.55), size.z * rng.randf_range(0.45, 0.55))
+		var spot := at + Vector3((-0.2 if k % 2 == 0 else 0.2) * size.x, 0.3 if k < 2 else 0.72, rng.randf_range(-0.05, 0.05))
+		batch.clump(STONE, spot, radius, RUBBLE.lerp(DARK, rng.randf_range(0.0, 0.75)), rng)
 
 ## Flat shards on the open road, too low to matter: thickest along the edges and around the broken relief.
 static func _scatter(batch: RefCounted, rng: RandomNumberGenerator) -> void:

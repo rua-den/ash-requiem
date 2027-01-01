@@ -131,6 +131,17 @@ func _palm_counterplay() -> void:
 	await _frames(20)
 	bot.steer(Vector3.ZERO)
 	_check(arena.player.health == hp, "a dodge carries Kane through a falling palm unhurt")
+	# The gap is a place to wait, not a way past: walking straight up it ends against stone.
+	for i: int in Road.BANDS.size():
+		var band: float = Road.BANDS[i].z
+		await _walk(Vector3(0, 0, band + 3.4), 0.3, 300)
+		await _walk(Vector3(GAPS[i], 0, band + 2.4), 0.12, 150)
+		await _walk(Vector3(GAPS[i], 0, band - 3.4), 0.3, 150)
+		var foot: Vector3 = arena.player.motor.global_position
+		_check(foot.z > band - 2.2 and foot.z < band,
+			"field %d: the gap cannot be walked through (stopped at x %.2f, z %.2f)" % [i, foot.x, foot.z])
+		await _walk(Vector3(0, 0, band - 3.4), 0.3, 300)
+		_check(arena.player.motor.global_position.z < band - 3.0, "field %d: stepping onto a print leads out" % i)
 	await _close()
 
 func _strike(field: Node) -> void:
