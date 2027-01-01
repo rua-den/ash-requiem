@@ -18,6 +18,8 @@ var _paused_lock_sources: Dictionary = {}
 var _source_metadata: Dictionary = {}
 var _origins: Dictionary = {}
 var _joy_vectors: Dictionary = {}
+## Right stick per device: its horizontal push casts the weapon skills, its vertical one belongs to camera zoom.
+var _right_sticks: Dictionary = {}
 var _selected_direction := Vector2.ZERO
 var _selected_device_kind := "none"
 var _selected_device_id := -1
@@ -69,6 +71,7 @@ func reset_input() -> void:
 	_source_metadata.clear()
 	_origins.clear()
 	_joy_vectors.clear()
+	_right_sticks.clear()
 	_selected_direction = Vector2.ZERO
 	_selected_device_kind = "none"
 	_selected_device_id = -1
@@ -141,7 +144,7 @@ func _resync_from_devices(movement_only: bool, from_pause: bool, lock_sources: D
 						button.pressed = true
 						_handle_button(button)
 	for device in pads:
-		for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		for axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
 			var motion := InputEventJoypadMotion.new()
 			motion.device = device
 			motion.axis = axis
@@ -228,6 +231,9 @@ func _handle_motion(event: InputEventJoypadMotion) -> void:
 	if event.axis == JOY_AXIS_TRIGGER_LEFT or event.axis == JOY_AXIS_TRIGGER_RIGHT:
 		_handle_trigger(event)
 		return
+	if event.axis == JOY_AXIS_RIGHT_X or event.axis == JOY_AXIS_RIGHT_Y:
+		_handle_right_stick(event)
+		return
 	if event.axis < 0 or event.axis > 1:
 		return
 	var device_key := "joy:%d" % event.device
@@ -256,6 +262,28 @@ func _handle_motion(event: InputEventJoypadMotion) -> void:
 		_selected_device_id = event.device
 	elif _selected_device_kind == "gamepad" and _selected_device_id == event.device:
 		_set_fallback_direction()
+
+## A sideways push past the action's deadzone, while it outweighs the vertical one, holds that action.
+func _handle_right_stick(event: InputEventJoypadMotion) -> void:
+	var device_key := "joy:%d" % event.device
+	var stick: Vector2 = _right_sticks.get(device_key, Vector2.ZERO)
+	if event.axis == JOY_AXIS_RIGHT_X:
+		stick.x = event.axis_value
+	else:
+		stick.y = event.axis_value
+	_right_sticks[device_key] = stick
+	for item in InputMap.get_actions():
+		var action := StringName(item)
+		for bound in InputMap.action_get_events(action):
+			var motion := bound as InputEventJoypadMotion
+			if motion == null or motion.axis != JOY_AXIS_RIGHT_X:
+				continue
+			var source := "joy:%d:right_stick:%s" % [event.device, action]
+			var pushed := stick.x * signf(motion.axis_value) >= InputMap.action_get_deadzone(action)
+			# Only a new push has to be sideways: drifting toward the diagonal does not re-press a held one.
+			if pushed and (_held_sources.get(action, {}) as Dictionary).has(source):
+				continue
+			_set_source(action, source, pushed and absf(stick.x) > absf(stick.y), "gamepad", event.device, _selected_direction)
 
 ## Analog triggers (launcher / slam on a pad): pressed once past the action deadzone, released below it.
 func _handle_trigger(event: InputEventJoypadMotion) -> void:
@@ -377,6 +405,7 @@ func _on_joy_connection_changed(device_id: int, connected: bool) -> void:
 			_update_origin(action, sources)
 	_edges = _edges.filter(func(edge: Dictionary) -> bool: return edge["device_kind"] != "gamepad" or int(edge["device_id"]) != device_id)
 	_joy_vectors.erase("joy:%d" % device_id)
+	_right_sticks.erase("joy:%d" % device_id)
 	if _selected_device_kind == "gamepad" and _selected_device_id == device_id:
 		_set_fallback_direction()
 

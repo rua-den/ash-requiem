@@ -93,6 +93,37 @@ hop_distance_m = 0.0
 hop_ticks = 0
 glow = 1.0
 
+[sub_resource type="Resource" id="shot_skill_a"]
+script = ExtResource("2_spec")
+fire_time_s = 0.2
+speed_mps = 34.0
+gravity_mps2 = 8.0
+pitch_deg = 1.5
+max_aim_pitch_deg = 25.0
+arrows = 5
+spread_deg = 12.0
+pierce = 1
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 1.6
+
+[sub_resource type="Resource" id="shot_skill_b"]
+script = ExtResource("2_spec")
+fire_time_s = 0.35
+speed_mps = 48.0
+gravity_mps2 = 1.0
+pitch_deg = 1.5
+max_aim_pitch_deg = 25.0
+arrows = 1
+spread_deg = 0.0
+pierce = 4
+bash_range_m = 0.0
+hop_distance_m = 0.0
+hop_ticks = 0
+glow = 2.6
+radius_m = 0.2
+
 [resource]
 script = ExtResource("1_tun")
 shots = {
@@ -101,7 +132,9 @@ shots = {
 &"bow_heavy_2": SubResource("shot_2"),
 &"bow_heavy_3": SubResource("shot_3"),
 &"bow_dash_attack": SubResource("shot_4"),
-&"air_light_1": SubResource("shot_5")
+&"air_light_1": SubResource("shot_5"),
+&"bow_skill_scatter": SubResource("shot_skill_a"),
+&"bow_skill_lance_heavy": SubResource("shot_skill_b")
 }
 bash_payload = {
 &"damage": 4.0,

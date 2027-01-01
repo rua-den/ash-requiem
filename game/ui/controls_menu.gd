@@ -67,7 +67,7 @@ var _listening_pad := false
 const KEY_GROUPS := {
 	"move_up": "Movement", "move_down": "Movement", "move_left": "Movement", "move_right": "Movement",
 	"attack": "Combat", "heavy_attack": "Combat", "jump": "Combat", "launcher": "Combat", "slam": "Combat",
-	"dodge": "Combat", "guard": "Combat", "weapon_switch": "Combat", "character_ability": "Combat", "ultimate": "Combat", "absorb_souls": "Combat",
+	"dodge": "Combat", "guard": "Combat", "weapon_switch": "Combat", "character_ability": "Combat", "ultimate": "Combat", "skill_1": "Combat", "skill_2": "Combat", "absorb_souls": "Combat",
 	"target_lock": "Targeting", "target_switch": "Targeting",
 }
 
@@ -84,6 +84,7 @@ const CHEAT_SHEET: Array = [
 	[&"swords", "", ["weapon_switch"], "Swap weapon, keep the combo"],
 	[&"flame", "", ["character_ability"], "Character ability"],
 	[&"star", "", ["ultimate"], "Ultimate when Demon Energy is full"],
+	[&"bolt", "", ["skill_1", "skill_2"], "Weapon skills (change with the weapon)"],
 	[&"target", "", ["target_lock"], "Lock on"],
 	[&"skull", "", [], "Fill an elite's posture, Issen to execute"],
 ]
@@ -757,6 +758,7 @@ static func how_to_text() -> String:
 		"Read reach from the attacker's stance. Dodge or Issen the elite's spinning sweep.",
 		"Elites have a posture bar: fill it to BREAK them; an Issen on a broken elite executes it.",
 		"WEAPONS: you carry 2 (pick them in Pause > Loadout). %s switches instantly; switching right after a hit keeps the combo going." % InputSettings.get_binding_text("weapon_switch"),
+		"SKILLS: %s and %s (gamepad: right stick left / right) use the weapon's two skills. Each has its own cooldown, which runs on while the weapon is put away." % [InputSettings.get_binding_text("skill_1"), InputSettings.get_binding_text("skill_2")],
 		"MOON: hold %s to charge (3 levels). Ember & Rime: fire burns, ice chills, mixing them shatters. Mars: neutral %s grapples (pulls grunts in, pulls you to elites)." % [k, k],
 		"CHARACTERS: %s uses Kagari's Sigil Ward to slow enemies. Her perfect guards heal. Kane has no active ability; his execution slow-motion lasts longer." % InputSettings.get_binding_text("character_ability"),
 		"In Morthis, press %s to stop time in a circle. Press again while it holds to pull one target inside." % InputSettings.get_binding_text("character_ability"),

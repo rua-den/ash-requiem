@@ -14,7 +14,8 @@ const QUICK_HELP_KEY := KEY_F1
 const QUICK_HELP_KEY_OWNER := "quick_help"
 
 ## Actions shown in the controls screen (action, friendly name).
-## Gamepad: jump = L3, launcher = RT, slam = LT, camera zoom = right stick up/down (analog inputs, not rebindable here).
+## Gamepad: jump = L3, launcher = RT, slam = LT, camera zoom = right stick up/down, weapon skills = right stick
+## left/right (analog inputs, not rebindable here).
 const ACTIONS: Array = [
 	["move_up", "Move Up"],
 	["move_down", "Move Down"],
@@ -30,6 +31,8 @@ const ACTIONS: Array = [
 	["weapon_switch", "Switch Weapon"],
 	["character_ability", "Character Ability"],
 	["ultimate", "Ultimate"],
+	["skill_1", "Weapon Skill 1"],
+	["skill_2", "Weapon Skill 2"],
 	["absorb_souls", "Absorb Souls"],
 	["target_lock", "Lock Target"],
 	["target_switch", "Switch Target"],
@@ -115,6 +118,8 @@ static func get_binding_text(action: String) -> String:
 	var kc := current_key(action)
 	if kc == 0:
 		return "(unbound)"
+	if kc == KEY_SEMICOLON:
+		return ";" # the word does not fit a key cap
 	var label := OS.get_keycode_string(kc)
 	return label if label != "" else "Key %d" % kc
 
@@ -166,7 +171,7 @@ static func pad_text(id: String) -> String:
 		var names := ["A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3", "LB", "RB", "Up", "Down", "Left", "Right"]
 		var idx := int(id.substr(1))
 		return "Pad " + (String(names[idx]) if idx < names.size() else "Btn %d" % idx)
-	var axes := {"a4+": "LT", "a5+": "RT", "a0-": "Stick Left", "a0+": "Stick Right", "a1-": "Stick Up", "a1+": "Stick Down", "a3-": "R-Stick Up", "a3+": "R-Stick Down"}
+	var axes := {"a4+": "LT", "a5+": "RT", "a0-": "Stick Left", "a0+": "Stick Right", "a1-": "Stick Up", "a1+": "Stick Down", "a2-": "R-Stick Left", "a2+": "R-Stick Right", "a3-": "R-Stick Up", "a3+": "R-Stick Down"}
 	return "Pad " + String(axes.get(id, id))
 
 static func get_pad_text(action: String) -> String:

@@ -59,6 +59,7 @@ func _process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player) or _motor == null or _sword == null:
 		return
 	var guarding: bool = _player.has_method("is_guarding") and bool(_player.call("is_guarding"))
+	guarding = guarding or (_player.has_method("is_parrying") and bool(_player.call("is_parrying")))
 	stance = move_toward(stance, 1.0 if guarding else 0.0, delta * BLEND_SPEED)
 	_hook_skeleton()
 	_apply_pose()

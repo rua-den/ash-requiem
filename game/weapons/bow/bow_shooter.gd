@@ -108,15 +108,19 @@ func _fire(action: CombatAction, spec: BowShotSpec) -> void:
 	var attacker_id := melee.attacker_receiver_id if melee != null else 0
 	var team := melee.attacker_team if melee != null else 0
 	var spread_scale := tuning.lock_spread_scale if locked != null else 1.0
-	for i in spec.arrows:
-		var yaw := (float(i) - float(spec.arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg) * spread_scale
+	# A skill's "+" version carries its extra arrows and pierce on the action it was cast as.
+	var arrows := spec.arrows + int(action.get_meta(&"extra_arrows", 0))
+	var extra_pierce := int(action.get_meta(&"extra_pierce", 0))
+	for i in arrows:
+		var yaw := (float(i) - float(arrows - 1) * 0.5) * deg_to_rad(spec.spread_deg) * spread_scale
 		var arrow := BowArrow.spawn(parent, origin, dir.rotated(Vector3.UP, yaw) * spec.speed_mps, spec, _scaled_payload(action), attacker_id, team, runner.instance_id, i)
+		arrow.hits_left += extra_pierce
 		arrow.hit.connect(_on_arrow_hit)
-	arrows_fired += spec.arrows
-	last_shot["arrows"] = spec.arrows
+	arrows_fired += arrows
+	last_shot["arrows"] = arrows
 	last_shot["pitch_deg"] = rad_to_deg(pitch)
 	if _p.has_signal("weapon_log"):
-		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": spec.arrows, "aimed": last_shot["aimed"], "lock": last_shot["lock"], "lead_m": snappedf(float(last_shot["lead_m"]), 0.01)})
+		_p.emit_signal("weapon_log", "bow_shot", {"action": String(action.action_id), "arrows": arrows, "aimed": last_shot["aimed"], "lock": last_shot["lock"], "lead_m": snappedf(float(last_shot["lead_m"]), 0.01)})
 
 func _on_arrow_hit(event: Dictionary, _receiver: HitReceiver) -> void:
 	arrow_hit.emit(event)
@@ -318,4 +322,5 @@ func _damage_mult() -> float:
 	if _p == null:
 		return 1.0
 	var mult: Variant = _p.get("damage_mult")
-	return float(mult) if mult != null else 1.0
+	var skills: Variant = _p.get("skills")
+	return (float(mult) if mult != null else 1.0) * (float(skills.weapon_damage_mult()) if skills != null else 1.0)

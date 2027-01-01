@@ -28,6 +28,12 @@ static func status_profile(style: String) -> Dictionary:
 		var def := get_def(id)
 		if def != null and def.status_profiles.has(style):
 			return def.status_profiles[style] as Dictionary
+		var skills := AshSkillSet.for_weapon(def)
+		if skills == null:
+			continue
+		for skill in skills.list():
+			if skill != null and skill.status_profiles.has(style):
+				return skill.status_profiles[style] as Dictionary
 	return {}
 
 static func get_def(id: StringName) -> WeaponDef:
