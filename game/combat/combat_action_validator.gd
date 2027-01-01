@@ -67,6 +67,9 @@ func _validate_action(errors: Array[Dictionary], ids: Dictionary, counts: Dictio
 	if action.destination_constraint < CombatAction.DestinationConstraint.PRESERVE or action.destination_constraint > CombatAction.DestinationConstraint.AIR:
 		_add(errors, index, id, &"destination_constraint", "has an invalid enum value")
 	_validate_multihit(errors, index, id, action)
+	var geometry := action.window_geometry_issue()
+	if not geometry.is_empty():
+		_add(errors, index, id, geometry.field, geometry.reason)
 
 func _validate_intervals(errors: Array[Dictionary], index: int, id: StringName, field: StringName, intervals: Array[Vector2], lower: float, upper: float, require_order: bool, multi_hit: bool = false) -> void:
 	var bounds := Vector2(lower, upper)
