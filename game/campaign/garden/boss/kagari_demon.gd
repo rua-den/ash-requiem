@@ -1,7 +1,7 @@
 class_name AshGardenKagari
 extends AshTargetCandidate
-## Demon Kagari, the Garden's boss: one body, one attack turn, three phases. Each phase keeps the earlier attacks:
-## P1 the low arc (with a return sweep from the second one), P2 adds held arrows, P3 adds the still zone. Health stops
+## Demon Kagari, the Garden's boss: one body, one attack turn, three phases. Each phase keeps the earlier attacks and
+## rolls its next one: P1 the low arc (which may come back from the second one), P2 adds held arrows, P3 the still zone. Health stops
 ## at each gate (see AshGardenKagariReceiver); there her attack, arrows and zone go, she is immune behind a warning ring
 ## and then opens the new phase with its signature attack. At zero she is subdued, not killed. Nothing she does holds
 ## or freezes Kane. Every timer counts delta x 60; hitstop holds her and her sweep. Picking an attack with Kane at
@@ -23,8 +23,8 @@ signal attack_finished(attack: StringName)
 enum State { IDLE, BURST, HOP, WINDUP, FIRING, RECOVERY, GATE, SUBDUED }
 
 const ATTACKS: Array[StringName] = [&"low_arc", &"held_arrows", &"still_zone"]
-## Her turn order per phase. The first of each is the signature she opens it with.
-const CYCLES: Array = [[&"low_arc"], [&"held_arrows", &"low_arc"], [&"still_zone", &"low_arc", &"held_arrows"]]
+## Her attacks per phase. The first of each is the signature she opens it with; after that the dice choose.
+const KITS: Array = [[&"low_arc"], [&"held_arrows", &"low_arc"], [&"still_zone", &"low_arc", &"held_arrows"]]
 const BODY_HEIGHT := 0.9
 const HURT_RADIUS := 0.5
 const BAR_HEIGHT := 2.35
@@ -40,6 +40,7 @@ const CHEST_M := 0.82
 ## Half the width of the way a hop must find clear, and how many movable bodies a probe may pass through.
 const HOP_HALF_WIDTH_M := 0.4
 const PROBE_RETRIES := 4
+const RHYTHM_SALT := 0x4B47
 
 @export var tuning: AshGardenKagariTuning = preload("res://game/campaign/garden/boss/kagari_tuning.tres")
 
@@ -75,7 +76,13 @@ var _arena_center := Vector3.INF
 var _ticks := 0.0
 var _rest := 0.0
 var _walked := 0.0
-var _next := 0
+## The attack she has rolled and is getting into position for, &"" when none.
+var _planned := &""
+var _rhythm: AshBossRhythm
+## Rolled around the tuned gaps, in ticks.
+var _gap_roll := 0.0
+var _rest_roll := 0.0
+var _draw_ticks := 0.0
 var _aim := Vector3.FORWARD
 var _lanes: Array = []  # [from, direction] of the volley being drawn
 var _shots := 0
@@ -192,6 +199,7 @@ func _start_burst() -> void:
 	_face_player()
 	burst = AshGardenLowArc.spawn(get_parent(), tuning.burst, global_position, _aim, _player, self)
 	burst.auto_step = false
+	burst.damage_scale = tuning.damage_multiplier
 
 func _burst_windup() -> void:
 	_pose = &"burst"
@@ -212,7 +220,7 @@ func _cut_burst() -> void:
 		return
 	_burst_cut = true
 	if auto_attack:
-		_next = maxi(_next - 1, 0)
+		_planned = attack
 	if state == State.BURST:
 		if is_instance_valid(burst):
 			burst.cancel()
@@ -242,14 +250,16 @@ func _open_attack() -> void:
 	state = State.WINDUP
 	_ticks = 0.0
 	_shots = 0
+	_gap_roll = _dice().ticks(-tuning.gap_jitter_ticks, tuning.gap_jitter_ticks)
 	_face_player()
 	match attack:
 		&"low_arc":
 			_arcs += 1
-			_returning = _arcs >= 2
+			_returning = _arcs >= 2 and _dice().chance(tuning.return_chance)
 			_sweeping_back = false
 			_start_sweep(-1.0)
 		&"held_arrows":
+			_draw_ticks = tuning.volley_draw_ticks + _held_ticks()
 			_lanes.clear()
 			for degrees in tuning.volley_lane_degrees:
 				var dir := _aim.rotated(Vector3.UP, deg_to_rad(-degrees))
@@ -336,8 +346,28 @@ func _face_player() -> void:
 
 func _start_sweep(warn_ticks: float) -> void:
 	_ticks = 0.0
-	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, warn_ticks)
+	var base := warn_ticks if warn_ticks >= 0.0 else tuning.low_arc.warn_ticks
+	arc = AshGardenLowArc.spawn(get_parent(), tuning.low_arc, global_position, _aim, _player, self, base + _held_ticks())
 	arc.auto_step = false
+	arc.damage_scale = tuning.damage_multiplier
+
+func _dice() -> AshBossRhythm:
+	if _rhythm == null:
+		_rhythm = AshBossRhythm.new(RHYTHM_SALT)
+	return _rhythm
+
+## The extra a windup hangs for: a small waver, and now and then a held swing.
+func _held_ticks() -> float:
+	var extra := _dice().ticks(0, tuning.windup_jitter_ticks)
+	if _dice().chance(tuning.delay_chance):
+		extra += _dice().ticks(tuning.delay_min_ticks, tuning.delay_max_ticks)
+	return float(extra)
+
+## The next attack of this phase, kept until she has started it.
+func _roll_next() -> StringName:
+	if _planned == &"":
+		_planned = _dice().pick(KITS[phase - 1])
+	return _planned
 
 ## Her entry: she speaks, and one arrow flies at Kane, stops short of Kane's face and hangs. She waits with it, then fights.
 func begin() -> void:
@@ -361,7 +391,10 @@ func reset_fight() -> void:
 	state = State.IDLE
 	alive = true
 	phase = 1
-	_next = 0
+	_planned = &""
+	_rhythm = null  # a retry of a seeded run rolls the same fight
+	_gap_roll = 0.0
+	_rest_roll = 0.0
 	_arcs = 0
 	_rest = 0.0
 	_ticks = 0.0
@@ -420,6 +453,7 @@ func _end_attack() -> void:
 		state = State.IDLE
 		_ticks = 0.0
 	_rest = 0.0
+	_rest_roll = _dice().ticks(-tuning.gap_jitter_ticks, tuning.gap_jitter_ticks)
 	_land()
 	if finished != &"":
 		attack_finished.emit(finished)
@@ -555,8 +589,7 @@ func _idle(delta: float, step_ticks: float) -> void:
 		return
 	if arrows.is_empty() and not is_instance_valid(zone):
 		_rest += step_ticks
-	var cycle: Array = CYCLES[phase - 1]
-	var next: StringName = cycle[_next % cycle.size()]
+	var next := _roll_next()
 	var move := Vector3.ZERO
 	if next == &"low_arc":
 		if distance > tuning.arc_start_range_m:
@@ -575,8 +608,8 @@ func _idle(delta: float, step_ticks: float) -> void:
 			_pose = &"walk"
 			return
 		_walked = tuning.reposition_ticks  # against a wall: attack from here
-	if AshGardenClock.reached(_rest, tuning.rest_ticks) and perform(next):
-		_next += 1
+	if AshGardenClock.reached(_rest, tuning.rest_ticks + _rest_roll) and perform(next):
+		_planned = &""
 
 ## Behind the warning ring: she draws back from Kane, then opens the phase with its signature.
 func _gate(delta: float) -> void:
@@ -600,9 +633,9 @@ func _gate(delta: float) -> void:
 	_ticks = 0.0
 	_rest = 0.0
 	_walked = 0.0
-	_next = 0
-	if auto_attack and perform((CYCLES[phase - 1] as Array)[0]):
-		_next = 1
+	_planned = &""
+	if auto_attack:
+		perform((KITS[phase - 1] as Array)[0])
 
 func _windup() -> void:
 	match attack:
@@ -624,9 +657,10 @@ func _windup() -> void:
 					_enter(State.RECOVERY)
 		&"held_arrows":
 			_pose = &"draw"
-			if AshGardenClock.reached(_ticks, tuning.volley_draw_ticks):
+			if AshGardenClock.reached(_ticks, _draw_ticks):
+				var order := _release_order()
 				for i in _lanes.size():
-					_loose(i).hold(tuning.arrow.hang_ticks + tuning.volley_release_interval_ticks * i)
+					_loose(i).hold(tuning.arrow.hang_ticks + tuning.volley_release_interval_ticks * order[i])
 				_enter(State.RECOVERY)
 		&"still_zone":
 			_pose = &"cast"
@@ -634,6 +668,17 @@ func _windup() -> void:
 				_end_attack()
 			elif zone.catches():
 				_enter(State.FIRING)
+
+## Which hung arrow goes first, second, third.
+func _release_order() -> Array:
+	var order := range(_lanes.size())
+	if tuning.shuffle_release:
+		for i in range(order.size() - 1, 0, -1):
+			var j := _dice().ticks(0, i)
+			var held: int = order[i]
+			order[i] = order[j]
+			order[j] = held
+	return order
 
 func _firing() -> void:
 	_pose = &"draw"
@@ -656,7 +701,7 @@ func _recovery() -> void:
 	else:
 		length = tuning.volley_recovery_ticks if attack == &"held_arrows" else tuning.zone_recovery_ticks
 		_pose = &"loose" if _ticks < SWING_TICKS else &"recover"
-	if AshGardenClock.reached(_ticks, length):
+	if AshGardenClock.reached(_ticks, length + _gap_roll):
 		_end_attack()
 
 func _enter(next: State) -> void:
@@ -669,11 +714,12 @@ func _present() -> void:
 		&"arc_windup", &"arc_windup_back":
 			progress = arc.age_ticks / maxf(arc.warn_ticks, 1.0) if is_instance_valid(arc) else 1.0
 			if _pose == &"arc_windup_back":
-				progress = clampf((_ticks - FOLLOW_TICKS) / maxf(tuning.return_warn_ticks - FOLLOW_TICKS, 1.0), 0.0, 1.0)
+				var warn: float = arc.warn_ticks if is_instance_valid(arc) else tuning.return_warn_ticks
+				progress = clampf((_ticks - FOLLOW_TICKS) / maxf(warn - FOLLOW_TICKS, 1.0), 0.0, 1.0)
 		&"arc_swing", &"arc_swing_back", &"loose":
 			progress = _ticks / (FOLLOW_TICKS if state == State.WINDUP else SWING_TICKS)
 		&"draw":
-			progress = _ticks / tuning.volley_draw_ticks if state == State.WINDUP else 1.0
+			progress = _ticks / _draw_ticks if state == State.WINDUP else 1.0
 		&"cast":
 			progress = _ticks / tuning.zone.warn_ticks
 		&"hop":
@@ -703,6 +749,7 @@ func _add_lane(from: Vector3, dir: Vector3) -> void:
 func _loose(index: int) -> AshGardenArrow:
 	var lane: Array = _lanes[index]
 	var arrow := AshGardenArrow.spawn(get_parent(), tuning.arrow, lane[0], lane[1], _player, self)
+	arrow.damage_scale = tuning.damage_multiplier
 	arrows.append(arrow)
 	return arrow
 

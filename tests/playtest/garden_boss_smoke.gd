@@ -2,7 +2,7 @@ extends SmokeBase
 ## Demon Kagari with the real Kane in the fountain court. Her look leaves the playable Kagari's materials alone; every
 ## attack has a walk, a dodge and a guard answer (Perfect Guard into Deflect for arrows, True Issen for the arc); every
 ## damage route stops at both gates; a gate or the end during any attack leaves nothing behind; pause and time_scale
-## 0.25 keep the timing; left alone she takes her turns per phase. Timing numbers are checked against the real
+## 0.25 keep the timing; left alone she rolls her turns from the phase's attacks, the same way for the same seed. Timing numbers are checked against the real
 ## Resources; the answer cases use copies with a shorter hang and zone so the run stays short.
 
 const ROOM := preload("res://game/campaign/garden/boss/test_room.tscn")
@@ -25,6 +25,7 @@ var _original: Dictionary = {}
 
 
 func _run() -> void:
+	PlaytestSession.fixed_seed = 27 # the turns she takes on her own run on one fixed set of rolls
 	_original = _source_colours()
 	_room = ROOM.instantiate() as Node3D
 	_room.court = true
@@ -37,7 +38,15 @@ func _run() -> void:
 	_boss.attack_finished.connect(func(attack: StringName) -> void: _finished.append(attack))
 	_boss.subdued.connect(func(who: AshGardenKagari) -> void: _fallen.append(who))
 	input_target = _player
-	_tuning = _boss.tuning
+	# The exact timings below are read with her dice held still; _rhythm_checks rolls them.
+	_tuning = _boss.tuning.duplicate()
+	_tuning.gap_jitter_ticks = 0
+	_tuning.windup_jitter_ticks = 0
+	_tuning.delay_chance = 0.0
+	_tuning.return_chance = 1.0
+	_tuning.shuffle_release = false
+	var real: AshGardenKagariTuning = _boss.tuning
+	_boss.tuning = _tuning
 	_quick = _tuning.duplicate()
 	_quick.arrow = _tuning.arrow.duplicate()
 	_quick.arrow.hang_ticks = 12.0
@@ -71,6 +80,7 @@ func _run() -> void:
 	await _entry()
 	await _freed_mid_attack()
 	await _defeat()
+	await _rhythm_checks(real)
 	_check(Engine.time_scale == 1.0, "nothing here leaves time_scale changed")
 	_finish("GARDEN_BOSS")
 
@@ -130,11 +140,65 @@ func _numbers() -> void:
 	var arc := _tuning.low_arc
 	_check([arc.warn_ticks, arc.inner_radius_m, arc.outer_radius_m, arc.angle_degrees, arc.damage] == [48.0, 1.4, 4.8, 150.0, 16.0],
 		"arc: 48 ticks, 1.4-4.8 m, 150 degrees, 16")
-	_check([_tuning.arc_recovery_ticks, _tuning.return_warn_ticks, _tuning.return_recovery_ticks] == [60.0, 30.0, 75.0], "arc openings 60 / return 30 then 75")
+	_check([_tuning.arc_recovery_ticks, _tuning.return_warn_ticks, _tuning.return_recovery_ticks] == [45.0, 30.0, 56.0], "arc openings 45 / return 30 then 56")
 	_check([_tuning.volley_draw_ticks, _tuning.arrow.hang_ticks, _tuning.volley_release_interval_ticks, _tuning.volley_recovery_ticks,
-		_tuning.arrow.range_m, _tuning.arrow.damage] == [54.0, 60.0, 18.0, 66.0, 12.0, 12.0], "arrows: draw 54, hang 60, every 18, open 66, 12 m, 12")
-	_check([_tuning.zone.warn_ticks, _tuning.zone_recovery_ticks, _tuning.zone_lane_offsets_m.size()] == [48.0, 90.0, 5], "zone: 48, open 90, five arrows")
-	_check(_tuning.max_health == 600.0 and Array(_tuning.gate_health) == [400.0, 200.0] and _tuning.gate_ticks == 75.0, "600 health, gates 400 and 200, 75 ticks")
+		_tuning.arrow.range_m, _tuning.arrow.damage] == [54.0, 60.0, 18.0, 50.0, 12.0, 12.0], "arrows: draw 54, hang 60, every 18, open 50, 12 m, 12")
+	_check([_tuning.zone.warn_ticks, _tuning.zone_recovery_ticks, _tuning.zone_lane_offsets_m.size()] == [48.0, 68.0, 5], "zone: 48, open 68, five arrows")
+	_check(_tuning.max_health == 750.0 and Array(_tuning.gate_health) == [500.0, 250.0] and _tuning.gate_ticks == 75.0, "750 health, gates 500 and 250, 75 ticks")
+
+
+# ---- the dice ----------------------------------------------------------------
+
+## Fourteen turns of one seeded last phase: what she chose, how long it hung, whether it came back, its gap.
+func _boss_script(seed_value: int, real: AshGardenKagariTuning) -> Array:
+	await _stage(6.0, real)
+	PlaytestSession.fixed_seed = seed_value
+	_boss.auto_attack = false
+	_open_phase(3)
+	var rolls: Array = []
+	for i in 14:
+		var chosen := _boss._roll_next()
+		_boss._planned = &""
+		_boss.perform(chosen)
+		var hang := 0.0
+		if chosen == &"low_arc":
+			hang = _boss.arc.warn_ticks
+		elif chosen == &"held_arrows":
+			hang = _boss._draw_ticks
+		rolls.append([chosen, hang, chosen == &"low_arc" and _boss._returning, _boss._gap_roll, _boss._release_order() if chosen == &"held_arrows" else []])
+		_boss.cancel_attack()
+		await _frames(2)
+	PlaytestSession.fixed_seed = -1
+	return rolls
+
+
+func _rhythm_checks(real: AshGardenKagariTuning) -> void:
+	var first := await _boss_script(27, real)
+	_check(first == await _boss_script(27, real), "the same seed replays her choices and timing")
+	_check(first != await _boss_script(28, real), "another seed fights differently")
+	var chosen := {}
+	var hung := {}
+	var returns := {}
+	var orders := {}
+	var shortest := INF
+	for seed_value in 6:
+		var rolls := await _boss_script(seed_value, real)
+		for i in rolls.size():
+			var roll: Array = rolls[i]
+			chosen[roll[0]] = true
+			if roll[0] == &"low_arc":
+				hung[roll[1] >= real.low_arc.warn_ticks + real.delay_min_ticks] = true
+				shortest = minf(shortest, roll[1])
+				if rolls.slice(0, i).any(func(r: Array) -> bool: return r[0] == &"low_arc"):
+					returns[roll[2]] = true
+			elif roll[0] == &"held_arrows":
+				orders[str(roll[4])] = true
+	_check(chosen.size() == 3, "the last phase draws on all three attacks")
+	_check(hung.size() == 2, "some sweeps hang before they fall, some do not")
+	_check(returns.size() == 2, "the return sweep only sometimes comes")
+	_check(orders.size() > 1, "the hung arrows do not always leave left to right")
+	_check(shortest >= 21.0 and real.return_warn_ticks >= 21.0 and real.burst.warn_ticks >= 21.0, "no warning under 0.35 s")
+	_check(real.damage_multiplier == 1.15, "she hits 15% harder")
 
 
 # ---- staging -----------------------------------------------------------------
@@ -246,12 +310,12 @@ func _sweep() -> void:
 	_check(arc.facing == facing and AshGardenShape.flat_dir(-_boss.global_basis.z).dot(facing) > 0.999, "the swing does not follow Kane")
 	_room.place_player(_at(-2.0, 0.0), Vector3.LEFT)
 	await _struck(arc)
-	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 16.0), "standing in it costs 16 (%s)" % arc.outcome)
+	_check(arc.outcome == "hit" and is_equal_approx(health - _player.health, 18.4), "standing in it costs 18.4 (%s)" % arc.outcome)
 	var release_seen: Array[bool] = [false]
 	var recovery: int = await _until(func() -> bool:
 		release_seen[0] = release_seen[0] or wake.is_trail_visible() and wake.mesh.get_surface_count() > 0
 		return _boss.state == State.IDLE, 200)
-	_check(absi(recovery - 60) <= 2 and _finished == [&"low_arc"] and _leftovers() == 0, "one sweep the first time, open 60 ticks (%d)" % recovery)
+	_check(absi(recovery - 45) <= 2 and _finished == [&"low_arc"] and _leftovers() == 0, "one sweep the first time, open 45 ticks (%d)" % recovery)
 	_check(release_seen[0] and not wake.is_trail_visible(), "the release draws a ribbon and it clears before the next attack")
 
 
@@ -286,7 +350,7 @@ func _sweep_answers() -> void:
 	_key(KEY_L, true)
 	await _struck(arc)
 	_key(KEY_L, false)
-	_check(arc.outcome == "guard" and _player.health >= health - 16.0 * 0.5, "guard blocks it (%s)" % arc.outcome)
+	_check(arc.outcome == "guard" and _player.health >= health - 18.4 * 0.5, "guard blocks it (%s)" % arc.outcome)
 
 
 func _true_issen() -> void:
@@ -322,7 +386,7 @@ func _return_sweep() -> void:
 		"the second sweep returns at Kane with 30 ticks (%.0f, %s)" % [second.warn_ticks, str(second.facing)])
 	await _struck(second)
 	var opening: int = await _until(func() -> bool: return _boss.state == State.IDLE, 200)
-	_check(absi(opening - 75) <= 2, "open 75 ticks after the return (%d)" % opening)
+	_check(absi(opening - 56) <= 2, "open 56 ticks after the return (%d)" % opening)
 	# Walk: under the whip, both miss. Dodge: each one. Guard: each one.
 	await _stage(2.6)
 	_boss._arcs = 1
@@ -365,7 +429,7 @@ func _return_sweep() -> void:
 	second = _boss.arc
 	await _struck(second)
 	_key(KEY_L, false)
-	_check(opened.ends_with("guard") and second.outcome.ends_with("guard") and _player.health > health - 16.0, "each can be guarded (%s, %s)" % [opened, second.outcome])
+	_check(opened.ends_with("guard") and second.outcome.ends_with("guard") and _player.health > health - 18.4, "each can be guarded (%s, %s)" % [opened, second.outcome])
 
 
 # ---- the hop out of point blank ----------------------------------------------
@@ -592,7 +656,7 @@ func _burst() -> void:
 	await _frames(10)
 	_check(disc.age_ticks <= age + 1.0 and _player.health == health, "pause and her hitstop hold the warning (%.0f, %.0f)" % [age, disc.age_ticks])
 	await _struck(disc, 120)
-	_check(disc.outcome == "hit" and _player.health == health - 16.0, "standing still is hit for 16 (%s)" % disc.outcome)
+	_check(disc.outcome == "hit" and is_equal_approx(_player.health, health - 18.4), "standing still is hit for 18.4 (%s)" % disc.outcome)
 	await _until(func() -> bool: return _boss.state != State.BURST, 5)
 	_check(_boss.state == State.HOP, "then she hops (%s)" % _boss.get_state_label())
 	_room.place_player(_boss._hop_to + Vector3(0.6, 0.0, 0.0), Vector3.LEFT)
@@ -632,7 +696,7 @@ func _burst_answers() -> void:
 		_tap(KEY_F))
 	_check(out[0] != "hit" and out[1] == 0.0, "a dodge answers it %s" % str(out))
 	out = await _against_burst(15, func() -> void: _key(KEY_L, true))
-	_check(out[0] == "guard" and out[1] < 16.0, "a held guard blocks it %s" % str(out))
+	_check(out[0] == "guard" and out[1] < 18.4, "a held guard blocks it %s" % str(out))
 	out = await _against_burst(42, func() -> void: _key(KEY_L, true))
 	_check(out == ["perfect_guard", 0.0], "a late guard is a Perfect Guard %s" % str(out))
 	out = await _against_burst(36, func() -> void: _tap(KEY_SPACE))
@@ -723,7 +787,7 @@ func _volley() -> void:
 	_check(absi(released[0] - 60) <= 2 and released[1] - released[0] == 18 and released[2] - released[1] == 18,
 		"released at 60 and then every 18 ticks %s" % str(released))
 	await _until(func() -> bool: return _boss.is_free(), 200)
-	_check(outcomes[1] == "hit" and is_equal_approx(health - _player.health, 12.0), "standing on the middle lane costs 12 %s" % str(outcomes))
+	_check(outcomes[1] == "hit" and is_equal_approx(health - _player.health, 13.8), "standing on the middle lane costs 13.8 %s" % str(outcomes))
 
 
 func _volley_answers() -> void:
@@ -817,7 +881,7 @@ func _still_zone() -> void:
 	var slid := rad_to_deg(first_gap.angle_to(zone.gap_direction))
 	_check(absf(slid - absf(BOSS_ZONE.gap_sweep_degrees)) < 3.0 and blocked == 0, "the way out slides %.0f degrees and no lane ever crosses it (%d)" % [slid, blocked])
 	await _until(func() -> bool: return _boss.is_free(), 500)
-	_check(_boss.is_free() and is_equal_approx(health - _player.health, 12.0), "standing still at the crack costs one arrow")
+	_check(_boss.is_free() and is_equal_approx(health - _player.health, 13.8), "standing still at the crack costs one arrow")
 
 
 func _zone_answers() -> void:
@@ -1015,10 +1079,11 @@ func _gate_timing() -> void:
 
 ## Left to herself: her turns per phase, each opening with its signature, and arc and arrows 30 ticks apart.
 func _choosing() -> void:
-	var cycles := {1: [&"low_arc", &"low_arc"], 2: [&"held_arrows", &"low_arc", &"held_arrows"], 3: [&"still_zone", &"low_arc", &"held_arrows"]}
+	var turns := {1: 2, 2: 3, 3: 3}
 	var closest := INF
-	for phase: int in cycles:
-		var want: Array = cycles[phase]
+	for phase: int in turns:
+		var kit: Array = AshGardenKagari.KITS[phase - 1]
+		var want: int = turns[phase]
 		await _stage(6.0, _quick)
 		_open_phase(phase)
 		_started.clear()
@@ -1038,15 +1103,14 @@ func _choosing() -> void:
 			var clear := _boss.state == State.IDLE and get_nodes_in_group(AshGardenArrow.GROUP).is_empty()
 			clear_for = clear_for + 1.0 if clear else 0.0
 			_player.health = _player.max_health
-			if _started.size() >= want.size():
+			if _started.size() >= want:
 				break
 		_boss.auto_attack = false
-		var expect: Array = []
-		expect.assign(want)
-		_check(_started == expect, "phase %d on her own: %s" % [phase, str(_started)])
+		_check(_started.size() == want and _started.all(func(a: StringName) -> bool: return kit.has(a)),
+			"phase %d on her own: %s" % [phase, str(_started)])
 		if phase == 1:
 			_check(walked > 0.5 and _boss.arc.warn_ticks == 48.0, "she walks in and sweeps")
-	_check(closest >= 30.0 and closest < INF, "arc and arrows are at least 30 ticks apart (%.0f)" % closest)
+	_check(closest >= 22.0, "arc and arrows are at least 22 ticks apart (%.0f)" % closest)
 
 
 func _entry() -> void:

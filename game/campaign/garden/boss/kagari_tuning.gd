@@ -4,7 +4,7 @@ extends Resource
 ## their own Resources (damage, warnings, zone times); the boss only points at the ones it uses.
 
 @export_group("Body")
-@export var max_health := 600.0
+@export var max_health := 750.0
 @export var walk_speed := 3.0
 @export var turn_rate := 10.0
 ## Demon size; her human form is 1.0 without horns.
@@ -12,7 +12,7 @@ extends Resource
 
 @export_group("Gates")
 ## Health at which phase 2 and phase 3 begin. Damage past a gate is dropped.
-@export var gate_health := PackedFloat32Array([400.0, 200.0])
+@export var gate_health := PackedFloat32Array([500.0, 250.0])
 ## Immune behind the warning ring, then the new phase's signature attack.
 @export var gate_ticks := 75.0
 @export var gate_ring_radius_m := 1.7
@@ -24,7 +24,7 @@ extends Resource
 
 @export_group("Choosing")
 ## Least gap between one attack being over (its arrows and zone gone) and the next.
-@export var rest_ticks := 30.0
+@export var rest_ticks := 22.0
 @export var arc_start_range_m := 3.6
 @export var ranged_min_m := 4.5
 @export var ranged_max_m := 9.0
@@ -33,19 +33,34 @@ extends Resource
 ## Half the side of her square floor: the way out of the still zone is kept inside it.
 @export var arena_half_m := 12.0
 
+@export_group("Rhythm")
+## On her sweeps, bursts and arrows; the shared rule Resources keep their own numbers.
+@export var damage_multiplier := 1.15
+## Each recovery and rest runs this many ticks short or long.
+@export var gap_jitter_ticks := 8
+## A sweep or a draw may run this many ticks long; a held one adds the delay on top.
+@export var windup_jitter_ticks := 8
+@export var delay_chance := 0.3
+@export var delay_min_ticks := 16
+@export var delay_max_ticks := 30
+## From the second low arc on, how often the return sweep actually comes.
+@export var return_chance := 0.6
+## Held arrows leave in a rolled order instead of left to right.
+@export var shuffle_release := true
+
 @export_group("P1 low arc")
-@export var arc_recovery_ticks := 60.0
+@export var arc_recovery_ticks := 45.0
 ## True Issen answers the sweep inside this last stretch of its warning.
 @export var cue_seconds := 0.2
-## From the second low arc on, a return sweep follows, aimed afresh, with this warning and this opening.
+## From the second low arc on, a return sweep may follow, aimed afresh, with this warning and this opening.
 @export var return_warn_ticks := 30.0
-@export var return_recovery_ticks := 75.0
+@export var return_recovery_ticks := 56.0
 
 @export_group("P2 held arrows")
 @export var volley_draw_ticks := 54.0
 @export var volley_lane_degrees := PackedFloat32Array([-14.0, 0.0, 14.0])
 @export var volley_release_interval_ticks := 18.0
-@export var volley_recovery_ticks := 66.0
+@export var volley_recovery_ticks := 50.0
 ## Where the arrows hang: this far ahead of her...
 @export var hang_offset_m := 1.4
 ## ...and, for the outer ones, this far to the side, so three hanging arrows read as three.
@@ -77,7 +92,7 @@ extends Resource
 ## Each zone arrow is nocked this share of its lane's sideways distance from her middle.
 @export var zone_nock_share := 0.65
 @export var zone_shot_interval_ticks := 6.0
-@export var zone_recovery_ticks := 90.0
+@export var zone_recovery_ticks := 68.0
 ## The zone is placed so that she stays at least this far outside its rim. More than hang_offset_m, so her arrows are
 ## seen to fly before the rim takes them.
 @export var zone_clearance_m := 2.2

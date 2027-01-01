@@ -17,7 +17,7 @@ const POOLS := {
 	"res://game/campaign/veyr/logic/boss.tscn": 700.0,
 	"res://game/campaign/veyr/logic/heavy.tscn": 135.0,
 	"res://game/campaign/veyr/logic/shield.tscn": 78.0,
-	"res://game/campaign/garden/boss/kagari_demon.tscn": 600.0,
+	"res://game/campaign/garden/boss/kagari_demon.tscn": 750.0,
 	"res://game/campaign/morthis/boss/morthis.tscn": 720.0,
 	"res://game/campaign/morthis/foes/holder.tscn": 90.0,
 	"res://game/campaign/morthis/foes/puppet_grunt.tscn": 60.0,
