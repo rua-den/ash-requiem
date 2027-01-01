@@ -11,6 +11,8 @@ var ids: Array[StringName] = []
 var choices: Dictionary = {}
 var weapon_buttons: Array[Dictionary] = [{}, {}]
 var skill_lines: Array[Label] = []
+var detail_panel: PanelContainer
+var detail_lines: Array[Label] = []
 var heading: Label
 var notice: Label
 var confirm_button: Button
@@ -20,6 +22,8 @@ var _slot_titles: Array[Label] = []
 var _alternate_buttons: Array[Button] = []
 var _status: Label
 var _ring: Array[Button] = []
+var _detail_heading: Label
+var _inspected_slot: int = 0
 
 func _init() -> void:
 	visible = false
@@ -39,16 +43,16 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 870
+	panel.custom_minimum_size.x = 940
 	var frame := AshUiTheme.panel_style()
 	frame.bg_color = Color(0.05, 0.035, 0.05, 0.98)
-	frame.set_content_margin_all(24.0)
+	frame.set_content_margin_all(16.0)
 	panel.add_theme_stylebox_override("panel", frame)
 	center.add_child(panel)
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 10)
+	outer.add_theme_constant_override("separation", 6)
 	panel.add_child(outer)
-	heading = _label(outer, "SKILL TRAINING · PROTOTYPE", 30, AshUiTheme.GOLD)
+	heading = _label(outer, "SKILL TRAINING · PROTOTYPE", 28, AshUiTheme.GOLD)
 	notice = _label(outer, "No rewards / choices last for this training session. Kane · clean profile.", 16, AshUiTheme.INK)
 	_label(outer, "Choose one or two distinct weapons. An available alternate replaces its A or B.", 15, AshUiTheme.MUTED)
 	var cards := HBoxContainer.new()
@@ -56,6 +60,7 @@ func _ready() -> void:
 	outer.add_child(cards)
 	for slot: int in range(2):
 		_build_slot(cards, slot)
+	_build_details(outer)
 	_status = _label(outer, "", 15, AshUiTheme.EMBER)
 	_status.custom_minimum_size.y = 24.0
 	var footer := HBoxContainer.new()
@@ -89,11 +94,11 @@ func _build_slot(parent: Control, slot: int) -> void:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style := AshUiTheme.panel_style()
-	style.set_content_margin_all(12.0)
+	style.set_content_margin_all(9.0)
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
+	column.add_theme_constant_override("separation", 3)
 	panel.add_child(column)
 	_label(column, "WEAPON %d%s" % [slot + 1, "  ·  OPTIONAL" if slot == 1 else ""], 15, AshUiTheme.EMBER)
 	var title := _label(column, "", 19, AshUiTheme.INK)
@@ -110,15 +115,77 @@ func _build_slot(parent: Control, slot: int) -> void:
 		spacer.custom_minimum_size.y = 31.0
 		column.add_child(spacer)
 	var skills := _label(column, "", 16, AshUiTheme.GOLD)
-	skills.custom_minimum_size.y = 48.0
+	skills.custom_minimum_size.y = 44.0
 	skill_lines.append(skills)
 	var alternate := Button.new()
 	alternate.custom_minimum_size.y = 31.0
 	AshUiTheme.style_button(alternate, 16)
+	alternate.focus_entered.connect(_inspect_slot.bind(slot))
 	alternate.pressed.connect(_on_alternate_pressed.bind(slot))
 	alternate.hide()
 	column.add_child(alternate)
 	_alternate_buttons.append(alternate)
+
+## One non-interactive comparison, updated from the selected weapon in the focused column.
+## These are the exact authored roles, not a recommendation or a third equipped move.
+func _build_details(parent: Control) -> void:
+	detail_panel = PanelContainer.new()
+	detail_panel.name = "SkillDetails"
+	detail_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look := AshUiTheme.style(Color(0.07, 0.045, 0.055, 0.94), AshUiTheme.PANEL_EDGE, 2, 1)
+	look.set_content_margin_all(8.0)
+	detail_panel.add_theme_stylebox_override("panel", look)
+	parent.add_child(detail_panel)
+	var stack := VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_theme_constant_override("separation", 4)
+	detail_panel.add_child(stack)
+	_detail_heading = _label(stack, "", 16, AshUiTheme.EMBER)
+	_detail_heading.name = "SkillDetailHeading"
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	stack.add_child(row)
+	for index: int in 3:
+		var line := _label(row, "", 14, AshUiTheme.GOLD if index == 2 else AshUiTheme.INK)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.y = 80.0
+		detail_lines.append(line)
+
+func _inspect_slot(slot: int) -> void:
+	if not visible:
+		return
+	_inspected_slot = slot
+	_refresh_details()
+
+func _refresh_details() -> void:
+	if _detail_heading == null:
+		return
+	# Clear first so an empty optional slot or missing resource can never retain old skill copy.
+	for line: Label in detail_lines:
+		line.text = ""
+	_detail_heading.text = ""
+	if _inspected_slot >= ids.size():
+		return
+	var weapon_id: StringName = ids[_inspected_slot]
+	var def: WeaponDef = WeaponRegistry.get_def(weapon_id)
+	if def == null:
+		_detail_heading.text = "WEAPON %d · %s" % [_inspected_slot + 1, "No second weapon selected" if weapon_id == &"" and _inspected_slot == 1 else "Unavailable"]
+		return
+	_detail_heading.text = "WEAPON %d · %s" % [_inspected_slot + 1, def.display_name]
+	var chosen: StringName = StringName(choices.get(weapon_id, &""))
+	for index: int in 2:
+		var current := AshR2SkillCatalog.resolve(def, index, chosen)
+		var slot_name: String = "A" if index == 0 else "B"
+		detail_lines[index].text = "CURRENT %s · %s\n%s" % [slot_name, current.display_name, current.description] if current != null else "CURRENT %s · Unavailable" % slot_name
+	var alternate := AshR2SkillCatalog.load_alternate(def)
+	var index := AshR2SkillCatalog.alternate_slot(weapon_id)
+	var original := AshR2SkillCatalog.resolve(def, index, &"")
+	if alternate == null or original == null:
+		return
+	var other: AshSkillDef = original if chosen == alternate.id else alternate
+	detail_lines[2].text = "AVAILABLE REPLACEMENT %s · %s\n%s" % ["A" if index == 0 else "B", other.display_name, other.description]
 
 func _add_weapon_button(parent: Control, slot: int, id: StringName, name_: String) -> void:
 	var button := Button.new()
@@ -126,15 +193,18 @@ func _add_weapon_button(parent: Control, slot: int, id: StringName, name_: Strin
 	button.custom_minimum_size.y = 31.0
 	button.toggle_mode = true
 	AshUiTheme.style_button(button, 17)
+	button.focus_entered.connect(_inspect_slot.bind(slot))
 	button.pressed.connect(_on_weapon_pressed.bind(slot, id))
 	parent.add_child(button)
 	weapon_buttons[slot][id] = button
 
 func _on_weapon_pressed(slot: int, id: StringName) -> void:
+	_inspect_slot(slot)
 	if not choose_weapon(slot, id):
 		_refresh()
 
 func open() -> void:
+	_inspected_slot = 0
 	ids = [&"", &""]
 	choices.clear()
 	var available: Array[StringName] = WeaponRegistry.available_ids()
@@ -181,6 +251,7 @@ func choose_alternate(weapon_id: StringName, id: StringName) -> bool:
 	return true
 
 func _on_alternate_pressed(slot: int) -> void:
+	_inspect_slot(slot)
 	var weapon_id: StringName = ids[slot]
 	var id := AshR2SkillCatalog.alternate_id(weapon_id)
 	choose_alternate(weapon_id, &"" if choices.get(weapon_id, &"") == id else id)
@@ -201,6 +272,7 @@ func confirm() -> bool:
 	hide()
 	ids.clear()
 	choices.clear()
+	_refresh_details()
 	confirmed.emit()
 	return true
 
@@ -210,6 +282,7 @@ func close() -> void:
 	hide()
 	ids.clear()
 	choices.clear()
+	_refresh_details()
 	closed.emit()
 
 func _refresh() -> void:
@@ -234,10 +307,17 @@ func _refresh() -> void:
 		if alternate != null:
 			var index := AshR2SkillCatalog.alternate_slot(selected)
 			var original := AshR2SkillCatalog.resolve(def, index, &"")
-			toggle.text = "Use %s: %s" % ["A" if index == 0 else "B",
-				original.display_name if chosen == alternate.id else alternate.display_name]
+			# A missing original cannot be offered as a valid replacement; do not leave a stale toggle.
+			if original == null:
+				toggle.text = ""
+				toggle.hide()
+				toggle.disabled = true
+			else:
+				toggle.text = "Use %s: %s" % ["A" if index == 0 else "B",
+					original.display_name if chosen == alternate.id else alternate.display_name]
 	confirm_button.disabled = not WeaponRegistry.is_valid_loadout_ids(_selected_ids())
 	_link_focus()
+	_refresh_details()
 
 func _options(slot: int) -> Array[Button]:
 	var out: Array[Button] = []
