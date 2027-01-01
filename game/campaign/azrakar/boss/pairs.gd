@@ -7,7 +7,14 @@ const Floor := preload("res://game/campaign/azrakar/route/abyss_floor.gd")
 const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Form:=preload("res://game/campaign/azrakar/art/stone_hands.gd")
 enum Kind { REST, PILLARS, SLAB, FIGHT, MERCY }
+const Tuning:=preload("res://game/campaign/azrakar/boss/keeper_tuning.gd")
 const PRINT_HALF := 0.90
+## The authored beat of the pillar crossing; the fight rolls its own rest, hang, return and second blow.
+const WAIT := 25.0
+const LIFT := 47.0
+const FALL := 25.0
+const HELD := 19.0
+const RETURN := 34.0
 var kind := Kind.REST
 var hands: Array[Palm]=[]
 var links: Array[MeshInstance3D]=[]
@@ -22,6 +29,13 @@ var _player:Node
 var _keeper:Node3D
 var _did_hit := false
 var _seed := 0
+var _rhythm: AshBossRhythm
+var _wait := WAIT
+var _lift := LIFT
+var _hover := 0.0
+var _return := RETURN
+var _follow := false
+var _from: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
 func build(player:Node,seed_value:int)->void:
 	_player=player
 	_seed=seed_value
@@ -45,6 +59,10 @@ func zone(next:Kind,origin:Vector3,keeper:Node3D=null)->void:
 	warning=false
 	slab_open=false
 	visible=kind!=Kind.REST
+	if kind==Kind.FIGHT:
+		_rhythm=AshBossRhythm.new(Tuning.SALT)
+		pair=_rhythm.pick([0,1,2])
+	_roll()
 	for i in 6:
 		hands[i].rise(_rest(i))
 		hands[i].model.visible=true
@@ -88,29 +106,23 @@ func advance(delta:float)->void:
 		_link_all()
 		return
 	if not warning:
-		if time < 25: return
-		warning=true
-		_did_hit=false
-		var foot:Vector3=_player.motor.global_position
-		foot.y=0
-		for k in 2:
-			var i:=pair*2+k
-			var print_line:=pillar_print(center,k)
-			var heel:=print_line[0]
-			var tip:=print_line[1]
-			if kind==Kind.FIGHT:
-				heel=foot+Vector3((-0.6 if k==0 else 2.25)*(-1 if cycle%2 else 1),0,0.68)
-				tip=heel+Vector3(0.72 if k==0 else -0.35,0,-2.30)
-			hands[i].aim(heel,tip,PRINT_HALF)
+		if time < _wait: return
+		_aim()
 	var height:=5.3
-	if time < 72:
-		var amount:=clampf((time-25)/47.0,0,1)
+	var raised:=_wait+_lift
+	var falls:=raised+_hover
+	var lands:=falls+FALL
+	var holds:=lands+HELD
+	if time < raised:
+		var amount:=clampf((time-_wait)/_lift,0,1)
 		for k in 2:
 			var h:=hands[pair*2+k]
-			h.model.position=_rest(pair*2+k).lerp(h.heel+Vector3.UP*height,amount)
-	elif time < 97:
-		for k in 2: hands[pair*2+k].fall(lerpf(height,0.28,pow((time-72)/25.0,1.8)))
-	elif time < 116:
+			h.model.position=_from[k].lerp(h.heel+Vector3.UP*height,amount)
+	elif time < falls:
+		for k in 2: hands[pair*2+k].fall(height)
+	elif time < lands:
+		for k in 2: hands[pair*2+k].fall(lerpf(height,0.28,pow((time-falls)/FALL,1.8)))
+	elif time < holds:
 		for k in 2: hands[pair*2+k].fall(0.28)
 		if not _did_hit:
 			_did_hit=true
@@ -119,19 +131,59 @@ func advance(delta:float)->void:
 			for k in 2:
 				var h:=hands[pair*2+k]
 				if at.y<1.72 and h.contains(at):
-					_player.receive_enemy_attack({"damage":13.0 if kind==Kind.FIGHT else 8.0,"attack":"azrakar_paired_palm","attacker_position":h.heel,"attacker_id":101000+pair})
+					_player.receive_enemy_attack({"damage":Tuning.PALM_DAMAGE if kind==Kind.FIGHT else 8.0,"attack":"azrakar_paired_palm","attacker_position":h.heel,"attacker_id":101000+pair})
 					break
-	elif time < 150:
+	elif _follow:
+		# The second blow lifts from where the first landed and takes a new, visible aim.
+		_follow=false
+		_hover=0
+		_lift=Tuning.FOLLOW_LIFT
+		time=_wait
+		_aim()
+	elif time < holds+_return:
 		for k in 2:
 			var h:=hands[pair*2+k]
-			h.model.position=(h.heel+Vector3.UP*0.28).lerp(_rest(pair*2+k),clampf((time-116)/34.0,0,1))
+			h.model.position=(h.heel+Vector3.UP*0.28).lerp(_rest(pair*2+k),clampf((time-holds)/_return,0,1))
 	else:
 		for k in 2: hands[pair*2+k].rise(_rest(pair*2+k))
 		cycle+=1
-		pair=(pair+1)%3
+		pair=_rhythm.pick([0,1,2]) if kind==Kind.FIGHT else (pair+1)%3
 		time=0
 		warning=false
+		_roll()
 	_link_all()
+
+## The next cycle's beat. Only the fight rolls dice.
+func _roll()->void:
+	var fight:=kind==Kind.FIGHT
+	_wait=_rhythm.ticks(Tuning.WAIT_LOW,Tuning.WAIT_HIGH) if fight else WAIT
+	_lift=LIFT
+	_hover=_rhythm.ticks(Tuning.HOVER_LOW,Tuning.HOVER_HIGH) if fight and _rhythm.chance(Tuning.HOVER_CHANCE) else 0.0
+	_return=Tuning.RETURN if fight else RETURN
+	_follow=fight and _rhythm.chance(Tuning.FOLLOW_CHANCE)
+
+## Fix this blow's two footprints before the palms come down.
+func _aim()->void:
+	warning=true
+	_did_hit=false
+	var foot:Vector3=_player.motor.global_position
+	foot.y=0
+	var mirror:=-1.0 if kind==Kind.FIGHT and _rhythm.chance(0.5) else 1.0
+	for k in 2:
+		var i:=pair*2+k
+		var print_line:=pillar_print(center,k)
+		var heel:=print_line[0]
+		var tip:=print_line[1]
+		if kind==Kind.FIGHT:
+			heel=foot+Vector3((-0.6 if k==0 else 2.25)*mirror,0,0.68)
+			tip=heel+Vector3(0.72 if k==0 else -0.35,0,-2.30)
+		_from[k]=hands[i].model.position
+		hands[i].aim(heel,tip,PRINT_HALF)
+
+## True just before and just after a blow lands (the route keeps subtitles off it).
+func striking()->bool:
+	var falls:=_wait+_lift+_hover
+	return warning and time>=falls-14.0 and time<=falls+FALL+7.0
 
 func mercy_hand(side: int) -> Palm:
 	return hands[4 if side < 0 else 5]

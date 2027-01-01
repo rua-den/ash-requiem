@@ -28,7 +28,7 @@ const POOLS := {
 	"res://game/campaign/nerissa/boss/nerissa.tscn": 105.0,
 	"res://game/campaign/nerissa/boss/tower_archer.tscn": 55.0,
 	"res://game/campaign/throne/boss/malachar.tscn": 172.0,
-	"res://game/campaign/azrakar/boss/azrakar.tscn": 155.0,
+	"res://game/campaign/azrakar/boss/azrakar.tscn": 193.75,
 }
 const CrownReceiver := preload("res://game/campaign/throne/boss/crown_receiver.gd")
 const NoctharWatch := preload("res://game/campaign/nocthar/boss/watch.gd")

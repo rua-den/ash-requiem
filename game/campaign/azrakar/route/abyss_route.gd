@@ -53,7 +53,7 @@ func place_player(motor:CharacterBody3D)->Vector3:
 func start()->void:
 	_arena.add_child(subs)
 	subs.avoid(_arena.player.motor)
-	subs.hold=func()->bool: return hands.kind==Hands.Kind.FIGHT and hands.warning and hands.time>=58 and hands.time<=104
+	subs.hold=func()->bool: return hands.kind==Hands.Kind.FIGHT and hands.striking()
 	companion.bind_abyss(_arena,_arena.player.motor.global_position+Vector3.RIGHT)
 	_arena.souls.offer_to(companion)
 	_seed=PlaytestSession.fixed_seed if PlaytestSession.fixed_seed>=0 else _arena._rng.randi_range(0,80000)
