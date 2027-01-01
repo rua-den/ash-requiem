@@ -94,6 +94,9 @@ const ACTION_CLIPS := {
 	&"heavy_neutral": HEAVY_CHOP, &"heavy_finish": HEAVY_SPIN, &"dash_attack": STAB,
 	&"launcher": SLICE_2H, &"slam": HEAVY_CHOP, &"air_light_1": SLICE_H, &"air_light_2": SLICE_D,
 	&"air_light_3": CHOP, &"air_finisher": SPINNING,
+	# Exact presentation choices for the new Training casts, not the unrelated numeric suffix fallback.
+	&"katana_skill_epitaph_r2": SLICE_D, &"gauntlets_skill_anvil_gate_r2": HEAVY_CHOP,
+	&"twin_blades_skill_cross_weave_r2": SLICE_D, &"chain_whip_skill_reave_line_r2": SLICE_H,
 }
 
 var animation_player: AnimationPlayer
