@@ -1,5 +1,7 @@
 # Status — 2026-12-18 (Godot 4.8 build, gate reports P4 to P7 in REVIEW, loading screen; main `003d48e`+, smokes 101/101)
 
+> Cũ. Trạng thái hiện tại: [handoff 2027-01-01](HANDOFF_2027-01-01.md).
+
 Human-readable companion to `PROJECT_STATUS.json`. Local `main` equaled `origin/main` at the last check (`git rev-list --left-right --count main...origin/main` gave 0 0 with `9c2abd5` at the head); everything from the 2026-12-12 handoff and the M1.5 work is committed. Version 0.8.3 (`project.godot`). `python scripts/validate_project.py` OK. Full smoke result: see "Verification" below.
 
 ## 2026-12-22 Veyr R03 campaign
