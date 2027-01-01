@@ -1,13 +1,18 @@
 extends RefCounted
-## Only two local checkpoints and one earned seal. Reflection failures, arrow windows,
+## The three steps of the tide wharf, two local checkpoints and one earned seal. Reflection failures, arrow windows,
 ## rescue attempts, timeouts and physical HP are transient and never transact here.
 const Store := preload("res://game/campaign/garden/logic/run_store.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const DEFAULT_SAVE_PATH := "user://nerissa_r01.cfg"
 const SEAL_V := "Nerissa.Seal.V"
 const ENDING_ACK := "Nerissa.Ending.Acknowledged"
 const FIRST_MAP := 7
 const CP := ["M7_SHORE","M7_TOWER","M7_MIRROR"]
 const NAMES := ["Black shore","Sunken tower","Mirror causeway"]
+const LEG_CPS := ["M7_LEG1","M7_LEG2","M7_LEG3"]
+const LEG_NAMES := ["Broken pier","Winch wharf","Levee gate"]
+## Steps of the tide wharf cleared (0..Leg.STEPS).
+var leg := 0
 var rooms := 0
 var seal := false
 var ending_ack := false
@@ -23,7 +28,7 @@ func _init(path: String = "") -> void:
 	_loaded = path.is_empty()
 
 func _snapshot() -> Dictionary:
-	return {"rooms":rooms,"seal":seal,"ending_ack":ending_ack,"ending_pending":ending_pending,"chapter_complete":chapter_complete}
+	return {"rooms":rooms,"seal":seal,"ending_ack":ending_ack,"ending_pending":ending_pending,"chapter_complete":chapter_complete,"leg":leg}
 
 func _restore(s: Dictionary) -> void:
 	rooms = s.rooms
@@ -31,6 +36,7 @@ func _restore(s: Dictionary) -> void:
 	ending_ack = s.ending_ack
 	ending_pending = s.ending_pending
 	chapter_complete = s.chapter_complete
+	leg = Leg.read_progress(s, rooms > 0 or chapter_complete)
 
 func _valid(s: Dictionary) -> bool:
 	if typeof(s.get("rooms")) != TYPE_INT or s.rooms < 0 or s.rooms > 2:
@@ -38,6 +44,8 @@ func _valid(s: Dictionary) -> bool:
 	for k: String in ["seal","ending_ack","ending_pending","chapter_complete"]:
 		if typeof(s.get(k)) != TYPE_BOOL:
 			return false
+	if not Leg.valid_progress(s, s.rooms > 0 or s.chapter_complete):
+		return false
 	return (not s.ending_ack or s.seal) and (not s.ending_pending or s.chapter_complete) and (not s.chapter_complete or (s.seal and s.rooms == 2))
 
 func load_save() -> Error:
@@ -65,8 +73,17 @@ func start_new() -> bool:
 		load_save()
 	var s := _snapshot()
 	s.rooms = 0
+	s.leg = 0
 	s.chapter_complete = false
 	s.ending_pending = false
+	return _commit(s)
+
+## One step of the tide wharf, in order.
+func accept_leg(step: int) -> bool:
+	if step != leg or leg >= Leg.STEPS:
+		return false
+	var s := _snapshot()
+	s.leg = step + 1
 	return _commit(s)
 
 func reach_tower() -> bool:
@@ -78,12 +95,14 @@ func clear_archer() -> bool:
 func _next_room(next: int) -> bool:
 	var s := _snapshot()
 	s.rooms = next
+	s.leg = Leg.STEPS  # the shore is behind the wharf
 	return _commit(s)
 
 func subdue() -> bool:
 	if rooms != 2 or chapter_complete:
 		return false
 	var s := _snapshot()
+	s.leg = Leg.STEPS
 	s.seal = true
 	s.chapter_complete = true
 	s.ending_pending = true
@@ -100,9 +119,12 @@ func finish_ending() -> bool:
 	return _commit(s)
 
 func local_checkpoint() -> String:
-	return CP[rooms]
+	return LEG_CPS[leg] if leg < Leg.STEPS else CP[rooms]
 
 static func checkpoint_name(id: String) -> String:
+	var step := LEG_CPS.find(id)
+	if step >= 0:
+		return LEG_NAMES[step]
 	var idx := CP.find(id)
 	return NAMES[idx] if idx >= 0 else ""
 

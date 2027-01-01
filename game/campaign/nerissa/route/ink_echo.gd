@@ -104,6 +104,12 @@ func setup(player: Node) -> void:
 	_reflection.add_sibling(_wake)
 	_player.died.connect(hide_hit_wake)
 
+## An action committed away from the shore is never replayed, not even once it has ended.
+func ignore_committed() -> void:
+	var runner: ActionRunner = _player.action_runner
+	if runner != null:
+		_runner_id = runner.instance_id
+
 func step(delta: float, danger: bool) -> void:
 	var ticks := AshGardenClock.ticks(delta)
 	_rest = maxf(0.0,_rest - ticks)

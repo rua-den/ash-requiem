@@ -12,6 +12,9 @@ const MASK := preload("res://game/campaign/nerissa/boss/nerissa.tscn")
 const Memory := preload("res://game/campaign/nerissa/route/survivor_memory.gd")
 const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
+const Road := preload("res://game/campaign/nerissa/leg/tide_wharf.gd")
+const RoadLook := preload("res://game/campaign/nerissa/art/tide_wharf_look.gd")
 var memory := Memory.new()
 var layout := Floor.new()
 var trial := Trial.new()
@@ -21,6 +24,7 @@ var subs := AshCampaignSubtitles.new()
 var boss: RealBody
 var archer: Archer
 var post: OptionalPost
+var leg: Leg
 var run: NerissaChapter.Run
 var _arena: Node3D
 var _hint: Label
@@ -34,6 +38,7 @@ func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = NerissaChapter.for_map()
 	post = OptionalPost.new(arena, Posts.lake())
+	leg = Leg.new(arena, run, Road.plan())
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
@@ -43,21 +48,25 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
+	RoadLook.dress(leg.build(layout))
 	layout.add_child(memory)
 	memory.build()
 	layout.bridge_gate.call("set_closed",run.rooms < 2)
 
 func place_player(motor: CharacterBody3D) -> Vector3:
-	motor.global_position = Floor.CP[run.rooms]+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
+	motor.global_position = _entry_spot()+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
 	motor.reset_physics_interpolation()
 	return motor.global_position
+
+func _entry_spot() -> Vector3:
+	return leg.spawn_point() if leg.active() else Floor.CP[run.rooms]
 
 func start() -> void:
 	_arena.add_child(subs)
 	subs.avoid(_arena.player.motor)
 	subs.hold = func() -> bool:
 		return (is_instance_valid(archer) and is_instance_valid(archer.arrow)) or (is_instance_valid(boss) and boss.exposed and boss.state == AshGrunt.State.WINDUP)
-	companion.bind_lake(_arena,Floor.CP[run.rooms]+Vector3(1,0,1))
+	companion.bind_lake(_arena,_entry_spot()+Vector3(1,0,1))
 	_arena.souls.offer_to(companion)
 	_arena.add_child(echo)
 	echo.setup(_arena.player)
@@ -75,8 +84,15 @@ func start() -> void:
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.offset_top = 74
 	_mount_late_badge(_arena)
-	if run.rooms == 0:
+	leg.start()
+	# The chapter's opening words wait for the gate at the end of the tide wharf.
+	leg.left.connect(func() -> void:
+		if run.rooms == 0:
+			_say(&"shore"))
+	if run.rooms == 0 and not leg.active():
 		_say(&"shore")
+	elif leg.active() and run.leg > 0:
+		_arena.hud.flash("CHECKPOINT   /   "+run.checkpoint_name(run.local_checkpoint()).to_upper(),1.6)
 	if run.rooms == 2:
 		echo.clear()
 	if run.chapter_complete:
@@ -104,6 +120,14 @@ func advance(delta: float) -> void:
 	if companion.take_press() and trial.phase not in [Trial.Phase.RING,Trial.Phase.RESETTING,Trial.Phase.HAND]:
 		companion.command()
 	var at: Vector3 = _arena.player.motor.global_position
+	# The soldier's echo starts on the shore: nothing swung on the wharf is replayed.
+	if leg.active() or at.z > Road.LEVEE_GATE_Z:
+		echo.ignore_committed()
+	var road_hint: String = leg.advance(delta, at, inspect)
+	if leg.active():
+		_hint.text = road_hint
+		_companion_status()
+		return
 	if memory.observe(at, run.rooms == 2 and trial.phase == Trial.Phase.WAITING, AshCampaignInteract.held(), inspect):
 		# A deliberate safe inspection should answer now, not after stale tower combat chatter.
 		subs.clear()
@@ -179,6 +203,8 @@ func _subdue(body: Node3D) -> void:
 	subs.clear()
 
 func note_death(body: Node) -> Dictionary:
+	if leg.owns(body):
+		return leg.note_death(body)
 	if post.owns(body):
 		return post.note_death(body)
 	if body != archer or run.rooms != 1 or not archer.is_dead():
@@ -230,12 +256,15 @@ func cleared() -> bool:
 	return run.chapter_complete
 
 func unique_kills() -> int:
-	return int(run.rooms == 2)
+	return int(run.rooms == 2) + leg.kills()
 
 func local_checkpoint() -> String:
 	return run.local_checkpoint()
 
 func recover_fall(body: Node3D) -> void:
+	if leg.owns(body):
+		leg.recover(body)
+		return
 	if post.owns(body):
 		post.recover(body)
 		return
@@ -254,3 +283,7 @@ func _companion_status() -> void:
 
 func music_boss_id() -> String:
 	return "nerissa" if is_instance_valid(boss) and not boss.subdued else ""
+
+func include_earlier_maps(summary: Dictionary) -> void:
+	if summary.get("outcome") == "DEFEAT" and leg.active():
+		summary["defeat_tip"] = leg.defeat_tip()

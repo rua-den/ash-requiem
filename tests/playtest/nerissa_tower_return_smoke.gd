@@ -4,6 +4,7 @@ const MAP := preload("res://game/campaign/nerissa/route/lake.tscn")
 const Route := preload("res://game/campaign/nerissa/route/lake_route.gd")
 const Ink := preload("res://game/campaign/nerissa/route/ink_echo.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const OPENER := &"light_opener"
 const APPROACH_Z := -17.48
 const ECHO_TICKS := 44
@@ -21,6 +22,8 @@ func _run() -> void:
 func _tower(path: Path) -> void:
 	var label: String = Path.keys()[path]
 	NerissaChapter.reset()
+	NerissaChapter.run = NerissaChapter.Run.new()  # memory only, past the tide wharf
+	Leg.complete(NerissaChapter.run)
 	await process_frame
 	var arena: Node3D = MAP.instantiate()
 	root.add_child(arena)

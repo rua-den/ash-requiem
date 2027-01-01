@@ -32,12 +32,12 @@ static func dress(layout: Node3D) -> void:
 	shale.shader = SHALE
 	shale.set_shader_parameter("grain", tex)
 	# Keep original colliders and routes. Their editor-box placeholder materials must not survive in a finished shore.
-	for name_id: String in ["Shale","DryFooting","TowerPier","WestShore","EastShore","EastShoreFar","Back","Head"]:
+	for name_id: String in ["Shale","DryFooting","TowerPier","WestShore","EastShore","EastShoreFar","Head"]:
 		var floor := layout.get_node_or_null(name_id)
 		if floor == null: continue
 		for original: Node in floor.get_children():
 			if not original is MeshInstance3D: continue
-			if name_id in ["WestShore","EastShore","EastShoreFar","Back","Head"]:
+			if name_id in ["WestShore","EastShore","EastShoreFar","Head"]:
 				(original as MeshInstance3D).hide() # below: battered visible coping at the same impassable waterline
 			else:
 				var surface := shale.duplicate() as ShaderMaterial
@@ -46,11 +46,11 @@ static func dress(layout: Node3D) -> void:
 	var water := MeshInstance3D.new()
 	water.name = "OutsideTheFooting"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(74,96)
+	plane.size = Vector2(74,170) # reaches back under the tide wharf (z +65)
 	water.mesh = plane
 	var surface := _water_material(WATER, tex)
 	water.material_override = surface
-	water.position = Vector3(0,-0.51,-24)
+	water.position = Vector3(0,-0.51,13)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	art.add_child(water)
 	_lighting(art)
@@ -70,8 +70,7 @@ static func dress(layout: Node3D) -> void:
 			batch.clump(&"base",edge-Vector3.UP*0.035,Vector3(0.48,h,0.95),SILL,rng)
 			batch.clump(&"base",edge+Vector3(side*0.45,-0.12,0.61),Vector3(0.60,h*0.81,0.76),BASALT,rng)
 	for i:int in 10:
-		for z:float in [5.11,-53.05]:
-			batch.clump(&"base",Vector3(-7.91+i*1.75,-0.04,z),Vector3(0.92,0.45,0.50),SILL,rng)
+		batch.clump(&"base",Vector3(-7.91+i*1.75,-0.04,-53.05),Vector3(0.92,0.45,0.50),SILL,rng)
 	# All tall forms are on the far bank. Each main landmark is reflected under its own foot.
 	for spec: Array in [[Vector3(-12.3,-3.1,-36.0),1.34,0.09],[Vector3(0.9,-3.3,-57.2),1.39,-0.075]]:
 		var foot: Vector3 = spec[0]
