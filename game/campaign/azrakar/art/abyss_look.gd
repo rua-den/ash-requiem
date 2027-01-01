@@ -21,6 +21,28 @@ static func dress(layout: Node3D) -> void:
 	var art := Node3D.new()
 	art.name = NAME
 	layout.add_child(art)
+	var shared := materials()
+	var sediment := shared[0]
+	var rock := shared[1]
+	var props := Batch.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 809
+	for child: Node in layout.get_children():
+		if child is StaticBody3D:
+			_dress_solid(props, child as StaticBody3D, sediment, rng)
+	props.commit(art, {STONE: rock})
+	Chasm.dress(art, rock)
+	Post.dress(art, rock)
+	_mist(art, rock)
+	_dust(art, "AshRising", Vector3(-2.2, 0.19, -6), Vector3(2.2, 0.17, 1.5), 22, 0.95)
+	for z: float in [55.8, 38.1, 20.4, -4.4, -22.1, -39.8]:
+		_dust(art, "ChasmAsh", Vector3(-10.7, -2.4, z), Vector3(1.1, 1.6, 5.3), 27, 1.48)
+		_dust(art, "ChasmAsh", Vector3(11.4, -4.2, z), Vector3(2.2, 1.6, 5.3), 21, 1.48)
+	_lighting(art)
+
+
+## [floor sediment, cliff rock], shared by the abyss road and the slope road above it.
+static func materials() -> Array[ShaderMaterial]:
 	var noise := FastNoiseLite.new()
 	noise.seed = 833
 	noise.frequency = 0.19
@@ -33,38 +55,24 @@ static func dress(layout: Node3D) -> void:
 	rock.shader = ROCK
 	rock.set_shader_parameter(&"terrain", true)
 	rock.set_shader_parameter(&"scree", scree)
-	var props := Batch.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 809
-	for child: Node in layout.get_children():
-		if child is StaticBody3D:
-			_dress_solid(props, child as StaticBody3D, sediment, rng)
-	props.commit(art, {STONE: rock})
-	Chasm.dress(art, rock)
-	Post.dress(art, rock)
-	_mist(art, rock)
-	_dust(art, "AshRising", Vector3(-2.2, 0.19, -6), Vector3(2.2, 0.17, 1.5), 22, 0.95)
-	for z: float in [-4.4, -22.1, -39.8]:
-		_dust(art, "ChasmAsh", Vector3(-10.7, -2.4, z), Vector3(1.1, 1.6, 5.3), 27, 1.48)
-		_dust(art, "ChasmAsh", Vector3(11.4, -4.2, z), Vector3(2.2, 1.6, 5.3), 21, 1.48)
-	_lighting(art)
+	return [sediment, rock]
 
 
 static func _dress_solid(batch: RefCounted, solid: StaticBody3D, sediment: Material, rng: RandomNumberGenerator) -> void:
 	var label := String(solid.name)
 	var is_pillar := label.begins_with("Pillar")
 	if is_pillar:
-		_shelter_pillar(batch, Vector3(solid.position.x, 0, solid.position.z), rng)
+		shelter_pillar(batch, Vector3(solid.position.x, 0, solid.position.z), rng)
 	for child: Node in solid.get_children():
 		if child is MeshInstance3D:
 			var view := child as MeshInstance3D
-			if is_pillar or label in ["Cliff-1", "Cliff-1South", "Cliff1", "Rear"] or label.begins_with("PostEdge"):
+			if is_pillar or label in ["Cliff-1", "Cliff-1South", "Cliff1"] or label.begins_with("PostEdge"):
 				view.hide()
 			elif label in ["AshStone", "CrownDoor", "Rib", "Shelf"]:
 				view.material_override = sediment
 
 
-static func _shelter_pillar(batch: RefCounted, at: Vector3, rng: RandomNumberGenerator) -> void:
+static func shelter_pillar(batch: RefCounted, at: Vector3, rng: RandomNumberGenerator) -> void:
 	# The slope and cap fit the original cover body. Its low foot separates it from a hand silhouette.
 	batch.box(STONE, at + Vector3.UP * 0.09, Vector3(0.82, 0.17, 1.16), SHALE)
 	var foot := at + Vector3.UP * 0.18
@@ -82,9 +90,9 @@ static func _mist(owner: Node3D, rock: ShaderMaterial) -> void:
 	var basin := MeshInstance3D.new()
 	basin.name = "LowMistBasin"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(150.0, 152.0)
+	plane.size = Vector2(150.0, 212.0)
 	basin.mesh = plane
-	basin.position = Vector3(0, -15.0, -31.0)
+	basin.position = Vector3(0, -15.0, -1.0)
 	var material := rock.duplicate() as ShaderMaterial
 	material.set_shader_parameter(&"mist_basin", true)
 	basin.material_override = material

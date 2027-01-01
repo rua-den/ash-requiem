@@ -8,12 +8,16 @@ const Her:=preload("res://game/campaign/azrakar/route/rear_guard.gd")
 const Story:=preload("res://game/campaign/azrakar/story/azrakar_story.gd")
 const OptionalPost:=preload("res://game/campaign/optional/optional_post.gd")
 const Posts:=preload("res://game/campaign/optional/posts.gd")
+const Leg:=preload("res://game/campaign/legs/required_leg.gd")
+const Road:=preload("res://game/campaign/azrakar/leg/slope_road.gd")
+const RoadLook:=preload("res://game/campaign/azrakar/art/slope_road_look.gd")
 const BODY:=preload("res://game/campaign/azrakar/boss/azrakar.tscn")
 var layout:=Floor.new()
 var hands:=Hands.new()
 var mercy:=Mercy.new()
 var companion:=Her.new()
 var post:OptionalPost
+var leg:Leg
 var subs:=AshCampaignSubtitles.new()
 var run:AzrakarChapter.Run
 var boss:Keeper
@@ -31,6 +35,7 @@ func _init(arena:Node3D,_stage:int)->void:
 	_arena=arena
 	run=AzrakarChapter.for_map()
 	post=OptionalPost.new(arena,Posts.abyss())
+	leg=Leg.new(arena,run,Road.plan())
 func encounter_from(_base:AshEncounterDef)->AshEncounterDef:
 	var enc:=AshEncounterDef.new()
 	enc.id=AzrakarChapter.ID
@@ -38,9 +43,11 @@ func encounter_from(_base:AshEncounterDef)->AshEncounterDef:
 func build_art()->void:
 	_arena.add_child(layout)
 	layout.build()
+	RoadLook.dress(leg.build(layout),Road.banks().size())
 	_sync()
 func place_player(motor:CharacterBody3D)->Vector3:
-	motor.global_position=Floor.CP[run.rooms]+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
+	var foot:Vector3=leg.spawn_point() if leg.active() else Floor.CP[run.rooms]
+	motor.global_position=foot+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
 	motor.reset_physics_interpolation()
 	return motor.global_position
 func start()->void:
@@ -73,6 +80,7 @@ func start()->void:
 	_hint.grow_horizontal=Control.GROW_DIRECTION_BOTH
 	_hint.offset_top=74
 	_mount_late_badge(_arena)
+	leg.start()
 	if run.rooms==1: hands.zone(Hands.Kind.SLAB,S.SLAB)
 	if run.rooms==3: _mercy()
 	if run.chapter_complete: _end=0.4
@@ -85,6 +93,7 @@ func advance(delta:float)->void:
 		if _end<=0: _show_ending()
 		return
 	if _arena.player.is_dead(): return
+	_recount_bolts()
 	companion.step(delta)
 	if _event!=&"":
 		_retry-=delta
@@ -92,6 +101,11 @@ func advance(delta:float)->void:
 		return
 	if companion.take_press() and run.rooms<3: companion.command()
 	var at:Vector3=_arena.player.motor.global_position
+	var road_hint:=leg.advance(delta,at,pressed)
+	if leg.active():
+		_hint.text=road_hint
+		_companion_status()
+		return
 	var use:=pressed and bool(_arena.player.motor.is_on_floor())
 	if run.rooms in [1,2] and not run.ladder and _flat(at,S.RETURN_LADDER)<=1.85:
 		if use:
@@ -128,6 +142,14 @@ func advance(delta:float)->void:
 	if _event!=&"":
 		_end_late_badge(_hint,"SAVE FAILED   /   RETRYING")
 	elif _end<0: _companion_status()
+
+## A campaign caster holds an attack turn for each bolt it looses and leaves the recount to the map, as the
+## chapter fields do. Without it two shots on the slope road leave every later body, the Keeper too, unable to strike.
+func _recount_bolts()->void:
+	var bolts:=0
+	for child:Node in _arena.get_children():
+		if child is AshCasterBolt and not child.is_queued_for_deletion(): bolts+=1
+	_arena.director.reserved_threats=bolts
 
 func _body()->void:
 	if is_instance_valid(boss): return
@@ -221,16 +243,24 @@ func _show_ending()->void:
 		layer.queue_free()
 		_arena._on_encounter_completed())
 func cleared()->bool: return run.chapter_complete
-func unique_kills()->int: return 0
+func unique_kills()->int: return leg.kills()
 func local_checkpoint()->String: return run.local_checkpoint()
-func note_death(body:Node)->Dictionary: return post.note_death(body)
+func note_death(body:Node)->Dictionary:
+	return leg.note_death(body) if leg.owns(body) else post.note_death(body)
 func recover_fall(body:Node3D)->void:
+	if leg.owns(body):
+		leg.recover(body)
+		return
 	if post.owns(body):
 		post.recover(body)
 		return
 	body.global_position=S.YIELDING_BOSS
 	body.reset_physics_interpolation()
 
+
+func include_earlier_maps(summary: Dictionary) -> void:
+	if summary.get("outcome") == "DEFEAT" and leg.active():
+		summary["defeat_tip"] = leg.defeat_tip()
 
 func _companion_status() -> void:
 	if run.rooms != 3:

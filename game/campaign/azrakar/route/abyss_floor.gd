@@ -16,7 +16,7 @@ func build() -> void:
 	_edge("Cliff-1",5.0,Plan.SHELF_MOUTH.y)
 	_edge("Cliff-1South",Plan.SHELF_MOUTH.x,-55.0)
 	_shelf()
-	_solid("Rear",Vector3(0,1,5),Vector3(16,2,0.2))
+	# No rear wall: the slope road's last gate stands at z +5.2 (azrakar/leg/slope_road.gd).
 	_solid("CrownDoor",Vector3(0,1,-55),Vector3(16,2,0.3))
 	for z: float in [-4.7,-11.5,-20.5,-27.7,-39.8,-49.5]:
 		for s: int in [-1,1]: _solid("Pillar",Vector3(s*6.7,1.1,z),Vector3(0.83,2.2,1.2))

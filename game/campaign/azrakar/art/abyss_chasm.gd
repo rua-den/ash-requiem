@@ -4,6 +4,8 @@ extends RefCounted
 const Batch := preload("res://game/campaign/garden/art/garden_batch.gd")
 const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const STONE := &"stone"
+## The far end of the slope road above the abyss road (z +5), where the cliff face closes the map.
+const HEAD_Z := 65.0
 const DEEP := &"base"
 const RIM := Color("615b54")
 const BASALT := Color("46474a")
@@ -29,8 +31,15 @@ static func dress(parent: Node3D, surface: Material) -> void:
 		_rim(batch, frame, side, 60.0, 27, rim_rng)
 		_terraces(batch, side, rng)
 		_fossil_bed(batch, side, rng)
-	var cap := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-8.0, 0, 5.0))
+	var cap := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-8.0, 0, HEAD_Z))
 	_rim(batch, cap, 1.0, 16.0, 10, rim_rng)
+	# The slope road has its own generators, so the abyss road below keeps its shape.
+	var slope_rng := RandomNumberGenerator.new()
+	slope_rng.seed = 411
+	for side: float in [-1.0, 1.0]:
+		_rim(batch, Transform3D(Basis.IDENTITY, Vector3(side * 8.0, 0, HEAD_Z)), side, HEAD_Z - 5.0, 27, slope_rng)
+		_terraces(batch, side, slope_rng, HEAD_Z - 5.0)
+		_fossil_bed(batch, side, slope_rng, HEAD_Z - 5.0)
 	batch.commit(strata, {STONE: surface, DEEP: surface})
 
 
@@ -79,9 +88,9 @@ static func _profile(side: float, z: float, rng: RandomNumberGenerator) -> Packe
 	])
 
 
-static func _terraces(batch: RefCounted, side: float, rng: RandomNumberGenerator) -> void:
-	for span: int in 12:
-		var z := 8.0 - span * 5.7
+static func _terraces(batch: RefCounted, side: float, rng: RandomNumberGenerator, from := 0.0) -> void:
+	for span: int in (11 if from > 0.0 else 12):
+		var z := from + 8.0 - span * 5.7
 		var inner := rng.randf_range(10.2, 12.7)
 		var shelf := inner + rng.randf_range(1.2, 4.5)
 		var height := rng.randf_range(-3.15, -1.60)
@@ -94,9 +103,9 @@ static func _terraces(batch: RefCounted, side: float, rng: RandomNumberGenerator
 			_column(batch, DEEP, crown - Vector3.UP * 8.70, rng.randf_range(9.0, 13.6), rng.randf_range(0.81, 1.68), -side * 1.14, LOWER, rng)
 
 
-static func _fossil_bed(batch: RefCounted, side: float, rng: RandomNumberGenerator) -> void:
-	for row: int in 12:
-		var z := 4.35 - row * 5.27 + rng.randf_range(-0.75, 0.51)
+static func _fossil_bed(batch: RefCounted, side: float, rng: RandomNumberGenerator, from := 0.0) -> void:
+	for row: int in (11 if from > 0.0 else 12):
+		var z := from + 4.35 - row * 5.27 + rng.randf_range(-0.75, 0.51)
 		var inner := Vector3(side * rng.randf_range(11.1, 12.9), -3.16, z)
 		var height := rng.randf_range(4.2, 6.9) if side < 0.0 else rng.randf_range(1.79, 3.0)
 		var flesh := FOSSIL.lerp(SHALE, rng.randf_range(0.38, 0.61))
