@@ -329,6 +329,7 @@ func _start_corruption() -> void:
 		return
 	player.call("apply_corruption", _corruption.vitality_scale(AshDifficulty.current().id), _corruption.demon_gain_scale())
 	_show_corruption()
+	logger.log_corruption(_corruption.level, "arena_start")
 
 func _show_corruption() -> void:
 	if hud != null and hud.has_method("set_corruption"):
@@ -603,6 +604,7 @@ func _finish(outcome: String) -> void:
 	if outcome == "VICTORY" and _corruption != null:
 		_corruption.chapter_won()
 		_show_corruption()
+		logger.log_corruption(_corruption.level, "chapter_win")
 	if wave_one_coach != null:
 		wave_one_coach.end()
 	if player != null and player.get("collector") != null:
@@ -811,5 +813,6 @@ func _on_player_died() -> void:
 	if _corruption != null and not finished:
 		_corruption.add_death()
 		_show_corruption()
+		logger.log_corruption(_corruption.level, "death")
 	_finish("DEFEAT")
 
