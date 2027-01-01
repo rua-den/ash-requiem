@@ -22,6 +22,9 @@ var _next: Dictionary = {}
 var _rng := RandomNumberGenerator.new() # presentation only, never the combat or global stream
 
 func _ready() -> void:
+	# A pooled node jumps to wherever it is needed next. Interpolated, it was drawn on the way there (from the world
+	# origin the first time) for the first frames, metres from the blow. Children inherit this.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_rng.seed = 7
 	for kind: StringName in CAPS:
 		var list: Array = []

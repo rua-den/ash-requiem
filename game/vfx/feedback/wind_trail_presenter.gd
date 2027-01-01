@@ -39,6 +39,9 @@ func _layer_count() -> int:
 func _make_trail(index: int, layer: int) -> Trail3D:
 	var trail := Trail3D.new()
 	trail.emitting = false
+	# The streak is placed by hand every drawn frame. Interpolated, its first samples lie on the way from wherever it
+	# last stood (the world origin at first), which showed as a bar across the tails.
+	trail.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	trail.limit_mode = Trail3D.LIMIT_MODE_LIFETIME
 	trail.lifetime = tuning.lifetime * (tuning.lifetime_scales[index] if index < tuning.lifetime_scales.size() else 1.0)
 	var layer_width: float = tuning.layer_widths[layer] if layer < tuning.layer_widths.size() else 1.0
@@ -103,7 +106,8 @@ func _follow() -> void:
 	forward.y = 0.0
 	forward = forward.normalized() if forward.length_squared() > 0.0001 else Vector3.FORWARD
 	var right := forward.cross(Vector3.UP)
-	var feet := body.global_position - Vector3(0.0, 0.9 if motor != null else 0.0, 0.0)
+	# The body as it is drawn, not as the last tick left it.
+	var feet := body.get_global_transform_interpolated().origin - Vector3(0.0, 0.9 if motor != null else 0.0, 0.0)
 	var layers := _layer_count()
 	for i in trails.size():
 		var streak := i / layers

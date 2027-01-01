@@ -43,4 +43,21 @@ func _run()->void:
 		Look.set_exposed(body,open)
 		_check(skin.get_node("SingleRadialMaw/OpenIris").visible==open and skin.get_node("SingleRadialMaw/ArmoredIris").visible!=open,"physical shutters agree with real exposure %s" % open)
 	_check(state==body.state and is_equal_approx(health,body.receiver.health),"cosmetics leave combat and health untouched")
+	# The hidden biped's clips show nothing, so the shell itself has to carry the windup.
+	var figure:=body.get_node("Body") as Node3D
+	var hurtbox:=body.get_node("Hurtbox") as Node3D
+	var rest:=figure.transform
+	var hurt:=hurtbox.global_transform
+	for i:int in 12: body._look.gesture(&"sweep",&"windup",0.6,1.4)
+	var drawn:=figure.transform
+	_check(absf(angle_difference(rest.basis.get_euler().y,drawn.basis.get_euler().y))>0.6,"a held sweep twists the shell aside")
+	for i:int in 12: body._look.gesture(&"sweep",&"active",0.05,1.4)
+	_check(angle_difference(drawn.basis.get_euler().y,figure.transform.basis.get_euler().y)<-1.5,"the strike swings it through")
+	_check(hurtbox.global_transform.is_equal_approx(hurt),"the gesture never moves the hurtbox")
+	body._look.rest_pose()
+	_check(figure.transform.is_equal_approx(rest),"rest pose returns the shell to standing")
+	var plain:=ELITE.instantiate() as AshElite;root.add_child(plain);plain.set_physics_process(false)
+	var standing:=(plain.get_node("Body") as Node3D).transform
+	for i:int in 12: plain._look.gesture(&"sweep",&"windup",0.6,1.4)
+	_check((plain.get_node("Body") as Node3D).transform.is_equal_approx(standing),"a visible figure keeps to its attack clip")
 	_finish("GHAROTH_ART")

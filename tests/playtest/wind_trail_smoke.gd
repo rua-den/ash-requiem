@@ -38,6 +38,8 @@ func _run() -> void:
 		await physics_frame
 	_check(pres.trails.size() == pres.tuning.trail_count * pres._layer_count() and not _any_emitting(pres), "idle: streaks built, none drawing")
 	_check(pres.find_children("*", "Skeleton3D", true, false).is_empty(), "no skeleton copies (the old ghosts were the lag)")
+	_check(pres.trails.all(func(trail: Trail3D) -> bool: return not trail.is_physics_interpolated_and_enabled()),
+		"streaks are never interpolated in from where they last stood")
 	fake.label = "dodge"
 	for i in 3:
 		await physics_frame
