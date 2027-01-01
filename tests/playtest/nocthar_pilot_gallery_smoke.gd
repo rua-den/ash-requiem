@@ -112,7 +112,7 @@ func _west_observe() -> void:
 	await _interact()
 	_check(side_ray.is_empty() and route.watch.cycle==cycle and route.watch.read_cycle==cycle and route.watch.real_slot==0,"actual west alternate viewpoint reads same current true heel")
 	print("NOCTHAR_WEST_READ seed14 center=",point," blocker=",center_ray.get("position",Vector3.INF)," side=",arena.player.motor.global_position," cycle=",cycle," read=",route.watch.read_cycle)
-	_check(route.run.rooms==1 and route.layout.gates[1].collision_layer==1 and route.watch.pool.health==145 and arena.kills==0,"observing still grants no clear/kill/HP")
+	_check(route.run.rooms==1 and route.layout.gates[1].collision_layer==1 and route.watch.pool.health==181.25 and arena.kills==0,"observing still grants no clear/kill/HP")
 	await _close()
 
 func _direct(seed:int,side:float) -> void:
@@ -163,7 +163,7 @@ func _direct(seed:int,side:float) -> void:
 		_sample()
 	bot.release()
 	print("NOCTHAR_DIRECT seed=",seed," side=",side," gap=",gap," cycle=",route.watch.cycle," correct=",route.watch.correct," wrong=",route.watch.mistaken," read_cycle=",route.watch.read_cycle," hp=",route.watch.pool.health," rooms=",route.run.rooms)
-	_check(route.run.rooms==2 and route.watch.correct==hit0+1 and route.watch.read_cycle==-1 and route.watch.pool.health==145 and arena.kills==0 and not route.run.seal and not route.run.balcony,"normal Vesper contact clears gallery without optional G/U, damage or reward")
+	_check(route.run.rooms==2 and route.watch.correct==hit0+1 and route.watch.read_cycle==-1 and route.watch.pool.health==181.25 and arena.kills==0 and not route.run.seal and not route.run.balcony,"normal Vesper contact clears gallery without optional G/U, damage or reward")
 	_check(route.layout.gates[1].collision_layer==0 and route.run.local_checkpoint()=="M9_LIFT","original lift releases only after actual contact")
 	await _close()
 

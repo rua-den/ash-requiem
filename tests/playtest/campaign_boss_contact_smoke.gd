@@ -32,7 +32,7 @@ func _nocthar() -> void:
 	watch.begin(true)
 	var gallery: HitReceiver = watch.forms[watch.real_slot].socket
 	var silent: Dictionary = _feedback()
-	_check(gallery.apply_damage(_hit(1)).is_empty() and watch.finished and watch.pool.health == 145.0,
+	_check(gallery.apply_damage(_hit(1)).is_empty() and watch.finished and watch.pool.health == 181.25,
 		"the gallery lesson advances without an accepted damage receipt")
 	_check(not watch._health_panel.visible and _feedback() == silent, "gallery leaves the meter and hit feedback off")
 	watch.begin(false)
@@ -44,18 +44,18 @@ func _nocthar() -> void:
 	_check(decoy.apply_damage(_hit(2)).is_empty()
 		and actual.apply_damage(_hit(2, &"burn_tick")).is_empty(), "projection and status contacts are refused")
 	watch.darkened = true
-	_check(actual.apply_damage(_hit(3)).is_empty() and _feedback() == silent and watch.pool.health == 145.0,
+	_check(actual.apply_damage(_hit(3)).is_empty() and _feedback() == silent and watch.pool.health == 181.25,
 		"dark, false, and status contacts never produce paid feedback")
 	watch._relight()
 	actual = watch.forms[watch.real_slot].socket
 	var before: Dictionary = _feedback()
 	var paid: Dictionary = actual.apply_damage(_hit(4))
 	_check(not paid.is_empty() and actual.apply_damage(_hit(4)).is_empty(), "exactly one accepted result per authentic swing")
-	_check(_one_feedback(before) and watch._health_meter.value == 133.0, "authentic hit feeds one cue, number and combo increment")
+	_check(_one_feedback(before) and watch._health_meter.value == 169.25, "authentic hit feeds one cue, number and combo increment")
 	_check(_is_receipt(paid, watch.pool.receiver_id), "Nocthar publishes immutable canonical HP and attack identity")
 	watch._relight()
 	actual = watch.forms[watch.real_slot].socket
-	_check(watch._health_panel.get_rect() == panel and watch._health_meter.value == 133.0,
+	_check(watch._health_panel.get_rect() == panel and watch._health_meter.value == 169.25,
 		"relight moves no health UI and never resets vitality")
 	before = _feedback()
 	paid = actual.apply_damage(_hit(5, &"heavy_finish_hit", 200.0))

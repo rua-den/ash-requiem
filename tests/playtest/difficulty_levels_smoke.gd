@@ -102,7 +102,7 @@ func _check_watch(id: StringName, level: AshDifficultyLevel) -> void:
 	var player := Node.new()
 	root.add_child(watch)
 	watch.setup(player, 1)
-	_check(is_equal_approx(watch.pool.max_health, 145.0 * level.enemy_hp) and watch.pool.health == watch.pool.max_health,
+	_check(is_equal_approx(watch.pool.max_health, 181.25 * level.enemy_hp) and watch.pool.health == watch.pool.max_health,
 		"%s Nocthar pool %.2f" % [id, watch.pool.max_health])
 	watch.free()
 	player.free()
