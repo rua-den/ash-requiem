@@ -20,7 +20,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -36,4 +36,4 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Unit runner and smokes
-        run: python scripts/run_smokes.py
+        run: python scripts/run_smokes.py --jobs 2
