@@ -33,6 +33,7 @@ var _director: AshGruntDirector
 var _arena_radius := 12.0
 var _timer := 0.0
 var _knock_velocity := Vector3.ZERO
+var _r2_reave_motion: AshR2ReaveMotion
 var _has_token := false
 var _close_time := 0.0
 var _death_time := 0.0
@@ -189,6 +190,8 @@ func _armor_len() -> float:
 	return tuning.armor_seconds if _strike_idx == 1 else tuning.cue_seconds
 
 func stagger(seconds: float) -> void:
+	if _r2_reave_motion != null:
+		_r2_reave_motion.clear()
 	if state == State.DEAD:
 		return
 	_end_attack()
@@ -264,6 +267,8 @@ func _present_tick() -> void:
 	_apply_visuals()
 
 func _physics_process(delta: float) -> void:
+	if _r2_reave_motion != null and state != State.HITSTUN:
+		_r2_reave_motion.clear()
 	delta = _step_prologue(delta)
 	if delta < 0.0:
 		return
@@ -327,6 +332,12 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				state = State.CIRCLE
+	if state == State.HITSTUN and _r2_reave_motion != null and _r2_reave_motion.active():
+		_move_clamped(_r2_reave_motion.step(self)) # displacement, not velocity
+		_apply_visuals()
+		return
+	if _r2_reave_motion != null and state != State.HITSTUN:
+		_r2_reave_motion.clear()
 	if state == State.HITSTUN:
 		move += _knock_velocity
 		_knock_velocity = _knock_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
@@ -503,6 +514,8 @@ func _on_hit(event: Dictionary) -> void:
 	if EnemyStatus.is_status_damage(style):
 		_on_status_damage(event)
 		return
+	if _r2_reave_motion != null:
+		_r2_reave_motion.clear() # a different combat hit interrupts old alignment
 	var issen := style.begins_with("issen")
 	var big := style.contains("heavy") or style.contains("dash_attack") or issen
 	var matchup := AshResistances.settle(self, receiver, event, _player)
@@ -560,6 +573,12 @@ func _on_hit(event: Dictionary) -> void:
 	_knock_velocity = away * kb
 	if EnemyStatus.profile_for(event).has("grapple"):
 		_knock_velocity = Vector3.ZERO # pulled by the chain, not knocked away
+	if event.has("r2_reave_goal"):
+		if _r2_reave_motion == null:
+			_r2_reave_motion = AshR2ReaveMotion.new()
+		var trial: AshR2ReaveTuning = AshR2ReaveMotion.TUNING
+		if _r2_reave_motion.start(self, event, trial.max_distance_m, trial.motion_ticks):
+			_knock_velocity = Vector3.ZERO
 	state = State.HITSTUN
 	_timer = stun
 
@@ -677,6 +696,8 @@ func _on_armored_hit(event: Dictionary, matchup := 1.0) -> void:
 		_die()
 
 func _die() -> void:
+	if _r2_reave_motion != null:
+		_r2_reave_motion.clear()
 	state = State.DEAD
 	alive = false
 	_death_time = 0.0
@@ -697,6 +718,8 @@ func _tick_death(delta: float) -> void:
 ## Returns a finished/parked enemy to its freshly built state so the pool can hand it out again
 ## without rebuilding ~50 nodes (spawn hitch). Subclasses extend this; call super first.
 func reset_for_reuse() -> void:
+	if _r2_reave_motion != null:
+		_r2_reave_motion.clear()
 	practice_dummy = false
 	state = State.APPROACH
 	alive = true
@@ -730,6 +753,8 @@ func reset_for_reuse() -> void:
 
 ## Hides and disables a dormant pooled enemy (no processing, no rendering, no hits).
 func park() -> void:
+	if _r2_reave_motion != null:
+		_r2_reave_motion.clear()
 	# A living enemy handed to the recycler (arena despawn_enemy, _remove_fallen) must not keep the attack token.
 	_end_attack()
 	if is_instance_valid(_director):

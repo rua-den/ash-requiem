@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AshSkillDef" format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+
+[sub_resource type="Resource" id="act"]
+script = ExtResource("1_action")
+action_id = &"chain_whip_skill_reave_line_r2"
+animation_key = &"chain_whip_light_2_anim"
+startup_seconds = 0.3
+active_seconds = 0.15
+recovery_seconds = 0.45
+hit_windows = Array[Vector2]([Vector2(0.3, 0.45)])
+queue_windows = Array[Vector2]([Vector2(0.53, 0.8995)])
+follow_up_ids = Array[StringName]([&"chain_whip_light_1"])
+payload = {&"damage": 18.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.5, &"knockback_speed_mps": 2.0, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"chain_whip_skill_reave_line_hit"}
+tags = Array[StringName]([&"skill"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 7
+arc_distance_samples = 5
+arc_radius = 0.45
+arc_min_distance = 0.7
+arc_max_distance = 3.4
+arc_half_angle_degrees = 55.0
+contact_reach_m = 0.3
+requires_world_clear = true
+
+[resource]
+script = ExtResource("2_skill")
+id = &"chain_whip_reave_line"
+display_name = "Reave Line"
+description = "Sweep the front and guide up to three light enemies toward the line of the chain. Heavy or obstructed bodies stay unaligned."
+action = SubResource("act")
+cooldown_ticks = 840
+radius_m = 0.0
+fx_color = Color(1, 0.45, 0.2, 1)
