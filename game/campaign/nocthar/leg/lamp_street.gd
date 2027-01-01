@@ -11,9 +11,8 @@ const LANCER := preload("res://game/enemy/lancer/lancer.tscn")
 const BURSTER := preload("res://game/enemy/burster/burster.tscn")
 
 const FLOOR := Rect2(-8.0, 5.0, 16.0, 60.0)
-## Step 1, west to east. Only TRUE_LAMP's shadow carries the heel and the dust.
+## Step 1, west to east. Only one shadow, the run's true_lamp(), carries the heel and the dust.
 const DARK_LAMPS := [Vector3(-4.8, 0, 52.0), Vector3(0.0, 0, 52.0), Vector3(4.8, 0, 52.0)]
-const TRUE_LAMP := 0
 ## Step 2: whole columns on the far (-X) row, broken stumps on the camera side.
 const COLUMNS := [Vector3(-2.7, 0, 39.0), Vector3(-2.7, 0, 34.5), Vector3(-2.7, 0, 30.0)]
 const STUMPS := [Vector3(2.7, 0, 39.0), Vector3(2.7, 0, 34.5), Vector3(2.7, 0, 30.0)]
@@ -23,6 +22,9 @@ const STUMP_SIZE := Vector3(0.7, 1.3, 0.85)
 const SQUARE_LAMPS := [Vector3(-5.5, 0, 17.0), Vector3(5.5, 0, 13.5), Vector3(-2.5, 0, 8.5)]
 const GATE_Z := [45.0, 25.0, 5.2]
 const GATE_WIDTH := 16.3
+
+static func true_lamp() -> int:
+	return NoctharChapter.lamp_roll() % DARK_LAMPS.size()
 
 static func plan() -> Leg.Plan:
 	var road := Leg.Plan.new()
@@ -37,13 +39,15 @@ static func plan() -> Leg.Plan:
 
 	var dark := Leg.Step.new()
 	dark.spawn = Vector3(0, 0, 61.0)
-	var calls := [[], [[GRUNT, Vector3(-3.5, 0, 47.0)], [GRUNT, Vector3(3.5, 0, 47.0)]],
+	# The watch each wrong lamp calls, west wrong lamp first.
+	var calls := [[[GRUNT, Vector3(-3.5, 0, 47.0)], [GRUNT, Vector3(3.5, 0, 47.0)]],
 		[[GRUNT, Vector3(-6.0, 0, 47.5)], [GRUNT, Vector3(1.0, 0, 47.0)]]]
+	var heel := true_lamp()
 	for i: int in DARK_LAMPS.size():
-		var true_one := i == TRUE_LAMP
+		var true_one := i == heel
 		var use := _lamp(DARK_LAMPS[i], Lamp.Kind.HEEL if true_one else Lamp.Kind.SHADOW)
 		use.required = true_one
-		use.foes = [] if true_one else calls[i]
+		use.foes = [] if true_one else calls.pop_front()
 		dark.uses.append(use)
 	dark.gate = Vector3(0, 0, GATE_Z[0])
 	dark.gate_width = GATE_WIDTH

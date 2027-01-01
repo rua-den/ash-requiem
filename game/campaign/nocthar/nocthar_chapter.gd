@@ -8,6 +8,17 @@ const ENDING := "res://game/campaign/nocthar/ending/ending.tscn"
 const ROUTE := "res://game/campaign/nocthar/route/vault_route.gd"
 static var save_path := Run.DEFAULT_SAVE_PATH
 static var run: Run
+## The unseeded draw behind lamp_roll(), held for one run of the chapter so Retry and Continue keep it. The save has no
+## field for it: after the game is closed it is drawn again.
+static var lamp_seed := -1
+
+## The run's number for which dark lamp carries the heel (leg/lamp_street.gd): never negative.
+static func lamp_roll() -> int:
+	if PlaytestSession.fixed_seed >= 0:
+		return absi(hash([PlaytestSession.fixed_seed, "nocthar_lamp"]))
+	if lamp_seed < 0:
+		lamp_seed = randi()
+	return lamp_seed
 
 static func unlocked() -> bool:
 	var previous := GharothChapter.peek()
@@ -41,6 +52,7 @@ static func replay() -> Error:
 	if not unlocked():
 		return ERR_UNAUTHORIZED
 	run = peek()
+	lamp_seed = -1
 	return OK if run.start_new() else run.save_error
 
 static func for_map() -> Run:
