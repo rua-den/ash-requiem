@@ -42,7 +42,7 @@ class Entry:
 		return script.call("checkpoint_name", key)
 
 static var entries: Array[Entry] = [
-	Entry.new(BragorChapter, MorthisChapter.ID, 6, "IV  ·  THE FOUNDRY", "the foundry", "the foundry entrance",
+	Entry.new(BragorChapter, MorthisChapter.ID, 6, "IV  ·  THE FOUNDRY", "the foundry", "the start of the casting road",
 		"Watch the riveter. He can close a loose seam, but not replace a broken plate."),
 	Entry.new(NerissaChapter, BragorChapter.ID, 7, "V  ·  THE FORGETTING SEA", "the Forgetting Sea", "the black shore",
 		"A reflection repeats what you just did. When the ring opens, move toward Kagari’s hand."),
