@@ -169,7 +169,7 @@ func _test_wave_one_coach(spatial: bool) -> void:
 	# The launch test above played with a pad, and prompts follow the device in use; this one reads keyboard names.
 	AshTutorialKeys.last_device = AshTutorialKeys.DEVICE_UNKNOWN
 	var saved_attack: int = InputSettings.current_key("attack")
-	_check(InputSettings.set_binding("attack", KEY_P).is_empty(), "test can rebind Attack")
+	_check(InputSettings.set_binding("attack", KEY_Y).is_empty(), "test can rebind Attack")
 	var arena: Node = await _new_arena()
 	var coach: AshWaveOneCoach = arena.wave_one_coach
 	_check(coach != null and not coach.visible and arena.tutorial == null, "first PLAY prepares only the Wave 1 coach during the spawn lead-in")
@@ -178,7 +178,7 @@ func _test_wave_one_coach(spatial: bool) -> void:
 	var dodge_row: Label = coach._rows[&"dodge"]
 	var lock_row: Label = coach._rows[&"target_lock"]
 	_check(coach.visible and arena.wave == 1, "coaching is visible as soon as Wave 1 starts")
-	_check(attack_row.text.contains("P") and dodge_row.text.contains(AshTutorialKeys.both("dodge")) and lock_row.text.contains(AshTutorialKeys.both("target_lock")), "all three cues show current keyboard and controller bindings")
+	_check(attack_row.text.contains("Y") and dodge_row.text.contains(AshTutorialKeys.both("dodge")) and lock_row.text.contains(AshTutorialKeys.both("target_lock")), "all three cues show current keyboard and controller bindings")
 	var player: Node3D = arena.player
 	var motor: AshPlayerMotor = player.get_node("Motor")
 	var grunt: AshGrunt = null if arena.grunts.is_empty() else arena.grunts[0] as AshGrunt
@@ -186,7 +186,7 @@ func _test_wave_one_coach(spatial: bool) -> void:
 	if grunt != null:
 		grunt.set_physics_process(false)
 		grunt.global_position = motor.global_position + Vector3(0, 0, -24)
-		await _press(KEY_P)
+		await _press(KEY_Y)
 		await _frames(36)
 		await _press(InputSettings.current_key("dodge") as Key)
 		await _frames(100)
@@ -197,7 +197,7 @@ func _test_wave_one_coach(spatial: bool) -> void:
 		motor.facing = Vector3.FORWARD
 		grunt.global_position = motor.global_position + Vector3(0, 0, -1.1)
 		grunt.set_physics_process(true)
-		await _press(KEY_P)
+		await _press(KEY_Y)
 		await _frames(32)
 		_check(coach.completed(&"attack") and attack_row.text.contains("Hit landed"), "a real player hit passes the attack and updates the cue")
 		coach._on_issen("true", grunt)

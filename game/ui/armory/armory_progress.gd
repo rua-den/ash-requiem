@@ -207,6 +207,8 @@ static func plus_text(skill: AshSkillDef) -> String:
 		parts.append("+%s m range" % _number(skill.plus_range_m))
 	if skill.plus_projectiles > 0:
 		parts.append("+%d arrow%s" % [skill.plus_projectiles, "" if skill.plus_projectiles == 1 else "s"])
+	if skill.plus_pierce > 0:
+		parts.append("pierces %d more" % skill.plus_pierce)
 	return ", ".join(parts)
 
 static func _number(value: float) -> String:
