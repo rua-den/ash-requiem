@@ -26,7 +26,7 @@ func build() -> void:
 	_rail(8.15, 5.15, Posts.FOUNDRY_MOUTH.y)
 	_rail(8.15, Posts.FOUNDRY_MOUTH.x, -54.15)
 	_proofing_yard()
-	_block("EntryRail", Vector3(0,0.7,5.2), Vector3(16.5,1.4,0.4), Color("#362f32"))
+	# No entry wall: the casting road's last gate stands at z +5.2 (bragor/leg/casting_road.gd).
 	_block("RearRail", Vector3(0,0.7,-54.1), Vector3(16.5,1.4,0.4), Color("#362f32"))
 	_block("StampBank", BANK_CENTERS[0], BANK_SIZE, Color("#605159"))
 	_block("QuenchBank", BANK_CENTERS[1], BANK_SIZE, Color("#48525b"))

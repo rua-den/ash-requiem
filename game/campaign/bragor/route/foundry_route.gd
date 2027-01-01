@@ -18,6 +18,9 @@ const CHAIN_REACH := 8.0
 const Passage := preload("res://game/campaign/veyr/passage.gd")
 const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
+const Road := preload("res://game/campaign/bragor/leg/casting_road.gd")
+const RoadLook := preload("res://game/campaign/bragor/art/casting_road_look.gd")
 
 var run: Run
 var layout := Floor.new()
@@ -25,6 +28,7 @@ var companion := Companion.new()
 var boss: Boss
 var hammer_hand: Boss
 var post: OptionalPost
+var leg: Leg
 var subs := AshCampaignSubtitles.new()
 var _arena: Node3D
 var _active := -1
@@ -42,6 +46,7 @@ func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = BragorChapter.for_map()
 	post = OptionalPost.new(arena, Posts.foundry())
+	leg = Leg.new(arena, run, Road.plan())
 
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
@@ -52,13 +57,15 @@ func build_art() -> void:
 	layout.name = "ColdFoundry"
 	_arena.add_child(layout)
 	layout.build()
+	RoadLook.dress(leg.build(layout))
 	Witness.make(layout)
 	layout.refresh(run.rooms, run.mark_seen)
 	_anvil_label = Passage.label_at(layout, "SCARRED ANVIL", Floor.ANVIL_PROP + Vector3(-0.4,1.75,-0.15))
 	_anvil_label.hide()
 
 func place_player(motor: CharacterBody3D) -> Vector3:
-	motor.global_position = Floor.CHECKPOINTS[run.rooms] + Vector3.UP * (AshPlayerAerial.STAND_HEIGHT + 0.01)
+	var foot: Vector3 = leg.spawn_point() if leg.active() else Floor.CHECKPOINTS[run.rooms]
+	motor.global_position = foot + Vector3.UP * (AshPlayerAerial.STAND_HEIGHT + 0.01)
 	motor.reset_physics_interpolation()
 	return motor.global_position
 
@@ -79,9 +86,16 @@ func start() -> void:
 	_objective.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_objective.offset_top = 74
 	_mount_late_badge(_arena)
+	leg.start()
+	# The chapter's opening words wait for the gate at the end of the casting road.
+	leg.left.connect(func() -> void:
+		if run.rooms == 0:
+			_say(&"entry"))
 	if run.chapter_complete:
 		_end = 0.4
-	elif run.rooms == 0:
+	elif run.leg == 0:
+		_arena.hud.flash("IV   /   THE COLD FOUNDRY", 1.8)
+	elif run.rooms == 0 and not leg.active():
 		_say(&"entry")
 		_arena.hud.flash("IV   /   THE COLD FOUNDRY", 1.8)
 	else:
@@ -118,6 +132,11 @@ func advance(delta: float) -> void:
 			_arena.hud.flash("NO LOOSE CHAIN   /   WAIT FOR THE HAMMER WINDUP", 0.75)
 		else:
 			companion.command()
+	var road_hint: String = leg.advance(delta, foot, inspect)
+	if leg.active():
+		_objective.text = road_hint
+		_companion_status(foot)
+		return
 	if _active < 0 and run.rooms < 2 and foot.z <= Floor.TRIGGERS[run.rooms]:
 		_enter_room(run.rooms)
 	if _active < 0 and run.rooms == 2 and not run.mark_seen and foot.distance_to(Floor.ANVIL) < REACH:
@@ -231,6 +250,8 @@ func _on_plate(remaining: int) -> void:
 
 func note_death(body: Node) -> Dictionary:
 	var refused := {"accepted": false, "soul_awarded": false}
+	if leg.owns(body):
+		return leg.note_death(body)
 	if post.owns(body):
 		return post.note_death(body)
 	if not _living.has(body) or not body.is_dead() or _active not in [0,1]:
@@ -295,12 +316,15 @@ func cleared() -> bool:
 	return run.chapter_complete
 
 func unique_kills() -> int:
-	return run.credited.size()
+	return run.credited.size() + leg.kills()
 
 func local_checkpoint() -> String:
 	return run.local_checkpoint()
 
 func recover_fall(body: Node3D) -> void:
+	if leg.owns(body):
+		leg.recover(body)
+		return
 	if post.owns(body):
 		post.recover(body)
 		return
@@ -311,6 +335,8 @@ func recover_fall(body: Node3D) -> void:
 func include_earlier_maps(summary: Dictionary) -> void:
 	if summary.get("outcome") == "DEFEAT":
 		summary["defeat_tip"] = "The shell is gone. Watch Bragor's hammer swing. Dodge, then strike." if is_instance_valid(boss) and boss.plates_left == 0 else CharacterRegistry.companion_text("Step away from the sweep. Strike the opened plate or ask Kagari to catch the hammer chain.")
+		if leg.active():
+			summary["defeat_tip"] = leg.defeat_tip()
 
 
 func _companion_status(foot: Vector3) -> void:

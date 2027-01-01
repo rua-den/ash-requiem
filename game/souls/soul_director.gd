@@ -49,12 +49,14 @@ func on_enemy_died(enemy: Node3D) -> void:
 	# Enemies are recycled by AshEnemyPool: consume the flags so the next life does not inherit them.
 	var pulled := enemy.has_meta(&"chain_pulled")
 	var issen_kill := enemy.has_meta(&"issen_kill")
+	var no_cinder := enemy.has_meta(AshSoulRules.NO_CINDER)
 	enemy.remove_meta(&"chain_pulled")
 	enemy.remove_meta(&"issen_kill")
+	enemy.remove_meta(AshSoulRules.NO_CINDER)
 	var lifetime_bonus := rules.tuning.chain_pull_soul_lifetime_ticks if pulled else 0
 	var value := rules.value_for(enemy is AshElite)
 	var before := _grounded_ids()
-	var id := rules.spawn(enemy.global_position, value, tick, lifetime_bonus, issen_kill)
+	var id := rules.spawn(enemy.global_position, value, tick, lifetime_bonus, issen_kill, no_cinder)
 	var enemy_id: Variant = enemy.get("stable_id")
 	soul_dropped.emit(id, value, int(enemy_id) if enemy_id != null else -1, rules.souls.size())
 	_report_gone(before, [], "cap")

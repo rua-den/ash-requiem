@@ -36,7 +36,8 @@ const PRESSURE_BONUS_XP := 2
 const PRESSURE_ENEMIES := 3
 const ABSORB_SOULS_PAID := 30
 
-## Sum of the base value of every soul that reached the player (the only input of Cinder income).
+## Sum of the base value of every soul that reached the player, less those flagged NO_CINDER (the only input of Cinder
+## income).
 var absorbed_base_value := 0
 var souls_absorbed := 0
 var settled := false
@@ -51,7 +52,7 @@ var _perfect_guards := 0
 var _issen_strikes := 0
 var _issen_kills := 0
 var _paid_souls := 0
-## soul id -> {value, flying}; diffed every frame, so a soul that vanishes while in flight has arrived.
+## soul id -> {value, cinder, flying}; diffed every frame, so a soul that vanishes while in flight has arrived.
 var _souls: Dictionary = {}
 
 # --- event feed (all read-only observers) ---
@@ -99,17 +100,18 @@ func observe_souls(live: Array, enemies_alive: int) -> void:
 	for soul: Dictionary in live:
 		var id := int(soul["id"])
 		present[id] = true
-		_souls[id] = {"value": int(soul["value"]), "flying": int(soul["arrive_tick"]) >= 0 or bool((_souls.get(id, {}) as Dictionary).get("flying", false))}
+		_souls[id] = {"value": int(soul["value"]), "cinder": not bool(soul.get(AshSoulRules.NO_CINDER, false)), "flying": int(soul["arrive_tick"]) >= 0 or bool((_souls.get(id, {}) as Dictionary).get("flying", false))}
 	for id: int in _souls.keys():
 		if present.has(id):
 			continue
 		var gone: Dictionary = _souls[id]
 		_souls.erase(id)
 		if bool(gone["flying"]):
-			_on_soul_arrived(int(gone["value"]), enemies_alive)
+			_on_soul_arrived(int(gone["value"]), enemies_alive, bool(gone["cinder"]))
 
-func _on_soul_arrived(value: int, enemies_alive: int) -> void:
-	absorbed_base_value += maxi(value, 0)
+func _on_soul_arrived(value: int, enemies_alive: int, cinder: bool) -> void:
+	if cinder:
+		absorbed_base_value += maxi(value, 0)
 	souls_absorbed += 1
 	if enemies_alive <= 0 or _paid_souls >= ABSORB_SOULS_PAID:
 		return
