@@ -446,7 +446,7 @@ func _cut_knot(id: StringName, ticks: int) -> void:
 
 func _leg_street() -> void:
 	var before := Vector3(0, 0, 1.4)
-	await _walk(LampStreet.DARK_LAMPS[LampStreet.TRUE_LAMP] + before, 0.3, 600)
+	await _walk(LampStreet.DARK_LAMPS[LampStreet.true_lamp()] + before, 0.3, 600)
 	await _interact()
 	await _walk(Vector3(0, 0, 44.0), 0.5, 600)
 	await _walk(Vector3(0, 0, 36.5), 0.4, 600)

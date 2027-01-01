@@ -6,6 +6,7 @@ extends SmokeBase
 const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const Route := preload("res://game/campaign/nocthar/route/vault_route.gd")
 const Street := preload("res://game/campaign/nocthar/leg/lamp_street.gd")
+const Lamp := preload("res://game/campaign/nocthar/art/street_lamp.gd")
 const Run := preload("res://game/campaign/nocthar/logic/run.gd")
 const Floor := preload("res://game/campaign/nocthar/route/vault_floor.gd")
 const Plan := preload("res://game/campaign/nocthar/logic/vault_plan.gd")
@@ -37,6 +38,7 @@ func _run() -> void:
 	path = "user://nocthar-leg-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	NoctharChapter.save_path = path
 	_save_rules()
+	await _lamp_follows_the_seed()
 	await _walk_the_leg()
 	for step: int in Leg.STEPS:
 		await _retry_and_cold_load(step)
@@ -83,6 +85,45 @@ func _write_state(state: Dictionary) -> void:
 	_remove(path)
 	Run.Store.new(path, "nocthar", "Nocthar R01").write(state)
 
+# ---- the true lamp ------------------------------------------------------------
+
+func _lamp_follows_the_seed() -> void:
+	var seen := {}
+	for value: int in 24:
+		PlaytestSession.fixed_seed = value
+		var lamp: int = Street.true_lamp()
+		_check(lamp == Street.true_lamp(), "seed %d always names the same lamp" % value)
+		seen[lamp] = true
+	_check(seen.size() == Street.DARK_LAMPS.size(), "the seeds reach all three lamps: " + str(seen.keys()))
+
+	var run := Run.new(path)
+	_check(run.start_new(), "fresh run for the lamps")
+	for value: int in [0, 1, 2, 3, 4, 5]:
+		await _open(run, value)
+		_check(_heels() == [Street.true_lamp()] and route.leg.plan.steps[0].uses[_heels()[0]].required,
+			"seed %d builds one heel, under the required lamp" % value)
+		var called := 0
+		for use: Leg.Use in route.leg.plan.steps[0].uses:
+			called += use.foes.size()
+		_check(called == 4, "both wrong lamps still call their watch")
+		await _close()
+		run = Run.new(path)
+		run.load_save()
+
+	NoctharChapter.lamp_seed = -1
+	await _open(run, -1)
+	var drawn := _heels()
+	arena.restart()
+	await _frames(20)
+	await _adopt(current_scene as Node3D)
+	_check(drawn.size() == 1 and _heels() == drawn, "an unseeded run keeps its lamp through Retry: %s" % str(drawn))
+	await _close()
+
+## The indices of the dark lamps that carry a heel.
+func _heels() -> Array:
+	return range(Street.DARK_LAMPS.size()).filter(func(i: int) -> bool:
+		return route.leg.props[0][i].get("kind") == Lamp.Kind.HEEL)
+
 # ---- the whole street ---------------------------------------------------------
 
 func _walk_the_leg() -> void:
@@ -102,22 +143,23 @@ func _walk_the_leg() -> void:
 	var started := Engine.get_physics_frames()
 
 	# 1. dark lamps: one wrong read first
-	await _walk(_before(Street.DARK_LAMPS[1]), 0.3, 600)
+	var wrong := _wrong_lamp()
+	await _walk(_before(Street.DARK_LAMPS[wrong]), 0.3, 600)
 	_check(route._hint.text.contains(AshCampaignInteract.label()) and route._hint.text.contains("Light this lamp"),
 		"a dark lamp offers itself: " + route._hint.text)
 	var hp: float = arena.player.health
 	await _interact()
-	_check(route.leg.foes().size() == 2 and route.leg.used(1) and route.run.leg == 0 and arena.player.health == hp
-		and _energy(0, 1) == 0.0, "a wrong lamp only calls two grunts and stays cold")
+	_check(route.leg.foes().size() == 2 and route.leg.used(wrong) and route.run.leg == 0 and arena.player.health == hp
+		and _energy(0, wrong) == 0.0, "a wrong lamp only calls two grunts and stays cold")
 	await _interact()
 	_check(route.leg.foes().size() == 2, "nothing more can be pulled while they stand")
 	await _fight(8000)
 	_check(not arena.player.is_dead() and route.run.leg == 0 and _shut(0), "beating them opens nothing")
 	await _absorb()
-	await _walk(_before(Street.DARK_LAMPS[Street.TRUE_LAMP]), 0.3, 600)
+	await _walk(_before(Street.DARK_LAMPS[Street.true_lamp()]), 0.3, 600)
 	await _interact()
 	_check(route.run.leg == 1 and route.run.local_checkpoint() == "M9_LEG2" and not _shut(0) and route.leg.foes().is_empty()
-		and _energy(0, Street.TRUE_LAMP) > 0.0 and Run.new(path).load_save() == OK,
+		and _energy(0, Street.true_lamp()) > 0.0 and Run.new(path).load_save() == OK,
 		"the lamp with the heel opens the first gate and saves")
 	var first := Engine.get_physics_frames()
 	var hurt_one := damaged
@@ -204,7 +246,7 @@ func _retry_and_cold_load(step: int) -> void:
 	await _frames(20)
 	await _adopt(current_scene as Node3D)
 	_check(not arena.player.is_dead() and _at_step(step) and route.leg.foes().is_empty() and not route.leg.used(0)
-		and not route.leg.used(1), id + " retries the same step, unpulled")
+		and not route.leg.used(1) and not route.leg.used(2), id + " retries the same step, unpulled")
 	if step == 2:
 		_check(_energy(2, 0) == 0.0, "the lamp lit before the death is dark again")
 	_check(await _start_step(step) == wave and arena.grunts.size() == wave, id + " stands its whole wave again")
@@ -222,14 +264,15 @@ func _retry_and_cold_load(step: int) -> void:
 	for done: int in step:
 		_check(not _shut(done), "gate %d stays open" % done)
 	if step > 0:
-		_check(_energy(0, Street.TRUE_LAMP) > 0.0 and _energy(0, 1) == 0.0, "the true lamp is still lit after a cold load")
+		_check(_energy(0, Street.true_lamp()) > 0.0 and _energy(0, _wrong_lamp()) == 0.0,
+			"the true lamp is still lit after a cold load")
 	await _close()
 
 ## Wakes the step's first wave as a player would and returns its size.
 func _start_step(step: int) -> int:
 	match step:
 		0:
-			await _walk(_before(Street.DARK_LAMPS[2]), 0.3, 600)
+			await _walk(_before(Street.DARK_LAMPS[_wrong_lamp()]), 0.3, 600)
 			await _interact()
 		1:
 			await _walk(Vector3(0, 0, 36.5), 0.4, 600)
@@ -251,6 +294,9 @@ func _old_save_lives() -> void:
 
 # ---- driving ------------------------------------------------------------------
 
+func _wrong_lamp() -> int:
+	return (Street.true_lamp() + 1) % Street.DARK_LAMPS.size()
+
 func _before(lamp: Vector3) -> Vector3:
 	return lamp + Vector3(0, 0, 1.4)
 
@@ -263,9 +309,9 @@ func _energy(step: int, index: int) -> float:
 func _at_step(step: int) -> bool:
 	return absf(arena.player.motor.global_position.z - SPAWNS[step]) < 0.3
 
-func _open(run: Run) -> void:
+func _open(run: Run, seed_value: int = 19) -> void:
 	NoctharChapter.run = run
-	PlaytestSession.fixed_seed = 19
+	PlaytestSession.fixed_seed = seed_value
 	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
 	PlaytestSession.intro_seen = true
 	CampaignBook.chapter = NoctharChapter.ID

@@ -14,6 +14,7 @@ const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
 const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const Road := preload("res://game/campaign/gharoth/leg/supply_road.gd")
+const GoRound := preload("res://game/campaign/gharoth/leg/go_round.gd")
 const RoadLook := preload("res://game/campaign/gharoth/art/supply_road_look.gd")
 const GUARDS := [Vector3(-3,0,-21.4),Vector3(2,0,-23.4)]
 var layout := Floor.new()
@@ -23,6 +24,7 @@ var companion := Her.new()
 var boss: Boss
 var post: OptionalPost
 var leg: Leg
+var go_round := GoRound.new()
 ## Knots of the leg's first gate already cut. Only ever added to: the plan's step condition reads it.
 var gate_cuts: Dictionary = {}
 var subs := AshCampaignSubtitles.new()
@@ -164,6 +166,7 @@ func advance(delta: float) -> void:
 	var press := companion.take_press()
 	if leg.active():
 		if press: companion.command()
+		go_round.step(leg.foes(), at, delta)
 		_advance_leg(delta, at, repair)
 		_companion_status(at)
 		return
