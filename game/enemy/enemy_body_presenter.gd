@@ -29,6 +29,18 @@ const STRIKE_GLOW_ENERGY: float = 1.1
 const PUNCH_SECONDS := 0.14
 const AIRBORNE_BODY_GLOW: float = 0.35
 const AIRBORNE_STATUS_GLOW: float = 1.4
+## Whole-body windups for a figure whose stock meshes are hidden (Gharoth's shell, Nerissa's veils): no attack clip
+## shows on it. [drawn back, struck] as offset (m, -Z is forward), pitch (rad, positive lifts the front), yaw (rad).
+const GESTURES := {
+	&"combo_1": [Vector3(0, 0.1, 0.45), 0.42, 0.3, Vector3(0, 0, -0.55), -0.18, -0.25],
+	&"combo_2": [Vector3(0, 0.1, 0.45), 0.42, -0.4, Vector3(0, 0, -0.55), -0.18, 0.3],
+	&"combo_3": [Vector3(0, 0.2, 0.55), 0.6, 0.0, Vector3(0, 0, -0.65), -0.24, 0.0],
+	&"sweep": [Vector3(0, -0.3, 0.1), 0.08, 1.0, Vector3(0, 0, -0.15), 0.0, -1.2],
+	&"lunge": [Vector3(0, -0.4, 0.9), -0.28, 0.0, Vector3(0, 0.1, -0.5), 0.16, 0.0],
+}
+const GESTURE_RISE_SECONDS := 0.45
+## The drawn-back body hangs, then goes in this long before the blow lands.
+const GESTURE_RELEASE_SECONDS := 0.15
 
 ## Every body/accent ShaderMaterial (dissolve targets).
 var all_mats: Array = []
@@ -54,6 +66,10 @@ var armor_label: Label3D
 ## The node that is squashed on a hit (and sags on death). Rest scale is restored on reset.
 var body: Node3D
 var body_rest_scale := Vector3.ONE
+var _model: AshEnemyModel
+## Unknown until the first attack: a boss dresses its body after the materials are collected.
+var _figure_hidden := -1
+var _body_rest := Transform3D.IDENTITY
 var _vis_key: Array = []
 var _vis_status_prev := false
 var _held_edge_on: bool = false
@@ -70,6 +86,8 @@ func collect_scene_materials(host: Node3D, model: AshEnemyModel) -> void:
 	if body_node is Node3D:
 		body = body_node as Node3D
 		body_rest_scale = body.scale
+		_body_rest = body.transform
+	_model = model
 	if body_node != null:
 		for n in body_node.find_children("*", "MeshInstance3D", true, false):
 			if not AshEnemyModel.owns(n as MeshInstance3D):
@@ -167,6 +185,60 @@ func play_hit_flash(impact: bool) -> void:
 func soften_lift_flash() -> void:
 	if not _impact_flash:
 		_launch_flash = true
+
+## Moves a hidden figure's whole body through its attack. `elapsed` is the time in the current phase and `windup` the
+## whole windup, so a held blow visibly hangs. Call before `apply`, which squashes on top of it.
+func gesture(attack: StringName, phase: StringName, elapsed: float, windup: float) -> void:
+	if body == null or not GESTURES.has(attack) or not figure_hidden():
+		return
+	var spec: Array = GESTURES[attack]
+	var drawn := _gesture_pose(spec[0], spec[1], spec[2])
+	var struck := _gesture_pose(spec[3], spec[4], spec[5])
+	var target := _body_rest
+	match phase:
+		&"windup":
+			var rise := clampf(elapsed / minf(GESTURE_RISE_SECONDS, windup * 0.55), 0.0, 1.0)
+			var release := clampf(1.0 - (windup - elapsed) / GESTURE_RELEASE_SECONDS, 0.0, 1.0)
+			target = _body_rest.interpolate_with(drawn, ease(rise, 0.5)).interpolate_with(struck, release * release)
+		&"active", &"link":
+			target = struck
+		&"recovery":
+			target = struck.interpolate_with(_body_rest, clampf((elapsed - 0.2) / 0.4, 0.0, 1.0))
+	var scale := body.scale
+	var from := Transform3D(body.basis.orthonormalized(), body.position)
+	body.transform = from.interpolate_with(target, 0.6)
+	body.scale = scale
+
+## True when none of the stock figure's meshes is shown.
+func figure_hidden() -> bool:
+	if _figure_hidden < 0:
+		_figure_hidden = 0
+		if _model != null and _model.visual != null:
+			_figure_hidden = 1
+			for mesh: MeshInstance3D in _model.visual.find_children("*", "MeshInstance3D", true, false):
+				if AshEnemyModel.owns(mesh) and _shown(mesh):
+					_figure_hidden = 0
+					break
+	return _figure_hidden == 1
+
+func _shown(node: Node) -> bool:
+	while node != null and node != _model.get_parent():
+		if node is Node3D and not (node as Node3D).visible:
+			return false
+		node = node.get_parent()
+	return true
+
+## Back to standing at once, for a body that stops being updated.
+func rest_pose() -> void:
+	if body != null:
+		body.position = _body_rest.origin
+		body.rotation = _body_rest.basis.get_euler()
+
+## Pitches about the feet on the far side from the lift, so nothing sinks into the floor.
+func _gesture_pose(offset: Vector3, pitch: float, yaw: float) -> Transform3D:
+	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+	var pivot := Vector3(0, 0, 0.8 * signf(pitch))
+	return Transform3D(_body_rest.basis.orthonormalized() * turn, _body_rest.origin + offset + pivot - turn * pivot)
 
 ## Counts the flash, punch and armor-flash timers down.
 func decay(delta: float) -> void:
@@ -278,6 +350,7 @@ func reset() -> void:
 		armor_label.visible = false
 	if body != null:
 		body.scale = body_rest_scale
+	rest_pose()
 	for e in mats:
 		var m: ShaderMaterial = e["mat"]
 		m.set_shader_parameter(&"albedo", e["base"])

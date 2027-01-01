@@ -50,6 +50,15 @@ func _run() -> void:
 			over += 1
 	_check(over == 0 and fx.pool.live(&"stroke") > 0, "live effects stay under their caps")
 	_check(grunt.get_node("HitReceiver").health == health and grunt.global_position == pos, "effects write no combat state")
+	# A reused effect must be drawn where it was put, not sliding over from where it was last used.
+	await physics_frame
+	var far := pos + Vector3(9, 0, -9)
+	var moved := fx.pool.stroke(far, 0.0, 2.0, 0.3, 0.3)
+	var strayed := 0.0
+	for i in 4:
+		await process_frame
+		strayed = maxf(strayed, moved.get_global_transform_interpolated().origin.distance_to(far))
+	_check(strayed < 0.01, "a reused effect is drawn where it is put (off by %.2f m)" % strayed)
 	for i in 200:
 		await process_frame
 	await create_timer(3.0).timeout

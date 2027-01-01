@@ -224,6 +224,8 @@ func _end_attack() -> void:
 	_is_string = false
 	if telegraph != null:
 		telegraph.visible = false
+	if state == State.DEAD:
+		_look.rest_pose()
 
 ## Shared head of the tick, in this order: death tick, the hit-count edge (reacts on the hit frame even while hitstop
 ## holds the enemy), hitstop hold, chill scale on the delta, look timers, airborne timers and the airborne tick.
@@ -756,6 +758,19 @@ func _update_telegraph(_progress: float) -> void:
 func _cue_lit() -> bool:
 	return maxf(_windup_len - _timer, 0.0) <= tuning.cue_seconds
 
+## The part of an attack a body gesture is in.
+func _gesture_phase() -> StringName:
+	match state:
+		State.WINDUP:
+			return &"windup"
+		State.ACTIVE:
+			return &"active"
+		State.LINK:
+			return &"link"
+		State.RECOVERY:
+			return &"recovery"
+	return &""
+
 func _apply_visuals() -> void:
 	if _look.mats.is_empty():
 		return
@@ -780,4 +795,5 @@ func _apply_visuals() -> void:
 		State.GETUP:
 			tint = Color(0.8, 0.8, 0.85)
 			tint_w = 0.3
+	_look.gesture(StringName(_attack_tag()), _gesture_phase(), _timer, _windup_len)
 	_look.apply(tint, tint_w, glow, energy, status, state == State.STAGGER)

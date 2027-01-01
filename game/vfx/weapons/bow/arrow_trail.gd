@@ -44,11 +44,13 @@ func _process(delta: float) -> void:
 	if not _started:
 		return
 	_clock += delta
-	var here: Vector3 = _arrow.global_position
+	# Follow the arrow as it is drawn. Its global_position only changes on a simulation tick, so above 60 FPS the
+	# wake's head would sit ahead of the shaft by a different amount each frame.
+	var here: Vector3 = _arrow.get_global_transform_interpolated().origin
 	var moved: bool = false
-	# Do not keep emitting from a stuck, fading or completed projectile.
+	# A stuck arrow is still drawn closing the last step into what it hit; after that it stops adding samples by itself.
 	var arrow: BowArrow = _arrow as BowArrow
-	if arrow != null and arrow.state == BowArrow.State.FLYING:
+	if arrow != null and (arrow.state == BowArrow.State.FLYING or arrow.state == BowArrow.State.STUCK):
 		var before: float = _wake.dist
 		_wake.push(here, here, _clock)
 		moved = _wake.dist > before
