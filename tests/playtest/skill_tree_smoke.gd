@@ -281,11 +281,18 @@ func _run() -> void:
 	_check(profile.set_fork(&"edge_variety_edge", &"b", tree) == "" and profile.fork_of(&"edge_variety_edge") == &"b", "fork switch is free")
 	var spent := profile.cinders
 	_check(profile.save_preset(&"warden", 0) and not profile.save_preset(&"warden", 3), "preset slots 0..2")
+	var back := profile.respec_value(tree)
+	var full := 0
+	var share := 0
+	for id: String in profile.unlocked:
+		var cost := tree.find(StringName(id)).cost
+		full += cost
+		share += cost * 7 / 10
 	profile.respec(tree)
-	_check(profile.unlocked.is_empty() and profile.cinders == 2000, "respec refunds every Cinder")
+	_check(back == share and back < full and profile.unlocked.is_empty() and profile.cinders == spent + share, "respec refunds 70%, floored per node")
 	_check(int(profile.mastery_xp["edge"]) == 750, "respec keeps mastery")
 	var skipped := profile.load_preset(&"warden", 0, tree)
-	_check(skipped.is_empty() and profile.cinders == spent and profile.fork_of(&"edge_variety_edge") == &"b", "preset restores the build")
+	_check(skipped.is_empty() and profile.cinders == spent + share - full and profile.fork_of(&"edge_variety_edge") == &"b", "preset restores the build at full price")
 
 	# --- persistence at a settable, throwaway path
 	var saved_path := SkillProfile.config_path

@@ -2,7 +2,8 @@ class_name AshArmory
 extends Control
 ## Armory: inspect every weapon and character up close. Left picture list, centre preview stage (the weapon in the
 ## fighter's hands or as an object), right card in player language (AshWeaponSheet), compared with the equipped weapon.
-## Data-driven from WeaponRegistry / CharacterRegistry and AshWeaponStats / AshCharacterStats; presentation only.
+## Data-driven from WeaponRegistry / CharacterRegistry and AshWeaponStats / AshCharacterStats. The card can be turned
+## to the weapon's skills, Mastery and upgrade (AshArmoryProgress); buying an upgrade is the only thing it changes.
 
 signal closed
 
@@ -32,10 +33,10 @@ const SECTION_GAP := 8
 const FADE_SECONDS := 0.15
 ## Hint bar: key caps and the one word each does.
 const HINTS: Array = [
-	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["V"], "View"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
+	[["↑", "↓"], "Pick"], [["←", "→"], "Tab"], [["Enter"], "Skills"], [["V"], "View"], [["Drag"], "Rotate"], [["Wheel"], "Zoom"], [["R"], "Reset"], [["Esc"], "Back"],
 ]
 const PAD_HINTS: Array = [
-	[["D-Pad ↑↓"], "Pick"], [["D-Pad ←→"], "Tab"], [["X"], "View"], [["R-Stick"], "Rotate"], [["LT", "RT"], "Zoom"], [["Y"], "Reset"], [["B"], "Back"],
+	[["D-Pad ↑↓"], "Pick"], [["D-Pad ←→"], "Tab"], [["A"], "Skills"], [["X"], "View"], [["R-Stick"], "Rotate"], [["LT", "RT"], "Zoom"], [["Y"], "Reset"], [["B"], "Back"],
 ]
 
 var tab: int = Tab.WEAPONS
@@ -46,6 +47,10 @@ var stage: AshArmoryStage
 var preview: AshPreviewPanel
 var tab_buttons: Array[Button] = []
 var name_label: Label
+## Skills, Mastery and upgrade of the selected weapon; shown instead of the card while `progress_button` is on.
+var progress: AshArmoryProgress
+var progress_button: Button
+var _progress_scroll: ScrollContainer
 ## The card shown now: a cached weapon page or the character page.
 var sheet: VBoxContainer
 var _pages: AshSheetPages
@@ -68,6 +73,10 @@ func open(p_tab: int = Tab.WEAPONS) -> void:
 	_equipped = WeaponRegistry.load_loadout().slots.duplicate()
 	_pages.clear()  # the comparison follows the loadout saved now
 	sheet = null
+	progress.profile = SkillProfile.load_profile()
+	SkillRuntime.profile = progress.profile
+	AshWeaponPower.invalidate()
+	show_progress(false)
 	preview.sync_view()
 	set_tab(p_tab)
 
@@ -129,6 +138,14 @@ func _build_ui() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_child(spacer)
+	progress_button = Button.new()
+	progress_button.text = "SKILLS & UPGRADE"
+	progress_button.focus_mode = Control.FOCUS_NONE
+	progress_button.toggle_mode = true
+	AshStatWidgets.style_action_button(progress_button, 16)
+	AshStatWidgets.icon_button(progress_button, &"star", 20.0)
+	progress_button.toggled.connect(show_progress)
+	header.add_child(progress_button)
 	var back := Button.new()
 	back.text = "BACK"
 	back.focus_mode = Control.FOCUS_NONE
@@ -165,8 +182,67 @@ func _build_ui() -> void:
 	sheet_panel.add_child(_sheet_scroll)
 	_pages = AshSheetPages.new()
 	_sheet_scroll.add_child(_pages)
+	_progress_scroll = ScrollContainer.new()
+	_progress_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_progress_scroll.follow_focus = true
+	_progress_scroll.visible = false
+	sheet_panel.add_child(_progress_scroll)
+	progress = AshArmoryProgress.new()
+	_progress_scroll.add_child(progress)
 
 	root.add_child(_build_hint_bar())
+
+## Turns the right card over: skills, Mastery and upgrade (weapons only) or the stat card.
+func show_progress(on: bool) -> void:
+	var shown := on and tab == Tab.WEAPONS and selected_id != &""
+	progress_button.set_pressed_no_signal(shown)
+	_progress_scroll.visible = shown
+	_sheet_scroll.visible = not shown
+	if shown:
+		progress.show_weapon(WeaponRegistry.get_def(selected_id))
+		_progress_scroll.scroll_vertical = 0
+		_link_upgrade()
+	else:
+		progress.disarm()
+
+## Up and down from the buy button go back to the weapon it belongs to.
+func _link_upgrade() -> void:
+	var at := entry_ids.find(selected_id)
+	if at < 0:
+		return
+	var b := progress.upgrade_button
+	var entry := b.get_path_to(entry_buttons[at])
+	b.focus_neighbor_top = entry
+	b.focus_neighbor_bottom = entry
+	b.focus_neighbor_left = b.get_path_to(b)
+	b.focus_neighbor_right = b.get_path_to(b)
+
+## Accept on a weapon row opens its skills (and reaches the buy button when it can be pressed); accept again with
+## nothing to buy turns the card back.
+func _accept_entry() -> bool:
+	if tab != Tab.WEAPONS or not entry_buttons.has(get_viewport().gui_get_focus_owner()):
+		return false
+	if not _progress_scroll.visible:
+		show_progress(true)
+		if not progress.upgrade_button.disabled:
+			progress.upgrade_button.grab_focus()
+	elif not progress.upgrade_button.disabled:
+		progress.upgrade_button.grab_focus()
+	else:
+		show_progress(false)
+	return true
+
+## Cancel steps back: the armed purchase, then the skills card, then the Armory itself.
+func _back() -> void:
+	if not _progress_scroll.visible:
+		close()
+	elif progress.is_armed():
+		progress.disarm()
+	else:
+		show_progress(false)
+		var at := entry_ids.find(selected_id)
+		if at >= 0:
+			entry_buttons[at].grab_focus()
 
 ## Shows the weapon in the fighter's hands (AshArmoryStage.View.HAND) or as an object (OBJECT).
 func set_view(view: int) -> void:
@@ -186,7 +262,7 @@ func _fill_hints() -> void:
 		child.queue_free()
 	_pad_hints = AshTutorialKeys.pad_mode()
 	for hint in PAD_HINTS if _pad_hints else HINTS:
-		if hint[1] == "View" and tab != Tab.WEAPONS:
+		if hint[1] in ["View", "Skills"] and tab != Tab.WEAPONS:
 			continue
 		var item := HBoxContainer.new()
 		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -211,6 +287,8 @@ func set_tab(p_tab: int) -> void:
 	entry_buttons.clear()
 	entry_ids.clear()
 	selected_id = &""
+	progress_button.visible = tab == Tab.WEAPONS
+	show_progress(false)
 	var ids: Array[StringName] = []
 	if tab == Tab.WEAPONS:
 		for id in WeaponRegistry.owned_ids():
@@ -355,6 +433,9 @@ func select(id: StringName) -> void:
 		_show_character(CharacterRegistry.get_def(id))
 	_sheet_scroll.scroll_vertical = 0
 	preview.content_changed(tab == Tab.WEAPONS)
+	if _progress_scroll.visible:
+		progress.show_weapon(WeaponRegistry.get_def(id))
+		_link_upgrade()
 	_fade_in()
 	_syncing = false
 
@@ -562,11 +643,13 @@ func _input(event: InputEvent) -> void:
 	AshTutorialKeys.note_event(event)
 	var handled := true
 	if event.is_action_pressed("ui_cancel"):
-		close()
+		_back()
 	elif event.is_action_pressed("ui_left") and not event.is_echo():
 		switch_tab(-1)
 	elif event.is_action_pressed("ui_right") and not event.is_echo():
 		switch_tab(1)
+	elif event.is_action_pressed("ui_accept") and not event.is_echo() and _accept_entry():
+		pass
 	elif preview.handle_input(event):
 		pass
 	elif event.is_action_pressed("ui_page_down"):

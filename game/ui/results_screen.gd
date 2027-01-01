@@ -28,6 +28,9 @@ var title_label: Label
 var rows: Dictionary = {}
 ## Skill tree income block (Cinders, Mastery per Style), present only for a settled progression run.
 var economy_box: VBoxContainer
+## Weapon Mastery ranks reached since the last Results screen, one line each under the figure (the stat panel has no
+## height to spare); hidden when there are none.
+var weapon_rank_box: VBoxContainer
 ## Local records line: BEST value (Lab: rank + clear time, Endless: wave + kills) and the NEW BEST tag.
 ## Hidden when the run carries no `record` (Training, old summaries) or the board holds nothing yet.
 var best_row: HBoxContainer
@@ -75,6 +78,8 @@ const HERO_MAX_WIDTH := 820.0
 const PANEL_WIDTH := 620.0
 ## Gap between the panel and the right screen edge.
 const PANEL_EDGE_MARGIN := 32.0
+const RANK_BOX_MARGIN := 24.0
+const RANK_BOX_MIN_WIDTH := 240.0
 ## Right-hand shade behind the panel only (fraction of the width it spans); the figure side stays clear.
 const SHADE_START := 0.42
 const SEAL_SIZE := 160.0
@@ -231,6 +236,7 @@ func show_results(stats: Dictionary) -> void:
 		tile_of(key).visible = key in ["time", "damage"] if chapter else 			(not style_tile or not defeat or int(stats.get("issen_%s" % key, 0)) > 0)
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array, bool(stats.get("progression_save_failed", false)))
+	_show_weapon_ranks()
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	_wait_for_release = chapter and _confirm_down()
@@ -344,6 +350,32 @@ func _show_chapter_style(result: Dictionary) -> bool:
 	_chapter_best_label.text = "BEST %s" % String(result.get("best", rank))
 	_chapter_new_best.visible = bool(result.get("is_new_best", false))
 	return true
+
+## Writes this run's weapon Mastery (a won run is not otherwise saved until the arena is left) and names new ranks.
+func _show_weapon_ranks() -> void:
+	var observer := get_parent().get_node_or_null(^"WeaponMastery") as AshMasteryObserver
+	if observer != null:
+		observer.flush()
+	for child in weapon_rank_box.get_children():
+		weapon_rank_box.remove_child(child)
+		child.queue_free()
+	var ups := AshMasteryObserver.take_rank_ups()
+	weapon_rank_box.visible = not ups.is_empty()
+	for id: StringName in ups:
+		var def := WeaponRegistry.get_def(id)
+		var ladder := AshStoryArsenal.RULES.ladder_of(id)
+		var rank: int = ups[id]
+		var text := "%s  ·  MASTERY RANK %d" % [def.display_name.to_upper() if def != null else String(id), rank]
+		if rank >= 1 and rank <= ladder.size():
+			text += "  ·  %s" % AshArmoryProgress.reward_text(ladder[rank - 1], AshSkillSet.for_weapon(def))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		row.add_child(ICON.make(&"star", 18.0, AshUiTheme.GOLD))
+		var line := _label(text, 16, AshUiTheme.GOLD)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
+		weapon_rank_box.add_child(row)
 
 ## Cinders and Mastery from a settled run (`stats["economy"]`).
 ## `vows` = the ids of the Vows taken this run (empty without any): shown as chips with the multiplier they paid.
@@ -767,6 +799,17 @@ func _build_once() -> void:
 	retry_button = menu_button
 	_restart_icon = _button_icon(restart_button, &"play")
 	_menu_icon = _button_icon(menu_button, &"exit")
+	weapon_rank_box = VBoxContainer.new()
+	weapon_rank_box.name = "WeaponRanks"
+	weapon_rank_box.add_theme_constant_override("separation", 2)
+	weapon_rank_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weapon_rank_box.visible = false
+	add_child(weapon_rank_box)
+	weapon_rank_box.anchor_top = 1.0
+	weapon_rank_box.anchor_bottom = 1.0
+	weapon_rank_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	weapon_rank_box.offset_top = -RANK_BOX_MARGIN
+	weapon_rank_box.offset_bottom = -RANK_BOX_MARGIN
 	get_viewport().size_changed.connect(layout_hero)
 	layout_hero()
 
@@ -803,6 +846,8 @@ func layout_hero() -> void:
 	var hero_width := clampf(width * HERO_WIDTH_FRACTION, HERO_MIN_WIDTH, HERO_MAX_WIDTH)
 	hero.offset_right = right
 	hero.offset_left = maxf(right - hero_width, 0.0)
+	weapon_rank_box.offset_left = RANK_BOX_MARGIN
+	weapon_rank_box.offset_right = maxf(panel_left - RANK_BOX_MARGIN, RANK_BOX_MIN_WIDTH)
 
 func _button(parent: Node, text: String, callback: Callable) -> Button:
 	var b := Button.new()

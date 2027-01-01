@@ -78,4 +78,5 @@ static func _is_players_file() -> bool:
 
 ## Cold-reads the eight chapter saves. An unreadable save earns nothing.
 static func loadout() -> WeaponLoadout:
+	AshWeaponPower.invalidate()  # a chapter begins: a seal earned since the last one counts from here
 	return WeaponRegistry.build_loadout(slot_ids(Gate.inspect().earned, RULES, saved_choice()))

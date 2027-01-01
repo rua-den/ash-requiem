@@ -60,4 +60,6 @@ func save() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION, "version", VERSION)
 	cfg.set_value(SECTION, "xp", table)
-	return cfg.save(_path) as Error
+	var error := cfg.save(_path) as Error
+	AshWeaponPower.invalidate()
+	return error

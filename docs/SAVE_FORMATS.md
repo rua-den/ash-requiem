@@ -14,11 +14,15 @@ Every file the game writes is under `user://` (Windows: `%APPDATA%\Godot\app_use
 
 | File | Version marker | Other version | Cannot be parsed or bad data |
 | --- | --- | --- | --- |
-| `skills.cfg` — Cinders, nodes, Mastery, presets | `version = 1` | loads empty; copied to `.bak` before a save replaces it | same |
+| `skills.cfg` — Cinders, nodes, Mastery, presets, weapon upgrades | `version = 1` | loads empty; copied to `.bak` before a save replaces it | same. A malformed preset or `weapon_levels` row is left out alone and the file is copied to `.bak` before the next save |
 | `records.cfg` — Lab and Endless boards | `version = 1`, `lab_revision` | other `version`: loads empty. Older `lab_revision`: Lab board dropped. Either way copied to `.bak` before the next save. Newer `lab_revision`: carried through unchanged | loads empty or skips bad rows; an unparseable file is copied to `.bak` |
 | `weapon_mastery.cfg` — Mastery XP per weapon | `version = 1` | newer: loads empty, never written | kept as `.corrupt` before the first write |
 | `story_arsenal.cfg` — the two campaign weapons | `version = 1` | ignored (default pair); a newer one is never overwritten | ignored, replaced on the next choice |
 | `chapter_style_r01.cfg` — chapter Style ranks | `schema = 1`, `revision = "Chapter Style R01"` | reads empty; copied to `.bak` before a write replaces it | parse error: same. Well-formed file with bad ranks: reads empty and is replaced |
+
+`skills.cfg` key `weapon_levels` (weapon id → upgrade level, added without a version change): a file without it reads as no upgrades and keeps everything else. A build from before upgrades ignores the key and drops it the next time it saves, without returning the Cinders. A level above what the build sells counts as the highest it sells and is kept in the file.
+
+`weapon_mastery.cfg` keeps its format. Ranks are worked out from the XP on every read, so changing the thresholds in `arsenal_rules.tres` re-ranks existing progress. Boss techniques are not saved at all: they come from the chapter seals.
 
 ## Campaign chapters
 
