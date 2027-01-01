@@ -25,6 +25,9 @@ const FEEDBACK_SIZE := Vector2(230.0, 32.0)
 const INVITE_WIDTH := 620.0
 
 var play_button: Button
+## Secondary, session-only Training entry alongside ENTER LAB (not a legacy saved-loadout route).
+var training_button: Button
+var training_picker: AshR2TrainingPicker
 var buttons: Array[Button] = []
 ## One quiet line under the buttons: what the focused or hovered one does, for every input device.
 var description_line: Label
@@ -102,6 +105,7 @@ var _run_loadout_confirmed := false
 var _confirmed_loadout_ids: Array = []
 
 func _ready() -> void:
+	AshR2TrainingSession.clear()
 	InputSettings.apply_saved()
 	if PlaytestSession.is_campaign():
 		CampaignBook.reset()
@@ -240,7 +244,22 @@ func _build_menu() -> void:
 	_spacer(column, 8)
 	tutorial_button = _add_button(column, "TUTORIAL", "A guided, hands-on lesson: every button, one step at a time.", _on_tutorial, &"book")
 	_add_new_tag(tutorial_button)
-	play_button = _add_button(column, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
+	var practice := HBoxContainer.new()
+	practice.add_theme_constant_override("separation", 6)
+	column.add_child(practice)
+	play_button = _add_button(practice, "ENTER LAB", "Practice against the full enemy roster. No rewards.", _on_lab, &"sword")
+	play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Keep normal title rows and their vertical navigation stable; the prototype is a distinct adjacent entry.
+	training_button = Button.new()
+	training_button.text = "SKILL TRAINING · PROTOTYPE"
+	AshUiTheme.style_button(training_button, 13)
+	training_button.pressed.connect(_on_training)
+	var training_description := "Skill experiments. No rewards; choices last for this Training session only."
+	training_button.set_meta(DESCRIPTION_META, training_description)
+	training_button.focus_entered.connect(_describe.bind(training_description))
+	training_button.mouse_entered.connect(_describe.bind(training_description))
+	training_button.mouse_exited.connect(_describe_focused)
+	practice.add_child(training_button)
 	challenge_button = _add_button(column, "3-WAVE CHALLENGE", "Scored three-wave run. Pays rewards.", _on_play, &"waves")
 	var story := "Kane's story. Chapter I: Veyr, or Chapter II: the Garden." if CampaignBook.garden_available() \
 		else "Chapter I: Veyr. Play as Kane, cross the ruins and confront Varkhan."
@@ -270,6 +289,13 @@ func _build_menu() -> void:
 	_title_ring = buttons.duplicate()
 	_title_ring.append(feedback_button)
 	_link_ring(_title_ring)
+	play_button.focus_neighbor_right = play_button.get_path_to(training_button)
+	training_button.focus_neighbor_left = training_button.get_path_to(play_button)
+	training_button.focus_neighbor_right = training_button.get_path_to(training_button)
+	training_button.focus_neighbor_top = training_button.get_path_to(tutorial_button)
+	training_button.focus_neighbor_bottom = training_button.get_path_to(challenge_button)
+	training_button.focus_previous = training_button.get_path_to(play_button)
+	training_button.focus_next = training_button.get_path_to(challenge_button)
 
 ## Explicit focus graph keeps keyboard and built-in GUI navigation consistent.
 func _link_ring(ring: Array[Button]) -> void:
@@ -316,7 +342,7 @@ func _describe_focused() -> void:
 	if not is_inside_tree():
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
-	if focused != null and _title_ring.has(focused):
+	if focused != null and (_title_ring.has(focused) or focused == training_button):
 		_describe(focused.get_meta(DESCRIPTION_META))
 
 ## Key-cap hints bottom left, a quiet version tag bottom right.
@@ -375,7 +401,7 @@ func _add_new_tag(button: Button) -> void:
 	new_tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 func _unhandled_input(event: InputEvent) -> void:
-	if arsenal_screen != null and arsenal_screen.visible:
+	if (arsenal_screen != null and arsenal_screen.visible) or (training_picker != null and training_picker.visible):
 		return
 	if _chapters_open() and event.is_action_pressed("ui_cancel"):
 		_close_chapters()
@@ -390,6 +416,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var vp := get_viewport()
 	var focused := vp.gui_get_focus_owner() as Button
+	if not _chapters_open():
+		if focused == play_button and event.is_action_pressed("move_right"):
+			training_button.grab_focus()
+			vp.set_input_as_handled()
+			return
+		if focused == training_button:
+			var direction := InputSettings.nav_direction(event)
+			if event.is_action_pressed("move_left"):
+				play_button.grab_focus()
+			elif direction != 0:
+				(tutorial_button if direction < 0 else challenge_button).grab_focus()
+			else:
+				return
+			vp.set_input_as_handled()
+			return
 	var list := _chapter_ring if _chapters_open() else _title_ring
 	if focused == null or not list.has(focused):
 		if _chapters_open():
@@ -411,7 +452,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Pre-GUI accept path for the main menu. It is intentionally scoped to this screen;
 ## overlays own their own input and are never intercepted here.
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or (arsenal_screen != null and arsenal_screen.visible):
+	if not event is InputEventKey or (arsenal_screen != null and arsenal_screen.visible) or (training_picker != null and training_picker.visible):
 		return
 	var key := event as InputEventKey
 	if not key.pressed:
@@ -424,7 +465,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var focused := get_viewport().gui_get_focus_owner() as Button
 	var list := _chapter_ring if _chapters_open() else _title_ring
-	if focused == null or not list.has(focused) or focused.disabled:
+	if focused == null or (not list.has(focused) and not (focused == training_button and not _chapters_open())) or focused.disabled:
 		return
 	_accept_latched = true
 	get_viewport().set_input_as_handled()
@@ -438,6 +479,29 @@ func _on_play() -> void:
 func _on_lab() -> void:
 	PlaytestSession.endless = false
 	open_character_select(PlaytestSession.Mode.LAB)
+
+func _on_training() -> void:
+	if training_picker == null:
+		training_picker = AshR2TrainingPicker.new()
+		training_picker.closed.connect(_on_training_closed)
+		training_picker.confirmed.connect(_on_training_confirmed)
+		add_child(training_picker)
+	_box.visible = false
+	_footer.visible = false
+	training_picker.open()
+
+func _on_training_closed() -> void:
+	_accept_latched = false
+	_box.visible = true
+	_footer.visible = true
+	training_button.grab_focus()
+
+## begin() already validated and staged the session; never use the normal save-writing confirm path.
+func _on_training_confirmed() -> void:
+	VowRun.set_picked([])
+	_run_loadout_confirmed = false
+	_confirmed_loadout_ids.clear()
+	AshLoadingScreen.enter_arena(get_tree())
 
 func _on_campaign() -> void:
 	# An unreadable Veyr save opens the chooser too: it holds the way to set the file aside.
