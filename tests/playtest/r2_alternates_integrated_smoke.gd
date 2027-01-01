@@ -9,6 +9,8 @@ const J := &"bow_twin_rail"
 const KEYS: Array[Key] = [KEY_SEMICOLON, KEY_P]
 var _used: Array[Dictionary] = []
 var _hits: Array[Dictionary] = []
+var _arrow_hits: Array[Dictionary] = []
+var _souls: Array[Dictionary] = []
 
 func _run() -> void:
 	IsolatedUserConfig.begin("r2_alternates_integrated")
@@ -31,12 +33,20 @@ func _start(ids: Array[StringName], choices: Dictionary, frozen := true) -> void
 	_place_player(Vector3.ZERO)
 	_used.clear()
 	_hits.clear()
+	_arrow_hits.clear()
+	_souls.clear()
 	_player.skill_used.connect(func(index: int, skill: AshSkillDef) -> void:
 		_used.append({"slot":index, "id":skill.id, "weapon":_player.active_weapon().id,
 			"cd":_player.skills.cooldown_left_ticks(index)}))
 	_player.melee_hits_confirmed.connect(func(_a: CombatAction, events: Array[Dictionary]) -> void:
 		for event: Dictionary in events:
 			_hits.append(event))
+	_arena.child_entered_tree.connect(func(node: Node) -> void:
+		if node is BowArrow:
+			(node as BowArrow).hit.connect(func(event: Dictionary, _receiver: HitReceiver) -> void:
+				_arrow_hits.append(event)))
+	_arena.souls.soul_dropped.connect(func(id: int, value: int, enemy: int, _live: int) -> void:
+		_souls.append({"id":id,"value":value,"enemy":enemy}))
 	_check(not _arena._settlement.banks_progress and not _arena.has_node("WeaponMastery"), "prototype never banks progression")
 	_check(_player.skills.weapon_damage_mult() == 1.0 and not _player.skills.is_plus(0) and not _player.skills.is_plus(1), "native clean no power")
 
@@ -78,6 +88,22 @@ func _settle(limit: int = 120) -> void:
 func _receiver(foe: Node) -> HitReceiver:
 	return foe.get_node("HitReceiver") as HitReceiver
 
+func _score_receipt(label: String, exact_hit_count := false) -> void:
+	var rows: Array[Dictionary] = _arena.style_meter.breakdown()
+	var credited := rows.filter(func(row: Dictionary) -> bool: return row.event == &"hit")
+	var events := _hits + _arrow_hits
+	var direct := events.filter(func(event: Dictionary) -> bool:
+		var move := String(event.get("style_event", ""))
+		return not move.begins_with("issen") and not EnemyStatus.is_status_damage(move))
+	var blood := direct.filter(func(event: Dictionary) -> bool:
+		return float(event.get("health_after",0.0)) < float(event.get("health_before",0.0)))
+	if exact_hit_count:
+		_check(credited.size() == direct.size(), "ordinary Style credit count matches actual non-status hit receipts: " + label)
+	print("R2_INTEGRATED_SCORE ",JSON.stringify({"scenario":label,"actual_nonstatus_receipts":direct.size(),
+		"blood_loss_receipts":blood.size(),"style_hit_rows":credited.size(),"style":_arena.style_meter.snapshot(),
+		"demon":_player.demon_energy.value,"souls":_souls,"kills":_arena.kills,"banked_mastery_xp":0,
+		"banking_reason":"explicit unscored Training has no WeaponMastery observer","hit_moves":direct.map(func(event: Dictionary)->String: return String(event.get("style_event","")))}))
+
 func _epitaph() -> void:
 	await _start([&"katana"], {&"katana":E})
 	var foe := _spawn_prototype_enemy(&"elite", Vector3(0,0,-1.3)) as AshElite
@@ -103,6 +129,7 @@ func _epitaph() -> void:
 	_check(is_equal_approx(foe.posture-posture, 38.0) and (_player.skills.call("r2_seam_snapshot") as Dictionary).is_empty(),
 		"auto-bound eligible flank consumes once, ordinary +8 plus30 posture")
 	print("R2_INTEGRATED_EPITAPH HP=", hp-foe.receiver.health," posture=",foe.posture-posture," ticks=",_player.physics_tick)
+	_score_receipt("Epitaph+one ordinary flank",true)
 	await _close_arena()
 
 func _effect_lifecycle() -> void:
@@ -151,6 +178,7 @@ func _anvil_cross_swap() -> void:
 	_check(_player.active_weapon().id == &"katana" and _player.skills.skill(1).id == &"katana_single_point", "legal swap keeps original incoming skill")
 	await _skill(1, &"katana_single_point")
 	await _settle()
+	_score_receipt("Anvil to Single Point")
 	await _close_arena()
 
 func _reave_cross_swap() -> void:
@@ -185,6 +213,7 @@ func _reave_cross_swap() -> void:
 	await _tick(60)
 	_check(a.receiver.health + b.receiver.health < before, "aligned native targets receive real outgoing Pierce follow-up")
 	print("R2_INTEGRATED_REAVE native aligned Pierce HP before=",before," after=",a.receiver.health+b.receiver.health)
+	_score_receipt("Reave to Piercing",true)
 	await _close_arena()
 
 func _twin() -> void:
@@ -199,6 +228,7 @@ func _twin() -> void:
 		"real pad cast contacts both distinct windows at crossing")
 	_check(before-foe.receiver.health > 0.0 and foe.receiver.hit_count >= 2, "actual Twin status contacts")
 	print("R2_INTEGRATED_CROSS actual HP=",before-foe.receiver.health," receipts=",foe.receiver.hit_count)
+	_score_receipt("Cross Weave",true)
 	await _close_arena()
 
 func _rail() -> void:
@@ -212,4 +242,5 @@ func _rail() -> void:
 	await _tick(65)
 	_check(_receiver(a).hit_count == 1 and _receiver(b).hit_count == 1 and _receiver(center).health == center_hp,
 		"real selected paired projectile paths, blind center and one accepted hit each")
+	_score_receipt("Twin Rail",true)
 	await _close_arena()
