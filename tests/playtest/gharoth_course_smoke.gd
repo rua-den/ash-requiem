@@ -4,6 +4,7 @@ extends SmokeBase
 const Route := preload("res://game/campaign/gharoth/route/grove_route.gd")
 const S := preload("res://game/campaign/gharoth/logic/grove_contract.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 var arena: Node3D
 var route: Route
 var bot: Bot
@@ -15,6 +16,7 @@ func _run() -> void:
 	GharothChapter.reset()
 	arena = (load("res://game/playtest/playtest_arena.tscn") as PackedScene).instantiate()
 	route = Route.new(arena,8)
+	_check(Leg.complete(route.run), "the road before the forked roots is gharoth_leg_smoke's; start past it")
 	arena._campaign_route = route
 	root.add_child(arena)
 	current_scene = arena
