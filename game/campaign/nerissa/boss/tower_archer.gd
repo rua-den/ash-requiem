@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	if _wait <= 0 and offset.length() <= ARROW.range_m and not (hold_next.is_valid() and hold_next.call()) and not is_instance_valid(arrow):
 		arrow = AshGardenArrow.spawn(get_parent(),_arrow_rules,global_position+Vector3.UP*ARROW.height_m,offset,_player,self)
 		var plan := _plan_shot()
-		arrow.hold(plan.x)
+		arrow.hold(AshDifficulty.windup_ticks(plan.x)) # the hang is her telegraph
 		shots += 1
 		_wait = plan.y
 	_apply_visuals()

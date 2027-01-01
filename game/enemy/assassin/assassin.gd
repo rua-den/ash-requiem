@@ -179,7 +179,7 @@ func _physics_process(delta: float) -> void:
 				_face(dir, delta)
 			else:
 				_face(dir, delta)
-				move = _locomotion(delta, dir, dist) * speed_mult
+				move = _locomotion(delta, dir, dist) * _walk_scale()
 		State.WINDUP:
 			# Dashed off screen: drop the lunge and the turn, but never once the cue can have lit.
 			if _windup_len - _timer > tuning.cue_seconds and not _on_screen():
@@ -199,7 +199,7 @@ func _physics_process(delta: float) -> void:
 			move = _tick_lunge(delta, target)
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= tuning.recovery_seconds:
+			if _timer >= AshDifficulty.recovery(tuning.recovery_seconds):
 				_end_attack()
 				state = State.CIRCLE
 				_retreat_left = _t().retreat_seconds
@@ -292,7 +292,7 @@ func _close(delta: float, dir: Vector3, dist: float) -> Vector3:
 	var target: Variant = _player_position()
 	if dist <= t.lunge_start_range and _sight_clear(target as Vector3) \
 			and _walk_length(dir, dist - t.lunge_reach) >= dist - t.lunge_reach - 0.01 and _on_screen():
-		if _slot_free([tuning.windup_seconds + _travel_seconds(dist)]):
+		if _slot_free([AshDifficulty.windup(tuning.windup_seconds) + _travel_seconds(dist)]):
 			_begin_windup()
 		elif _close_time > t.close_timeout:
 			_end_attack()
@@ -323,7 +323,7 @@ func _begin_windup() -> void:
 	state = State.WINDUP
 	_timer = 0.0
 	_locked = false
-	_windup_len = tuning.windup_seconds
+	_windup_len = AshDifficulty.windup(tuning.windup_seconds)
 	last_windup_seconds = _windup_len
 	last_was_punish = false
 	last_was_string = false

@@ -62,8 +62,7 @@ func _maybe_delay() -> void:
 		_hold_windup(_dice().ticks(BEAT.varkhan_delay_min_ticks, BEAT.varkhan_delay_max_ticks))
 
 func _hold_windup(ticks: int) -> void:
-	_windup_len += ticks / 60.0
-	last_windup_seconds = _windup_len
+	_extend_windup(ticks / 60.0)
 
 func _physics_process(delta: float) -> void:
 	var was: State = state
@@ -80,8 +79,7 @@ func _finish_active() -> void:
 		return
 	_cone_tele.visible = false
 	_begin_windup("sweep")
-	_windup_len += BEAT.varkhan_followup_windup - SWEEP_WINDUP
-	last_windup_seconds = _windup_len
+	_extend_windup(BEAT.varkhan_followup_windup - SWEEP_WINDUP)
 
 func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot: float, unblockable: bool) -> void:
 	var actual := reach

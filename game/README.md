@@ -77,9 +77,10 @@ See the [playable opening, controls and media](campaign/README.md#playable-openi
   others ([arsenal_rules.tres](progression/arsenal/arsenal_rules.tres), PROVISIONAL). The two story slots are Vesper and
   the latest unlock, derived from the chapter saves. [Weapon Mastery](progression/arsenal/weapon_mastery.gd) XP per
   confirmed hit is kept in `user://weapon_mastery.cfg`; it has no screen or effect yet. Practice modes award none.
-- **Difficulty** ([settings/difficulty](settings/difficulty/)): Story, Normal and Hard scale enemy health and damage only
-  ([difficulty_table.tres](settings/difficulty/difficulty_table.tres), PROVISIONAL). Chosen in the controls menu;
-  Normal is the authored fight.
+- **Difficulty** ([settings/difficulty](settings/difficulty/)): Story, Normal and Hard scale enemy health, damage,
+  walking speed, wind-up and recovery ([difficulty_table.tres](settings/difficulty/difficulty_table.tres), PROVISIONAL).
+  Chosen in the controls menu; Normal is the authored fight. A new enemy or boss timing must read
+  `AshDifficulty.windup*`/`recovery`/`enemy_move_speed` where it sets the length, and join `difficulty_timing_smoke`.
 - **Chapter Style Rank** ([style/chapter](style/chapter/)): each map keeps the best rank of the current chapter run, a
   won chapter turns them into one rank and keeps the best in `user://chapter_style_r01.cfg`. Results show it; the finale
   shows it after the epilogue. The formula is in [chapter_style_rules.tres](style/chapter/chapter_style_rules.tres)

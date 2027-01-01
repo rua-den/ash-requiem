@@ -137,12 +137,12 @@ func get_threat() -> Dictionary:
 	if state == State.WINDUP:
 		secs = maxf(_windup_len - _timer, 0.0)
 	elif state == State.LINK:
-		secs = maxf(COMBO_LINK_GAP - _timer, 0.0) + COMBO_LINK_WINDUP
+		secs = maxf(COMBO_LINK_GAP - _timer, 0.0) + AshDifficulty.windup(COMBO_LINK_WINDUP)
 	elif state == State.ACTIVE:
 		if _kind == "lunge" and not _lunge_hit_done:
 			secs = maxf(_lunge_left, 0.0) / LUNGE_SPEED
 		elif _kind == "combo" and _combo_idx < COMBO_HITS:
-			secs = maxf(tuning.active_seconds - _timer, 0.0) + COMBO_LINK_GAP + COMBO_LINK_WINDUP
+			secs = maxf(tuning.active_seconds - _timer, 0.0) + COMBO_LINK_GAP + AshDifficulty.windup(COMBO_LINK_WINDUP)
 	if secs >= 0.0:
 		out["threatening"] = true
 		out["seconds_to_strike"] = secs
@@ -299,16 +299,16 @@ func _in_armor() -> bool:
 func _combo_blows(first: float, count: int) -> Array[float]:
 	var out: Array[float] = []
 	for i in count:
-		out.append(first + i * (tuning.active_seconds + COMBO_LINK_GAP + COMBO_LINK_WINDUP))
+		out.append(first + i * (tuning.active_seconds + COMBO_LINK_GAP + AshDifficulty.windup(COMBO_LINK_WINDUP)))
 	return out
 
 func _planned(kind: String) -> Array[float]:
 	match kind:
 		"sweep":
-			return [SWEEP_WINDUP]
+			return [AshDifficulty.windup(SWEEP_WINDUP)]
 		"lunge":
-			return [LUNGE_WINDUP + LUNGE_DISTANCE / LUNGE_SPEED]
-	return _combo_blows(COMBO_FIRST_WINDUP, COMBO_HITS)
+			return [AshDifficulty.windup(LUNGE_WINDUP) + LUNGE_DISTANCE / LUNGE_SPEED]
+	return _combo_blows(AshDifficulty.windup(COMBO_FIRST_WINDUP), COMBO_HITS)
 
 func committed_blows() -> Array[float]:
 	var out: Array[float] = []
@@ -323,9 +323,9 @@ func committed_blows() -> Array[float]:
 			if _kind == "lunge" and not _lunge_hit_done:
 				out = [_lunge_left / LUNGE_SPEED]
 			elif _kind == "combo" and _combo_idx < COMBO_HITS:
-				out = _combo_blows(tuning.active_seconds - _timer + COMBO_LINK_GAP + COMBO_LINK_WINDUP, COMBO_HITS - _combo_idx)
+				out = _combo_blows(tuning.active_seconds - _timer + COMBO_LINK_GAP + AshDifficulty.windup(COMBO_LINK_WINDUP), COMBO_HITS - _combo_idx)
 		State.LINK:
-			out = _combo_blows(COMBO_LINK_GAP - _timer + COMBO_LINK_WINDUP, COMBO_HITS - _combo_idx)
+			out = _combo_blows(COMBO_LINK_GAP - _timer + AshDifficulty.windup(COMBO_LINK_WINDUP), COMBO_HITS - _combo_idx)
 	return out
 
 func _look_decay_delta(raw_delta: float, _scaled_delta: float) -> float:
@@ -357,14 +357,14 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.APPROACH:
 			if not practice_dummy and target != null and not player_dead:
-				move = _approach(delta, dir, dist) * speed_mult
+				move = _approach(delta, dir, dist) * _walk_scale()
 			_face(dir, delta)
 		State.CLOSE:
 			if practice_dummy or target == null or player_dead:
 				_end_attack()
 				state = State.APPROACH
 			else:
-				move = _close(delta, dir, dist) * speed_mult
+				move = _close(delta, dir, dist) * _walk_scale()
 				_face(dir, delta)
 		State.WINDUP:
 			if _kind != "sweep" and _timer < _windup_len * 0.5:
@@ -380,7 +380,7 @@ func _physics_process(delta: float) -> void:
 			_timer += delta
 			if _timer >= COMBO_LINK_GAP:
 				_combo_idx += 1
-				_windup_len = COMBO_LINK_WINDUP
+				_windup_len = AshDifficulty.windup(COMBO_LINK_WINDUP)
 				last_windup_seconds = _windup_len
 				state = State.WINDUP
 				_timer = 0.0
@@ -388,7 +388,7 @@ func _physics_process(delta: float) -> void:
 				attack_telegraphed.emit(self, _windup_len)
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= _recovery_len():
+			if _timer >= AshDifficulty.recovery(_recovery_len()):
 				_end_attack()
 				_patience = 0.0
 				state = State.APPROACH
@@ -476,14 +476,14 @@ func _begin_windup(kind: String) -> void:
 	if kind == "sweep":
 		telegraph = _sweep_tele
 		_cone_tele.visible = false
-		_windup_len = SWEEP_WINDUP
+		_windup_len = AshDifficulty.windup(SWEEP_WINDUP)
 	elif kind == "lunge":
 		telegraph = _cone_tele
 		_cone_tele.scale = Vector3(0.6, 1.0, LUNGE_DISTANCE / REACH)
-		_windup_len = LUNGE_WINDUP
+		_windup_len = AshDifficulty.windup(LUNGE_WINDUP)
 	else:
 		telegraph = _cone_tele
-		_windup_len = COMBO_FIRST_WINDUP
+		_windup_len = AshDifficulty.windup(COMBO_FIRST_WINDUP)
 	last_windup_seconds = _windup_len
 	last_was_string = kind == "combo"
 	last_was_punish = false

@@ -44,8 +44,7 @@ func reset_for_reuse() -> void:
 ## A held swing: sometimes the stamp hangs before it falls.
 func _hold_swing(_body: Node, _seconds: float) -> void:
 	if _rhythm.chance(TEMPO.hold_chance):
-		_windup_len += _rhythm.ticks(TEMPO.hold_ticks.x, TEMPO.hold_ticks.y) / 60.0
-		last_windup_seconds = _windup_len
+		_extend_windup(_rhythm.ticks(TEMPO.hold_ticks.x, TEMPO.hold_ticks.y) / 60.0)
 
 ## The rolled rest replaces the director's fixed cooldown between this body's swings.
 func _end_attack() -> void:
@@ -79,18 +78,19 @@ func _physics_process(delta: float) -> void:
 	state = State.APPROACH
 	_face(offset.normalized(), step)
 	if offset.length() > RULES.repair_reach:
-		_move_clamped(offset.normalized() * tuning.approach_speed * step)
+		_move_clamped(offset.normalized() * tuning.approach_speed * AshDifficulty.enemy_move_speed() * step)
 		_cancel()
 	elif smith.seam_open():
 		_label.text = "RIVETING   ·   INTERRUPT"
 		_clock += step
 		_stamp.show()
 		var toward := (smith.global_position - global_position).normalized()
-		var phase := clampf(_clock / RULES.repair_seconds, 0.0, 1.0)
+		var stroke := AshDifficulty.windup(RULES.repair_seconds) # the repair's telegraph
+		var phase := clampf(_clock / stroke, 0.0, 1.0)
 		_stamp.global_position = global_position.lerp(smith.global_position, phase * 0.85) + Vector3.UP * (1.1 + sin(phase * PI) * 0.9)
 		if not toward.is_zero_approx():
 			_stamp.rotation.y = atan2(toward.x,toward.z)
-		if _clock >= RULES.repair_seconds:
+		if _clock >= stroke:
 			if smith.re_rivet():
 				repairs += 1
 				AshHitSpark.spawn(get_parent(), smith.global_position + Vector3.UP, Vector3.UP, Color("#ffb064"), 15, 5, 0.12)

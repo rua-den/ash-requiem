@@ -161,7 +161,7 @@ func presentation_info() -> Dictionary:
 	match state:
 		State.WINDUP:
 			phase = "windup"
-			progress = clampf(_timer / maxf(tuning.windup_seconds, 0.001), 0.0, 1.0)
+			progress = clampf(_timer / maxf(_windup_seconds(), 0.001), 0.0, 1.0)
 		State.ACTIVE:
 			phase = "active"
 		State.RECOVERY:
@@ -182,7 +182,7 @@ func presentation_info() -> Dictionary:
 func get_threat() -> Dictionary:
 	var out := {"threatening": false, "seconds_to_strike": -1.0, "in_cue": false, "unblockable": false, "ranged": true, "position": global_position}
 	if state == State.WINDUP:
-		var secs := maxf(tuning.windup_seconds - _timer, 0.0)
+		var secs := maxf(_windup_seconds() - _timer, 0.0)
 		out["threatening"] = true
 		out["seconds_to_strike"] = secs
 		out["in_cue"] = secs <= tuning.cue_seconds
@@ -312,7 +312,7 @@ func _physics_process(delta: float) -> void:
 				var seen := _visible_to_player()
 				if not practice_stationary:
 					# Off screen it cannot shoot, so it walks back toward the player until it can.
-					move = _station_move(seen, dir, dist, pos) * speed_mult
+					move = _station_move(seen, dir, dist, pos) * speed_mult * AshDifficulty.enemy_move_speed()
 				_face(dir, delta)
 				if seen and _cooldown <= 0.0 and dist <= tuning.attack_max_range:
 					var takes_turns := has_meta(&"veyr_ground") or _gated()
@@ -321,19 +321,19 @@ func _physics_process(delta: float) -> void:
 		State.WINDUP:
 			_timer += delta
 			# Lab only: dashed off screen. Drop the shot and the turn, but never once the "about to fire" cue has lit.
-			if tuning.windup_seconds - _timer > tuning.cue_seconds and not _visible_to_player():
+			if _windup_seconds() - _timer > tuning.cue_seconds and not _visible_to_player():
 				_end_attack()
 				state = State.REPOSITION
 				_timer = 0.0
 			else:
-				if live and _timer < tuning.windup_seconds * tuning.aim_lock_fraction:
+				if live and _timer < _windup_seconds() * tuning.aim_lock_fraction:
 					_aim = dir # tracks early, then locks so a sidestep beats it
 				if has_meta(&"teaching_cover"):
 					_aim = (get_meta(&"teaching_cover") as Vector3) - global_position
 					_aim.y = 0.0
 					_aim = _aim.normalized()
 				_face(_aim, delta)
-				if _timer >= tuning.windup_seconds:
+				if _timer >= _windup_seconds():
 					state = State.ACTIVE
 					_timer = 0.0
 					if telegraph.has_method("set_strike"):
@@ -347,7 +347,7 @@ func _physics_process(delta: float) -> void:
 				_timer = 0.0
 		State.RECOVERY:
 			_timer += delta
-			if _timer >= tuning.recovery_seconds:
+			if _timer >= AshDifficulty.recovery(tuning.recovery_seconds):
 				_end_attack()
 				_cooldown = tuning.cooldown_seconds
 				state = State.REPOSITION
@@ -399,12 +399,16 @@ func _locomotion(dir: Vector3, dist: float, pos: Vector3) -> Vector3:
 		return (tangent * 0.6 - dir * 0.6).normalized() * tuning.strafe_speed
 	return tangent * tuning.strafe_speed
 
+## The shot's telegraph on this difficulty.
+func _windup_seconds() -> float:
+	return AshDifficulty.windup(tuning.windup_seconds)
+
 func _begin_windup(dir: Vector3) -> void:
 	state = State.WINDUP
 	_timer = 0.0
 	attacks_started += 1
 	_aim = dir if dir.length_squared() > 0.0001 else -global_transform.basis.z
-	attack_telegraphed.emit(self, tuning.windup_seconds)
+	attack_telegraphed.emit(self, _windup_seconds())
 
 func _fire() -> void:
 	first_attack_forced = false

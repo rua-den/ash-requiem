@@ -33,6 +33,8 @@ var _rhythm: AshBossRhythm
 var _wait := WAIT
 var _lift := LIFT
 var _hover := 0.0
+var _fall := FALL
+var _held := HELD
 var _return := RETURN
 var _follow := false
 var _from: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
@@ -111,8 +113,8 @@ func advance(delta:float)->void:
 	var height:=5.3
 	var raised:=_wait+_lift
 	var falls:=raised+_hover
-	var lands:=falls+FALL
-	var holds:=lands+HELD
+	var lands:=falls+_fall
+	var holds:=lands+_held
 	if time < raised:
 		var amount:=clampf((time-_wait)/_lift,0,1)
 		for k in 2:
@@ -121,7 +123,7 @@ func advance(delta:float)->void:
 	elif time < falls:
 		for k in 2: hands[pair*2+k].fall(height)
 	elif time < lands:
-		for k in 2: hands[pair*2+k].fall(lerpf(height,0.28,pow((time-falls)/FALL,1.8)))
+		for k in 2: hands[pair*2+k].fall(lerpf(height,0.28,pow((time-falls)/_fall,1.8)))
 	elif time < holds:
 		for k in 2: hands[pair*2+k].fall(0.28)
 		if not _did_hit:
@@ -137,7 +139,7 @@ func advance(delta:float)->void:
 		# The second blow lifts from where the first landed and takes a new, visible aim.
 		_follow=false
 		_hover=0
-		_lift=Tuning.FOLLOW_LIFT
+		_lift=AshDifficulty.windup_ticks(Tuning.FOLLOW_LIFT)
 		time=_wait
 		_aim()
 	elif time < holds+_return:
@@ -153,13 +155,15 @@ func advance(delta:float)->void:
 		_roll()
 	_link_all()
 
-## The next cycle's beat. Only the fight rolls dice.
+## The next cycle's beat. Only the fight rolls dice and answers to the difficulty; the crossing is road, not boss.
 func _roll()->void:
 	var fight:=kind==Kind.FIGHT
 	_wait=_rhythm.ticks(Tuning.WAIT_LOW,Tuning.WAIT_HIGH) if fight else WAIT
-	_lift=LIFT
-	_hover=_rhythm.ticks(Tuning.HOVER_LOW,Tuning.HOVER_HIGH) if fight and _rhythm.chance(Tuning.HOVER_CHANCE) else 0.0
-	_return=Tuning.RETURN if fight else RETURN
+	_lift=AshDifficulty.windup_ticks(LIFT) if fight else LIFT
+	_hover=AshDifficulty.windup_extra(_rhythm.ticks(Tuning.HOVER_LOW,Tuning.HOVER_HIGH)) if fight and _rhythm.chance(Tuning.HOVER_CHANCE) else 0.0
+	_fall=AshDifficulty.windup_extra(FALL) if fight else FALL
+	_held=AshDifficulty.recovery(HELD) if fight else HELD
+	_return=AshDifficulty.recovery(Tuning.RETURN) if fight else RETURN
 	_follow=fight and _rhythm.chance(Tuning.FOLLOW_CHANCE)
 
 ## Fix this blow's two footprints before the palms come down.
@@ -183,7 +187,7 @@ func _aim()->void:
 ## True just before and just after a blow lands (the route keeps subtitles off it).
 func striking()->bool:
 	var falls:=_wait+_lift+_hover
-	return warning and time>=falls-14.0 and time<=falls+FALL+7.0
+	return warning and time>=falls-14.0 and time<=falls+_fall+7.0
 
 func mercy_hand(side: int) -> Palm:
 	return hands[4 if side < 0 else 5]

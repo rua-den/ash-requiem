@@ -91,7 +91,7 @@ func _begin()->void:
 	_inside_walk=0
 	_visited=false
 	_push=0
-	_press=_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH)
+	_press=AshDifficulty.windup_ticks(_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH))
 	_late=_rhythm.ticks(Tuning.LATE_LOW,Tuning.LATE_HIGH) if _rhythm.chance(Tuning.LATE_CHANCE) else -1.0
 	center=S.ward_point(posmod(_seed+cycle,3))
 	_last=_hero.motor.global_position
@@ -102,7 +102,7 @@ func _begin()->void:
 	_shard(center,0) # this stone hangs; the other, simultaneously visible one does not.
 	_shard(S.OUTSIDE_FALL,0)
 	var player_at:Vector3=_hero.motor.global_position*Vector3(1,0,1)
-	if _flat(player_at,center)>RADIUS+0.4: _shard(player_at,_rhythm.ticks(Tuning.STONE_WAIT_LOW,Tuning.STONE_WAIT_HIGH))
+	if _flat(player_at,center)>RADIUS+0.4: _shard(player_at,AshDifficulty.windup_extra(_rhythm.ticks(Tuning.STONE_WAIT_LOW,Tuning.STONE_WAIT_HIGH)))
 func _shard(at:Vector3,wait:float)->void:
 	var body:=Node3D.new()
 	add_child(body)
@@ -115,7 +115,7 @@ func _advance_rocks(ticks:float)->void:
 		if shot.fallen or shot.frozen: continue
 		shot.wait-=ticks
 		if shot.wait>0: continue
-		shot.y=maxf(0.18,float(shot.y)-0.090*ticks)
+		shot.y=maxf(0.18,float(shot.y)-0.090*ticks/AshDifficulty.windup_extra(1.0)) # the fall is the feather's telegraph
 		if _flat(shot.at,center)<=RADIUS and shot.y<=2.30:
 			shot.frozen=true
 			shot.y=2.30
@@ -133,7 +133,7 @@ func advance(delta:float)->void:
 	age+=ticks
 	_advance_rocks(ticks)
 	if window:
-		if age>=OPEN_TICKS:
+		if age>=AshDifficulty.recovery(OPEN_TICKS):
 			closed.emit()
 			if not running: return
 			failures+=1
@@ -167,7 +167,7 @@ func advance(delta:float)->void:
 		_push+=ticks
 		if _push>=_press:
 			_push=0.0
-			_press=_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH)
+			_press=AshDifficulty.windup_ticks(_rhythm.ticks(Tuning.PRESS_LOW,Tuning.PRESS_HIGH))
 			_hero.receive_enemy_attack({"damage":6.0*Tuning.DAMAGE,"attacker_position":S.THRONE_CENTER,"attacker_id":111006,"attack":"stone_backdraft"})
 	_last=foot
 	if not window and age>=CYCLE_TICKS:

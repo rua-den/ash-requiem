@@ -87,8 +87,7 @@ func _begin_windup(kind: String) -> void:
 ## Every windup, the combo's later swings included, announces itself here.
 func _hold_swing(_body: Node, _seconds: float) -> void:
 	if _hold > 0.0 and _combo_idx == _held_swing:
-		_windup_len += _hold
-		last_windup_seconds = _windup_len
+		_extend_windup(_hold)
 
 func _end_attack() -> void:
 	super._end_attack()
@@ -102,7 +101,7 @@ func _strike_at(target: Variant, dist: float, dmg: float, reach: float, cone_dot
 	super._strike_at(target, dist, dmg * (tempo.damage_scale if tempo != null else 1.0), reach, cone_dot, unblockable)
 
 func _physics_process(delta: float) -> void:
-	if not _follow.is_empty() and state == State.RECOVERY and _timer + delta >= tempo.follow_beat_seconds \
+	if not _follow.is_empty() and state == State.RECOVERY and _timer + delta >= AshDifficulty.recovery(tempo.follow_beat_seconds) \
 			and not receiver.has_pending_reactions() and not receiver.is_feedback_held():
 		_start_follow()
 	super._physics_process(delta)

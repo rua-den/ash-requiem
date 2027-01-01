@@ -102,7 +102,7 @@ func _locomotion(delta: float, dir: Vector3, dist: float) -> Vector3:
 	_close_time += delta
 	var target: Variant = _player_position()
 	var in_reach := dist <= _t().fuse_start_range and strike_contains(target as Vector3)
-	if in_reach and _slot_free([tuning.windup_seconds]):
+	if in_reach and _slot_free([AshDifficulty.windup(tuning.windup_seconds)]):
 		_light_fuse()
 		return Vector3.ZERO
 	if _close_time > tuning.close_timeout:
@@ -120,7 +120,7 @@ func _light_fuse() -> void:
 	state = State.WINDUP
 	_timer = 0.0
 	_strike_idx = 1
-	_windup_len = tuning.windup_seconds
+	_windup_len = AshDifficulty.windup(tuning.windup_seconds)
 	last_windup_seconds = _windup_len
 	last_was_punish = false
 	last_was_string = false

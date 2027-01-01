@@ -156,6 +156,7 @@ func _relight() -> void:
 		_swing_at = _rhythm.ticks(Tuning.FIRST_LOW,Tuning.FIRST_HIGH)
 		_swing_len = Tuning.WINDUP
 		if _rhythm.chance(Tuning.HOLD_CHANCE): _swing_len += _rhythm.ticks(Tuning.HOLD_LOW,Tuning.HOLD_HIGH)
+		_swing_len = AshDifficulty.windup_ticks(_swing_len)
 		_follow = _rhythm.chance(Tuning.FOLLOW_CHANCE)
 		_lit = INF # set when the last knife has fallen
 	# Real never switches while a cue, contact, punish or footstep is live.
@@ -200,14 +201,14 @@ func advance(delta: float) -> void:
 			_hold = 0
 			if _follow:
 				_follow = false
-				_swing_at = time+Tuning.FOLLOW_GAP
-				_swing_len = Tuning.FOLLOW_WINDUP
+				_swing_at = time+AshDifficulty.recovery(Tuning.FOLLOW_GAP)
+				_swing_len = AshDifficulty.windup_ticks(Tuning.FOLLOW_WINDUP)
 			else:
 				_answered = true
-				_lit = time+_rhythm.ticks(Tuning.TAIL_LOW,Tuning.TAIL_HIGH)
+				_lit = time+AshDifficulty.recovery(_rhythm.ticks(Tuning.TAIL_LOW,Tuning.TAIL_HIGH))
 	for i in count:
 		# The blade reaches the top on the usual beat and waits there when the knife is held.
-		if attacking: forms[i].pose("Sword_Attack",0.04+0.39*clampf(_hold/minf(_swing_len,Tuning.WINDUP),0,1))
+		if attacking: forms[i].pose("Sword_Attack",0.04+0.39*clampf(_hold/minf(_swing_len,AshDifficulty.windup_ticks(Tuning.WINDUP)),0,1))
 		elif _struck >= 0 and time-_struck < 25: forms[i].pose("Sword_Attack",lerpf(0.43,0.96,clampf((time-_struck)/25,0,1)))
 		else: forms[i].pose("Idle",0.20+0.33*fposmod(time/135,1.0))
 	if time > _lit-40: lamps.emit(lerpf(1.0,0.13,(time-(_lit-40))/40.0))

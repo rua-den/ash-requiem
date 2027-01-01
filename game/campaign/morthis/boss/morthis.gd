@@ -357,10 +357,10 @@ func _physics_process(delta: float) -> void:
 		State.RECOVERY:
 			if _chain != &"":
 				_hold_turn()
-				if _ticks >= tuning.followup_gap_ticks:
+				if _ticks >= AshDifficulty.recovery(tuning.followup_gap_ticks):
 					_enter(State.IDLE)
 					_follow_up()
-			elif _ticks >= tuning.recovery_ticks + _gap_roll:
+			elif _ticks >= AshDifficulty.recovery(tuning.recovery_ticks + _gap_roll):
 				_enter(State.IDLE)
 		State.KNEEL:
 			if _ticks >= tuning.kneel_ticks:
@@ -437,7 +437,7 @@ func _walk(to_player: Vector3, delta: float) -> void:
 	if move == Vector3.ZERO:
 		body.walking = false
 		return
-	var at := global_position + move * tuning.walk_speed * delta
+	var at := global_position + move * tuning.walk_speed * AshDifficulty.enemy_move_speed() * delta
 	var half := tuning.arena_half_m - 1.5
 	at.x = clampf(at.x, _center.x - half, _center.x + half)
 	at.z = clampf(at.z, _center.z - half, _center.z + half)
@@ -524,6 +524,7 @@ func perform(p_name: StringName, quick := false) -> bool:
 	_length = base + _dice().ticks(0, tuning.tell_jitter_ticks)
 	if not quick and _dice().chance(tuning.delay_chance):
 		_length += _dice().ticks(tuning.delay_min_ticks, tuning.delay_max_ticks)
+	_length = AshDifficulty.windup_ticks(_length)
 	_gap_roll = _dice().ticks(-tuning.gap_jitter_ticks, tuning.gap_jitter_ticks)
 	_chained = quick
 	if p_name == TUG:

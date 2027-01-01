@@ -5,3 +5,5 @@ extends Resource
 ## How settled the numbers are; kept in the data so an editor re-save cannot drop the label.
 @export var status := ""
 @export var levels: Array[AshDifficultyLevel] = []
+## No level shortens a wind-up below this many simulation ticks.
+@export var min_windup_ticks := 18.0

@@ -55,7 +55,7 @@ func _pick_kind(dist:float)->void:
 	_follow=_rhythm.chance(Tuning.FOLLOW_CHANCE)
 func _begin_windup(kind:String)->void:
 	super._begin_windup(kind)
-	_held=_rhythm.ticks(Tuning.HOLD_LOW,Tuning.HOLD_HIGH)/60.0 if _rhythm.chance(Tuning.HOLD_CHANCE) else 0.0
+	_held=AshDifficulty.windup_extra(_rhythm.ticks(Tuning.HOLD_LOW,Tuning.HOLD_HIGH)/60.0 if _rhythm.chance(Tuning.HOLD_CHANCE) else 0.0)
 	_windup_len+=_held
 	last_windup_seconds=_windup_len
 ## The blade rises at its usual speed, then hangs until the held strike falls.

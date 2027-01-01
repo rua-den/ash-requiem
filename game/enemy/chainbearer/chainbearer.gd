@@ -49,8 +49,11 @@ func _exit_tree() -> void:
 func _t() -> AshChainbearerTuning:
 	return tuning as AshChainbearerTuning
 
+func _warn_ticks() -> float:
+	return AshDifficulty.windup_ticks(_t().arc.warn_ticks)
+
 func _warn_seconds() -> float:
-	return _t().arc.warn_ticks / AshGardenClock.PER_SECOND
+	return _warn_ticks() / AshGardenClock.PER_SECOND
 
 func reset_for_reuse() -> void:
 	_end_attack() # before the base forgets the token: a body reset without park() must still hand it back
@@ -157,7 +160,7 @@ func _physics_process(delta: float) -> void:
 				_end_attack()
 				state = State.CIRCLE
 			else:
-				move = _locomotion(delta, dir, dist) * speed_mult
+				move = _locomotion(delta, dir, dist) * _walk_scale()
 		State.WINDUP:
 			_tick_windup(delta)
 		State.ACTIVE:
@@ -170,7 +173,7 @@ func _physics_process(delta: float) -> void:
 		State.RECOVERY:
 			_timer += delta
 			_step_arc(delta)
-			if _timer >= tuning.recovery_seconds:
+			if _timer >= AshDifficulty.recovery(tuning.recovery_seconds):
 				_end_attack()
 				state = State.CIRCLE
 		State.HITSTUN, State.STAGGER:
@@ -267,7 +270,7 @@ func _begin_sweep(dir: Vector3) -> void:
 	attacks_started += 1
 	if dir.length_squared() > 0.0001:
 		rotation.y = atan2(-dir.x, -dir.z)
-	_arc = AshGardenLowArc.spawn(_arc_mount, _t().arc, global_position, -global_transform.basis.z, _player, self)
+	_arc = AshGardenLowArc.spawn(_arc_mount, _t().arc, global_position, -global_transform.basis.z, _player, self, _warn_ticks())
 	_arc.auto_step = false
 	_update_telegraph(0.0)
 	attack_telegraphed.emit(self, _windup_len)
