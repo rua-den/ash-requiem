@@ -28,6 +28,8 @@ var _rows: Dictionary = {}  # action -> {button: Button, pad_button: Button}
 var _focusables: Array[Control] = []
 var _scroll: ScrollContainer
 var _status: Label
+## Newer actions standing on a spare input because the player's own binding holds their default.
+var _moved_note: Label
 var _howto_head: Control
 var _howto_grid: GridContainer
 var _mode_opt: OptionButton
@@ -150,6 +152,10 @@ func _ready() -> void:
 	_build_bindings(list)
 	_build_howto(list)
 
+	_moved_note = AshStatWidgets.label("", 14, AshUiTheme.GOLD)
+	_moved_note.name = "MovedBindings"
+	_moved_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	outer.add_child(_moved_note)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.add_theme_color_override("font_color", AshUiTheme.GOLD)
@@ -691,6 +697,8 @@ func refresh() -> void:
 		var pad_button := r["pad_button"] as Button
 		pad_button.text = "..." if pad_wait else (DASH if pad_text.begins_with("(") else pad_text)
 		pad_button.disabled = not InputSettings.is_pad_rebindable(action)
+	_moved_note.text = "\n".join(InputSettings.moved_notes())
+	_moved_note.visible = not _moved_note.text.is_empty()
 	_refresh_difficulty()
 	_refresh_display()
 	_refresh_show_fps()

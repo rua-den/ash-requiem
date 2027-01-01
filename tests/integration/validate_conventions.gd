@@ -17,7 +17,6 @@ const ACTIONS := {
 	"absorb_souls": {"key": KEY_C, "deadzone": 0.50},
 	"target_lock": {"key": KEY_Q, "deadzone": 0.50},
 	"target_switch": {"key": KEY_E, "deadzone": 0.50},
-	"restart": {"key": KEY_R, "deadzone": 0.50},
 	"weapon_switch": {"key": KEY_TAB, "deadzone": 0.50},
 	"character_ability": {"key": KEY_U, "deadzone": 0.50},
 }

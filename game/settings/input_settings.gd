@@ -2,7 +2,8 @@ class_name InputSettings
 extends RefCounted
 ## Keyboard and gamepad-button rebinding on top of the project InputMap. Only the keyboard
 ## (or the joypad button) event of an action is replaced. A key or pad input can belong to one
-## action only. Campaign Interact moves to a free input when another tracked action claims its binding.
+## action only. Campaign Interact moves to a free input when another tracked action claims its binding, and so does
+## the default of a late action (LATE_ACTIONS) that a saved binding already holds.
 
 static var config_path := "user://input_settings.cfg"
 ## Bumped whenever bindings change so UI can refresh live key names.
@@ -36,7 +37,6 @@ const ACTIONS: Array = [
 	["absorb_souls", "Absorb Souls"],
 	["target_lock", "Lock Target"],
 	["target_switch", "Switch Target"],
-	["restart", "Restart"],
 	["camera_zoom_in", "Camera Zoom In"],
 	["camera_zoom_out", "Camera Zoom Out"],
 	["ui_campaign_interact", "Campaign Interact"],
@@ -47,6 +47,11 @@ const ZOOM_OUT_ACTION := "camera_zoom_out"
 const CAMPAIGN_INTERACT_ACTION := "ui_campaign_interact"
 const INTERACT_KEYS: Array[int] = [KEY_G, KEY_E, KEY_F, KEY_Y, KEY_U, KEY_O, KEY_P, KEY_BRACKETRIGHT]
 const INTERACT_BUTTONS: Array[int] = [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_MISC1]
+## Actions added after players had already saved bindings. Their default never takes an input the saved file gave
+## to another action: they move to a spare one instead, and Controls says so.
+const LATE_ACTIONS: Array[String] = ["skill_1", "skill_2", "ultimate"]
+const SPARE_KEYS: Array[int] = [KEY_Z, KEY_X, KEY_T, KEY_N, KEY_M, KEY_B, KEY_Y, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_APOSTROPHE, KEY_COMMA, KEY_PERIOD, KEY_SLASH]
+const SPARE_BUTTONS: Array[int] = [JOY_BUTTON_BACK, JOY_BUTTON_MISC1, JOY_BUTTON_PADDLE1, JOY_BUTTON_PADDLE2, JOY_BUTTON_PADDLE3, JOY_BUTTON_PADDLE4, JOY_BUTTON_TOUCHPAD]
 ## Actions registered at runtime (kept out of project.godot): action -> [key, pad button or pad axis id].
 const RUNTIME_ACTIONS := {
 	"camera_zoom_in": [KEY_MINUS, "a3-"],
@@ -58,6 +63,9 @@ static var _defaults: Dictionary = {}
 static var _pad_defaults: Dictionary = {}
 ## Actions whose saved binding was dropped on the last apply_saved() as invalid, reserved or duplicate.
 static var last_load_conflicts: Array[String] = []
+## Late actions the last apply_saved() put on a spare input: action -> {"key"/"gamepad": {value, wanted, owner}}.
+## Never saved, so the default comes back once the player frees it.
+static var _moved: Dictionary = {}
 
 static func tracked_actions() -> Array[String]:
 	var out: Array[String] = []
@@ -115,7 +123,9 @@ static func default_key(action: String) -> int:
 	return int(_defaults.get(action, 0))
 
 static func get_binding_text(action: String) -> String:
-	var kc := current_key(action)
+	return key_text(current_key(action))
+
+static func key_text(kc: int) -> String:
 	if kc == 0:
 		return "(unbound)"
 	if kc == KEY_SEMICOLON:
@@ -178,7 +188,7 @@ static func get_pad_text(action: String) -> String:
 	return pad_text(current_pad(action))
 
 static func _set_pad_event(action: String, id: String) -> void:
-	if not InputMap.has_action(action) or (not id.begins_with("b") and action != CAMPAIGN_INTERACT_ACTION):
+	if not InputMap.has_action(action) or (not id.is_empty() and not id.begins_with("b") and action != CAMPAIGN_INTERACT_ACTION):
 		return
 	if action == CAMPAIGN_INTERACT_ACTION and current_pad(action) != id:
 		Input.action_release(action)
@@ -210,6 +220,8 @@ static func key_conflict(action: String, keycode: int) -> String:
 	return ""
 
 static func pad_conflict(action: String, id: String) -> String:
+	if id == "b%d" % JOY_BUTTON_START:
+		return "Pause" # the pause menu takes Start before any action sees it
 	var actions: Array[String] = tracked_actions()
 	var can_move_interact: bool = action != CAMPAIGN_INTERACT_ACTION and actions.has(action)
 	for other: String in actions:
@@ -220,8 +232,6 @@ static func pad_conflict(action: String, id: String) -> String:
 	if action == CAMPAIGN_INTERACT_ACTION and id.begins_with("b"):
 		var button := InputEventJoypadButton.new()
 		button.button_index = int(id.substr(1)) as JoyButton
-		if button.button_index == JOY_BUTTON_START:
-			return "Pause"
 		return _interact_menu_conflict(button)
 	return ""
 
@@ -278,6 +288,71 @@ static func _resolve_saved(saved: Dictionary, defaults: Dictionary, dropped: Arr
 			break
 	return effective
 
+static func _holder(effective: Dictionary, value: Variant) -> String:
+	for action: String in effective:
+		if effective[action] == value:
+			return action
+	return ""
+
+## Gives each late action its saved or default input when no other binding holds it, else a spare one (or `none`).
+## `effective` holds the resolved inputs of the other actions and gains the late ones.
+static func _place_late(actions: Array[String], saved: Dictionary, defaults: Dictionary, effective: Dictionary,
+		spares: Array, none: Variant, kind: String, dropped: Array[String], migrated_keys: Dictionary = {}) -> void:
+	var displaced: Dictionary = {} # action -> [wanted, owner]
+	for action in actions:
+		var wanted: Variant = saved.get(action, defaults[action])
+		var owner := _holder(effective, wanted) if wanted != none else ""
+		if not owner.is_empty() and wanted != defaults[action]:
+			push_warning("InputSettings: saved %s binding for '%s' duplicates '%s'; using the default" % [kind, action, owner])
+			if migrated_keys.has(owner):
+				migrated_keys[action] = true
+			if not dropped.has(action):
+				dropped.append(action)
+			wanted = defaults[action]
+			owner = _holder(effective, wanted)
+		if owner.is_empty():
+			effective[action] = wanted
+		else:
+			displaced[action] = [wanted, owner]
+	# Only now pick spares, so none of them takes an input another late action keeps.
+	for action: String in displaced:
+		var value: Variant = none
+		for spare: Variant in spares:
+			if _holder(effective, spare).is_empty():
+				value = spare
+				break
+		effective[action] = value
+		var moves: Dictionary = _moved.get_or_add(action, {})
+		moves[kind] = {"value": value, "wanted": displaced[action][0], "owner": displaced[action][1]}
+
+static func _is_moved(action: String, kind: String, value: Variant) -> bool:
+	var moves: Dictionary = _moved.get(action, {})
+	return moves.has(kind) and moves[kind]["value"] == value
+
+static func _forget_move(action: String, kind: String) -> void:
+	var moves: Dictionary = _moved.get(action, {})
+	moves.erase(kind)
+	if moves.is_empty():
+		_moved.erase(action)
+
+## One line per late action still off its default because a player binding holds it, for the Controls screen.
+static func moved_notes() -> Array[String]:
+	var out: Array[String] = []
+	for action: String in _moved:
+		for kind: String in _moved[action]:
+			var move: Dictionary = _moved[action][kind]
+			var pad := kind == "gamepad"
+			var owner: String = move["owner"]
+			var held: Variant = current_pad(owner) if pad else current_key(owner)
+			var now: Variant = current_pad(action) if pad else current_key(action)
+			if held != move["wanted"] or now != move["value"]:
+				continue
+			var taken := pad_text(move["wanted"]) if pad else key_text(move["wanted"])
+			var here := get_pad_text(action) if pad else get_binding_text(action)
+			var where := "has no %s" % ("button" if pad else "key") if here.begins_with("(") else "is on %s" % here
+			out.append("%s %s: %s stays on your %s binding." % [friendly_name(action), where, taken, friendly_name(owner)])
+	return out
+
 ## Load saved overrides (safe to call repeatedly). Invalid, reserved and duplicate bindings fall back to defaults.
 ## Only the reserved F1 overrides and overrides displaced by their fallback are removed on load.
 static func apply_saved() -> void:
@@ -309,16 +384,35 @@ static func apply_saved() -> void:
 					saved_pads[action] = String(_pad_defaults[action])
 					last_load_conflicts.append(action)
 					push_warning("InputSettings: saved gamepad binding for '%s' is not a button; using the default" % action)
+	var interact_key_saved := saved_keys.has(CAMPAIGN_INTERACT_ACTION)
+	var interact_pad_saved := saved_pads.has(CAMPAIGN_INTERACT_ACTION)
 	var interact_key: int = saved_keys.get(CAMPAIGN_INTERACT_ACTION, default_key(CAMPAIGN_INTERACT_ACTION))
 	var interact_pad: String = saved_pads.get(CAMPAIGN_INTERACT_ACTION, default_pad(CAMPAIGN_INTERACT_ACTION))
 	saved_keys.erase(CAMPAIGN_INTERACT_ACTION)
 	saved_pads.erase(CAMPAIGN_INTERACT_ACTION)
-	var keys := _resolve_saved(saved_keys, _without_interact(_defaults), last_load_conflicts, "key", migrated_keys)
-	var pads := _resolve_saved(saved_pads, _without_interact(_pad_defaults), last_load_conflicts, "gamepad")
+	var late_pads: Array[String] = []
+	var spare_pads: Array[String] = []
+	for action in LATE_ACTIONS:
+		if is_pad_rebindable(action):
+			late_pads.append(action)
+	for button in SPARE_BUTTONS:
+		spare_pads.append("b%d" % button)
+	var keys := _resolve_saved(_without_late(saved_keys), _without_late(_defaults), last_load_conflicts, "key", migrated_keys)
+	var pads := _resolve_saved(_without_late(saved_pads), _without_late(_pad_defaults), last_load_conflicts, "gamepad")
+	# A saved Campaign Interact binding is the player's own too: late defaults step around it.
+	if interact_key_saved:
+		keys[CAMPAIGN_INTERACT_ACTION] = interact_key
+	if interact_pad_saved:
+		pads[CAMPAIGN_INTERACT_ACTION] = interact_pad
+	_moved = {}
+	_place_late(LATE_ACTIONS, saved_keys, _defaults, keys, SPARE_KEYS, 0, "key", last_load_conflicts, migrated_keys)
+	_place_late(late_pads, saved_pads, _pad_defaults, pads, spare_pads, "", "gamepad", last_load_conflicts)
 	for action in tracked_actions():
-		if saved_keys.has(action):
+		if action == CAMPAIGN_INTERACT_ACTION:
+			continue
+		if (saved_keys.has(action) or LATE_ACTIONS.has(action)) and current_key(action) != int(keys[action]):
 			_set_event(action, int(keys[action]))
-		if saved_pads.has(action):
+		if (saved_pads.has(action) or late_pads.has(action)) and current_pad(action) != String(pads[action]):
 			_set_pad_event(action, String(pads[action]))
 	_apply_interact(interact_key, interact_pad)
 	if not migrated_keys.is_empty():
@@ -328,10 +422,12 @@ static func apply_saved() -> void:
 	GameSettings.apply()
 	revision += 1
 
-## World interaction gets the remaining free inputs after restoring all existing combat/menu bindings.
-static func _without_interact(defaults: Dictionary) -> Dictionary:
-	var existing: Dictionary = defaults.duplicate()
+## World interaction and late actions are placed after all other combat/menu bindings are restored.
+static func _without_late(bindings: Dictionary) -> Dictionary:
+	var existing: Dictionary = bindings.duplicate()
 	existing.erase(CAMPAIGN_INTERACT_ACTION)
+	for action in LATE_ACTIONS:
+		existing.erase(action)
 	return existing
 
 static func _apply_interact(key: int, pad: String) -> void:
@@ -373,10 +469,10 @@ static func save() -> void:
 			cfg.erase_section(section)
 	for action in tracked_actions():
 		var kc := current_key(action)
-		if kc != default_key(action):
+		if kc != default_key(action) and not _is_moved(action, "key", kc):
 			cfg.set_value(SECTION, action, kc)
 		var pad := current_pad(action)
-		if pad != default_pad(action):
+		if pad != default_pad(action) and not _is_moved(action, "gamepad", pad):
 			cfg.set_value(PAD_SECTION, action, pad)
 	UserConfig.save(cfg, config_path)
 
@@ -389,6 +485,7 @@ static func set_binding(action: String, keycode: int) -> String:
 	if owner != "":
 		return owner
 	_set_event(action, keycode)
+	_forget_move(action, "key")
 	if (action != CAMPAIGN_INTERACT_ACTION and keycode != 0
 		and keycode == current_key(CAMPAIGN_INTERACT_ACTION) and keycode == current_key(action)):
 		_apply_interact(keycode, current_pad(CAMPAIGN_INTERACT_ACTION))
@@ -406,6 +503,7 @@ static func set_pad_binding(action: String, button: int) -> String:
 	if owner != "":
 		return owner
 	_set_pad_event(action, id)
+	_forget_move(action, "gamepad")
 	if (action != CAMPAIGN_INTERACT_ACTION and id == current_pad(CAMPAIGN_INTERACT_ACTION)
 		and id == current_pad(action)):
 		_apply_interact(current_key(CAMPAIGN_INTERACT_ACTION), id)
@@ -415,6 +513,7 @@ static func set_pad_binding(action: String, button: int) -> String:
 
 static func reset_to_defaults() -> void:
 	_ensure_defaults()
+	_moved = {}
 	for action in tracked_actions():
 		_set_event(action, int(_defaults[action]))
 		if String(_pad_defaults[action]).begins_with("b"):

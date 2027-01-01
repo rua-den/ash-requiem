@@ -236,9 +236,16 @@ func _run() -> void:
 	_check(not arena.results.visible and not FileAccess.file_exists(RunRecords.config_path),
 		"practice kills do not make a result or persistent record")
 	var arena_id := arena.get_instance_id()
-	await _gui_key(InputSettings.current_key("restart"))
+	await _gui_key(KEY_R)
+	_check(current_scene == arena, "R does not reset the Lab")
+	await _gui_key(KEY_ESCAPE)
+	var again := _menu_button(arena.pause_menu, "RESTART LAB")
+	_check(paused and again != null, "pause offers Restart Lab")
+	if again != null:
+		again.grab_focus()
+		await _gui_key(KEY_ENTER)
 	var reset := await _scene(PlaytestSession.ARENA_SCENE, arena_id)
-	_check(reset != null and reset.kills == 0 and _row(reset).size() == 5, "the existing restart binding resets all stations")
+	_check(reset != null and reset.kills == 0 and _row(reset).size() == 5, "Restart Lab resets all stations")
 	if reset == null:
 		_quit_clean()
 		return

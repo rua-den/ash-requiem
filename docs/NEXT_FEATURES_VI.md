@@ -83,7 +83,7 @@ Review ở `590816d` ghi 26 blocker, 17 major, 9 minor, 7 vi phạm quy ước, 
 |---|---|---|
 | C01 · combat, enemy | R-1-01, R-1-02 | Kiểm lại `39a2943` bằng 3 mũi tên lên elite vỡ posture, đủ 3 phản ứng và đúng HP. Kiểm `3de7c2b` bằng tường, góc, khoảng trống hợp lệ |
 | C02 · player, combat | R-1-03…09 | Shooter chết hoặc tái sử dụng không cho Chain. Nhập hướng cùng combo tại biên cửa sổ và ±1 tick. Pause giữ hitstop. Mất focus không xóa stun, hoàn dodge hay làm lệch slow motion. So tuning với dữ liệu |
-| I01 · input, settings | R-2-01…05 | Nhả lock trong pause, đổi stick sang phím rồi nhả, replay có ability, từ chối bind hỏng, remap Restart trong Training |
+| I01 · input, settings | R-2-01…05 | Nhả lock trong pause, đổi stick sang phím rồi nhả, replay có ability, từ chối bind hỏng, Restart từ menu Pause trong Training |
 | T01 · targeting, bow | R-3-01…03, R-6-01…04 | Đảo thứ tự hai mục tiêu đồng khoảng cách, khuất tường, lệch độ cao và ngoài màn. Cùng ý định cho cùng nạn nhân hợp lệ. Tắt rig không làm thay đổi tính hợp lệ của phát bắn |
 | E01 · enemy, encounter | R-5-01, R-5-02, R-5-04, R-5-06 | Launch sát tường giữ hurtbox theo độ cao. Perfect Guard đạn khi caster trên không. Tái sử dụng địch không kế thừa phạt style. Bộ đếm theo dõi ổn định qua nhiều wave |
 | D01 · stats, record, profile | R-5-03, R-5-05, R-5-07…10, R-8-02, R-8-04, R-8-09 | Version sai kiểu, NaN, lỗi ghi và preset lỗi không làm mất profile. Đếm đúng killing blow, Chain, thưởng và kỷ lục sau khởi động lại. Log chia sẻ không lộ đường dẫn/phím thô. Kiểm kiểu tham chiếu wave |

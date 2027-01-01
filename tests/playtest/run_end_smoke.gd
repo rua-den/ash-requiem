@@ -204,8 +204,10 @@ func _run() -> void:
 	r.keycode = KEY_R
 	r.physical_keycode = KEY_R
 	r.pressed = true
-	arena.call("_unhandled_input", r)
-	_check(is_instance_valid(arena) and not bool(arena.get("finished")), "normal defeat ignores R restart")
+	Input.parse_input_event(r)
+	await process_frame
+	await process_frame
+	_check(is_instance_valid(arena) and current_scene == arena and not bool(arena.get("finished")), "R restarts nothing")
 
 	var results := AshResultsScreen.new()
 	root.add_child(results)

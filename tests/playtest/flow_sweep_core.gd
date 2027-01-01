@@ -130,6 +130,13 @@ func _tap_esc() -> void:
 	_raw_key(KEY_ESCAPE, false)
 	await _frames(1)
 
+## R used to restart; it is no longer bound to anything.
+func _tap_r() -> void:
+	_raw_key(KEY_R, true)
+	await _frames(1)
+	_raw_key(KEY_R, false)
+	await _frames(1)
+
 func _stat(key: String, amount := 1) -> void:
 	_stats[key] = int(_stats.get(key, 0)) + amount
 
@@ -585,9 +592,9 @@ func _kill_player(arena: Node) -> void:
 
 func _press_restart(arena: Node) -> Node:
 	if not PlaytestSession.is_training():
-		await _tap("restart", true)
+		await _tap_r()
 		await _frames(4)
-		_note("PLAY restart key does not reload live arena", tree.current_scene == arena)
+		_note("PLAY R does not reload live arena", tree.current_scene == arena)
 		await _kill_player(arena)
 		var results: Node = arena.get("results")
 		var grace_deadline := Time.get_ticks_msec() + 2000
@@ -611,7 +618,21 @@ func _press_restart(arena: Node) -> Node:
 		_note("defeat Retry starts a fresh arena", fresh_after_retry != null and fresh_after_retry != arena)
 		_check_clean_state("after defeat retry")
 		return fresh_after_retry
-	await _tap("restart", true)
+	await _tap_r()
+	await _frames(3)
+	_note("R does not reload a practice arena", tree.current_scene == arena)
+	await _tap_esc()
+	await _frames(4)
+	var caption: String = load("res://game/ui/playtest_hud.gd").call("restart_button_text").to_upper()
+	var again: Button = null
+	for button: Button in (arena.get("pause_menu") as Node).get("_buttons"):
+		if button.text == caption:
+			again = button
+	_note("pause menu offers %s" % caption, again != null)
+	if again == null:
+		return null
+	again.grab_focus()
+	await _tap("attack", true)
 	await _frames(3)
 	var fresh := await _wait_for_arena()
 	_note("restart gave a new arena", fresh != null and fresh != arena)
@@ -705,7 +726,7 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 	_check_clean_state("end of play", true)
 	match flavour % 3:
 		0:
-			# restart with R mid-fight, then die and restart again
+			# restart mid-fight, then die and restart again
 			arena = await _press_restart(arena)
 			if arena != null:
 				await _phase_fight(arena, 120)
@@ -734,8 +755,8 @@ func run_session(char_id: StringName, pair: Array, flavour: int, training := tru
 				arena = await _wait_for_arena()
 				_check_clean_state("pause->restart")
 			else:
-				await _tap("restart", true)
-				_note("PLAY pause restart remains inert", tree.current_scene == arena and (arena.get("pause_menu") as Node).is_open())
+				await _tap_r()
+				_note("PLAY pause R remains inert", tree.current_scene == arena and (arena.get("pause_menu") as Node).is_open())
 				await _tap_esc()
 	if arena != null:
 		await _phase_fight(arena, 60)

@@ -22,11 +22,17 @@ static func help_keys_text() -> String:
 			return "F1"
 	return "F1/H"
 
+## The pause menu button that starts a practice run over (there is no restart key).
+static func restart_button_text() -> String:
+	if PlaytestSession.tutorial:
+		return "Restart tutorial"
+	return "Restart Lab" if PlaytestSession.is_lab() else "Restart training"
+
 static func controls_text() -> String:
 	if PlaytestSession.is_campaign():
 		return _campaign_controls_text()
 	var t := InputSettings.get_binding_text
-	var restart_hint := "   |   %s restart" % t.call("restart") if PlaytestSession.is_training() else ""
+	var restart_hint := "   |   restart from the pause menu" if PlaytestSession.is_training() else ""
 	return "%s/%s/%s/%s move   |   %s light   |   %s heavy (after a light or from neutral)\n%s roll as the enemy swings   |   %s during/after dodge = dash attack\n%s guard (tap just before impact for perfect guard)\nISSEN: %s just before impact for True Issen   |   perfect guard then %s = Deflect Issen\nDodge or Issen unblockable attacks such as the elite sweep\n%s jump   |   %s launch (then jump, or hold, to follow)   |   %s in the air = slam\n%s switch weapon (instant; hit-cancel in recovery keeps your combo)   |   %s character ability   |   %s Ultimate (full Demon Energy)\n%s / %s weapon skills (right stick left / right; each weapon has its own two)\nHold %s with MOON = charge   |   %s lock target   |   %s switch target (while locked)%s   |   %s camera zoom   |   Esc or %s resume" % [t.call("move_up"), t.call("move_left"), t.call("move_down"), t.call("move_right"), t.call("attack"), t.call("heavy_attack"), t.call("dodge"), t.call("attack"), t.call("guard"), t.call("dodge"), t.call("attack"), t.call("jump"), t.call("launcher"), t.call("slam"), t.call("weapon_switch"), t.call("character_ability"), t.call("ultimate"), t.call("skill_1"), t.call("skill_2"), t.call("heavy_attack"), t.call("target_lock"), t.call("target_switch"), restart_hint, zoom_keys_text(), help_keys_text()]
 
 static func _campaign_controls_text() -> String:
@@ -193,6 +199,7 @@ var info_label: Label
 var state_label: Label
 var center_label: Label
 var death_label: Label
+var death_hint: Label
 var _shown_revision := -1
 var death_overlay: ColorRect
 var _center_time := 0.0
@@ -645,11 +652,13 @@ func _ready() -> void:
 	death_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	death_label.add_theme_constant_override("outline_size", 8)
 	death_label.add_theme_color_override("font_outline_color", Color(0.05, 0.0, 0.0, 0.9))
+	death_hint = _centered_label(death_overlay, 24, INK, 70)
 
 func refresh_controls() -> void:
 	_shown_revision = InputSettings.revision
 	_hint.text = AshUiTheme.spaced("%s controls" % help_keys_text())
-	death_label.text = "YOU DIED\n%s to restart" % action_label("restart") if PlaytestSession.is_training() else "YOU DIED"
+	death_label.text = "YOU DIED"
+	death_hint.text = "Open the pause menu (Esc / Pad Start) and choose %s" % restart_button_text().to_upper() if PlaytestSession.is_training() else ""
 
 func _process(delta: float) -> void:
 	_update_soul_hints(delta)

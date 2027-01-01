@@ -28,6 +28,72 @@ func _press_key(code: int) -> void:
 	e.pressed = true
 	Input.parse_input_event(e)
 
+func _unique_keys() -> bool:
+	var seen := {}
+	for action in InputSettings.tracked_actions():
+		var key := InputSettings.current_key(action)
+		if key != 0 and seen.has(key):
+			return false
+		seen[key] = true
+	return true
+
+func _saved_keys() -> PackedStringArray:
+	var cfg := ConfigFile.new()
+	cfg.load(InputSettings.config_path)
+	return cfg.get_section_keys(InputSettings.SECTION) if cfg.has_section(InputSettings.SECTION) else PackedStringArray()
+
+## A binding saved before the Ultimate and the weapon skills existed keeps its input; the newer action moves.
+func _check_late_actions() -> void:
+	InputSettings.reset_to_defaults()
+	_write_cfg({"attack": KEY_P, "guard": KEY_SEMICOLON, "jump": KEY_V}, {"guard": "b13"})
+	for pass_name: String in ["first load", "second load"]:
+		InputSettings.apply_saved()
+		_check(InputSettings.current_key("attack") == KEY_P and InputSettings.current_key("guard") == KEY_SEMICOLON
+			and InputSettings.current_key("jump") == KEY_V and InputSettings.current_pad("guard") == "b13",
+			pass_name + ": the player's P, ;, V and D-pad left survive")
+		_check(InputSettings.get_binding_text("skill_1") == "Z" and InputSettings.get_binding_text("skill_2") == "X"
+			and InputSettings.get_binding_text("ultimate") == "T" and InputSettings.current_pad("ultimate") == "b4" and _unique_keys(),
+			pass_name + ": newer actions take spare inputs (%s %s %s %s)" % [InputSettings.get_binding_text("skill_1"),
+			InputSettings.get_binding_text("skill_2"), InputSettings.get_binding_text("ultimate"), InputSettings.current_pad("ultimate")])
+		_check(InputSettings.last_load_conflicts.is_empty(), pass_name + ": nothing of the player's was dropped")
+
+	var menu := ControlsMenu.new()
+	root.add_child(menu)
+	await process_frame
+	menu.open()
+	var note: Label = menu._moved_note
+	_check(note.visible and note.text.contains("Weapon Skill 2 is on X: P stays on your Light Attack binding.")
+		and note.text.contains("Weapon Skill 1 is on Z: ; stays on your Guard binding.")
+		and note.text.contains("Ultimate is on Pad Back: Pad Left stays on your Guard binding."), "Controls says what moved: " + note.text)
+	InputSettings.set_binding("dodge", KEY_N) # any save
+	var saved := _saved_keys()
+	_check(not saved.has("skill_1") and not saved.has("skill_2") and not saved.has("ultimate"), "a spare input is not saved as the player's choice")
+	menu._start_listening("ultimate")
+	menu.apply_rebind(KEY_B)
+	_check(not note.text.contains("Ultimate is on T") and _saved_keys().has("ultimate"), "a rebound newer action is the player's own")
+	InputSettings.set_binding("attack", KEY_J)
+	InputSettings.apply_saved()
+	menu.refresh()
+	_check(InputSettings.current_key("skill_2") == KEY_P and InputSettings.current_key("ultimate") == KEY_B
+		and not note.text.contains("Weapon Skill 2"), "freeing P gives Weapon Skill 2 its default back")
+	InputSettings.reset_to_defaults()
+	menu.refresh()
+	_check(not note.visible and InputSettings.current_key("skill_1") == KEY_SEMICOLON and InputSettings.current_pad("ultimate") == "b13", "reset restores the newer defaults")
+	menu.queue_free()
+
+	# Campaign Interact saved on P is the player's own too.
+	_write_cfg({"ui_campaign_interact": KEY_P}, {})
+	InputSettings.apply_saved()
+	_check(InputSettings.current_key("ui_campaign_interact") == KEY_P and InputSettings.current_key("skill_2") != KEY_P and _unique_keys(), "saved Interact keeps P")
+
+	# A file written while Restart existed loads cleanly, and R is an ordinary key.
+	InputSettings.reset_to_defaults()
+	_write_cfg({"restart": KEY_J, "attack": KEY_R}, {"restart": "b12"})
+	InputSettings.apply_saved()
+	_check(not InputMap.has_action("restart") and InputSettings.current_key("attack") == KEY_R
+		and InputSettings.last_load_conflicts.is_empty(), "an old restart binding is ignored")
+	_check(InputSettings.set_pad_binding("guard", JOY_BUTTON_START) == "Pause", "Start stays the pause button")
+
 func _run() -> void:
 	InputSettings.config_path = "user://test_input_conflict.cfg"
 	var cfg_abs := ProjectSettings.globalize_path(InputSettings.config_path)
@@ -123,6 +189,8 @@ func _run() -> void:
 	_write_cfg({"attack": str(KEY_Y)}, {})
 	InputSettings.apply_saved()
 	_check(InputSettings.get_binding_text("attack") == "Y", "a numeric string key still loads")
+
+	await _check_late_actions()
 
 	InputSettings.reset_to_defaults()
 	if FileAccess.file_exists(InputSettings.config_path):

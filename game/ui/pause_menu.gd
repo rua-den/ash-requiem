@@ -87,9 +87,7 @@ func _ready() -> void:
 	box.add_child(gap)
 	_resume = _btn(box, "Resume", resume, &"play")
 	if PlaytestSession.is_training():
-		var tutorial := PlaytestSession.tutorial
-		var restart_text := "Restart Lab" if PlaytestSession.is_lab() else "Restart training"
-		_btn(box, "Restart tutorial" if tutorial else restart_text, _restart, &"book" if tutorial else &"dummy")
+		_btn(box, Hud.restart_button_text(), _restart, &"book" if PlaytestSession.tutorial else &"dummy")
 	if PlaytestSession.is_lab():
 		_btn(box, "3-Wave Challenge", _start_challenge, &"sword")
 	if can_edit_loadout():
@@ -283,10 +281,9 @@ func _input(event: InputEvent) -> void:
 	if is_open() and (event is InputEventKey or event is InputEventJoypadButton) and not event.is_pressed():
 		if is_instance_valid(player) and player.has_method("observe_pause_input"):
 			player.call("observe_pause_input", event)
-	# Gamepad Start toggles pause while alive; death results require an explicit Results action.
+	# Gamepad Start toggles pause, also after a practice death (Restart lives here). A finished run refuses Pause.
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
-		var host := get_parent()
-		if enabled and not (host != null and host.get("dead") == true) and not (is_open() and (controls_menu.visible or (loadout_picker != null and loadout_picker.visible))):
+		if enabled and not (is_open() and (controls_menu.visible or (loadout_picker != null and loadout_picker.visible))):
 			if is_open():
 				resume()
 				get_viewport().set_input_as_handled()
