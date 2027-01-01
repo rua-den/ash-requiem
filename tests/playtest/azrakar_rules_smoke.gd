@@ -6,6 +6,7 @@ const Route:=preload("res://game/campaign/azrakar/route/abyss_route.gd")
 const S:=preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Ending:=preload("res://game/campaign/azrakar/ending/ending.gd")
 const Bot:=preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg:=preload("res://game/campaign/legs/required_leg.gd")
 var arena:Node3D
 var route:Route
 var bot:Bot
@@ -23,7 +24,8 @@ func _run()->void:
 	DirAccess.remove_absolute(NoctharChapter.save_path)
 	NoctharChapter.save_path=original
 	AzrakarChapter.run=Run.new(path)
-	_check(AzrakarChapter.run.start_new() and not AzrakarChapter.run.subdue() and not AzrakarChapter.run.save_soldier(),"no early subdual, rescue or VIII")
+	_check(AzrakarChapter.run.start_new() and Leg.complete(AzrakarChapter.run),"the slope road is behind for the abyss course")
+	_check(not AzrakarChapter.run.subdue() and not AzrakarChapter.run.save_soldier(),"no early subdual, rescue or VIII")
 	PlaytestSession.mode=PlaytestSession.Mode.TRAINING
 	PlaytestSession.intro_seen=true
 	PlaytestSession.fixed_seed=seed_value()

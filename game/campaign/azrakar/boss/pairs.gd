@@ -7,6 +7,7 @@ const Floor := preload("res://game/campaign/azrakar/route/abyss_floor.gd")
 const Plan := preload("res://game/campaign/azrakar/logic/abyss_plan.gd")
 const Form:=preload("res://game/campaign/azrakar/art/stone_hands.gd")
 enum Kind { REST, PILLARS, SLAB, FIGHT, MERCY }
+const PRINT_HALF := 0.90
 var kind := Kind.REST
 var hands: Array[Palm]=[]
 var links: Array[MeshInstance3D]=[]
@@ -49,6 +50,11 @@ func zone(next:Kind,origin:Vector3,keeper:Node3D=null)->void:
 		hands[i].model.visible=true
 	_link_all()
 func _side(i:int)->float: return -1.0 if i%2==0 else 1.0
+## [heel, tip] of palm `k` (0 or 1) in the fixed pillar crossing around `origin`. Each palm covers every point
+## within PRINT_HALF of that line.
+static func pillar_print(origin:Vector3,k:int)->Array[Vector3]:
+	var heel:=origin+Vector3(-2.2+2.6*k,0,0.85)
+	return [heel,heel+Vector3(0,0,-2.6)]
 func _rest(i:int)->Vector3:
 	var p:=floori(i/2.0)
 	if kind in [Kind.FIGHT,Kind.MERCY]:
@@ -89,12 +95,13 @@ func advance(delta:float)->void:
 		foot.y=0
 		for k in 2:
 			var i:=pair*2+k
-			var heel:=center+Vector3(-2.2+2.6*k,0,0.85)
-			var tip:=heel+Vector3(0,0,-2.6)
+			var print_line:=pillar_print(center,k)
+			var heel:=print_line[0]
+			var tip:=print_line[1]
 			if kind==Kind.FIGHT:
 				heel=foot+Vector3((-0.6 if k==0 else 2.25)*(-1 if cycle%2 else 1),0,0.68)
 				tip=heel+Vector3(0.72 if k==0 else -0.35,0,-2.30)
-			hands[i].aim(heel,tip,0.90)
+			hands[i].aim(heel,tip,PRINT_HALF)
 	var height:=5.3
 	if time < 72:
 		var amount:=clampf((time-25)/47.0,0,1)

@@ -4,6 +4,7 @@ const Map := preload("res://game/campaign/azrakar/route/abyss.tscn")
 const Route := preload("res://game/campaign/azrakar/route/abyss_route.gd")
 const Hands := preload("res://game/campaign/azrakar/boss/pairs.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
 const PALM_ATTACK := "azrakar_paired_palm"
 
 enum Path { DIRECT, WEST, EAST, AFTER_LIFT, DODGE }
@@ -20,7 +21,7 @@ func _cross(seed: int, path: Path) -> void:
 	var tag: String = "%s seed %d" % [Path.keys()[path], seed]
 	var save: String = "user://azrakar-pillars-%d-%d.cfg" % [OS.get_process_id(), Time.get_ticks_usec()]
 	AzrakarChapter.run = AzrakarChapter.Run.new(save)
-	_check(AzrakarChapter.run.start_new(), tag + " starts a fresh crossing save")
+	_check(AzrakarChapter.run.start_new() and Leg.complete(AzrakarChapter.run), tag + " starts a fresh crossing save past the slope road")
 	PlaytestSession.fixed_seed = seed
 	# Mount outside the physics tick so the arena's prewarmed enemies can park before the first motor step.
 	await process_frame
