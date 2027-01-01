@@ -6,6 +6,7 @@ extends RefCounted
 const TUNING := preload("res://game/weapons/katana/skills/r2_epitaph_tuning.tres")
 const BOSS_LIMITS := preload("res://game/weapons/framework/boss_limits.gd")
 const ORDINARY_ELITE := preload("res://game/enemy/elite.gd")
+const WEAPON_ID := &"katana"
 const SKILL_ID := &"katana_epitaph_cut"
 const ACTION_ID := &"katana_skill_epitaph_r2"
 const NORMAL_ACTIONS: Array[StringName] = [&"light_opener", &"light_follow", &"light_finish",
@@ -20,6 +21,10 @@ var _axis := Vector3.ZERO
 var _expires_tick := -1
 var _mark_instance := -1
 var _last_mark_instance := -1
+
+## The owning weapon decides whether this effect is selected in the admitted session.
+static func selected_for(player: Node) -> bool:
+	return AshR2TrainingSession.chosen_for(player, WEAPON_ID) == SKILL_ID
 
 func bind(player: Node) -> void:
 	clear()
@@ -55,7 +60,7 @@ func _active_player() -> Node:
 			or player.get_parent() != arena or not AshR2TrainingSession.active_for_player(player) or player.is_dead():
 		return null
 	var weapon: WeaponDef = player.active_weapon()
-	if weapon == null or weapon.id != &"katana" or AshR2TrainingSession.chosen_for(player, &"katana") != SKILL_ID:
+	if weapon == null or weapon.id != WEAPON_ID or not selected_for(player):
 		return null
 	return player
 

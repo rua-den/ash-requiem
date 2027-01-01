@@ -320,10 +320,10 @@ func _show_r2_rails(action: CombatAction, instance: int, elapsed: float, color: 
 	var slot: int = int(_player.get("_active_slot"))
 	if slot < 0 or slot >= weapons.slots.size() or weapons.slots[slot] == null:
 		return
-	var rig := weapons.slots[slot].get("rig") as BowRig
-	if rig == null or rig.shooter == null or not rig.shooter.has_method("parallel_snapshot"):
+	var rig := weapons.slots[slot].get("rig") as WeaponRig
+	if rig == null:
 		return
-	var snapshot: Dictionary = rig.shooter.call("parallel_snapshot")
+	var snapshot := rig.skill_projectile_snapshot()
 	if snapshot.is_empty() or int(snapshot.get("instance", -1)) != instance:
 		return
 	var direction: Vector3 = snapshot.get("rail_direction", Vector3.ZERO)

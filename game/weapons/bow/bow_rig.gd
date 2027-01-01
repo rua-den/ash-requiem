@@ -82,6 +82,9 @@ func prepare_for_display() -> void:
 func guard_pose_root() -> Node3D:
 	return bow.root if bow != null else null
 
+func skill_projectile_snapshot() -> Dictionary:
+	return shooter.parallel_snapshot() if shooter != null else {}
+
 func on_equipped(player: Node) -> void:
 	_player = player
 	_model_retry = 0

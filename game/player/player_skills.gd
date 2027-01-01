@@ -112,10 +112,10 @@ func bind_r2_effects() -> void:
 	clear_r2_effects()
 	if not AshR2TrainingSession.active_for_player(_p as Node) or _p.is_dead() or _p.melee_hitbox == null:
 		return
-	if AshR2TrainingSession.chosen_for(_p as Node, &"katana") == AshR2EpitaphSeam.SKILL_ID:
+	if AshR2EpitaphSeam.selected_for(_p as Node):
 		_r2_seam = AshR2EpitaphSeam.new()
 		_r2_seam.bind(_p as Node)
-	if AshR2TrainingSession.chosen_for(_p as Node, &"chain_whip") == AshR2ReaveEffect.SKILL_ID:
+	if AshR2ReaveEffect.selected_for(_p as Node):
 		_r2_reave = AshR2ReaveEffect.new()
 		_r2_reave.bind(_p as Node)
 	if _r2_seam != null or _r2_reave != null:

@@ -5,12 +5,17 @@ extends RefCounted
 
 const TUNING: AshR2ReaveTuning = preload("res://game/weapons/chain_whip/skills/r2_reave_tuning.tres")
 const CAST_ID := &"chain_whip_skill_reave_line_r2"
+const WEAPON_ID := &"chain_whip"
 const SKILL_ID := &"chain_whip_reave_line"
 
 var _player: WeakRef
 var _instance := -1
 var _seen: Dictionary = {}
 var _goals: Array[Dictionary] = []
+
+## Keep the selected-skill knowledge with its weapon, not the shared player.
+static func selected_for(player: Node) -> bool:
+	return AshR2TrainingSession.chosen_for(player, WEAPON_ID) == SKILL_ID
 
 func bind(player: Node) -> void:
 	clear()
@@ -25,7 +30,7 @@ func clear() -> void:
 func _exact(action: CombatAction, receiver: HitReceiver, payload: Dictionary, contact_clear: bool) -> bool:
 	var player := _player.get_ref() as Node if _player != null else null
 	return is_instance_valid(player) and AshR2TrainingSession.active_for_player(player) \
-		and AshR2TrainingSession.chosen_for(player, &"chain_whip") == SKILL_ID \
+		and selected_for(player) \
 		and action != null and action.action_id == CAST_ID and action.requires_world_clear and contact_clear \
 		and is_instance_valid(receiver) and payload.get("skill_cast") == String(CAST_ID) \
 		and int(payload.get("attack_instance", 0)) > 0 and int(payload.get("receiver_id", -1)) == receiver.receiver_id

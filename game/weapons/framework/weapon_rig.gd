@@ -54,6 +54,10 @@ func on_action(_action_id: StringName, _phase: String, _elapsed: float) -> void:
 func on_hit(_event: Dictionary) -> void:
 	pass
 
+## Read-only presentation capability: an active projectile skill may expose its genuine launch receipt.
+func skill_projectile_snapshot() -> Dictionary:
+	return {}
+
 ## A grapple connected: rigs with a chain/rope end it ON this node for the pull/zip.
 func on_grapple(_target: Node3D) -> void:
 	pass
