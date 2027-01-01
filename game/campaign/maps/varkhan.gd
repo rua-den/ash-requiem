@@ -101,6 +101,28 @@ func _recovery_len() -> float:
 func _gap(base: float) -> float:
 	return base * BEAT.varkhan_gap_scale + _gap_roll
 
+# ---- what a landed blow looks like (presentation, after the strike has resolved) --
+
+func _begin_active(target: Variant, dist: float, dir: Vector3) -> void:
+	super._begin_active(target, dist, dir)
+	var fx := AshCombatFx.find(self)
+	if fx == null or _kind == "lunge":
+		return
+	var forward := -global_transform.basis.z
+	if _kind == "sweep":
+		AshBossFx.bell(fx.pool, global_position, BELL_RADIUS)
+	else:
+		AshBossFx.cleave(fx.pool, global_position + forward * 1.9, forward, _combo_idx >= COMBO_HITS)
+
+func _tick_active(delta: float, target: Variant, dist: float) -> Vector3:
+	var rushing := _kind == "lunge" and not _lunge_hit_done
+	var move := super._tick_active(delta, target, dist)
+	var fx := AshCombatFx.find(self)
+	if rushing and _lunge_hit_done and fx != null:
+		AshBossFx.charge(fx.pool, global_position + _lunge_dir * 1.4, _lunge_dir)
+	return move
+
+
 func _die() -> void:
 	if nameplate != null:
 		nameplate.hide()

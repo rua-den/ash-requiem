@@ -10,6 +10,8 @@ var _stats: AshRunStats
 var _mastery: MasteryTracker
 ## The bound player's Demon Energy: offence and Issen rows fill it (the meter decides what counts).
 var _energy: AshDemonEnergy
+## Presentation listener; it binds the same player and enemies, bosses included.
+var fx: AshCombatFx
 
 func _init(style: StyleMeter, stats: AshRunStats, mastery: MasteryTracker) -> void:
 	_style = style
@@ -18,6 +20,8 @@ func _init(style: StyleMeter, stats: AshRunStats, mastery: MasteryTracker) -> vo
 
 func bind_player(player: Node) -> void:
 	_energy = player.get("demon_energy")
+	if fx != null:
+		fx.bind_player(player, _style)
 	if player.has_signal("damaged"):
 		player.connect("damaged", _on_damaged)
 	if player.has_signal("issen_performed"):
@@ -28,6 +32,8 @@ func bind_player(player: Node) -> void:
 		player.connect("weapon_switched", _on_weapon_switched)
 
 func bind_enemy(enemy: Node) -> void:
+	if fx != null:
+		fx.bind_enemy(enemy)
 	bind_hit_source(enemy)
 	if enemy.has_signal("died") and not enemy.is_connected("died", _on_died):
 		enemy.connect("died", _on_died)

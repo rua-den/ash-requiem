@@ -72,6 +72,7 @@ func _ready() -> void:
 		phase_changed.connect(_show_rim_phase)
 		_show_rim_phase(phase)
 	_refresh_look()
+	AshZoneFx.dress(self, def.radius_m)
 
 func contains(point: Vector3) -> bool:
 	return AshGardenShape.flat(point - global_position).length() <= def.radius_m
