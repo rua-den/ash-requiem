@@ -30,7 +30,8 @@ func _ack()->void:
 		_home()
 		return
 	if is_instance_valid(view): view.hide()
-	_message("PART I COMPLETE\nChapter Style %s   ·   Best %s" % [style.rank,style.best],false)
+	var paid:="\n+%d Cinders" % style.cinders if style.cinders>0 else ""
+	_message("PART I COMPLETE\nChapter Style %s   ·   Best %s%s" % [style.rank,style.best,paid],false)
 func _message(message:String,again:bool)->void:
 	if is_instance_valid(notice): return
 	var center:=CenterContainer.new()
