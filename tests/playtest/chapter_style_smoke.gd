@@ -4,6 +4,7 @@ extends SmokeBase
 ## pays only the difference, previews and practice pay nothing and an unreadable profile is left alone. Run states are
 ## fixtures made through the chapters' own save calls; no fight is played.
 
+const VeyrJourney := preload("res://tests/playtest/support/veyr_journey.gd")
 const STYLE_PATH := "res://game/style/chapter/chapter_style.gd"
 const RULES_PATH := "res://game/style/chapter/chapter_style_rules.tres"
 const RANKS: Array[String] = ["D", "C", "B", "A", "S", "SS"]
@@ -32,7 +33,7 @@ func _run() -> void:
 	_store()
 	await _two_maps()
 	await _preview_keeps_nothing()
-	_old_profile()
+	await _old_profile()
 	await _rewards()
 	await _unreadable_profile()
 	await _arena_lifecycle()
@@ -198,6 +199,106 @@ func _old_profile() -> void:
 	_check(paid.cinders == 157 and paid.chapter_rewards == {"veyr_01": 20} and paid.mastery_xp == {"edge": 12}
 		and paid.weapon_levels == {"vesper": 2} and paid.presets == {"kane": {"0": {}}},
 		"paying keeps everything else")
+
+	_check(_win(4).get("cinders") == 20, "old profile: improving from A to S pays only 20")
+	_check(_intact(SkillProfile.load_profile()), "S leaves 177 and a 40-Cinder ledger")
+	await _profile_through_modes()
+
+func _intact(profile: SkillProfile) -> bool:
+	return profile.cinders == 177 and profile.chapter_rewards == {"veyr_01": 40} \
+		and profile.weapon_levels == {"vesper": 2} and profile.presets == {"kane": {"0": {}}} \
+		and profile.mastery_xp.get("edge") == 12 and profile.mastery_xp.get("vigil", 0) == 0 and profile.mastery_xp.get("pyre", 0) == 0
+
+## Exercise the real UI profile readers and a scored Lab writer before cold-resuming Veyr.
+## A zero-soul defeat intentionally pays zero; its deferred profile write must keep the campaign rewards.
+func _profile_through_modes() -> void:
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	await scene_changed
+	await _frames(3)
+	var menu: Variant = current_scene
+	menu._armory_button.pressed.emit()
+	await _frames(2)
+	_check(menu.armory.visible and _intact(menu.armory.progress.profile), "Armory opens with paid balance and upgrades")
+	menu.armory.close()
+	menu._skill_button.pressed.emit()
+	await _frames(2)
+	_check(menu.skill_tree.visible and _intact(menu.skill_tree.profile), "Skill Tree opens the same saved economy")
+	menu.skill_tree.close()
+	PlaytestSession.intro_seen = true
+	menu.challenge_button.pressed.emit()
+	await _frames(2)
+	menu.character_select.continue_button.pressed.emit()
+	await _frames(2)
+	menu.loadout_picker._confirm.pressed.emit()
+	if not await _wait_scene(PlaytestSession.ARENA_SCENE):
+		_check(false, "loadout confirmation opens the scored Lab")
+		return
+	var lab: Variant = current_scene
+	_check(PlaytestSession.mode == PlaytestSession.Mode.PLAY and not PlaytestSession.endless, "scored Lab")
+	lab._on_player_died()  # settlement fixture, no souls absorbed or mastery earned
+	var screen := await _results(lab)
+	var report: Dictionary = lab._last_summary.get("economy", {})
+	_check(screen.visible and report.get("cinders", {}).get("total", -1) == 0 and _intact(SkillProfile.load_profile()),
+		"Lab settlement paid zero and kept the balance, ledger, Mastery, upgrade and preset")
+	var expires := Time.get_ticks_msec() + 3000
+	while not screen.accepting_input() and Time.get_ticks_msec() < expires:
+		await process_frame
+	_check(screen.accepting_input() and screen.restart_button.text == "MAIN MENU", "result offers Main Menu after grace")
+	screen.restart_button.pressed.emit()
+	if not await _wait_scene(PlaytestSession.MENU_SCENE):
+		_check(false, "Lab results return to title")
+		return
+	var before: String = VeyrChapter.save_path
+	VeyrChapter.save_path = "user://chapter_style_replay_%d.cfg" % OS.get_process_id()
+	_wipe(VeyrChapter.save_path)
+	var parked := VeyrChapter.Run.new(VeyrChapter.save_path)
+	_check(parked.start_new() and parked.complete_opening(), "park Veyr beyond the films")
+	CampaignBook.reset()
+	SkillRuntime.profile = null
+	_style._paid_now.clear()  # emulate a cold process; no in-memory payout or skill profile
+	current_scene.campaign_button.pressed.emit()
+	if await _wait_scene(VeyrChapter.MAP_ONE_SCENE):
+		_check(VeyrChapter.run.run_id == parked.run_id and _intact(SkillRuntime.current_profile()),
+			"cold Campaign opens the saved replay and skill profile")
+		await _cold_veyr_clear()
+	else:
+		_check(false, "cold Campaign reopens Veyr")
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	await scene_changed
+	_wipe(VeyrChapter.save_path)
+	VeyrChapter.save_path = before
+	_check(_win(1).get("cinders") == 0 and _intact(SkillProfile.load_profile()), "lower rank pays zero too")
+
+## Use the existing encounter fixture to give a cold, real two-map replay S on both maps.
+func _cold_veyr_clear() -> void:
+	var arena: Variant = current_scene
+	_earn(arena.stats, 4)
+	var journey := VeyrJourney.new(self, arena, _check)
+	if not await journey.cross() or not await _wait_scene(VeyrChapter.MAP_TWO_SCENE):
+		_check(false, "fixture crossed to map II")
+		return
+	arena = current_scene
+	_earn(arena.stats, 4)
+	journey = VeyrJourney.new(self, arena, _check)
+	if not await journey.forge(false):
+		_check(false, "fixture reached Varkhan")
+		return
+	journey.route.field.boss.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
+	await _frames(5)
+	journey.route._finish_outro()
+	var screen := await _results(arena)
+	var rank: Dictionary = arena._last_summary.get("chapter_style", {})
+	_check(screen.visible and rank.get("rank") == "S" and rank.get("cinders") == 0 and not screen._chapter_reward.visible
+		and _intact(SkillProfile.load_profile()), "cold replay S Results: no further payout and profile intact: %s" % rank)
+
+func _wait_scene(path: String) -> bool:
+	for tick in 2400:
+		if current_scene != null and current_scene.scene_file_path == path \
+				and (path == PlaytestSession.MENU_SCENE or current_scene.get("ready_ok") == true):
+			await _frames(3)
+			return true
+		await physics_frame
+	return false
 
 func _rewards() -> void:
 	_wipe(_path)
