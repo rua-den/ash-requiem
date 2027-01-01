@@ -87,6 +87,21 @@ Phần "Đợt 1–4" và bảng "Câu hỏi" bên dưới là plan lúc duyệt
 
 **Còn mở:** kênh nhận phản hồi; company/copyright của exe để trống; đổi revision hoặc tên file save sau khi phát build sẽ mất tiến trình không báo trước (`docs/SAVE_FORMATS.md`); whip dash hụt quái ở 1,8 m; Kagari chưa được chơi liền mạch cả campaign (45/51 smoke chương đạt khi ép dùng cô, trên bản trước khi gộp các lane khác); Active Skill và nâng cấp vũ khí để sau beta.
 
+## Đợt "làm hết" — tối 2027-01-01 (tạm dừng 21:57 vì usage 5h 98%)
+
+**Đã vào `main` local (chưa push sau `1bb5ada3`):** sửa companion không compile `4549dc90`; vùng ngưng đọng địch `632550cd`; bỏ nút R và giữ phím người chơi `af517a65`; khe bàn tay đá VIII `4bdcaaeb`; thưởng Style Rank `75312fb2`; quái đi vòng VI + cột đèn VII `e494a9af`; số Cinders ở Finale `046b654b`; Difficulty timing `ba3f2377`; Corruption `c8fbfcbf`; rematch boss `0a972e0d`; Kagari `3a5782bb`; mini-boss V–VIII `82dd5e78`; sửa hình và hiệu ứng `8f01519f`. Mọi con số tính năng mới là TẠM. Không còn nhánh nào của đợt này chưa gộp.
+
+**Kiểm thử:** full trên `1bb5ada3` đạt 255/299 (do lỗi compile). Full trên `8f01519f` đang chạy lúc dừng, log ở `.agent-work/logs/full-smoke-close-beta.log`, chưa đọc kết quả.
+
+**Việc còn lại, theo thứ tự:**
+- [ ] Đọc log full smoke, sửa cái đỏ.
+- [ ] Sửa blocker review: Bond của Kagari áp vào rematch (`campaign/morthis/companion/companion.gd:119-123`, thêm `not BossRematch.active()`), kèm smoke.
+- [ ] Review nốt (dở dang): route có ghi file hay đổi scene khi chết/thắng trong rematch không; có gì ghi Cinders/profile giữa trận rematch không; run trong bộ nhớ có sót lại cho Continue chương I–III không; `SkillRuntime.current_profile()` có thể ghi đè `chapter_rewards` không; còn tham chiếu tới `restart` hay `TRUE_LAMP` không.
+- [ ] Cập nhật handoff, `game/README.md`, dòng Difficulty cũ ở hai plan; `validate_project.py`; `build_windows.py` và `--beta`.
+- [ ] Chủ dự án quyết: hook `C:\GitHooks\commit-msg` xóa dòng `Co-Authored-By: Bifrost`.
+
+**Còn mở cho người:** chơi thật, tay cầm, GPU khác (1080p scale 1.0 chỉ ~36 FPS trên RTX A1000); mini-boss có thể quá dễ; đòn giữ của Varkhan/Bragor chỉ là đòn chậm lại.
+
 ## Quyết định đã chốt (2027-01-01)
 
 - Q1 duyệt đồ thị cancel. Q2 True Issen giữ dodge, sửa contract. Q5 chấp nhận thời lượng hiện tại, ưu tiên chất lượng. Q6 Kagari mở bằng cờ dev không ghi Cinders/record.
