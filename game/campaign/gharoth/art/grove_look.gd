@@ -31,7 +31,7 @@ static func dress(layout: Node3D) -> void:
 	loam.set_shader_parameter("food_cart", Vector3(Route.CART_START.x, Route.CART_START.z, Route.CART_END.z))
 	var bank := loam.duplicate() as ShaderMaterial
 	bank.set_shader_parameter("upright",true)
-	for id: String in ["Loam","SplitTrunk","Ravine-1","Ravine1","Hollow","Tangle"]:
+	for id: String in ["Loam","SplitTrunk","Ravine-1","Ravine1","Hollow"]:
 		var original := layout.get_node_or_null(id)
 		if original != null:
 			for child: Node in original.get_children():

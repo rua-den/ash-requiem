@@ -12,6 +12,9 @@ const BOSS := preload("res://game/campaign/gharoth/boss/gharoth.tscn")
 const GUARD := preload("res://game/campaign/gharoth/art/ration_guard.tscn")
 const OptionalPost := preload("res://game/campaign/optional/optional_post.gd")
 const Posts := preload("res://game/campaign/optional/posts.gd")
+const Leg := preload("res://game/campaign/legs/required_leg.gd")
+const Road := preload("res://game/campaign/gharoth/leg/supply_road.gd")
+const RoadLook := preload("res://game/campaign/gharoth/art/supply_road_look.gd")
 const GUARDS := [Vector3(-3,0,-21.4),Vector3(2,0,-23.4)]
 var layout := Floor.new()
 var run: GharothChapter.Run
@@ -19,6 +22,9 @@ const Her := preload("res://game/campaign/gharoth/route/grove_companion.gd")
 var companion := Her.new()
 var boss: Boss
 var post: OptionalPost
+var leg: Leg
+## Knots of the leg's first gate already cut. Only ever added to: the plan's step condition reads it.
+var gate_cuts: Dictionary = {}
 var subs := AshCampaignSubtitles.new()
 var cuts: Dictionary = {}
 var attempt := 0
@@ -51,6 +57,7 @@ func _init(arena: Node3D, _stage: int) -> void:
 	_arena = arena
 	run = GharothChapter.for_map()
 	post = OptionalPost.new(arena, Posts.grove())
+	leg = Leg.new(arena, run, Road.plan(gate_cuts))
 func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 	var enc := AshEncounterDef.new()
 	enc.id = GharothChapter.ID
@@ -58,10 +65,13 @@ func encounter_from(_base: AshEncounterDef) -> AshEncounterDef:
 func build_art() -> void:
 	_arena.add_child(layout)
 	layout.build()
+	RoadLook.dress(layout, leg.build(layout))
 	ration_station = Ration.make(layout)
 	_sync()
 func place_player(motor: CharacterBody3D) -> Vector3:
 	var spawn: Vector3 = Floor.STATION if run.rooms == 2 and run.road else Floor.CP[run.rooms]
+	if leg.active():
+		spawn = leg.spawn_point()
 	motor.global_position = spawn+Vector3.UP*(AshPlayerAerial.STAND_HEIGHT+0.01)
 	motor.reset_physics_interpolation()
 	return motor.global_position
@@ -83,6 +93,8 @@ func start() -> void:
 	_repair_hint.hide()
 	_arena.player.died.connect(_repair_hint.hide)
 	_mount_late_badge(_arena)
+	leg.start()
+	leg.cleared.connect(_on_leg_cleared)
 	# The wheel checkpoint may be earned before the original guards are paid.
 	# Restore only those missing on unrepaired cold entry, before the player sees the road.
 	if run.rooms == 2 and not run.road:
@@ -109,6 +121,21 @@ func _sync() -> void:
 	for id: StringName in Floor.DEMOS: layout.active(id,run.rooms == 0 and not _demo_hit.has(id))
 	layout.active(&"first",run.rooms == 1)
 	for id: StringName in S.ROOTS: layout.active(id,run.rooms == 2 and not cuts.has(id))
+	for id: StringName in Floor.GATE_ROOTS: layout.active(id,run.leg == 0 and not gate_cuts.has(id))
+
+func _on_leg_cleared(_step: int) -> void:
+	_sync()
+
+## The leg's line, with the count of its first step's knots, which the framework does not number.
+func _advance_leg(delta: float, at: Vector3, use_pressed: bool) -> void:
+	var line: String = leg.advance(delta, at, use_pressed)
+	if run.leg == 0 and not line.is_empty() and not line.begins_with("SAVE"):
+		if gate_cuts.size() == Floor.GATE_ROOTS.size():
+			line = "Both roots are cut   ·   Break the watch"
+		else:
+			line = "%s   ·   %d/%d" % [line, gate_cuts.size(), Floor.GATE_ROOTS.size()]
+	if not line.is_empty():
+		_hint.text = line
 
 func advance(delta: float) -> void:
 	var repair: bool = _interaction.pressed()
@@ -135,6 +162,11 @@ func advance(delta: float) -> void:
 		return
 	var at: Vector3 = _arena.player.motor.global_position
 	var press := companion.take_press()
+	if leg.active():
+		if press: companion.command()
+		_advance_leg(delta, at, repair)
+		_companion_status(at)
+		return
 	if press:
 		if run.rooms == 2 and cart_running and _distance(at,S.COMMAND_LEDGE) <= 2.5 and not cuts.has(S.HIGH): _command(at)
 		else: companion.command()
@@ -281,6 +313,11 @@ func _shell() -> void:
 
 func _cut(id: StringName) -> void:
 	if _arena.player.is_dead(): return
+	if Floor.GATE_ROOTS.has(id):
+		if run.leg == 0 and not gate_cuts.has(id):
+			gate_cuts[id] = true
+			layout.active(id,false)
+		return
 	if run.rooms == 0 and Floor.DEMOS.has(id):
 		var serial: int = _arena.player.action_runner.instance_id
 		if serial != _last_demo_serial and id == _lit() and not _demo_hit.has(id):
@@ -352,6 +389,7 @@ func _distance(a: Vector3,b: Vector3) -> float:
 	return Vector2(a.x-b.x,a.z-b.z).length()
 
 func note_death(body: Node) -> Dictionary:
+	if leg.owns(body): return leg.note_death(body)
 	if post.owns(body): return post.note_death(body)
 	if not _guards.has(body) or not body.is_dead(): return {"accepted":false,"soul_awarded":false}
 	if not run.claim_guard(_guards[body]):
@@ -409,9 +447,15 @@ func _show_ending() -> void:
 		_arena._on_encounter_completed())
 
 func cleared() -> bool: return run.chapter_complete
-func unique_kills() -> int: return int(bool(run.guard_bits & 1))+int(bool(run.guard_bits & 2))
+func unique_kills() -> int: return int(bool(run.guard_bits & 1))+int(bool(run.guard_bits & 2))+leg.kills()
+func include_earlier_maps(summary: Dictionary) -> void:
+	if summary.get("outcome") == "DEFEAT" and leg.active():
+		summary["defeat_tip"] = leg.defeat_tip()
 func local_checkpoint() -> String: return run.local_checkpoint()
 func recover_fall(body: Node3D) -> void:
+	if leg.owns(body):
+		leg.recover(body)
+		return
 	if post.owns(body):
 		post.recover(body)
 		return

@@ -11,6 +11,9 @@ const CP := [Vector3(0,0,0),Vector3(0,0,-13),Vector3(0,0,-29),Vector3(0,0,-46)]
 const STATION := Vector3(-3.9,0,-34)
 const REPAIR := Vector3(-5,0,-28.2)
 const DEMOS := {&"demo_a":Vector3(-1.4,0.8,-7.4),&"demo_b":Vector3(1.5,0.8,-8)}
+## The two knots that hold the first gate of the required leg (gharoth/leg/supply_road.gd).
+const GATE_ROOTS := {&"gate_w":Vector3(-4.6,0.8,46.5),&"gate_e":Vector3(4.6,0.8,46.5)}
+const GATE_BITE := Vector3(0.0,0.35,45.15)
 const TOW_HITCH := Vector3(0.42, 0.53, 0.0)
 const TOW_WIDTH := 0.13
 const TOW_MAX_SAG := 0.38
@@ -36,7 +39,7 @@ var _tow_bend := Vector3.ZERO
 func build() -> void:
 	_block("Loam",Vector3(0,-0.28,-25.5),Vector3(16,0.56,61))
 	for x: int in [-1,1]: _block("Ravine"+str(x),Vector3(8.15*x,1,-25.5),Vector3(0.3,2,61))
-	_block("Tangle",Vector3(0,1,5),Vector3(16,2,0.2))
+	# No entry wall: the required leg's last gate stands at z +5.2 (gharoth/leg/supply_road.gd).
 	_block("Hollow",Vector3(0,1,-56),Vector3(16,2,0.2))
 	# The fallen trunk divides the rescue station from the main road. Repairing
 	# its west shoulder opens the short gap; the east end is always passable.
@@ -53,9 +56,13 @@ func build() -> void:
 	_socket(&"first",S.FIRST_CART+Vector3(0.8,0.7,-0.7),true)
 	for key: StringName in S.ROOTS:
 		_socket(key,S.ROOTS[key],key != S.HIGH)
+	for key: StringName in GATE_ROOTS:
+		_socket(key,GATE_ROOTS[key],true)
 	for key: StringName in roots:
 		var end: Vector3 = S.BOSS_HOME+Vector3.UP*1.16 if S.ROOTS.has(key) else DEMOS.get(&"demo_b") if key == &"demo_a" else Vector3(0,0.13,-11) if key == &"demo_b" else S.FIRST_CART+Vector3(1,0.12,-5)
 		var start: Vector3 = roots[key].position
+		if GATE_ROOTS.has(key):
+			end = GATE_BITE + Vector3(start.x*0.25,0,0)
 		var fiber := _link(self,start,end,0.15,Color("574c39"))
 		tracks[key] = [fiber,start,end]
 		pulses[key] = _orb(self,Vector3.ZERO,Vector3(0.27,0.18,0.36),Color("c0a67e"))
