@@ -9,6 +9,9 @@ var failed: bool = false
 
 func observe(tree: SceneTree, arena: Node, route: Variant, tick: int, args: Dictionary) -> void:
 	var hero: Node3D = arena.player.motor
+	# The driver starts at the chapter's old entry: skip the required leg once and put Kane there (a fixture, not play).
+	if route.leg.active() and route.leg.skip():
+		route.place_player(arena.player.motor)
 	var tag: String = ""
 	if not captures.has("guard-rest") and route.run.rooms == 1 and route.cart_running and route.cuts.is_empty():
 		if hero.global_position.z <= -17.35 and _idle_guard(route):
