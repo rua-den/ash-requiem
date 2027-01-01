@@ -11,6 +11,7 @@ const BOX_WIDTH := 340.0
 const MARK_SIZE := 18.0
 const HINT_GAP := 12.0
 const LOG_FONT_SIZE := 11
+const NOTE_FONT_SIZE := 14
 const LOG_ALPHA := 0.6
 
 var _root: Control
@@ -30,6 +31,7 @@ var _pending_loadout := false
 var _loadout_button: Button
 var playtest_logger: PlaytestLogger
 var _log_status: Label
+var corruption_note: Label
 var _hints: HBoxContainer
 var _pad_hints := false
 var _buttons: Array[Button] = []
@@ -95,6 +97,14 @@ func _ready() -> void:
 	_controls_button = _btn(box, "Controls", _on_controls, &"gear")
 	_btn(box, "Main Menu", _menu, &"back")
 	_btn(box, "Quit", _quit, &"exit")
+	corruption_note = Label.new()
+	corruption_note.custom_minimum_size.x = BOX_WIDTH
+	corruption_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corruption_note.add_theme_font_size_override("font_size", NOTE_FONT_SIZE)
+	corruption_note.add_theme_color_override("font_color", AshUiTheme.INK)
+	corruption_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corruption_note.hide()
+	box.add_child(corruption_note)
 	var hint_gap := Control.new()
 	hint_gap.custom_minimum_size = Vector2(0.0, HINT_GAP)
 	hint_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,6 +135,11 @@ func _ready() -> void:
 		loadout_picker.applied.connect(_on_loadout_applied)
 		loadout_picker.closed.connect(_on_loadout_closed)
 		_root.add_child(loadout_picker)
+
+## Campaign Corruption and what it does, under the buttons; "" hides it.
+func set_corruption_note(text: String) -> void:
+	corruption_note.text = text
+	corruption_note.visible = not text.is_empty()
 
 ## Footer keys follow the device in use.
 func _fill_hints() -> void:

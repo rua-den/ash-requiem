@@ -363,6 +363,14 @@ func apply_character_stats(def: CharacterDef) -> void:
 	last_stand_heal = def.last_stand_heal
 	_scaled_actions.clear()
 
+## Campaign Corruption: scales the spawned fighter's full vitality and Demon Energy gain. Call once, after
+## apply_character_stats (which restores the fighter's own numbers).
+func apply_corruption(vitality_scale: float, demon_gain_scale: float) -> void:
+	if vitality_scale < 1.0:
+		max_health = roundf(max_health * vitality_scale)
+		health = max_health
+	demon_energy.gain_scale = demon_gain_scale
+
 ## Outgoing-damage multiplier (fighter and weapon upgrade): one cached payload copy per action (identity at 1).
 ## The Ultimate takes the fighter's multiplier only.
 func _scaled(action: CombatAction) -> CombatAction:

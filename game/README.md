@@ -77,6 +77,11 @@ See the [playable opening, controls and media](campaign/README.md#playable-openi
   others ([arsenal_rules.tres](progression/arsenal/arsenal_rules.tres), PROVISIONAL). The two story slots are Vesper and
   the latest unlock, derived from the chapter saves. [Weapon Mastery](progression/arsenal/weapon_mastery.gd) XP per
   confirmed hit is kept in `user://weapon_mastery.cfg`; it has no screen or effect yet. Practice modes award none.
+- **Corruption** ([progression/corruption](progression/corruption/), R01-04, PROVISIONAL): each campaign death adds a level
+  (at most 5): less full vitality, more Demon Energy gain; Story takes no vitality. Winning a chapter or starting Chapter I
+  over clears it. The level shows on the HUD above 0 and the pause menu says what it does. Practice, Endless and F6
+  previews neither count nor apply it. Every number, and the off switch, is in
+  [corruption_rules.tres](progression/corruption/corruption_rules.tres).
 - **Difficulty** ([settings/difficulty](settings/difficulty/)): Story, Normal and Hard scale enemy health, damage,
   walking speed, wind-up and recovery ([difficulty_table.tres](settings/difficulty/difficulty_table.tres), PROVISIONAL).
   Chosen in the controls menu; Normal is the authored fight. A new enemy or boss timing must read

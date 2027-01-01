@@ -19,10 +19,13 @@ Every file the game writes is under `user://` (Windows: `%APPDATA%\Godot\app_use
 | `weapon_mastery.cfg` — Mastery XP per weapon | `version = 1` | newer: loads empty, never written | kept as `.corrupt` before the first write |
 | `story_arsenal.cfg` — the two campaign weapons | `version = 1` | ignored (default pair); a newer one is never overwritten | ignored, replaced on the next choice |
 | `chapter_style_r01.cfg` — chapter Style ranks | `schema = 1`, `revision = "Chapter Style R01"` | reads empty; copied to `.bak` before a write replaces it | parse error: same. Well-formed file with bad ranks: reads empty and is replaced |
+| `corruption.cfg` — campaign Corruption level (PROVISIONAL rule) | `version = 1` | reads as 0, never written | reads as 0, never written (also bad data). Delete it to count again |
 
 `skills.cfg` key `weapon_levels` (weapon id → upgrade level, added without a version change): a file without it reads as no upgrades and keeps everything else. A build from before upgrades ignores the key and drops it the next time it saves, without returning the Cinders. A level above what the build sells counts as the highest it sells and is kept in the file. Bought levels count in every mode but the tutorial, the campaign included.
 
 `skills.cfg` key `chapter_rewards` (chapter id → Cinders already paid for its best Style Rank, added without a version change): a file without it reads as nothing paid, so a best rank kept from an earlier build is paid on that chapter's next clear. It sits beside the Cinders so one cannot be saved without the other, and losing `chapter_style_r01.cfg` cannot pay twice. A build from before chapter rewards ignores the key and drops it the next time it saves, so this build would pay that chapter once more. If `skills.cfg` cannot be read whole or the save fails, nothing is paid or written and the next clear pays what is owed.
+
+`corruption.cfg` holds `[corruption]` `version`, `level` (int, 0 or more; above the rule's maximum reads as the maximum) and `campaign` (the `run_id` of the Chapter I save it was gathered in, `""` when that save could not be read). A missing file is 0. Another Chapter I run (a new game, Replay of Chapter I, New Game+) reads as 0. Writes go to `corruption.cfg.pending`, then rename over the file. A build from before Corruption ignores the file.
 
 `weapon_mastery.cfg` keeps its format. Ranks are worked out from the XP on every read, so changing the thresholds in `arsenal_rules.tres` re-ranks existing progress. Boss techniques are not saved at all: they come from the chapter seals.
 

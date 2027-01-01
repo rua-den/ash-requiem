@@ -9,6 +9,8 @@ const OFFENCE: Array[StringName] = [&"hit", &"issen_true", &"issen_deflect", &"i
 
 var tuning: AshDemonTuning
 var value := 0.0
+## Corruption's bonus on every gain; 1 is the authored rate. Survives reset().
+var gain_scale := 1.0
 
 func _init(p_tuning: AshDemonTuning = null) -> void:
 	tuning = p_tuning if p_tuning != null else AshDemonTuning.shared()
@@ -23,7 +25,7 @@ func is_full() -> bool:
 	return value >= tuning.max_energy
 
 func add(amount: float) -> void:
-	value = clampf(value + maxf(amount, 0.0), 0.0, tuning.max_energy)
+	value = clampf(value + maxf(amount, 0.0) * gain_scale, 0.0, tuning.max_energy)
 
 ## Empties a full meter. False (and nothing spent) below full.
 func spend() -> bool:

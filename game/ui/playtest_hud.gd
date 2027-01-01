@@ -194,6 +194,7 @@ var skill_slots: SkillSlots
 var ability_badge: AbilityBadge
 var hp_bar: HpBar
 var hp_label: Label
+var corruption_label: Label
 var dodge_label: Label
 var info_label: Label
 var state_label: Label
@@ -541,6 +542,8 @@ func _ready() -> void:
 	hp_bar = HpBar.new()
 	top.add_child(hp_bar)
 	hp_label = _label(top, 13, MUTED)
+	corruption_label = _label(top, 13, EMBER)
+	corruption_label.visible = false
 	dodge_label = _label(top, 11, MUTED)
 	dodge_label.text = DODGE_CAPTION
 	dodge_pips = DodgePips.new()
@@ -717,6 +720,11 @@ func flash(text: String, seconds: float = 1.8) -> void:
 	seconds = maxf(seconds * fx, minf(seconds, 0.6))
 	_center_time = seconds
 	_center_total = seconds
+
+## Campaign Corruption line under vitality; "" hides it.
+func set_corruption(text: String) -> void:
+	corruption_label.text = text
+	corruption_label.visible = not text.is_empty()
 
 func show_death() -> void:
 	death_overlay.visible = true
