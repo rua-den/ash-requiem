@@ -172,6 +172,8 @@ func _rematch(id: StringName, index: int) -> bool:
 		_check(false, label + ": the live boss is reached")
 		return false
 	_check_kit(label)
+	# The beaten saves earn a Bond; the first clear of this boss did not have that much.
+	_check(AshCompanionKagari.card_tier == 0, label + ": Kagari brings no Bond")
 	_unchanged(label + " fight")
 
 	_win(id)

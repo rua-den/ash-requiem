@@ -118,7 +118,8 @@ func _ready() -> void:
 	_light_her_edge()
 	_ally = _body is AshGardenKagariBody and PlaytestSession.is_campaign() \
 		and AshLateChapters.by_id(CampaignBook.chapter) != null
-	if _ally and _r04.bond_enabled:
+	# A rematch keeps the numbers of the first clear, before these chapters could have earned a Bond.
+	if _ally and _r04.bond_enabled and not BossRematch.active():
 		_bond = AshCompanionBond.tier_for(AshCompanionBond.chapters_cleared(), _r04.bond_thresholds)
 	card_tier = _bond
 	_bow_left = _r04.bow_period_ticks
