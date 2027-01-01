@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AshCorruptionRules" load_steps=2 format=3]
+
+; PROVISIONAL: the owner has not decided the Corruption formula or consequences. enabled = false switches it off.
+
+[ext_resource type="Script" path="res://game/progression/corruption/corruption_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+status = "PROVISIONAL: formula and consequences not yet decided by the owner"
+enabled = true
+max_level = 5
+levels_per_death = 1
+vitality_loss_per_level = 0.04
+demon_gain_per_level = 0.08
+vitality_exempt_difficulties = Array[StringName]([&"story"])
+cleared_by_chapter_win = true

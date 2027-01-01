@@ -15,6 +15,7 @@ const Waves := preload("res://game/playtest/arena_waves.gd")
 const CampaignRoute := preload("res://game/campaign/campaign_route.gd")
 const ChapterStyle := preload("res://game/style/chapter/chapter_style.gd")
 const LabRange := preload("res://game/playtest/arena_lab_range.gd")
+const Corruption := preload("res://game/progression/corruption/corruption.gd")
 
 const FLOOR_SIZE := 24.0
 const WALL_HEIGHT := 0.8
@@ -47,6 +48,8 @@ const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 @export_range(0, 11) var campaign_stage := 0
 var _campaign_route: CampaignRoute
 var _chapter_style: ChapterStyle
+## Campaign play only; null everywhere else.
+var _corruption: Corruption
 
 var player: Node3D
 var director: Node
@@ -292,6 +295,7 @@ func _ready() -> void:
 	ready_ok = true
 	_wave_timer = 0.5
 	if _campaign_route != null:
+		_start_corruption()
 		_campaign_route.arm_interaction()
 		_campaign_route.start()
 		_chapter_style = ChapterStyle.new(CampaignBook.chapter, campaign_stage, _campaign_route.get("run"), stats)
@@ -305,6 +309,20 @@ func _ready() -> void:
 		if PlaytestSession.is_lab():
 			_lab_range = LabRange.new(self)
 			_lab_range.start()
+
+## The level gathered so far weakens this spawn; the fighter's own numbers are already applied.
+func _start_corruption() -> void:
+	_corruption = Corruption.for_campaign(_campaign_route.get("run"))
+	if _corruption == null:
+		return
+	player.call("apply_corruption", _corruption.vitality_scale(AshDifficulty.current().id), _corruption.demon_gain_scale())
+	_show_corruption()
+
+func _show_corruption() -> void:
+	if hud != null and hud.has_method("set_corruption"):
+		hud.set_corruption(_corruption.hud_text())
+	if pause_menu != null and pause_menu.has_method("set_corruption_note"):
+		pause_menu.set_corruption_note(_corruption.pause_text(AshDifficulty.current().id))
 
 ## Prepare the nonblocking Wave 1 coach on the first Combat Lab entry of the session.
 func _prepare_wave_one() -> void:
@@ -570,6 +588,9 @@ func _finish(outcome: String) -> void:
 	if finished:
 		return
 	finished = true
+	if outcome == "VICTORY" and _corruption != null:
+		_corruption.chapter_won()
+		_show_corruption()
 	if wave_one_coach != null:
 		wave_one_coach.end()
 	if player != null and player.get("collector") != null:
@@ -607,8 +628,12 @@ func _present_results_deferred() -> void:
 
 func _flush_settlement() -> void:
 	_settlement.flush_writes()
+	if _corruption != null:
+		_corruption.flush()
 
 func _exit_tree() -> void:
+	if _corruption != null:
+		_corruption.arena_left()
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
 
 ## Victory's "Replay Chapter" starts this chapter over (Veyr's films first); defeat's Retry reloads this map.
@@ -765,5 +790,9 @@ func _on_player_died() -> void:
 		if hud != null and hud.has_method("show_death"):
 			hud.show_death()
 		return
+	# Once per death: a retry reloads the arena, and a finished run counts nothing more.
+	if _corruption != null and not finished:
+		_corruption.add_death()
+		_show_corruption()
 	_finish("DEFEAT")
 
