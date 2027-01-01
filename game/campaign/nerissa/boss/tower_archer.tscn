@@ -8,4 +8,4 @@ script = ExtResource("2")
 looks = null
 main_hand = ExtResource("3")
 [node name="HitReceiver" parent="." index="2"]
-max_health = 55.0
+max_health = 69.0
