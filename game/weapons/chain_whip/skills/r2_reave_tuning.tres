@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AshR2ReaveTuning" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/chain_whip/skills/r2_reave_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_targets = 3
+max_distance_m = 1.25
+motion_ticks = 12
