@@ -387,7 +387,7 @@ class SkillSlots extends Control:
 			_text(Vector2(cap.position.x, 26), keys[i], cap.size.x, 16, Color(1.0, 0.95, 0.88), HORIZONTAL_ALIGNMENT_CENTER)
 			_text(Vector2(x + 43, 17), String(slot.name).to_upper(), SLOT.x - 46, 12, Color(0.97, 0.9, 0.8) if usable else Color(0.66, 0.6, 0.6))
 			_text(Vector2(x + 43, 33), status_text(i), SLOT.x - 46, 12, Color(0.95, 0.55, 0.22) if usable else Color(0.72, 0.68, 0.68))
-			_text(Vector2(x + SLOT.x - 30, 33), "R←" if i == 0 else "R→", 26, 11, Color(0.7, 0.64, 0.6, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
+			_text(Vector2(x + SLOT.x - 58, 33), "Pad R←" if i == 0 else "Pad R→", 54, 11, Color(0.7, 0.64, 0.6, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
 
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]

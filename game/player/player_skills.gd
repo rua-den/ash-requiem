@@ -25,6 +25,7 @@ var _press_index := -1
 ## The skill last cast, and whether it was the "+" version.
 var _casting: AshSkillDef
 var _casting_plus := false
+## Built once and kept, so player._scaled sees the same actions on every cast.
 var _cast_variant: Dictionary = {}  # [action instance id, plus] -> the action as it is cast
 var _window_variant: Dictionary = {}  # [action instance id, window] -> the same with that window's style_event
 var _struck_instance := 0
@@ -57,7 +58,6 @@ func skill(index: int) -> AshSkillDef:
 func refresh_power() -> void:
 	var def: WeaponDef = _p._def()
 	_power = power_source.call(def.id) if def != null else {}
-	_cast_variant.clear()
 
 func weapon_damage_mult() -> float:
 	return float(_power.get("damage_mult", 1.0))
@@ -131,7 +131,6 @@ func try_start() -> bool:
 	_casting = def
 	_casting_plus = is_plus(index)
 	_struck_instance = 0 # a rebuilt loadout restarts its runners' instance numbers
-	_window_variant.clear()
 	var ticks := roundi(def.cooldown_ticks * float(_power.get("cooldown_mult", 1.0)))
 	_ready_tick[_key(index)] = int(_p.physics_tick) + ticks
 	_cooldown_ticks[_key(index)] = ticks
