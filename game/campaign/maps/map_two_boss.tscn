@@ -27,4 +27,4 @@ position = Vector3(0, 2.05, 0)
 shape = SubResource("ColossusVolume")
 
 [node name="HitReceiver" parent="." index="2"]
-max_health = 560.0
+max_health = 700.0

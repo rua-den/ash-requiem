@@ -25,6 +25,20 @@ extends Resource
 @export var strike_height: float = 1.75
 @export var exposed_multiplier: float = 1.40
 
+@export_group("Varkhan rhythm")
+@export var varkhan_damage_multiplier: float = 1.15
+## Recovery and close-range patience are this share of the elite's.
+@export var varkhan_gap_scale: float = 0.75
+@export var varkhan_gap_jitter_ticks: int = 8
+## Every windup may run this many ticks long; a held swing adds the delay on top.
+@export var varkhan_windup_jitter_ticks: int = 10
+@export var varkhan_delay_chance: float = 0.30
+@export var varkhan_delay_min_ticks: int = 18
+@export var varkhan_delay_max_ticks: int = 30
+## A bell sweep that sometimes chases the third cut.
+@export var varkhan_followup_chance: float = 0.35
+@export var varkhan_followup_windup: float = 0.70
+
 @export_group("Foundry")
 @export var demo_warning_ticks: int = 36
 @export var demo_hot_ticks: int = 24

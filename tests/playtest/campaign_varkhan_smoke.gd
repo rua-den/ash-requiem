@@ -95,7 +95,7 @@ func _run() -> void:
 	plain.setup(null,null,724,12.0)
 	await _frames(4)
 	_check(boss is AshElite and boss.is_in_group(&"campaign_boss") and boss.get_meta(&"campaign_boss_id")==&"varkhan" and boss.is_targetable(), "Varkhan is a real targetable campaign Elite")
-	_check(boss.model.model_scale > plain.model.model_scale*1.15 and is_equal_approx(boss.receiver.health,560.0) and is_equal_approx(plain.receiver.health,300.0),"1.17x stock elite model scale (2.1x Kane) / 560 HP; Lab stock remains 300 HP")
+	_check(boss.model.model_scale > plain.model.model_scale*1.15 and is_equal_approx(boss.receiver.health,700.0) and is_equal_approx(plain.receiver.health,300.0),"1.17x stock elite model scale (2.1x Kane) / 700 HP; Lab stock remains 300 HP")
 	_check(boss.hurtbox.get_node("CollisionShape3D").shape is CapsuleShape3D and plain.hurtbox.get_node("CollisionShape3D").shape is SphereShape3D and not plain.is_in_group(&"campaign_boss"),"separate capsule and stock sphere, no shared pool/shape mutation")
 	var crown := (boss.model.skeleton as Skeleton3D).find_child("CrownTine0",true,false) as MeshInstance3D
 	var plate := (boss.model.skeleton as Skeleton3D).find_child("Body",true,false) as MeshInstance3D
@@ -135,18 +135,24 @@ func _run() -> void:
 	var saw_sweep := false
 	var saw_recovery := false
 	var hp_start: float = hero.health
-	for i in 235:
+	var hp_full: float = hero.health
+	var landed_before := 0
+	# The sweep comes in no set order: keep Kane standing until it does.
+	for i in 900:
 		await physics_frame
+		if boss.last_kind != "sweep":
+			hero.health = hp_full
+			landed_before = boss.attacks_landed
 		if boss.last_kind == "sweep" and boss.state == AshGrunt.State.WINDUP:
 			saw_windup = boss.get_threat().unblockable
-		saw_sweep = saw_sweep or (boss.attacks_landed>0 and boss.last_kind=="sweep")
+		saw_sweep = saw_sweep or (boss.attacks_landed>landed_before and boss.last_kind=="sweep")
 		if boss.state == AshGrunt.State.RECOVERY and boss.last_kind == "sweep":
 			saw_recovery = true
 		if saw_recovery and saw_sweep:
 			break
 	_check(saw_windup and boss.get_node_or_null("BellSweepBoundary") == null,"native AI winds up the unblockable bell sweep without a floor boundary")
 	_check(saw_sweep and hero.health<hp_start,"real stock player receives boss swing: HP %.1f -> %.1f" %[hp_start,hero.health])
-	_check(saw_recovery and is_equal_approx(boss._recovery_len(),1.65),"the punish window still lasts 1.65 s")
+	_check(saw_recovery and absf(boss._recovery_len()-1.65*0.75)<=8.0/60.0+0.001,"the punish window is a quarter shorter, about 1.24 s (%.2f)" % boss._recovery_len())
 	# Isolate contact at exact distances. Miss/hit route still calls the real player receiver.
 	await _frames(40)
 	var edge_hit_hp: float = hero.health
@@ -164,7 +170,7 @@ func _run() -> void:
 	var pre_sweep_hits: int = boss.receiver.hit_count
 	var landed := 0
 	var saw_break := false
-	for i in 45:
+	for i in 60:
 		var origin: Vector3 = boss.global_position + Vector3(0,0.9,2.5)
 		var events := register.step_hit(SWING, {"elapsed_seconds":0.30,"instance_id":8171+i},origin,Vector3.FORWARD,space)
 		if not events.is_empty():
@@ -181,7 +187,7 @@ func _run() -> void:
 	var again = pool.acquire(BOSS)
 	again.unpark(Vector3(2,0,2))
 	again.setup(null,null,725,12.0)
-	_check(again==boss and is_equal_approx(again.receiver.health,560) and again.receiver.hit_count==0 and again.nameplate.visible and not again.get_threat().threatening,"repeat encounter restores 560 HP, visible name and no attack in progress")
+	_check(again==boss and is_equal_approx(again.receiver.health,700) and again.receiver.hit_count==0 and again.nameplate.visible and not again.get_threat().threatening,"repeat encounter restores 700 HP, visible name and no attack in progress")
 	KIT.configure(again)
 	_check(again.find_children("VarkhanNameplate","Label3D",true,false).size()==1 and again.model.skeleton.find_children("CrownTine0","MeshInstance3D",true,false).size()==1,"repeated configure does not duplicate regalia or HUD")
 	stage.queue_free()
