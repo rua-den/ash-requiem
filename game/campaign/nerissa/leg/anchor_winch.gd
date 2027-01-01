@@ -7,7 +7,8 @@ const TIMBER := Color("#5b4a3e")
 const IRON := Color("#3f4650")
 const BRONZE := Color("#b08d62")
 const LIT := Color("#9fe3e0")
-const TURN := TAU * 0.375
+## Half a spoke short of a repeat, so the turned wheel reads differently from the still one.
+const TURN := TAU * 0.3125
 
 var _wheel: Node3D
 var _slack: Node3D
@@ -76,7 +77,7 @@ func set_used(on: bool) -> void:
 	_taut.visible = on
 	_lamp.emission_enabled = on
 	_lamp.emission = LIT
-	_lamp.emission_energy_multiplier = 2.0
+	_lamp.emission_energy_multiplier = 0.8
 	_lamp.albedo_color = LIT if on else Color("#1d2226")
 
 ## Alternate links stand flat and on edge.
