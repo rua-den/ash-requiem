@@ -49,11 +49,12 @@ var _chapter_name: Label
 var _chapter_receipt: Label
 var _chapter_time_note: Label
 var _chapter_combat_note: Label
-## The won chapter's Style Rank and the best one kept (`stats["chapter_style"]`); hidden otherwise.
+## The won chapter's Style Rank, the best one kept and the reward paid (`stats["chapter_style"]`); hidden otherwise.
 var _chapter_style_row: HBoxContainer
 var _chapter_rank_label: Label
 var _chapter_best_label: Label
 var _chapter_new_best: Label
+var _chapter_reward: Label
 var _chapter := false
 var _wait_for_release := false
 var _defeat := false
@@ -339,7 +340,7 @@ func _show_best(record: Dictionary) -> void:
 	best_label.text = text
 	new_best_label.visible = best_row.visible and bool(record.get("is_new_best", false))
 
-## `result` = {rank, best, is_new_best} of a won chapter, or empty. True when the row shows.
+## `result` = {rank, best, is_new_best, cinders, reward_unsaved} of a won chapter, or empty. True when the row shows.
 func _show_chapter_style(result: Dictionary) -> bool:
 	_chapter_style_row.visible = not result.is_empty()
 	if result.is_empty():
@@ -349,6 +350,11 @@ func _show_chapter_style(result: Dictionary) -> bool:
 	_chapter_rank_label.add_theme_color_override("font_color", (RANK_LOOK.get(rank, RANK_LOOK["D"]) as Array)[0])
 	_chapter_best_label.text = "BEST %s" % String(result.get("best", rank))
 	_chapter_new_best.visible = bool(result.get("is_new_best", false))
+	var paid := int(result.get("cinders", 0))
+	var unsaved := bool(result.get("reward_unsaved", false))
+	_chapter_reward.visible = unsaved or paid > 0
+	_chapter_reward.text = "REWARD NOT SAVED" if unsaved else "+%d CINDERS" % paid
+	_chapter_reward.add_theme_color_override("font_color", AshUiTheme.EMBER if unsaved else AshUiTheme.GOLD)
 	return true
 
 ## Writes this run's weapon Mastery (a won run is not otherwise saved until the arena is left) and names new ranks.
@@ -713,6 +719,9 @@ func _build_once() -> void:
 	_chapter_new_best.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_chapter_new_best.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
 	_chapter_style_row.add_child(_chapter_new_best)
+	_chapter_reward = _label("", 18, AshUiTheme.GOLD, true)
+	_chapter_reward.name = "ChapterReward"
+	_chapter_style_row.add_child(_chapter_reward)
 	_defeat_reason_row = HBoxContainer.new()
 	_defeat_reason_row.add_theme_constant_override("separation", 8)
 	_defeat_reason_row.visible = false

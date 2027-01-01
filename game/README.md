@@ -82,8 +82,10 @@ See the [playable opening, controls and media](campaign/README.md#playable-openi
   Normal is the authored fight.
 - **Chapter Style Rank** ([style/chapter](style/chapter/)): each map keeps the best rank of the current chapter run, a
   won chapter turns them into one rank and keeps the best in `user://chapter_style_r01.cfg`. Results show it; the finale
-  shows it after the epilogue. The formula is in [chapter_style_rules.tres](style/chapter/chapter_style_rules.tres)
-  (PROVISIONAL) and grants nothing.
+  shows it after the epilogue. The best rank pays a one-time Cinders reward per chapter (cumulative A 20, S 40, SS 80;
+  a better rank later pays the difference), recorded with the Cinders in `skills.cfg`. Results show what was paid; the
+  finale pays but does not show it yet. Formula and reward are in
+  [chapter_style_rules.tres](style/chapter/chapter_style_rules.tres) (PROVISIONAL). Practice and F6 previews pay nothing.
 
 ## Common changes
 

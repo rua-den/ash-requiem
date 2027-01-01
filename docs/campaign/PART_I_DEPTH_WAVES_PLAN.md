@@ -148,7 +148,7 @@ Mỗi lane một worktree, chạy `git merge main` trước, theo `ash-dev`, m�
 | R05-07 Difficulty chỉnh tốc độ, telegraph, recovery | hiện chỉ HP và damage; phải chạm timing từng địch/boss | Số cho Story/Hard; telegraph ngắn nhất cho phép |
 | R05-05 Mini-boss | mới có một ở sân phụ IV | Số lượng, chương nào, bắt buộc hay không, thưởng gì |
 | R05-08 Rematch boss | chưa có Hub | Hub là menu hay khu trong game; mở khi nào; không phát lại ấn/thưởng |
-| R02-05 Thưởng Style Rank theo chương | đã tính và lưu hạng, chưa thưởng | Thưởng gì (Cinders sẽ tăng income) |
+| R02-05 Thưởng Style Rank theo chương | thưởng Cinders TẠM TÍNH một lần mỗi chương theo hạng tốt nhất (A 20, S 40, SS 80, cộng dồn) | Chốt phần thưởng và số |
 | R01-04 Corruption | chưa có gì (R06 hoãn) | Công thức, hệ quả, cách giải |
 
 ## 7. Chưa kiểm được và rủi ro

@@ -1,7 +1,8 @@
 extends SmokeBase
 ## R02-05 chapter Style Rank: retry, death, cold Continue and replay never count a map twice, the best rank persists,
-## the store survives a corrupt file, and the scored Lab writes nothing. Run states are fixtures made through the
-## chapters' own save calls; no fight is played.
+## the store survives a corrupt file, and the scored Lab writes nothing. The chapter reward is paid once, a better rank
+## pays only the difference, previews and practice pay nothing and an unreadable profile is left alone. Run states are
+## fixtures made through the chapters' own save calls; no fight is played.
 
 const STYLE_PATH := "res://game/style/chapter/chapter_style.gd"
 const RULES_PATH := "res://game/style/chapter/chapter_style_rules.tres"
@@ -10,6 +11,7 @@ const RANKS: Array[String] = ["D", "C", "B", "A", "S", "SS"]
 class FakeRun extends RefCounted:
 	var cleared_groups: Dictionary = {}
 	var chapter_complete := false
+	var ending_pending := false
 
 var _style: GDScript
 var _path := ""
@@ -30,6 +32,9 @@ func _run() -> void:
 	_store()
 	await _two_maps()
 	await _preview_keeps_nothing()
+	_old_profile()
+	await _rewards()
+	await _unreadable_profile()
 	await _arena_lifecycle()
 	await _lab_writes_nothing()
 	_wipe(_path)
@@ -66,6 +71,8 @@ func _rules() -> void:
 	_check(rules.status == "PROVISIONAL", "the formula is labelled PROVISIONAL")
 	_check(rules.aggregate([3]) == 3 and rules.aggregate([2, 4]) == 3 and rules.aggregate([2, 5]) == 3,
 		"mean of the map ranks, rounded down")
+	_check(range(RANKS.size()).map(func(rank: int) -> int: return rules.cinder_reward(rank)) == [0, 0, 0, 20, 40, 80],
+		"only the top three ranks pay, cumulatively")
 
 func _store() -> void:
 	_check(_style.read_state() == {"best": {}, "maps": {}}, "missing file loads empty")
@@ -103,7 +110,8 @@ func _two_maps() -> void:
 	run.chapter_complete = true
 	var summary := {"outcome": "VICTORY"}
 	last.settle(summary)
-	_check(summary.get("chapter_style", {}) == {"rank": "A", "best": "A", "is_new_best": true},
+	_check(summary.get("chapter_style", {}) == {"rank": "A", "best": "A", "is_new_best": true, "cinders": 20,
+		"reward_unsaved": false},
 		"B and S maps make an A chapter: %s" % [summary.get("chapter_style")])
 	# Replay resets the run before the won arena leaves the tree.
 	run.chapter_complete = false
@@ -116,7 +124,8 @@ func _two_maps() -> void:
 	run.chapter_complete = true
 	summary = {"outcome": "VICTORY"}
 	again.settle(summary)
-	_check(summary.get("chapter_style", {}) == {"rank": "C", "best": "A", "is_new_best": false},
+	_check(summary.get("chapter_style", {}) == {"rank": "C", "best": "A", "is_new_best": false, "cinders": 0,
+		"reward_unsaved": false},
 		"a weaker replay keeps the best: %s" % [summary.get("chapter_style")])
 	again.free()
 	await process_frame
@@ -129,6 +138,7 @@ func _preview_keeps_nothing() -> void:
 	kept.cleared_groups["01a"] = true
 	node.free()
 	var before := FileAccess.get_file_as_bytes(_path)
+	_fresh_profile()
 	for won: bool in [false, true]:
 		var preview := VeyrChapter.Run.new()
 		preview.chapter_complete = won
@@ -140,7 +150,112 @@ func _preview_keeps_nothing() -> void:
 		_check(not summary.has("chapter_style"), "a previewed map shows no chapter rank")
 	_check(not before.is_empty() and FileAccess.get_file_as_bytes(_path) == before,
 		"a preview neither clears nor writes the real record")
+	_check(not FileAccess.file_exists(SkillProfile.config_path) and _balance() == 0, "a preview pays nothing")
 	_check(_style.standing(&"veyr_01") == {}, "no standing before a chapter is won")
+	await process_frame
+
+func _fresh_profile() -> void:
+	_wipe(SkillProfile.config_path)
+	SkillRuntime.profile = null
+
+## Cinders as a new session would read them.
+func _balance() -> int:
+	return SkillProfile.load_profile().cinders
+
+## A new one-map run of `chapter` won at `rank`, shown on Results. Returns what Results are handed.
+func _win(rank: int, chapter: StringName = &"veyr_01") -> Dictionary:
+	var run := FakeRun.new()
+	var node: Node = _style.new(chapter, 1, run, _stats(rank))
+	root.add_child(node)
+	run.cleared_groups["01a"] = true
+	run.chapter_complete = true
+	var summary := {"outcome": "VICTORY"}
+	node.settle(summary)
+	node.free()
+	return summary.get("chapter_style", {})
+
+## A profile written before chapter rewards existed.
+func _old_profile() -> void:
+	_fresh_profile()
+	var cfg := ConfigFile.new()
+	cfg.set_value("skills", "version", 1)
+	cfg.set_value("skills", "cinders", 137)
+	cfg.set_value("skills", "unlocked", {})
+	cfg.set_value("skills", "mastery_xp", {"edge": 12})
+	cfg.set_value("skills", "presets", {"kane": {"0": {}}})
+	cfg.set_value("skills", "weapon_levels", {"vesper": 2})
+	cfg.save(SkillProfile.config_path)
+	var before := FileAccess.get_file_as_bytes(SkillProfile.config_path)
+	var profile := SkillProfile.load_profile()
+	_check(profile.cinders == 137 and profile.mastery_xp == {"edge": 12} and profile.weapon_levels == {"vesper": 2}
+		and profile.presets == {"kane": {"0": {}}} and profile.chapter_rewards.is_empty(), "an old profile loads unchanged")
+	_check(FileAccess.get_file_as_bytes(SkillProfile.config_path) == before, "loading writes nothing")
+	_check(_win(1).get("cinders") == 0 and FileAccess.get_file_as_bytes(SkillProfile.config_path) == before,
+		"a rank that pays nothing leaves the profile alone")
+	_wipe(_path)
+	_check(_win(3).get("cinders") == 20, "an old profile is paid")
+	var paid := SkillProfile.load_profile()
+	_check(paid.cinders == 157 and paid.chapter_rewards == {"veyr_01": 20} and paid.mastery_xp == {"edge": 12}
+		and paid.weapon_levels == {"vesper": 2} and paid.presets == {"kane": {"0": {}}},
+		"paying keeps everything else")
+
+func _rewards() -> void:
+	_wipe(_path)
+	_fresh_profile()
+	_check(_win(2).get("cinders") == 0 and _balance() == 0, "B pays nothing")
+	_check(_win(3).get("cinders") == 20 and _balance() == 20, "first A pays 20")
+	_check(_win(3).get("cinders") == 0 and _balance() == 20, "replaying the A pays nothing")
+	SkillRuntime.profile = null
+	_check(_win(3).get("cinders") == 0 and _balance() == 20, "nor after a reload")
+	_check(_win(4).get("cinders") == 20 and _balance() == 40, "improving to S pays the difference")
+	_check(_win(5).get("cinders") == 40 and _balance() == 80, "SS pays the rest")
+	_check(_win(5).get("cinders") == 0 and _win(0).get("cinders") == 0 and _balance() == 80, "never more than 80")
+	_wipe(_path)
+	_check(_win(5).get("cinders") == 0 and _balance() == 80, "a lost style file cannot pay again")
+	_check(_win(4, &"garden").get("cinders") == 40 and _balance() == 120, "each chapter pays its own")
+
+	# A best kept from before rewards existed is owed on the next clear, whatever its rank.
+	_fresh_profile()
+	_style._write({"best": {"veyr_01": 4}, "maps": {}})
+	_check(_win(1).get("cinders") == 40 and _balance() == 40, "the standing best pays")
+
+	# Finale: no Results. Leaving the arena with the ending pending pays, and the epilogue can say how much.
+	_wipe(_path)
+	_fresh_profile()
+	var run := FakeRun.new()
+	var node := _visit(run, 1, 4)
+	run.cleared_groups["01a"] = true
+	run.ending_pending = true
+	node.free()
+	_check(_balance() == 40 and _style.standing(&"veyr_01") == {"rank": "S", "best": "S", "cinders": 40},
+		"a chapter that ends without Results is paid: %s" % [_style.standing(&"veyr_01")])
+	_check(_style.standing(&"veyr_01").cinders == 40 and _balance() == 40, "reading the standing pays nothing")
+	var again := _visit(run, 1, 4)
+	again.record()
+	again.free()
+	_check(_balance() == 40, "recording the same finished run again pays nothing")
+	await process_frame
+
+func _unreadable_profile() -> void:
+	for text: String in ["[skills\nnot a config \u0001", "[skills]\n\nversion=99\ncinders=5\n"]:
+		_wipe(_path)
+		_fresh_profile()
+		_write_text(SkillProfile.config_path, text)
+		var before := FileAccess.get_file_as_bytes(SkillProfile.config_path)
+		var result := _win(4)
+		_check(result.get("reward_unsaved") == true and result.get("cinders") == 0, "an unreadable profile is not paid")
+		_check(FileAccess.get_file_as_bytes(SkillProfile.config_path) == before, "and is not overwritten")
+
+	# A save that fails leaves the reward owed for the next clear.
+	_wipe(_path)
+	_fresh_profile()
+	var old_path := SkillProfile.config_path
+	SkillProfile.config_path = "user://chapter_style_no_such_dir/skills.cfg"
+	var failed := _win(4)
+	_check(failed.get("reward_unsaved") == true and SkillRuntime.current_profile().cinders == 0
+		and SkillRuntime.current_profile().chapter_rewards.is_empty(), "a failed save pays nothing in memory either")
+	SkillProfile.config_path = old_path
+	_check(_win(1).get("cinders") == 40 and _balance() == 40, "the next clear pays it")
 	await process_frame
 
 func _boot_foundry() -> Node:
@@ -163,6 +278,7 @@ func _clear_room(run: BragorChapter.Run, room: int) -> void:
 
 func _arena_lifecycle() -> void:
 	_wipe(_path)
+	_fresh_profile()
 	var old_save := BragorChapter.save_path
 	BragorChapter.save_path = "user://chapter_style_foundry_%d.cfg" % OS.get_process_id()
 	_wipe(BragorChapter.save_path)
@@ -209,10 +325,12 @@ func _arena_lifecycle() -> void:
 	_check(screen._chapter_style_row.visible and screen._chapter_rank_label.text == "S"
 		and screen._chapter_best_label.text == "BEST S" and screen._chapter_new_best.visible,
 		"the chapter's end shows its S as a new best")
+	_check(screen._chapter_reward.visible and screen._chapter_reward.text == "+40 CINDERS" and _balance() == 40,
+		"Results show the reward that was paid")
 	_check(not "Style" in screen._chapter_combat_note.text and "Best combo 4" in screen._chapter_combat_note.text,
 		"one Style rank on the screen: %s" % screen._chapter_combat_note.text)
 	_check(_best(BragorChapter.ID) == 4 and not screen._seal_col.visible and screen.economy_box.visible == false,
-		"best persisted; no Lab seal and no reward")
+		"best persisted; no Lab seal and no run income")
 	for dimensions: Vector2i in [Vector2i(1024, 576), Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = dimensions
 		await process_frame
@@ -234,6 +352,7 @@ func _arena_lifecycle() -> void:
 	screen = await _results(arena)
 	_check(screen._chapter_rank_label.text == "C" and screen._chapter_best_label.text == "BEST S"
 		and not screen._chapter_new_best.visible, "a weaker replay shows C against the standing S")
+	_check(not screen._chapter_reward.visible and _balance() == 40, "a replay pays and shows nothing")
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
 	await scene_changed
 	_check(_map_rank(BragorChapter.ID, 6) == 1 and _best(BragorChapter.ID) == 4, "leaving Results changes nothing")
@@ -254,3 +373,16 @@ func _lab_writes_nothing() -> void:
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
 	await scene_changed
 	_check(not FileAccess.file_exists(_path), "the scored Lab writes no chapter record")
+
+	_fresh_profile()
+	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
+	change_scene_to_file("res://game/playtest/playtest_arena.tscn")
+	await scene_changed
+	await _frames(10)
+	_earn(current_scene.stats, 5)
+	current_scene._on_encounter_completed()
+	await _results(current_scene)
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	await scene_changed
+	_check(not FileAccess.file_exists(_path) and not FileAccess.file_exists(SkillProfile.config_path),
+		"practice records and pays nothing")
