@@ -13,6 +13,8 @@ const PLAYER_HEIGHT := 1.8
 
 var def: AshGardenArrowDef
 var auto_step := true
+## An owner's extra bite on top of the Resource's damage.
+var damage_scale := 1.0
 var state := State.FLYING
 ## Set once, when the arrow is made. Nothing writes it again.
 var direction := Vector3.FORWARD
@@ -138,7 +140,7 @@ func _hit_test(from: Vector3, to: Vector3) -> bool:
 	if AshGardenShape.distance_to_segment(feet, AshGardenShape.flat(from), AshGardenShape.flat(to)) > def.hit_radius_m:
 		return false
 	# Guard faces the side the arrow comes from, wherever the nock is by now.
-	var result := AshGardenTarget.strike(_player, def.damage, motor.global_position - direction, _attacker, _attacker_id, "garden_arrow", true)
+	var result := AshGardenTarget.strike(_player, def.damage * damage_scale, motor.global_position - direction, _attacker, _attacker_id, "garden_arrow", true)
 	if result == "dodge" or result == "invulnerable" or result == "ignored":
 		slipped = true
 		return false

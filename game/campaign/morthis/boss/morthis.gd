@@ -6,7 +6,8 @@ extends AshTargetCandidate
 ## (last_knot, then knot_cut), and the closing blow subdues him. He is never killed.
 ##
 ## He raises nothing himself: `wants_string` asks, whoever hears it spawns a strung body and answers `string_raised`.
-## One attack at a time: finger lines, the toll, and from phase two the tug. Every wait has a bound.
+## One attack at a time: finger lines, the toll, and from phase two the tug, in no set order. Lines and toll are now
+## and then followed straight away by the other. Every wait has a bound.
 ##
 ## Using him: setup(player, director, id, delay, center), add_child, put him on the floor, set string_spots and
 ## extra_strings, add him to the player's targets, connect the signals, then begin().
@@ -26,13 +27,13 @@ const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Body := preload("res://game/campaign/morthis/boss/morthis_body.gd")
 const Tells := preload("res://game/campaign/morthis/boss/morthis_tells.gd")
 const FIXED_TAG := "0730"
-const RECOVERY_TICKS := 40.0
+const RHYTHM_SALT := 0x4D52
 const FINGER := &"finger_lines"
 const TOLL := &"toll"
 const TUG := &"tug"
 ## The ear can tell the blows apart before the eye has read the floor.
 const TELL_PITCH := {FINGER: 1.0, TOLL: 0.7, TUG: 1.4}
-const CYCLES: Array = [[FINGER, TOLL, FINGER], [FINGER, TUG, TOLL, TUG]]
+const KITS: Array = [[FINGER, TOLL], [FINGER, TUG, TOLL]]
 const HURT_LAYER := 1 << 4
 
 @export var tuning: AshMorthisTuning = preload("res://game/campaign/morthis/boss/morthis_tuning.tres")
@@ -63,7 +64,16 @@ var _ticks := 0.0
 var _rest := 0.0
 var _waited := 0.0
 var _reserved := false
-var _next := 0
+## The attack rolled and waiting for its turn, &"" when none.
+var _planned := &""
+## The follow-up blow waiting out its short gap.
+var _chain := &""
+## The tell under way is a follow-up, so nothing follows it.
+var _chained := false
+## Length of the tell under way and the waver on the gaps after it, in ticks.
+var _length := 0.0
+var _gap_roll := 0.0
+var _rhythm: AshBossRhythm
 var _raises := 0
 var _aim := Vector3.FORWARD
 var _tugged: Node3D
@@ -311,7 +321,7 @@ func _on_floor() -> void:
 	elif phase == 1:
 		_cancel_attack()
 		phase = 2
-		_next = 0
+		_planned = &""
 		_enter(State.GATE)
 		phase_changed.emit(phase)
 	else:
@@ -342,7 +352,12 @@ func _physics_process(delta: float) -> void:
 			_hold_turn()
 			_tell()
 		State.RECOVERY:
-			if _ticks >= RECOVERY_TICKS:
+			if _chain != &"":
+				_hold_turn()
+				if _ticks >= tuning.followup_gap_ticks:
+					_enter(State.IDLE)
+					_follow_up()
+			elif _ticks >= tuning.recovery_ticks + _gap_roll:
 				_enter(State.IDLE)
 		State.KNEEL:
 			if _ticks >= tuning.kneel_ticks:
@@ -400,12 +415,12 @@ func _idle(delta: float, step: float) -> void:
 	AshEnemyMotion.face(self, to.normalized(), delta, 4.0)
 	_walk(to, delta)
 	_rest += step
-	if not auto_attack or _rest < (tuning.rest_ticks if phase == 1 else tuning.rest_ticks_phase_two):
+	if not auto_attack or _rest < (tuning.rest_ticks if phase == 1 else tuning.rest_ticks_phase_two) + _gap_roll:
 		return
 	var next := _choose(foot)
 	if not _my_turn(step):
 		return
-	_next += 1  # a blow that cannot start is passed over, never waited on
+	_planned = &""  # a blow that cannot start is passed over, never waited on
 	if not perform(next):
 		_release_turn()
 
@@ -426,16 +441,31 @@ func _walk(to_player: Vector3, delta: float) -> void:
 	body.walking = at.distance_to(global_position) > 0.001
 	global_position = at
 
+func _dice() -> AshBossRhythm:
+	if _rhythm == null:
+		_rhythm = AshBossRhythm.new(RHYTHM_SALT)
+	return _rhythm
+
 func _choose(foot: Vector3) -> StringName:
-	var cycle: Array = CYCLES[phase - 1]
-	var next: StringName = cycle[_next % cycle.size()]
-	if next == TUG and _tug_body(foot) == null:
+	if _planned == &"":
+		_planned = _dice().pick(KITS[phase - 1])
+	if _planned == TUG and _tug_body(foot) == null:
 		return FINGER
-	if next == TOLL:
-		var fallen := strung_bodies().any(func(b: Node) -> bool: return b.is_slack() and not b.uncuttable)
-		if not fallen and Vector2(foot.x - global_position.x, foot.z - global_position.z).length() > tuning.toll_radius_m + 1.0:
-			return FINGER
-	return next
+	if _planned == TOLL and not _toll_worth(foot):
+		return FINGER
+	return _planned
+
+## The toll is for someone near him or for raising the fallen.
+func _toll_worth(foot: Vector3) -> bool:
+	var fallen := strung_bodies().any(func(b: Node) -> bool: return b.is_slack() and not b.uncuttable)
+	return fallen or Vector2(foot.x - global_position.x, foot.z - global_position.z).length() <= tuning.toll_radius_m + 1.0
+
+## The second knock: the turn is still his, and the tell is shorter but whole.
+func _follow_up() -> void:
+	var next := _chain
+	_chain = &""
+	if not perform(next, true):
+		_release_turn()
 
 ## The standing string body farthest from Kane: its lane is the longest to read.
 func _tug_body(foot: Vector3) -> Node3D:
@@ -477,8 +507,8 @@ func _hold_turn() -> void:
 func holds_turn() -> bool:
 	return _reserved
 
-## Starts `name` now if he is idle.
-func perform(p_name: StringName) -> bool:
+## Starts `name` now if he is idle; `quick` is the follow-up's shorter tell.
+func perform(p_name: StringName, quick := false) -> bool:
 	var foot: Variant = _player_position()
 	if state != State.IDLE or foot == null:
 		return false
@@ -486,9 +516,16 @@ func perform(p_name: StringName) -> bool:
 	to.y = 0.0
 	_aim = AshGardenShape.flat_dir(to)
 	var floor_at := Vector3(global_position.x, _center.y, global_position.z)
+	var base: float = tuning.followup_tell_ticks if quick else {FINGER: tuning.finger_tell_ticks,
+		TOLL: tuning.toll_tell_ticks, TUG: tuning.tug_tell_ticks}[p_name]
+	_length = base + _dice().ticks(0, tuning.tell_jitter_ticks)
+	if not quick and _dice().chance(tuning.delay_chance):
+		_length += _dice().ticks(tuning.delay_min_ticks, tuning.delay_max_ticks)
+	_gap_roll = _dice().ticks(-tuning.gap_jitter_ticks, tuning.gap_jitter_ticks)
+	_chained = quick
 	if p_name == TUG:
 		_tugged = _tug_body(foot)
-		if _tugged == null or not _tugged.fling(foot, tuning.tug_tell_ticks, tuning.tug_damage):
+		if _tugged == null or not _tugged.fling(foot, _length, tuning.tug_damage):
 			return false
 	rotation.y = AshGardenShape.yaw_of(_aim)
 	attack = p_name
@@ -503,7 +540,7 @@ func perform(p_name: StringName) -> bool:
 	return true
 
 func _tell_length() -> float:
-	return tuning.finger_tell_ticks if attack == FINGER else tuning.toll_tell_ticks
+	return _length
 
 func _tell() -> void:
 	if attack == TUG:
@@ -515,8 +552,14 @@ func _tell() -> void:
 	if _ticks < length:
 		return
 	_strike()
+	var other := TOLL if attack == FINGER else FINGER
+	var foot: Variant = _player_position()
+	if auto_attack and not _chained and foot != null and _dice().chance(tuning.followup_chance) \
+			and (other == FINGER or _toll_worth(foot)):
+		_chain = other
 	attack = &""
-	_release_turn()
+	if _chain == &"":
+		_release_turn()
 	_enter(State.RECOVERY)
 
 func _strike() -> void:
@@ -540,6 +583,7 @@ func _release_turn() -> void:
 
 func _end_attack() -> void:
 	attack = &""
+	_chain = &""
 	_rest = 0.0
 	_waited = 0.0
 	tells.clear()

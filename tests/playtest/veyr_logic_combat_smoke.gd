@@ -123,45 +123,86 @@ func _test_boss() -> void:
 	var boss: AshElite = _make_enemy(BossScene, 3)
 	_check(boss.get_meta("campaign_boss_id", "") == &"varkhan", "boss retains campaign identity")
 	_hero.motor.position = Vector3(0, 0.9, -1.9)
-	boss._pick_kind(1.9)
+	boss._kind = "veyr_slam"
 	boss._close(TEST_TICK, Vector3.FORWARD, 1.9)
 	var arc: Node3D = boss.get_node("BladeFan")
 	var embers: MeshInstance3D = arc.get_node("ForgeEmbers")
-	_check(boss.get_state_label() == "blade_slam" and arc.visible, "Varkhan's first close attack is the directed slam")
+	_check(boss.get_state_label() == "blade_slam" and arc.visible, "Varkhan winds up the directed slam")
 	_check(not embers.visible, "the forge contact has no embers during the tell")
 	var left: Vector3 = Vector3(-1.0, 0.9, -1.9)
 	var right: Vector3 = Vector3(1.0, 0.9, -1.9)
 	_check(not bool(arc.call("contains", left)) and bool(arc.call("contains", right)), "first Varkhan fan leaves the camera-left gap")
 	_hero.motor.position = left
-	var impact_ticks: int = ceili(Tuning.boss_windup / TEST_TICK) + 1
+	var impact_ticks: int = ceili(boss._windup_len / TEST_TICK) + 1
 	_step(boss, impact_ticks)
 	_check(embers.is_visible_in_tree() and embers.mesh.get_surface_count() == 1
 		and (embers.global_position - arc.global_position).is_equal_approx(Vector3.FORWARD * 1.35),
 		"the committed blade slam draws one local ember spray at the locked floor contact")
-	_step(boss, 80 - impact_ticks)
+	_step(boss, 12)
 	_check(_hero.attacks.is_empty() and boss.state == AshGrunt.State.RECOVERY, "Varkhan's blade pins after a missed slam")
 	_check(not embers.is_visible_in_tree(), "the forge embers do not linger into the punish window")
 	var hit: Dictionary = boss.receiver.apply_damage(HIT)
 	_check(is_equal_approx(hit["damage"], 14.0), "Varkhan's pin exposes the chest")
 	_hero.motor.position = Vector3(0, 0.9, -1.9)
 	boss._end_attack()
-	boss._pick_kind(1.9)
-	boss._begin_windup(boss._kind)
-	_check(boss.get_state_label() == "sweep", "sweep remains in the boss cycle")
+	boss._begin_windup("sweep")
+	_check(boss.get_state_label() == "sweep", "sweep remains one of the boss attacks")
 	boss._apply_visuals()
 	_check(boss.get_node_or_null("BellSweepBoundary") == null, "Varkhan sweeps without a boundary overlay")
 	boss._end_attack()
-	boss._pick_kind(1.9)
-	boss._begin_windup(boss._kind)
+	boss._begin_windup("combo")
 	_check(boss.get_state_label() == "windup", "regular blade combo remains available")
 	boss._end_attack()
-	boss._pick_kind(1.9)
-	boss._begin_windup(boss._kind)
+	boss._begin_windup("veyr_slam")
 	_check(bool(arc.call("contains", left)) and not bool(arc.call("contains", right)), "second directed slam mirrors the gap")
 	boss._end_attack()
 	boss._pick_kind(6.0)
 	_check(boss._kind == "lunge", "Varkhan's existing rush remains available at range")
 	boss.free()
+	_test_boss_rhythm()
+
+## One seeded fight's choices: the attack, its windup, its gap, and whether a combo was chased by a sweep.
+func _boss_script(seed_value: int) -> Array:
+	PlaytestSession.fixed_seed = seed_value
+	var boss: AshElite = _make_enemy(BossScene, 3)
+	var rolls: Array = []
+	for i: int in 40:
+		boss._pick_kind(1.9)
+		boss._begin_windup(boss._kind)
+		var roll: Array = [boss.last_kind, snappedf(boss._windup_len, 0.001), snappedf(boss._recovery_len(), 0.001), false]
+		if boss.last_kind == "combo":
+			boss._combo_idx = AshElite.COMBO_HITS
+			boss._finish_active()
+			roll[3] = boss.state == AshGrunt.State.WINDUP and boss.last_kind == "sweep"
+			if roll[3]:
+				roll.append(snappedf(boss._windup_len, 0.001))
+		boss._end_attack()
+		rolls.append(roll)
+	boss.free()
+	PlaytestSession.fixed_seed = -1
+	return rolls
+
+func _test_boss_rhythm() -> void:
+	var first: Array = _boss_script(27)
+	_check(first == _boss_script(27), "the same seed replays Varkhan's choices and timing")
+	_check(first != _boss_script(28), "another seed fights differently")
+	var slam_windups: Dictionary = {}
+	var combos: Dictionary = {}
+	var shortest: float = INF
+	var openers: Dictionary = {}
+	for seed_value: int in 12:
+		var rolls: Array = _boss_script(seed_value)
+		openers[rolls[0][0]] = true
+		for roll: Array in rolls:
+			shortest = minf(shortest, float(roll[1]) if roll.size() < 5 else minf(roll[1], roll[4]))
+			if roll[0] == "veyr_slam":
+				slam_windups[roll[1] >= Tuning.boss_windup + Tuning.varkhan_delay_min_ticks / 60.0] = true
+			if roll[0] == "combo":
+				combos[roll[3]] = true
+	_check(openers.size() == 3, "no fixed opening: slam, sweep or combo")
+	_check(slam_windups.size() == 2, "some slams hang before they fall, some do not")
+	_check(combos.size() == 2, "a sweep only sometimes chases the third cut")
+	_check(shortest >= 0.35, "no Varkhan windup is shorter than 0.35 s (shortest %.2f)" % shortest)
 
 func _test_hazard() -> void:
 	var hazard: Hazard = Hazard.new()

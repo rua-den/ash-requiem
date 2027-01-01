@@ -17,6 +17,8 @@ const SIGHT_RETRIES := 4
 
 var def: AshGardenLowArcDef
 var auto_step := true
+## An owner's extra bite on top of the Resource's damage.
+var damage_scale := 1.0
 var phase := Phase.WARN
 var age_ticks := 0.0
 var warn_ticks := 0.0
@@ -80,7 +82,7 @@ func _strike() -> void:
 		if AshGardenTarget.feet_height(motor, global_position.y) >= def.clear_height_m:
 			outcome = "jump"
 		else:
-			outcome = AshGardenTarget.strike(_player, def.damage, global_position, _attacker, _attacker_id, def.attack_tag)
+			outcome = AshGardenTarget.strike(_player, def.damage * damage_scale, global_position, _attacker, _attacker_id, def.attack_tag)
 	struck.emit(outcome)
 
 ## Not a level below, and not behind a wall or a prop. Bodies that move (Kane, enemies) block nothing.

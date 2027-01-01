@@ -1,6 +1,6 @@
 extends "res://game/campaign/maps/varkhan.gd"
-## Retains the Varkhan scene, rush, and bell sweep. Every three close attacks
-## he pins the blade and exposes the chest after a directed slam.
+## Retains the Varkhan scene, rush, and bell sweep. Up close he also rolls a
+## directed slam that pins the blade and exposes the chest.
 
 const SlamArc := preload("res://game/campaign/veyr/logic/slam_arc.gd")
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
@@ -8,7 +8,7 @@ const SLAM := "veyr_slam"
 
 var _arc: SlamArc
 var _exposure: Label3D
-var _close_attacks_started: int = 0
+var _slams_started: int = 0
 
 func _ready() -> void:
 	_arc = SlamArc.new()
@@ -21,28 +21,17 @@ func _ready() -> void:
 
 func reset_for_reuse() -> void:
 	super.reset_for_reuse()
-	_close_attacks_started = 0
+	_slams_started = 0
 	if _arc != null:
 		_arc.hide()
 	if _exposure != null:
 		_exposure.hide()
 
-func _pick_kind(dist: float) -> void:
-	if dist > LUNGE_MIN_DIST:
-		_kind = "lunge"
-	else:
-		match _close_attacks_started % 3:
-			0:
-				_kind = SLAM
-			1:
-				_kind = "sweep"
-			2:
-				_kind = "combo"
+func _close_kinds() -> Array:
+	return [SLAM, "sweep", "combo"]
 
 func _begin_windup(kind: String) -> void:
 	if kind != SLAM:
-		if kind != "lunge":
-			_close_attacks_started += 1
 		super._begin_windup(kind)
 		return
 	var target: Variant = _player_position()
@@ -50,9 +39,9 @@ func _begin_windup(kind: String) -> void:
 	if aim.is_zero_approx():
 		aim = -global_transform.basis.z
 	rotation.y = atan2(-aim.x, -aim.z)
-	var safe_side: int = _arc.camera_left(aim) * (1 if _close_attacks_started % 2 == 0 else -1)
+	var safe_side: int = _arc.camera_left(aim) * (1 if _slams_started % 2 == 0 else -1)
 	_arc.arm(global_position, aim, TUNING.boss_slam_reach, safe_side)
-	_close_attacks_started += 1
+	_slams_started += 1
 	_kind = SLAM
 	last_kind = SLAM
 	attacks_started += 1
@@ -62,6 +51,7 @@ func _begin_windup(kind: String) -> void:
 	last_was_punish = false
 	state = State.WINDUP
 	_timer = 0.0
+	_roll_beat(true)
 	attack_telegraphed.emit(self, _windup_len)
 
 func _attack_tag() -> String:
@@ -105,7 +95,7 @@ func _end_attack() -> void:
 		_exposure.hide()
 
 func _recovery_len() -> float:
-	return TUNING.boss_recovery if last_kind == SLAM else super._recovery_len()
+	return _gap(TUNING.boss_recovery) if last_kind == SLAM else super._recovery_len()
 
 func _apply_visuals() -> void:
 	super._apply_visuals()

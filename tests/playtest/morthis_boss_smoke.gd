@@ -14,6 +14,7 @@ var _bot: RefCounted
 var _outcomes: Array[String] = []
 
 func _run() -> void:
+	PlaytestSession.fixed_seed = 27 # the answers below run against one fixed set of rolls
 	_room = ROOM.instantiate() as Node3D
 	_room.with_boss = false
 	root.add_child(_room)
@@ -32,6 +33,7 @@ func _run() -> void:
 	await _fight_through()
 	await _bounds()
 	await _turns()
+	await _rhythm()
 	var route: Resource = load("res://game/campaign/morthis/route/morthis_route_tuning.tres")
 	_check(AshMorthisTuning.new().knot_timeout_ticks > route.knot_auto_mark_ticks + route.knot_hesitate_ticks
 		+ route.knot_shot_ticks + route.knot_arrow_ticks, "he never cuts the last knot before her arrow can")
@@ -129,8 +131,8 @@ func _answers(attack: StringName) -> void:
 		await _frames(16)
 		_key(KEY_L, false)
 		if answer == "none":
-			var damage: float = {AshMorthis.FINGER: 14.0, AshMorthis.TOLL: 18.0, AshMorthis.TUG: 16.0}[attack]
-			_check(is_equal_approx(health - _player.health, damage), "%s unanswered deals %.0f (%.0f)" % [attack, damage, health - _player.health])
+			var damage: float = {AshMorthis.FINGER: 16.1, AshMorthis.TOLL: 20.7, AshMorthis.TUG: 18.4}[attack]
+			_check(is_equal_approx(health - _player.health, damage), "%s unanswered deals %.1f (%.1f)" % [attack, damage, health - _player.health])
 		elif answer == "guard":
 			_check(_outcomes.any(func(o: String) -> bool: return o == "guard" or o == "perfect_guard") and not _outcomes.has("hit"),
 				"%s is answered by guarding %s" % [attack, _outcomes])
@@ -197,8 +199,8 @@ func _strings_protect() -> void:
 	_tap(KEY_K)
 	await _frames(60)
 	await _blow(9999.0)
-	_check(_boss.receiver.health == 720.0 and _boss._refused_instance != -1, "no hit lands, and it is said (%.0f)" % _boss.receiver.health)
-	_check(not _boss.receive_issen("true", {"damage": 60.0}).killed and _boss.receiver.health == 720.0, "nor an Issen")
+	_check(_boss.receiver.health == 900.0 and _boss._refused_instance != -1, "no hit lands, and it is said (%.0f)" % _boss.receiver.health)
+	_check(not _boss.receive_issen("true", {"damage": 60.0}).killed and _boss.receiver.health == 900.0, "nor an Issen")
 	var puppets := _boss.strung_bodies()
 	puppets[0].receiver.apply_damage({"damage": 999.0, "style_event": "light_finish_hit"})
 	puppets[1].receiver.apply_damage({"damage": 999.0, "style_event": "heavy_neutral_hit"})
@@ -208,7 +210,7 @@ func _strings_protect() -> void:
 	await _frames(4)
 	_check(_boss.state == State.KNEEL and not _boss.is_protected(), "the last string cut, he kneels")
 	await _blow(20.0)
-	_check(_boss.receiver.health == 700.0, "and can be hurt")
+	_check(_boss.receiver.health == 880.0, "and can be hurt")
 	var knelt: int = await _until(func() -> bool: return _boss.state != State.KNEEL, 400)
 	await _frames(40)
 	_check(knelt > 225 and knelt <= 242 and _boss.strung_bodies().size() == 2, "240 ticks, then two more strings (%d)" % knelt)
@@ -228,9 +230,9 @@ func _fight_through() -> void:
 		_cut_all()
 		await _until(func() -> bool: return _boss.state == State.KNEEL, 30)
 		await _blow(9999.0)
-		_check(_boss.receiver.health == 360.0 and _boss.phase == 2 and _boss.state == State.GATE, "the gate holds against 9999")
+		_check(_boss.receiver.health == 450.0 and _boss.phase == 2 and _boss.state == State.GATE, "the gate holds against 9999")
 		await _blow(9999.0)
-		_check(_boss.receiver.health == 360.0, "and against the next")
+		_check(_boss.receiver.health == 450.0, "and against the next")
 		await _until(func() -> bool: return _boss.strung_bodies().size() == 3, 200)
 		var fixed: Node3D = _boss._fixed()
 		_check(fixed != null and fixed.uncuttable and _boss.knot_point().y > 3.0, "phase two has plate 0730")
@@ -322,3 +324,75 @@ func _turns() -> void:
 			overlap += int(telling and swinging)
 		await physics_frame
 	_check(tells > 60 and swings > 60 and overlap == 0, "one attack at a time (%d tell, %d swing, %d both)" % [tells, swings, overlap])
+
+# ---- the dice ----------------------------------------------------------------
+
+## Fourteen turns of one seeded second phase: the blow, its tell, its gap and whether a second knock followed.
+func _script(seed_value: int) -> Array:
+	await _stage()
+	PlaytestSession.fixed_seed = seed_value
+	_boss._rhythm = null
+	_boss._planned = &""
+	_boss.phase = 2
+	_room.place_player(_boss.global_position + Vector3(0, 0, 3.0))
+	await _frames(2)
+	var rolls: Array = []
+	# No frame passes inside the loop, so his own clock never joins in.
+	_boss.auto_attack = true
+	for i in 14:
+		_player.health = _player.max_health
+		var chosen := _boss._choose(_player.motor.global_position)
+		_boss._planned = &""
+		if not _boss.perform(chosen):
+			continue
+		var roll: Array = [chosen, _boss._length, _boss._gap_roll, &""]
+		if chosen != AshMorthis.TUG:
+			_boss._ticks = _boss._length
+			_boss._tell()
+			roll[3] = _boss._chain
+		rolls.append(roll)
+		_boss._end_attack()
+		_boss._enter(State.IDLE)
+	_boss.auto_attack = false
+	return rolls
+
+func _rhythm() -> void:
+	var first := await _script(27)
+	_check(first == await _script(27), "the same seed replays his choices and timing")
+	_check(first != await _script(28), "another seed fights differently")
+	var tuning := _boss.tuning
+	var blows := {}
+	var held := {}
+	var knocks := {}
+	var shortest := INF
+	for seed_value in 6:
+		for roll: Array in await _script(seed_value):
+			blows[roll[0]] = true
+			shortest = minf(shortest, roll[1])
+			if roll[0] == AshMorthis.FINGER:
+				held[roll[1] >= tuning.finger_tell_ticks + tuning.delay_min_ticks] = true
+			if roll[0] != AshMorthis.TUG:
+				knocks[roll[3] != &""] = true
+	_check(blows.size() == 3, "the second phase draws on all three blows")
+	_check(held.size() == 2, "some lines hang before they fall, some do not")
+	_check(knocks.size() == 2, "a second knock only sometimes follows")
+	_check(shortest >= 21.0 and tuning.followup_tell_ticks >= 21.0, "no tell under 0.35 s (shortest %.0f ticks)" % shortest)
+	PlaytestSession.fixed_seed = 27
+	# Left to fight, the second knock lands with its own whole tell while the turn stays his.
+	await _stage()
+	_boss.tuning = _boss.tuning.duplicate()
+	_boss.tuning.followup_chance = 1.0
+	_room.place_player(_boss.global_position + Vector3(0, 0, 3.0))
+	await _frames(2)
+	_boss.auto_attack = true
+	_check(_boss.perform(AshMorthis.FINGER), "lines open the pair")
+	await _until(func() -> bool: return _boss.state == State.RECOVERY, 200)
+	_check(_boss.holds_turn(), "the turn stays his between the two")
+	var waited: int = await _until(func() -> bool: return _boss.state == State.TELL, 60)
+	_check(_boss.attack == AshMorthis.TOLL and _boss._length >= 42.0 and waited <= 14,
+		"the toll follows after %d ticks with a %.0f tick tell" % [waited, _boss._length])
+	await _until(func() -> bool: return _boss.state == State.RECOVERY, 200)
+	_check(_boss._chain == &"" and not _boss.holds_turn(), "and nothing follows the follow-up")
+	_boss.auto_attack = false
+	_player.health = _player.max_health
+

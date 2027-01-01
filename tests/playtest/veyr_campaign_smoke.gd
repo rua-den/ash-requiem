@@ -228,7 +228,7 @@ func _run() -> void:
 	var hp_before_fall := boss_hp.health
 	(boss as Node3D).global_position.y = -50.0
 	second._enforce_bounds()
-	_check(second.grunts.has(boss) and boss_hp.health == hp_before_fall and boss_hp.max_health == 560.0
+	_check(second.grunts.has(boss) and boss_hp.health == hp_before_fall and boss_hp.max_health == 700.0
 		and (boss as Node3D).global_position.y > -1.0 and second.kills == 12 and not second.finished,
 		"Boss ring-out recovers the same live opponent, never HP, kills or victory")
 	await _clear_until(second, 13)
