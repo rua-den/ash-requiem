@@ -140,16 +140,16 @@ Mỗi lane một worktree, chạy `git merge main` trước, theo `ash-dev`, m�
 | T8 | Nội dung 15 bước mới, đội hình địch | Spec của từng chương |
 | T9 | Địch đoạn mới rơi soul nhưng không ra Cinders | cờ trong Spec |
 
-## 6. Đã chốt nhưng CHƯA làm
+## 6. Cập nhật sau đợt triển khai: phần đã có và phần còn chờ
 
-| Mục | Còn thiếu | Chờ quyết định gì |
+| Mục | Đã có trong code | Còn chờ |
 | --- | --- | --- |
-| R04 Kagari đồng hành đầy đủ (cung gây sát thương, AI tự chọn, một nút ngữ cảnh, Time Stop, Bond) | spec damage/credit, ADR cho chương ngoài Morthis, AI, interrupt | Kill/Style/soul tính cho ai; chương nào mở; Bond tăng bằng gì |
-| R05-07 Difficulty chỉnh tốc độ, telegraph, recovery | hiện chỉ HP và damage; phải chạm timing từng địch/boss | Số cho Story/Hard; telegraph ngắn nhất cho phép |
-| R05-05 Mini-boss | mới có một ở sân phụ IV | Số lượng, chương nào, bắt buộc hay không, thưởng gì |
-| R05-08 Rematch boss | chưa có Hub | Hub là menu hay khu trong game; mở khi nào; không phát lại ấn/thưởng |
+| R04 Kagari | Sau Morthis, Kagari tự chọn mục tiêu thường, bắn cung không kết liễu, bị ngắt và nhận Bond; trong Morthis vẫn không gây sát thương | Chơi thử và chốt số tạm, không mở thêm chương trong RC |
+| R05-07 Difficulty chỉnh tốc độ, telegraph, recovery | Story/Normal/Hard chỉnh cả HP, damage, tốc độ di chuyển, wind-up và recovery | Số cho Story/Hard; telegraph ngắn nhất cho phép |
+| R05-05 Mini-boss | Có ở sân phụ IV–VIII, không bắt buộc, thưởng lore | Chơi thử và chốt độ khó, phần thưởng |
+| R05-08 Rematch boss | Có mục Boss Rematch ở menu cho boss đã hạ, không trả ấn/thưởng | Chưa có Hub; không thêm Hub vào RC |
 | R02-05 Thưởng Style Rank theo chương | thưởng Cinders TẠM TÍNH một lần mỗi chương theo hạng tốt nhất (A 20, S 40, SS 80, cộng dồn) | Chốt phần thưởng và số |
-| R01-04 Corruption | chưa có gì (R06 hoãn) | Công thức, hệ quả, cách giải |
+| R01-04 Corruption | Chết trong campaign tăng mức, giảm sinh lực và tăng Demon Energy; Story không giảm sinh lực. Thắng chương hoặc chơi lại chương I thì xoá mức | Chơi thử và chốt số tạm |
 
 ## 7. Chưa kiểm được và rủi ro
 

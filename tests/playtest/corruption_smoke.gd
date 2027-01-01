@@ -38,6 +38,7 @@ func _run() -> void:
 	await _new_game()
 	await _later_chapter()
 	await _excluded()
+	await _rematch_excluded()
 	await _switched_off()
 
 	for file: String in files:
@@ -193,11 +194,26 @@ func _weakened(arena: Node, level: int, label: String, vitality := true) -> void
 	_check(is_equal_approx(arena.player.demon_energy.gain_scale, 1.0 + 0.08 * level), "%s: Demon Energy gain" % label)
 	_shows(arena, level, label)
 
+## A filtered sequence from this arena's JSONL, in on-disk order. Never read a different session.
+func _events(path: String) -> Array:
+	var events := []
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		var row: Variant = JSON.parse_string(line)
+		if row is Dictionary and row.get("event") == "corruption":
+			events.append([row.get("reason"), row.get("level")])
+	return events
+
+func _expect_log(arena: Node, expected: Array, label: String) -> void:
+	arena.logger.flush_now()
+	var events := _events(arena.logger.log_path)
+	_check(events == expected, "%s: Corruption JSONL %s (expected %s)" % [label, events, expected])
+
 func _campaign() -> void:
 	GameSettings.set_difficulty(&"normal")
 	var arena := await _boot_veyr(true)
 	_base_health = arena.player.max_health
 	_weakened(arena, 0, "first spawn")
+	_expect_log(arena, [["arena_start", 0]], "first spawn")
 	await _die(arena)
 	_check(_level() == 1, "a death saves level 1: %d" % _level())
 	_shows(arena, 1, "at the death")
@@ -205,9 +221,11 @@ func _campaign() -> void:
 	for i in 4:
 		await process_frame
 	_check(_level() == 1, "one death counts once")
+	_expect_log(arena, [["arena_start", 0], ["death", 1]], "one death counts once")
 	arena = await _retry(arena)
 	_check(_level() == 1, "Retry adds nothing")
 	_weakened(arena, 1, "retry")
+	_expect_log(arena, [["arena_start", 1]], "new retry session")
 	await _die(arena)
 	arena = await _retry(arena)
 	_weakened(arena, 2, "second death")
@@ -230,9 +248,12 @@ func _chapter_win() -> void:
 		await process_frame
 	_check(_level() == 0, "winning a chapter clears it")
 	_shows(arena, 0, "after the win")
+	var won_path: String = arena.logger.log_path
+	_expect_log(arena, [["arena_start", 2], ["chapter_win", 0]], "Results win")
 	# A chapter that becomes won without reaching Results (the finale) clears on leaving.
 	_seed_level(3)
 	arena = await _boot_veyr()
+	_check(_events(won_path) == [["arena_start", 2], ["chapter_win", 0]], "closing Results adds no second win")
 	VeyrChapter.run.chapter_complete = true
 	await _to_menu()
 	_check(_level() == 0, "a chapter won without Results clears it on leaving")
@@ -243,6 +264,7 @@ func _new_game() -> void:
 	var arena := await _boot_veyr(true)
 	_check(_level() == 3, "the file is rewritten only when the new run's arena is left or a death lands")
 	_weakened(arena, 0, "Chapter I started over")
+	_expect_log(arena, [["arena_start", 0]], "new campaign applied zero despite saved three")
 	await _to_menu()
 	_check(_level() == 0, "and the old level is dropped from the file")
 
@@ -280,8 +302,24 @@ func _excluded() -> void:
 		for i in 6:
 			await process_frame
 		_check(FileAccess.get_file_as_bytes(_path) == before, "%s: a win clears nothing" % mode)
+		_expect_log(arena, [], mode)
 	PlaytestSession.endless = false
 	PlaytestSession.tutorial = false
+
+func _rematch_excluded() -> void:
+	await _to_menu()
+	var files := DirAccess.get_files_at(PlaytestLogger.log_dir)
+	var before := FileAccess.get_file_as_bytes(_path)
+	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
+	BossRematch.chapter = VeyrChapter.ID
+	CampaignBook.chapter = VeyrChapter.ID
+	var arena := await _boot("res://game/campaign/maps/map_two.tscn")
+	_weakened(arena, 0, "boss rematch")
+	await _die(arena)
+	_check(arena.logger.log_path.is_empty(), "boss rematch never opens a session log")
+	await _to_menu()
+	_check(DirAccess.get_files_at(PlaytestLogger.log_dir) == files and FileAccess.get_file_as_bytes(_path) == before,
+		"boss rematch death and exit add no log or Corruption save")
 
 func _switched_off() -> void:
 	var rules: AshCorruptionRules = Corruption.rules
@@ -291,5 +329,6 @@ func _switched_off() -> void:
 	_weakened(arena, 0, "switched off")
 	await _die(arena)
 	_check(FileAccess.get_file_as_bytes(_path) == before, "switched off: the file is left alone")
+	_expect_log(arena, [], "switched off")
 	rules.enabled = true
 	await _to_menu()

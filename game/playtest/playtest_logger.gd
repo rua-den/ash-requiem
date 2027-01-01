@@ -30,7 +30,7 @@ const REPO_EVENTS := [
 	"grunt_killed", "grunt_self_burst", "sample", "player_damaged", "player_died", "player_fell", "enemy_fell",
 	"dodge_denied", "issen_refused", "issen_chain", "issen", "target_lock", "loadout_set", "grapple", "counter",
 	"weapon_switch", "weapon_charge_release", "model_load", "interact", "group_start", "group_clear", "group_retreat",
-	"checkpoint", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
+	"checkpoint", "corruption", "absorb_start", "absorb_lost", "soul_absorbed", "style_rank", "wave_clear",
 	"soul_dropped", "soul_expired", "absorb_refused", "run_end",
 ]
 const PRIVATE_FIELDS := ["path", "log_path", "actual_log_path", "user_path", "home", "username", "user_name", "computer_name",
@@ -445,6 +445,11 @@ func log_group(event: String, group: String, reverse: bool) -> void:
 
 func log_checkpoint(id: String) -> void:
 	_write({"event": "checkpoint", "id": id})
+
+## A real campaign arena reports its applied level; do not read the save (a new run may have reset it).
+func log_corruption(level: int, reason: String) -> void:
+	if reason in ["arena_start", "death", "chapter_win"]:
+		_write({"event": "corruption", "level": level, "reason": reason})
 
 ## Out-of-bounds recovery: who ("player"/"enemy"), where it fell, where the player was put back.
 func log_fall(who: String, from: Vector3, to: Vector3) -> void:
