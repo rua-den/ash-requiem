@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AshR2EpitaphTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/katana/skills/r2_epitaph_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+lifetime_ticks = 120
+lateral_dot_max = 0.5
+posture_bonus = 30.0

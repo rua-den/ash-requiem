@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AshSkillDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/combat/combat_action.gd" id="1_action"]
+[ext_resource type="Script" path="res://game/weapons/framework/skill_def.gd" id="2_skill"]
+
+[sub_resource type="Resource" id="epitaph_action"]
+script = ExtResource("1_action")
+action_id = &"katana_skill_epitaph_r2"
+animation_key = &"heavy_neutral_anim"
+startup_seconds = 0.18
+active_seconds = 0.13
+recovery_seconds = 0.38
+hit_windows = Array[Vector2]([Vector2(0.18, 0.31)])
+queue_windows = Array[Vector2]([Vector2(0.41, 0.6895)])
+follow_up_ids = Array[StringName]([&"light_opener"])
+payload = {&"damage": 25.0, &"poise_damage": 0.0, &"hitstun_seconds": 0.4, &"knockback_speed_mps": 0.8, &"hitstop_seconds": 0.12, &"launch_velocity_mps": Vector3(0, 0, 0), &"style_event": &"katana_skill_epitaph_heavy_hit"}
+tags = Array[StringName]([&"skill", &"heavy"])
+source_constraint = 1
+destination_constraint = 1
+hit_cancel_delay = 0.1
+whiff_cancelable = false
+arc_angle_samples = 3
+arc_distance_samples = 3
+arc_radius = 0.3
+arc_min_distance = 0.7
+arc_max_distance = 1.6
+arc_half_angle_degrees = 18
+contact_reach_m = 0.3
+requires_world_clear = true
+
+[resource]
+script = ExtResource("2_skill")
+id = &"katana_epitaph_cut"
+display_name = "Epitaph Cut"
+description = "A planted, narrow cut. Mark a living ordinary elite, then strike its flank with Vesper before the seam fades."
+action = SubResource("epitaph_action")
+cooldown_ticks = 600
+fx_color = Color(1, 0.9, 0.65, 1)
