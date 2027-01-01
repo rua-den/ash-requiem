@@ -9,9 +9,20 @@ const EMBER_SPEC := {"part": &"Ember", "length": 0.55}
 const RIME_SPEC := {"part": &"Rime", "length": 0.50}
 const TRAIL_BASE_X := 0.3
 const ORBIT_ACTION := &"twin_blades_heavy_orbit"
-## Orbit wake: width per shell radius, and how strong the soft core is.
-const WAKE_WIDTH := 0.9
-const WAKE_INTENSITY := 0.4
+## Two open crescent wakes follow the authored orbit, never the hit query. Radius is read from the animation.
+## Narrow inner bleed, saturated elemental body, a hot outer cutting rim, and transparent outer falloff.
+const WAKE_SEGMENTS := 32
+const WAKE_SWEEP := 110.0
+const WAKE_BANDS: Array[float] = [-0.36, -0.18, 0.025, 0.105, 0.17]
+const EMBER_WAKE: Array[Color] = [
+	Color(0.72, 0.10, 0.025, 0.0), Color(1.0, 0.24, 0.035, 0.72),
+	Color(1.0, 0.53, 0.10, 0.88), Color(1.0, 0.92, 0.76, 0.96), Color(1.0, 0.37, 0.06, 0.0),
+]
+const RIME_WAKE: Array[Color] = [
+	Color(0.035, 0.22, 0.73, 0.0), Color(0.08, 0.56, 1.0, 0.72),
+	Color(0.21, 0.83, 1.0, 0.88), Color(0.78, 0.96, 1.0, 0.96), Color(0.12, 0.60, 1.0, 0.0),
+]
+static var _wake_meshes: Dictionary = {}
 
 var _glows: Array = []
 var _flare := 0.0
@@ -26,6 +37,7 @@ var _blade_rest_basis := Basis.IDENTITY
 var _fitted_carry := false
 var _orbit: Node3D
 var _orbit_active: bool = false
+var _wakes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	process_priority = 1200 # The skeletal body mounts the arm chains first.
@@ -68,29 +80,70 @@ func _strip_solid_echo(container: Node3D) -> void:
 	for child: Node in container.get_children():
 		if child is MeshInstance3D:
 			if child.name in [&"HeatShimmer", &"FrostAura"]:
-				_soften_wake(child as MeshInstance3D)
+				_shape_wake(child as MeshInstance3D)
 			else:
 				child.queue_free()
 
-## The shimmer shells were fitted around a blade. Alone, their rims and flat ends read as two pipes circling the
-## fighter, so each becomes a thin spindle of soft light along the same axis.
-func _soften_wake(shell: MeshInstance3D) -> void:
-	var tube := shell.mesh as CylinderMesh
-	var material := shell.material_override as ShaderMaterial
-	if tube == null or material == null:
-		return
-	var spindle := SphereMesh.new()
-	spindle.radius = 0.5
-	spindle.height = 1.0
-	spindle.radial_segments = 12
-	spindle.rings = 6
-	shell.mesh = spindle
-	shell.scale = Vector3(tube.top_radius * WAKE_WIDTH, tube.height, tube.top_radius * WAKE_WIDTH)
-	var soft := material.duplicate() as ShaderMaterial
-	soft.set_shader_parameter(&"core_soft", 1.0)
-	soft.set_shader_parameter(&"core_power", 3.0)
-	soft.set_shader_parameter(&"intensity", WAKE_INTENSITY)
-	shell.material_override = soft
+## Replace each isolated spindle with one open swept blade of light. Its transparent tail/inner side and
+## tapered cutting edge keep the fighter and targets in view; the old emitters supply the loose fire/ice motes.
+func _shape_wake(wake: MeshInstance3D) -> void:
+	wake.mesh = _wake_mesh(wake.name == &"FrostAura")
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	wake.material_override = mat
+	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wakes.append(wake)
+	_align_wake(wake)
+
+## Static indexed strip: five colour bands across a gently raised, tapered crescent. Two small meshes
+## per orbit (no per-frame mesh allocation, shader, or new texture); the opponent's depth still occludes them.
+static func _wake_mesh(ice: bool) -> ArrayMesh:
+	if _wake_meshes.has(ice):
+		return _wake_meshes[ice] as ArrayMesh
+	var vertices := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	var palette: Array[Color] = RIME_WAKE if ice else EMBER_WAKE
+	var bands: int = WAKE_BANDS.size()
+	for i: int in range(WAKE_SEGMENTS + 1):
+		var u: float = float(i) / float(WAKE_SEGMENTS)
+		var angle: float = deg_to_rad(-WAKE_SWEEP * (1.0 - u))
+		var taper: float = pow(maxf(sin(PI * u), 0.0), 0.65)
+		var strength: float = minf(taper * 1.5, 1.0) * lerpf(0.28, 1.0, u)
+		for j: int in range(bands):
+			var radius: float = lerpf(0.96, 1.0, u) + WAKE_BANDS[j] * taper
+			var lift: float = 0.13 * taper * (1.0 - float(j) / float(bands - 1)) + 0.08 * taper * (1.0 - u)
+			vertices.append(Vector3(cos(angle) * radius, lift, sin(angle) * radius))
+			var tint: Color = palette[j]
+			tint.a *= strength
+			colors.append(tint)
+			if i < WAKE_SEGMENTS and j < bands - 1:
+				var k: int = i * bands + j
+				indices.append_array(PackedInt32Array([k, k + bands, k + 1, k + 1, k + bands, k + bands + 1]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_wake_meshes[ice] = mesh
+	return mesh
+
+## Preserve animation-driven visibility and particle nodes under each OrbitFire/OrbitIce station,
+## but centre the crescent on OrbitPivot instead of the old tangent shell. As the throw expands/retracts,
+## its sweep follows the same animated radius. Opposite station headings keep a clear gap between the colours.
+func _align_wake(wake: MeshInstance3D) -> void:
+	var blade: Node3D = wake.get_parent_node_3d()
+	var station: Node3D = blade.get_parent_node_3d()
+	var radius: float = maxf(Vector2(station.position.x, station.position.z).length(), 0.01)
+	var heading: float = -atan2(station.position.z, station.position.x)
+	var sweep_basis := Basis(Vector3.UP, heading) * Basis.from_scale(Vector3(radius, 1.0, radius))
+	wake.transform = (station.transform * blade.transform).affine_inverse() * Transform3D(sweep_basis, Vector3.ZERO)
 
 ## Replaces the placeholder meshes under one Blade container with the falchion model; markers and particles stay.
 func _swap_blade(container: Node3D) -> void:
@@ -152,6 +205,11 @@ func _process(delta: float) -> void:
 		return
 	if _orbit != null:
 		_orbit.visible = _orbit_active
+		if _orbit_active:
+			for wake in _wakes:
+				_align_wake(wake)
+				var mat := wake.material_override as StandardMaterial3D
+				mat.albedo_color.a = 0.70 if GameSettings.effects_level() == 0 else 1.0
 	if _held_blade != null:
 		_held_blade.visible = true
 		if is_instance_valid(_player):

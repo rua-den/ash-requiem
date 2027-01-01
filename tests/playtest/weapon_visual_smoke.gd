@@ -64,7 +64,7 @@ func _run() -> void:
 	print("WEAPON_VISUAL_SMOKE checks=%d failures=%d %s" % [_checks, _failures.size(), str(_failures)])
 	quit(1 if not _failures.is_empty() else 0)
 
-## Without the blade meshes the orbit's shimmer shells read as two pipes, so they are soft spindles.
+## Heavy uses two distinct tapered crescent wakes rather than the tiny isolated blade-shaped glows.
 func _check_orbit_wake() -> void:
 	var rig := WeaponRegistry.get_def(&"twin_blades").offhand_rig_scene.instantiate() as Node3D
 	root.add_child(rig)
@@ -72,9 +72,27 @@ func _check_orbit_wake() -> void:
 		func(mesh: Node) -> bool: return not mesh.is_queued_for_deletion())
 	_check(wakes.size() == 2, "the orbit draws one fire and one frost wake (%d meshes)" % wakes.size())
 	for wake: MeshInstance3D in wakes:
-		var soft := wake.material_override as ShaderMaterial
-		_check(wake.mesh is SphereMesh and soft != null and float(soft.get_shader_parameter(&"core_soft")) == 1.0,
-			"%s is a soft spindle, not a tube" % wake.name)
+		var mat := wake.material_override as StandardMaterial3D
+		_check(wake.mesh is ArrayMesh and mat != null and mat.vertex_color_use_as_albedo,
+			"%s is a graduated curved cutting wake, not a spindle" % wake.name)
+		if not wake.mesh is ArrayMesh:
+			continue
+		var arrays: Array = wake.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var extent: AABB = wake.mesh.get_aabb()
+		_check(extent.size.z > 0.8 and extent.end.x >= 0.95 and extent.position.x < 0.1,
+			"%s spans a substantial curved sweep behind the animated head" % wake.name)
+		_check(points.size() == colors.size() and points.size() > 50
+			and colors[0].a == 0.0 and colors[-1].a == 0.0,
+			"%s has a soft tapered fade rather than a cut-off edge" % wake.name)
+		var tinted: bool = false
+		var pale_rim: bool = false
+		for tint: Color in colors:
+			if tint.a > 0.4:
+				tinted = tinted or (tint.r > tint.b + 0.25 if wake.name == &"HeatShimmer" else tint.b > tint.r + 0.25)
+				pale_rim = pale_rim or (tint.r > 0.65 and tint.g > 0.65 and tint.b > 0.65)
+		_check(tinted and pale_rim, "%s has a distinct elemental body and bright cutting edge" % wake.name)
 	rig.free()
 
 ## Every third-party row of the manifest exists and every mesh in it loads with surfaces.

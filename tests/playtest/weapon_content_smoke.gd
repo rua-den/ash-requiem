@@ -253,8 +253,17 @@ func _e2e_twin(def: WeaponDef, ap: AnimationPlayer) -> void:
 	var orbit_fire := _player.get_node("Motor/OffhandMount/TwinRig/OrbitPivot/OrbitFire") as Node3D
 	await _frames(30)
 	_check(orbit_fire.visible, "twin: orbiting blades are visible during the heavy")
+	var fire_wake := orbit_fire.get_node("Blade/HeatShimmer") as MeshInstance3D
+	var ice_wake := (orbit_fire.get_parent().get_node("OrbitIce/Blade/FrostAura")) as MeshInstance3D
+	_check(fire_wake.is_visible_in_tree() and ice_wake.is_visible_in_tree() and fire_wake.mesh is ArrayMesh and ice_wake.mesh is ArrayMesh,
+		"twin: real Heavy input visibly releases two crescent wakes")
+	var pivot := orbit_fire.get_parent() as Node3D
+	_check(fire_wake.global_position.distance_to(pivot.global_position) < 0.1
+		and ice_wake.global_position.distance_to(pivot.global_position) < 0.1,
+		"twin: both wakes curve around the animated orbit centre")
 	await _frames(70)
 	_check(g.receiver.health < 380.0 and g.status.shatter_count >= 1, "twin: orbit multi-hit shatters (shatters=%d hp=%.0f)" % [g.status.shatter_count, g.receiver.health])
+	_check(not fire_wake.is_visible_in_tree() and not ice_wake.is_visible_in_tree(), "twin: heavy wakes disappear on return to neutral")
 
 func _e2e_whip(def: WeaponDef, ap: AnimationPlayer) -> void:
 	var g := _grunt(GRUNT, Vector3(0, 0, -4.0), 303)
