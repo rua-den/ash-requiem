@@ -1,0 +1,8 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/framework/boss_limits.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+boss_scripts = PackedStringArray("res://game/campaign/maps/varkhan.gd", "res://game/campaign/garden/boss/kagari_demon.gd", "res://game/campaign/morthis/boss/morthis.gd", "res://game/campaign/bragor/boss/bragor.gd", "res://game/campaign/nerissa/boss/nerissa.gd", "res://game/campaign/gharoth/boss/gharoth.gd", "res://game/campaign/nocthar/boss/watch.gd", "res://game/campaign/azrakar/boss/keeper.gd", "res://game/campaign/throne/boss/malachar.gd")
+cast_phase_share = 0.6

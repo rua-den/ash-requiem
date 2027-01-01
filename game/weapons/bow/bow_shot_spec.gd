@@ -15,6 +15,8 @@ extends Resource
 @export var spread_deg := 0.0
 ## Enemies one arrow may hit before it stops (1 = no pierce).
 @export var pierce := 1
+## Most arrows of one volley that may hit the same boss (0 = no limit). Ordinary enemies take them all.
+@export var boss_arrow_cap := 0
 @export var radius_m := 0.12
 ## Ticks the arrow stays stuck before it fades, then the fade length.
 @export var stick_ticks := 40

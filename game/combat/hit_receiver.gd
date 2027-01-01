@@ -8,6 +8,7 @@ class DamageReceipt:
 	var attempted := false
 	var invalidated := false
 
+const BOSS_LIMITS := preload("res://game/weapons/framework/boss_limits.gd")
 const LOCAL_HITSTOP_SCRIPT := preload("res://game/combat/local_hitstop.gd")
 @export var receiver_id: int = 0
 @export var team_id: int = 0
@@ -70,6 +71,7 @@ func apply_damage(payload: Dictionary) -> Dictionary:
 	var damage := float(payload.get("damage", 0.0))
 	if not enabled or health <= 0.0 or not is_finite(damage) or damage < 0.0:
 		return {}
+	damage = BOSS_LIMITS.cast_damage(self, payload, damage)
 	var before := health
 	health = clampf(health - damage, 0.0, maxf(max_health, 0.0))
 	var event := payload.duplicate(true)

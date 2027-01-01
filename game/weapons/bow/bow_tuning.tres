@@ -103,6 +103,7 @@ max_aim_pitch_deg = 25.0
 arrows = 5
 spread_deg = 12.0
 pierce = 1
+boss_arrow_cap = 2
 bash_range_m = 0.0
 hop_distance_m = 0.0
 hop_ticks = 0

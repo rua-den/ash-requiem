@@ -9,6 +9,7 @@ signal hit(event: Dictionary, receiver: HitReceiver)
 
 enum State { FLYING, STUCK, FADING, DONE }
 
+const BossLimits := preload("res://game/weapons/framework/boss_limits.gd")
 const GROUP := &"bow_arrows"
 const TICK_DT := 1.0 / 60.0
 const WORLD_MASK := 1
@@ -29,6 +30,8 @@ var instance_id := 0
 var arrow_index := 0
 var accepted_receiver_ids: Dictionary = {}
 var hits_left := 1
+## Shared by the arrows of one volley: receiver id -> arrows that hit it.
+var volley_hits: Dictionary = {}
 var age_ticks := 0
 var stuck_in_world := false
 var last_events: Array[Dictionary] = []
@@ -177,6 +180,14 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 		if accepted_receiver_ids.size() >= MAX_REGISTRY:
 			return float(entry["t"])
 		var receiver := entry["receiver"] as HitReceiver
+		var on_boss := spec.boss_arrow_cap > 0 and BossLimits.boss_of(receiver) != null
+		if on_boss and int(volley_hits.get(receiver.receiver_id, 0)) >= spec.boss_arrow_cap:
+			# The boss has had its share of this volley: the arrow stops on it and does nothing.
+			accepted_receiver_ids[receiver.receiver_id] = true
+			hits_left -= 1
+			if hits_left <= 0:
+				return float(entry["t"])
+			continue
 		var data := payload.duplicate(true)
 		data["attack_instance"] = instance_id
 		data["receiver_id"] = receiver.receiver_id
@@ -188,6 +199,8 @@ func _hit_enemies(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 		if event.is_empty():
 			continue
 		accepted_receiver_ids[receiver.receiver_id] = true
+		if on_boss:
+			volley_hits[receiver.receiver_id] = int(volley_hits.get(receiver.receiver_id, 0)) + 1
 		last_events.append(event)
 		receiver.request_feedback(float(event.get("hitstop_seconds", 0.0)), Engine.get_physics_frames())
 		hit.emit(event, receiver)
