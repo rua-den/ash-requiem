@@ -44,7 +44,8 @@ nodes and Mastery ranks; there are no trial unlocks. The tutorial is also non-sc
 **Campaign** plays Part I: eight chapters and the finale, as Kane. The two opening films lead into Veyr; each cleared
 chapter unlocks the next, its Results offer it, and **Campaign** then shows a chapter chooser. [CampaignBook](campaign/campaign_book.gd)
 and [late_chapters.gd](campaign/late_chapters.gd) (IV onwards) pick the chapter from a map's `campaign_stage`;
-[campaign_route.gd](campaign/campaign_route.gd) is what the arena asks of every map.
+[campaign_route.gd](campaign/campaign_route.gd) is what the arena asks of every map. Chapters IV to VIII open with a
+three-step road built on [legs/required_leg.gd](campaign/legs/required_leg.gd); its header is the contract.
 
 | Chapter | Folder | Save in `user://` |
 | --- | --- | --- |

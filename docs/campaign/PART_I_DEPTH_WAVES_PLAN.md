@@ -3,6 +3,10 @@
 **Ngày:** 2027-01-01, viết trên `main` `8e201c2e`. **Lệnh:** chủ dự án bảo viết plan rồi làm luôn đợt 1 và 2, playtest sau rồi chỉnh. Khác "đợt 1/2" trong [plan close beta](PART_I_CLOSE_BETA_PLAN.md) (đã xong).
 **Quy ước:** chỉ quyết định trong [Design Lock](../ASH_REQUIEM_DESIGN_LOCK.md) là đã chốt. Mọi thứ ghi **tạm** là tôi chọn mặc định, nằm trong Resource/data để đổi sau. Chưa chạy Godot, chưa đo thời gian: mọi con số thời lượng và cân bằng đều là ước.
 
+## Trạng thái 2027-01-01 (chiều)
+
+Đợt 1 và 2 đã vào `main`; kết quả, số đo và việc còn mở ở [handoff](../HANDOFF_2027-01-01.md). Các mục dưới là plan lúc viết. Hai điều plan nói chưa đúng: trần 120 XP mỗi run (§2.3) không chặn được farm bằng cách nạp lại màn (tạm chấp nhận); Jupiter skill B mở ở Ấn VIII nên trong story gần như chỉ dùng được ở Finale.
+
 ## 1. Hiện trạng đã kiểm trong code (đường dẫn dưới `game/`)
 
 - Kane không có active: `characters/data/ronin.tres:14-16` (`ability_name = ""`). Kagari có Sigil Ward, cooldown 9 s (`characters/data/kagari.tres:14-16`), action `character_ability` = U / pad Y (`characters/character_kit.gd:27-47`, `:63`). Trong campaign companion giành nút này (`campaign/morthis/companion/companion.gd:92`).
