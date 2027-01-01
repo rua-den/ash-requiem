@@ -13,17 +13,34 @@ static func begin(ids: Array[StringName], choices: Dictionary) -> bool:
 	if _pending or _bound() != null or BossRematch.chapter != &"" or not _valid_selection(ids, choices):
 		return false
 	_ids = ids.duplicate()
-	_choices = choices.duplicate(true)
+	_choices = {}
+	for raw: Variant in choices:
+		var selection := StringName(choices[raw])
+		if selection != &"":
+			_choices[StringName(raw)] = selection
 	_pending = true
 	PlaytestSession.mode = PlaytestSession.Mode.TRAINING
 	PlaytestSession.tutorial = false
 	PlaytestSession.endless = false
 	return true
 
-## T7 admits only exact registered alternate resources here. Until then the
-## originals are the only available choice, including in explicit Training.
+## A selection can only refer to an equipped weapon and a validated exact resource.
 static func _valid_selection(ids: Array[StringName], choices: Dictionary) -> bool:
-	return WeaponRegistry.is_valid_loadout_ids(ids) and choices.is_empty()
+	if not WeaponRegistry.is_valid_loadout_ids(ids):
+		return false
+	var seen := {}
+	for raw: Variant in choices:
+		if not (raw is String or raw is StringName) or not (choices[raw] is String or choices[raw] is StringName):
+			return false
+		var id := StringName(raw)
+		if not ids.has(id) or seen.has(id):
+			return false
+		seen[id] = true
+		var selected := StringName(choices[raw])
+		if selected != &"" and (selected != AshR2SkillCatalog.alternate_id(id)
+				or AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(id)) == null):
+			return false
+	return true
 
 static func _strict_mode() -> bool:
 	return PlaytestSession.mode == PlaytestSession.Mode.TRAINING and not PlaytestSession.tutorial \

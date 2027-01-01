@@ -83,7 +83,7 @@ func build_slot(def: WeaponDef) -> Dictionary:
 	var tuned := WeaponActionTuning.apply(def, AshAerialMoveset.augment(_p._tune_actions(def.actions, def.reach_profiles), def.animation_library, def.opener_id, def.neutral_heavy_id, def.air_dive_pitch_degrees))
 	tuned = tuned.duplicate()
 	tuned.append(PlayerUltimate.action_for(tuned, def))
-	tuned.append_array(PlayerSkills.actions_for(def))
+	tuned.append_array(PlayerSkills.actions_for(def, _p))
 	var runner := ActionRunner.new()
 	var errors := runner.configure(tuned, def.animation_library, def.opener_id)
 	if not errors.is_empty():
@@ -329,6 +329,7 @@ func _do_switch() -> void:
 	_p._lunge_speed = 0.0
 	if loadout != null:
 		loadout.active = to_index
+	_p.skills.clear_buffered_press()
 	activate(to_index)
 	_last_switch_tick = _p.physics_tick
 	_switch_buffer_tick = -1000

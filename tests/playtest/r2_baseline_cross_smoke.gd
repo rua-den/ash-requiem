@@ -48,8 +48,8 @@ func _run() -> void:
 				await _swap_probe(ids, "whiff", 1)
 		await _swap_probe([&"bow", &"chain_whip"], "late_arrow", 0)
 		await _swap_probe([&"chain_whip", &"bow"], "zip", 0)
-		# D5: intent is the loadout active before each edge. Same-tick order versus a
-		# one-tick separation; report actual cast source, do not assert the desired policy.
+		# D5 post-fix regression: both same-tick orders bind to outgoing intent;
+		# a later fresh edge belongs to the newly equipped weapon.
 		for pair: Array in [[&"katana", &"gauntlets"], [&"twin_blades", &"chain_whip"], [&"chain_whip", &"bow"]]:
 			for order: String in ["skill_then_switch", "switch_then_skill", "switch_then_next_tick_skill"]:
 				var ids: Array[StringName] = [pair[0], pair[1]]
@@ -155,7 +155,7 @@ func _sample() -> void:
 		_phase_trace.append(marker)
 
 func _row(scenario: String, ids: Array[StringName], live: bool, detail: Dictionary) -> void:
-	var row := {"source_production": SOURCE, "seed": SEED, "profile": "weapon_max_fixture" if _max else "no_power",
+	var row := {"baseline_reference_sha": SOURCE, "seed": SEED, "profile": "weapon_max_fixture" if _max else "no_power",
 		"fighter": "Kane", "difficulty": "Normal", "scenario": scenario, "weapons": ids,
 		"live": live, "setup": "live boss lab scene, no wave scheduling/restock" if live else "frozen geometry, real receiver reactions",
 		"inputs": _inputs, "casts": _casts, "denied": _denied, "swaps": _swaps, "weapon_events": _events,
@@ -246,11 +246,15 @@ func _chord(ids: Array[StringName], order: String) -> void:
 	for frame: int in range(_tick, 150):
 		_tick = frame
 		await _fixture_frame()
-	_check(_swaps.size() == 1 and _casts.size() == 1, "D5 row uses both real edges " + order)
-	var intended: String = String(ids[0] if order == "skill_then_switch" else ids[1])
+	var fresh := order == "switch_then_next_tick_skill"
+	_check(_swaps.size() == 1 and _casts.size() == int(fresh), "D5 accepted switch and correct cast count " + order)
 	var actual: Variant = _casts[0].weapon if not _casts.is_empty() else null
-	_row("d5_" + order, ids, false, {"edge_order_expected_source": intended, "actual_source": actual,
-		"edge_order_source_mismatch": actual != intended, "note": "expected source denotes ordering hypothesis, not an asserted product policy"})
+	if fresh:
+		_check(actual == String(ids[1]), "fresh input belongs to incoming weapon")
+	else:
+		_check(_remaining_cd().is_empty(), "same-tick outgoing intent cannot spend incoming cooldown")
+	_row("d5_" + order, ids, false, {"expected_source": String(ids[1]) if fresh else null, "actual_source": actual,
+		"note": "same-tick outgoing intent discarded on accepted swap; fresh later input uses incoming weapon"})
 	await _close_arena()
 
 ## Same stock light input and geometry in both profiles measures the normal (non-plus) upgrade multiplier.
@@ -283,15 +287,18 @@ func _cooldown_chord(incoming_cooling: bool) -> void:
 			_tick = frame
 			await _fixture_frame()
 	_tick += 1
+	var before_cd: Dictionary = _player.skills._ready_tick.duplicate()
 	_edge(KEY_TAB)
 	_edge(KEY_P)
 	for frame: int in range(_tick, _tick + 90):
 		_tick = frame
 		await _fixture_frame()
-	_check(not _casts.is_empty() and _swaps.size() == (2 if incoming_cooling else 1),
+	_check(_casts.size() == 1 and _swaps.size() == (2 if incoming_cooling else 1),
 		"cooldown race uses a prior real cast and actual swap(s)")
+	_check(_player.skills._ready_tick == before_cd, "same-tick cooldown chord does not mutate either cooldown")
+	_check(_denied.size() == (0 if incoming_cooling else 1) and (incoming_cooling or (_denied[0].weapon == "katana" and _denied[0].reason == "cooldown")), "only the cooling outgoing slot can deny its press")
 	_row("d5_incoming_cooling" if incoming_cooling else "d5_outgoing_cooling", ids, false,
-		{"note": "spent Vesper B by actual input; observe whether same-tick TAB+B is rejected using outgoing vs incoming slot",
+		{"note": "spent Vesper B by actual input; only outgoing cooldown denies the same-tick press; accepted swap cannot cast it",
 		"second_casts": maxi(_casts.size() - 1, 0), "denial_signals": _denied.size()})
 	await _close_arena()
 
