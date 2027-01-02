@@ -45,13 +45,13 @@ func _note_run() -> void:
 			"role_scene":e.scene_file_path,"rig":mdl.rig,"clip":str(mdl.animation_player.current_animation),"hp":e.get_node("HitReceiver").health}
 	var name_: String = last_room
 	if not saved.has(name_) and actors.size() == SUBJECTS[last_room].size():
-		_picture(name_, actors, camera)
+		_w5_picture(name_, actors, camera)
 	if last_room == "01b" and age >= 45 and not saved.has("01b_combat") and not actors.is_empty():
-		_picture("01b_combat", actors, camera)
+		_w5_picture("01b_combat", actors, camera)
 	if last_room == "A2" and age >= 53 and not saved.has("A2_combat") and actors.size() >= 2:
-		_picture("A2_combat", actors, camera)
+		_w5_picture("A2_combat", actors, camera)
 
-func _picture(label: String, actors: Dictionary, camera: Camera3D) -> void:
+func _w5_picture(label: String, actors: Dictionary, camera: Camera3D) -> void:
 	RenderingServer.force_draw(false)
 	var img := root.get_texture().get_image()
 	if img == null or img.is_empty() or img.get_size() != dims or DisplayServer.window_get_size() != dims or not is_equal_approx(root.scaling_3d_scale, 1.0):
