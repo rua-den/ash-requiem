@@ -3,7 +3,8 @@ extends SmokeBase
 ## This is NOT a playthrough. Per chapter:
 ##  - REAL INPUT: title Campaign button and the IV chooser row, each required leg (walking, fighting, Use, absorb;
 ##    a scripted bot on Vesper, never Leg.complete), the ending's Skip, the Kagari notice, the Results "Continue to"
-##    button into the next chapter, and in the Finale the walk through the eight grooves and the epilogue's Skip.
+##    button, any committed Progression page and its confirmation into the next chapter, and in the Finale
+##    the walk through the eight grooves and the epilogue's Skip.
 ##    Buttons are focused by the test and pressed with Enter; tab order is not covered.
 ##  - FIXTURE: the earlier seals I-III; every chapter's rooms, puzzles and boss after its leg (the run's own save
 ##    transactions), the route's ending timer set to start the real ending; the Finale's duel, crown and order.
@@ -180,8 +181,63 @@ func _chapter(index: int) -> bool:
 		"%s: Results offer the next chapter: %s" % [label, onward.text])
 	_check(not FileAccess.file_exists(next.adapter.save_path), "%s: nothing of the next chapter is saved yet" % label)
 	bot = null
+	# Results now presents settled gains before advancing. The first action must not pre-create
+	# the next save, and the second is a fresh real key press on its frozen destination.
+	var screen: AshResultsScreen = arena.results
+	var receipt: Dictionary = arena._last_summary.get("progression_receipt", {})
+	_check(receipt.has("has_delta") and receipt.is_read_only(), "%s: settled, immutable progression receipt" % label)
+	var before: Dictionary = _save_hashes()
 	await _press(onward, label + " Results Continue")
-	return true
+	if receipt.get("has_delta", false):
+		if not is_instance_valid(screen) or not screen.progression.is_visible_in_tree():
+			_check(false, "%s: committed gains open their dedicated page before entering the next chapter" % label)
+			return false
+		_check(not screen.title_label.is_visible_in_tree() and screen.progression.advance.has_focus()
+			and screen.progression.advance.text == "CONTINUE TO " + next.place.to_upper(),
+			"%s: progression replaces Results and keeps the exact selected destination" % label)
+		_check(CampaignBook.chapter == entry.id and current_scene == arena and not FileAccess.file_exists(next.adapter.save_path)
+			and before == _save_hashes(), "%s: reading gains changes no save and grants no early route" % label)
+		_check(_shown_gains(screen, receipt), "%s: the page reports only this run's committed mastery and chapter rewards" % label)
+		await _wall_grace()
+		_check(screen.accepting_input(), "%s: a new confirmation is ready after releasing the first" % label)
+		await _press(screen.progression.advance, label + " Progression Continue")
+	else:
+		_check(not is_instance_valid(screen) or not screen.progression.is_visible_in_tree(),
+			"%s: zero delta does not insert a progression page" % label)
+	# Continue must dispatch the normal route, not just dismiss the page; the next _chapter()
+	# still checks the fresh saved checkpoint and walks every existing leg as before.
+	var advanced: bool = CampaignBook.chapter == next.id and FileAccess.file_exists(next.adapter.save_path)
+	_check(advanced, "%s: the selected Continue opens %s and only now creates its save" % [label, next.heading])
+	return advanced
+
+func _save_hashes() -> Dictionary:
+	var hashes := {}
+	for path: String in _paths + [SkillProfile.config_path]:
+		hashes[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+	return hashes
+
+func _shown_gains(screen: AshResultsScreen, receipt: Dictionary) -> bool:
+	var copy := ""
+	for field: Label in screen.progression.body.find_children("*", "Label", true, false):
+		if field.is_visible_in_tree():
+			copy += field.text + "|"
+	var paid := int(receipt.get("chapter_cinders", 0))
+	var best: Dictionary = receipt.get("chapter_best", {})
+	if paid > 0 and not ("+%d Cinders" % paid in copy):
+		return false
+	if not best.is_empty() and not ("New chapter best · %s" % best["best"] in copy):
+		return false
+	for id: StringName in receipt.get("weapon_mastery", {}):
+		var row: Dictionary = receipt.weapon_mastery[id]
+		var def := WeaponRegistry.get_def(id)
+		var name := def.display_name if def != null else String(id).capitalize()
+		if not ("%s   ·   %d → %d XP   (+%d)" % [name, row.xp_before, row.xp_after, row.xp_delta] in copy):
+			return false
+	# These chapters award no early Moon unlock or scored-mode Cinders/style XP.
+	return (paid > 0 or not best.is_empty() or not receipt.get("weapon_mastery", {}).is_empty()) \
+		and receipt.get("weapon_unlocks", []).is_empty() and int(receipt.get("score_cinders", 0)) == 0 \
+		and receipt.get("style_mastery", {}).is_empty() and receipt.get("record", {}).is_empty() \
+		and not ("WEAPON UNLOCKED · MOON" in copy)
 
 func _complete_body(index: int, run: RefCounted) -> bool:
 	match index:
