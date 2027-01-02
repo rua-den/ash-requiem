@@ -318,7 +318,11 @@ func _objective() -> String:
 			"B1": return "Dodge the shield rush and strike from behind"
 			"04c": return "Avoid the hammer and strike the exposed clasp"
 			"05b": return "Stay clear of the glowing hammer lane"
-			"06": return "Varkhan   /   Sidestep the rush, back away from the sweep"
+			"06":
+				var boss := field.boss as AshElite
+				if is_instance_valid(boss) and boss.state == AshGrunt.State.RECOVERY and boss._kind == "sweep" and boss.receiver.health > 0.0:
+					return "Varkhan   /   Sweep recovery"
+				return "Varkhan   /   Sidestep the rush, back away from the sweep"
 			_: return "Clear the watch   /   " + GROUP_NAMES.get(run.active_group, "Veyr")
 	if _stage == 1:
 		if not clear.has("02b"):
@@ -328,6 +332,8 @@ func _objective() -> String:
 				return "Lower the bridge at the east winch or take the aqueduct"
 			return "Clear the aqueduct (I) or the north weir (II)"
 		if not clear.has("04b"):
+			if not clear.has("04a") and _show("shortcut_winch"):
+				return "Clear the court · Optional winch: shortcut back to fork"
 			return "Enter the northern court and clear the guard"
 		if not run.court_winch_operated:
 			return "Operate the winch on the east side of the court"

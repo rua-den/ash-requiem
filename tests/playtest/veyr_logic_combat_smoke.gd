@@ -29,6 +29,7 @@ func _run() -> void:
 	_hero = ProbePlayer.new()
 	root.add_child(_hero)
 	_test_shield()
+	await _test_shield_hitstop()
 	await _test_shield_carry()
 	_test_heavy()
 	_test_boss()
@@ -71,6 +72,50 @@ func _test_shield() -> void:
 	_check(_hero.attacks.size() == 1 and _hero.attacks[0]["damage"] == Tuning.shield_bash_damage, "locked bash can hit a player who remains in its lane")
 	_check(_first_bashes == 2, "a pooled shield rearms the opening encounter signal")
 	_hero.attacks.clear()
+	shield.free()
+
+func _test_shield_hitstop() -> void:
+	var shield: AshElite = _make_enemy(ShieldScene, 6)
+	var hitbox := MeleeHitbox.new()
+	hitbox.attacker_receiver_id = 99
+	hitbox.attacker_team = 1
+	root.add_child(hitbox)
+	var action := CombatAction.new()
+	action.hit_windows = [Vector2(0.0, 0.1)]
+	action.payload = {"damage": 10.0, "style_event": "light_1", "hitstop_seconds": 0.12,
+		"hitstun_seconds": 0.45, "poise_damage": 100.0}
+	_hero.motor.position = Vector3(0, 1.2, -1.2)
+	shield.state = AshGrunt.State.CLOSE
+	shield._close(TEST_TICK, Vector3.FORWARD, 1.2)
+	var health: float = shield.receiver.health
+	var timer: float = shield._timer
+	await _frames(2)
+	var events: Array[Dictionary] = hitbox.step_hit(action, {"instance_id": 1, "elapsed_seconds": TEST_TICK},
+		_hero.motor.global_position, Vector3.BACK)
+	_check(events.size() == 1 and events[0].get("shield_blocked", false) and shield.receiver.health == health,
+		"real frontal melee contact registers a block with zero damage")
+	for remaining: int in [2, 1]:
+		await physics_frame
+		_step(shield, 1)
+		_check(hitbox.feedback_remaining_ticks() == remaining and shield.receiver.feedback_remaining_ticks() == remaining
+			and shield._timer == timer, "shield impact holds both clocks for %d remaining ticks" % remaining)
+	await physics_frame
+	_step(shield, 1)
+	_check(not hitbox.is_feedback_held() and not shield.receiver.is_feedback_held() and shield._timer > timer
+		and shield.state == AshGrunt.State.WINDUP and shield.posture == 0.0 and shield.receiver.health == health,
+		"both clocks resume after two ticks and the shield keeps its windup without flinching")
+	for seconds: float in [TEST_TICK, 0.0, -TEST_TICK, INF, NAN]:
+		var hit: Dictionary = shield.receiver.apply_damage({"damage": 10.0, "hitstop_seconds": seconds})
+		var expected: float = TEST_TICK if seconds == TEST_TICK else 0.0
+		_check(is_equal_approx(float(hit.get("hitstop_seconds", 0.0)), expected),
+			"frontal block preserves short or absent hitstop for %s seconds" % seconds)
+	_check(not shield.receiver.apply_damage(HIT).has("hitstop_seconds"), "a missing hitstop field stays absent on block")
+	_hero.motor.position.z = 1.2
+	events = hitbox.step_hit(action, {"instance_id": 2, "elapsed_seconds": TEST_TICK},
+		_hero.motor.global_position, Vector3.FORWARD)
+	_check(events.size() == 1 and events[0]["hitstop_seconds"] == 0.12 and shield.receiver.health == health - 10.0,
+		"a rear melee hit retains full hitstop and normal damage")
+	hitbox.free()
 	shield.free()
 
 ## Presentation: the shield rides the off hand in every state, covers the front while it guards, and the body

@@ -4,6 +4,7 @@ signal opening_bash_resolved
 
 const TUNING := preload("res://game/campaign/veyr/logic/combat_tuning.tres")
 const ArmHold := preload("res://game/enemy/models/enemy_arm_hold.gd")
+const MAX_BLOCK_HITSTOP_SECONDS := 2.0 / 60.0
 const SHIELD_UP_Y := 1.3
 const SHIELD_Z := -0.72
 ## Where the off hand holds the shield, on its back face.
@@ -133,6 +134,9 @@ func adjust_campaign_hit(payload: Dictionary) -> Dictionary:
 	if offset.is_zero_approx() or -global_transform.basis.z.dot(offset.normalized()) < TUNING.shield_guard_dot:
 		return payload
 	var blocked: Dictionary = {"damage": 0.0, "style_event": "shield_block", "shield_blocked": true}
+	var hitstop: Variant = payload.get("hitstop_seconds", 0.0)
+	if (hitstop is float or hitstop is int) and is_finite(hitstop) and hitstop > 0.0:
+		blocked["hitstop_seconds"] = minf(hitstop, MAX_BLOCK_HITSTOP_SECONDS)
 	for key: String in ["attack_instance", "receiver_id", "window_index", "latched_direction"]:
 		if payload.has(key):
 			blocked[key] = payload[key]

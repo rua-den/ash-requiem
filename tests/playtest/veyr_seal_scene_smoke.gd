@@ -3,6 +3,8 @@ extends SmokeBase
 ## the ash really stops, and a full play, a skip or an interruption all leave the arena as it was found.
 const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
 const Subdual := preload("res://game/campaign/veyr/subdual.gd")
+const VARKHAN_DODGE_OBJECTIVE := "Varkhan   /   Sidestep the rush, back away from the sweep"
+const VARKHAN_SWEEP_RECOVERY_OBJECTIVE := "Varkhan   /   Sweep recovery"
 
 var _committed: PackedByteArray
 
@@ -49,11 +51,13 @@ func _live_play() -> void:
 	var standard := _standard(route.layout)
 	var before := _state(map)
 	var tilt := standard.rotation.z
-	var boss: Node3D = route.field.boss
+	var boss: AshElite = route.field.boss
+	_check_sweep_objective(route, boss)
 	var souls_before: int = map.souls.rules._next_id # ids, as the live count is capped
 	# The boss's death cannot be written the first time: no scene until a retry gets it onto disk.
 	_block_writes(route, true)
-	boss.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
+	boss.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
+	_check(route._objective() == VARKHAN_DODGE_OBJECTIVE, "Fatal damage ends the sweep hint before the death reaction")
 	for i in 60:
 		if not route._pending.is_empty():
 			break
@@ -156,6 +160,32 @@ func _live_play() -> void:
 	_check_clean(map, scene, before, "full play")
 	_check(is_equal_approx(standard.rotation.z, tilt), "Standard is restored after the scene")
 	_check_saved("full play")
+
+func _check_sweep_objective(route: RefCounted, boss: AshElite) -> void:
+	boss._begin_windup("veyr_slam")
+	boss._finish_active()
+	route.advance(0.0)
+	_check(boss.state == AshGrunt.State.RECOVERY and route._hint.text == VARKHAN_DODGE_OBJECTIVE,
+		"Slam recovery keeps the Varkhan dodge objective")
+	boss._end_attack()
+	boss._begin_windup("sweep")
+	route.advance(0.0)
+	_check(route._hint.text == VARKHAN_DODGE_OBJECTIVE, "Sweep windup keeps the Varkhan dodge objective")
+	boss._begin_active(null, INF, Vector3.FORWARD)
+	route.advance(0.0)
+	_check(route._hint.text == VARKHAN_DODGE_OBJECTIVE, "The active sweep keeps the Varkhan dodge objective")
+	boss._finish_active()
+	route.advance(0.0)
+	_check(boss.state == AshGrunt.State.RECOVERY and route._hint.text == VARKHAN_SWEEP_RECOVERY_OBJECTIVE,
+		"The HUD calls out the live sweep recovery")
+	boss._timer = AshDifficulty.recovery(boss._recovery_len())
+	boss._physics_process(1.0 / 60.0)
+	route.advance(0.0)
+	_check(boss.state == AshGrunt.State.APPROACH and route._hint.text == VARKHAN_DODGE_OBJECTIVE,
+		"The dodge objective returns when sweep recovery expires")
+	# Give the pending fatal-hit check a live recovery to interrupt.
+	boss._begin_windup("sweep")
+	boss._finish_active()
 
 func _skip_after_reload(moment: float) -> void:
 	var map := await _reload()

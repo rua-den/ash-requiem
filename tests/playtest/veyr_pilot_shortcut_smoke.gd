@@ -4,6 +4,8 @@ const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
 const Bot := preload("res://tests/playtest/support/morthis_bot.gd")
 const GATES: Array[String] = ["shortcut_gate", "shortcut_gate_court"]
 const COURT_JUNCTION := Vector3(0, 5, -104)
+const OPTIONAL_WINCH_OBJECTIVE := "Clear the court · Optional winch: shortcut back to fork"
+const COURT_GUARD_OBJECTIVE := "Enter the northern court and clear the guard"
 
 var _journey: Journey
 
@@ -31,16 +33,23 @@ func _early_shortcut(branch: String, reverse_group: String) -> void:
 	await _tap_g()
 	_check(not run.court_open() and not run.open_court_shortcut() and not _journey.route._show("shortcut_winch")
 		and not run.court_shortcut_open and _gates_match(false), branch + ": incomplete approaches cannot open either gate")
+	_check(not _journey.route._objective().contains("Optional winch"),
+		branch + ": incomplete and mixed approaches keep the optional winch out of the objective")
 	if not await _journey.branch(branch):
 		return
 	_check(run.court_open() and run.checkpoint == "CPR" and not run.cleared_groups.has("04a"),
 		branch + ": the complete approach opens the court at CPR")
+	await _journey.at("CPR")
+	_check(_journey.route._objective() == OPTIONAL_WINCH_OBJECTIVE and _journey.route._hint.text == OPTIONAL_WINCH_OBJECTIVE,
+		branch + ": the pre-court objective offers the optional return winch away from its prompt")
 	await _journey.enter("04a")
 	await _journey.at("shortcut_winch")
 	await _tap_g()
 	_check(run.active_group == "04a" and not run.open_court_shortcut() and not _journey.route._show("shortcut_winch")
 		and not run.court_shortcut_open and not _journey.route._labels["shortcut_winch"].visible,
 		branch + ": the active court fight blocks the winch and hides its prompt")
+	_check(_journey.route._hint.text == "Clear the watch   /   Northern Court",
+		branch + ": the active court fight keeps its combat objective")
 	_journey.route.field.retreat()
 	await _journey.at("CPR")
 	_set_g(true)
@@ -71,6 +80,8 @@ func _early_shortcut(branch: String, reverse_group: String) -> void:
 	before["gates"]["shortcut"] = true
 	_check(run._snapshot() == before and not _journey.route._labels["shortcut_winch"].visible,
 		branch + ": the shortcut writes only its latch and dismisses its prompt")
+	_check(_journey.route._hint.text == COURT_GUARD_OBJECTIVE,
+		branch + ": the court guard objective returns after the shortcut opens")
 	_check(run.group_state("04a") == "ready" and run.group_state("04c") == "locked"
 		and not run.operate_court_winch() and run.group_state(reverse_group, true) == "locked"
 		and not _journey.route._show("map_exit") and not run.change_map(2),
@@ -94,9 +105,14 @@ func _early_shortcut(branch: String, reverse_group: String) -> void:
 			"the cleared-court objective offers only the arch once the shortcut is open")
 
 func _late_shortcut() -> void:
-	if not await _fresh_approach() or not await _journey.branch("B") or not await _journey.court():
+	if not await _fresh_approach() or not await _journey.branch("B") or not await _journey.clear("04a"):
 		return
 	var run: VeyrChapter.Run = _journey.route.run
+	_check(_journey.route._show("shortcut_winch") and _gates_match(false)
+		and _journey.route._objective() == COURT_GUARD_OBJECTIVE,
+		"clearing the first court group restores the guard objective while the shortcut remains available")
+	if not await _journey.clear("04b") or not await _journey.use("court_winch") or not await _journey.clear("04c"):
+		return
 	_check(run.checkpoint == "CP1" and run.group_state("A4", true) == "ready" and run.change_map(2),
 		"the original court heavy earns CP1, reverse entry and Bellfoundry access")
 	_check(not run.open_court_shortcut() and not run.court_shortcut_open, "Map II cannot operate the Map I shortcut")
