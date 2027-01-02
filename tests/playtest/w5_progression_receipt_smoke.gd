@@ -41,6 +41,7 @@ func _run() -> void:
 	await Journey.cleanup(self)
 	paused = false
 	await _failed_mastery()
+	await _future_board()
 	IsolatedUserConfig.end()
 	_finish("W5_PROGRESSION_RECEIPT")
 
@@ -132,3 +133,48 @@ func _failed_mastery() -> void:
 	observer.flush()
 	_check(AshWeaponMastery.load_saved().xp_of(&"katana") == before + 5 and receipt.get("weapon_mastery", {}).is_empty(), "later retry commits exactly once; previous receipt stays frozen")
 	await Journey.cleanup(self)
+
+## The future Lab board is deliberately unreadable by this revision, but still retained verbatim.
+func _future_board() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	SkillRuntime.profile = null
+	RunRecords.config_path = "user://w5_future_board.cfg"
+	var revision := RunRecords.current_lab_revision() + 1
+	var row := RunRecords.entry_from_summary({"rank": "SS", "time": 42.0}, "older-hero")
+	var cfg := ConfigFile.new()
+	cfg.set_value("records", "version", 1)
+	cfg.set_value("records", "lab_revision", revision)
+	cfg.set_value("records", "lab", [row])
+	cfg.set_value("records", "endless", [])
+	_check(cfg.save(RunRecords.config_path) == OK, "future board fixture saved")
+	var original := FileAccess.get_sha256(RunRecords.config_path)
+	change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	await scene_changed
+	var arena := current_scene
+	await _frames(4)
+	arena._finish("VICTORY")
+	await _frames(8)
+	var receipt: Dictionary = arena._last_summary.get("progression_receipt", {})
+	var board: Dictionary = arena._last_summary.get("record", {})
+	_check(receipt.get("record", {}).is_empty() and not receipt.get("has_delta", true), "protected future Lab board cannot create a delta")
+	_check(board.get("place", -1) == 0 and not board.get("is_new_best", true) and board.get("best", {}).is_empty() and receipt.get("failed", []).is_empty(), "protected board has no fabricated place, best or failure")
+	_check(FileAccess.get_sha256(RunRecords.config_path) == original, "protected Lab board remains byte identical")
+	await Journey.cleanup(self)
+	paused = false
+	# The protection applies only to the incompatible Lab board, not a qualifying Endless run.
+	PlaytestSession.endless = true
+	change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	await scene_changed
+	arena = current_scene
+	await _frames(4)
+	arena.wave = 3
+	arena._finish("DEFEAT")
+	await _frames(8)
+	receipt = arena._last_summary.get("progression_receipt", {})
+	var after := ConfigFile.new()
+	_check(after.load(RunRecords.config_path) == OK and after.get_value("records", "lab_revision") == revision and after.get_value("records", "lab") == [row], "Endless update preserves future Lab rows")
+	_check(receipt.get("record", {}).get("place", 0) > 0 and (after.get_value("records", "endless") as Array).size() == 1, "Endless still receives a persisted board placement")
+	await Journey.cleanup(self)
+	paused = false
+	PlaytestSession.endless = false
