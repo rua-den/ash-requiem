@@ -1,0 +1,15 @@
+{
+  "status": "PARTIAL/HOLD",
+  "at_utc": "2027-01-02T05:29:22.208024+00:00",
+  "product": "b8120a7d87b2a66919a729e6b186bce995b23a6b",
+  "expected": 338,
+  "completed": 330,
+  "passed": 326,
+  "failed": [
+    "part1_carry_smoke",
+    "causeway_fork_smoke",
+    "garden_book_smoke",
+    "weapon_containment_smoke"
+  ],
+  "raw_prefix_sha256": "61367d3f33666c5720c88315382764f894eeabc589e8c5a93b23c51422d80da2"
+}
