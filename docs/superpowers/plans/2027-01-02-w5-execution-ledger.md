@@ -19,3 +19,5 @@ Product main `674f9bfe22c71cc7f93c878542a9c00c49692e38` (docs-only atop `31591d2
 | T9 | Pending | Per-lane independent QA and integration gates, final full suite |
 
 Update named remote SHA/tree only when verified; do not infer status from a branch name. Exact model/effort in reports. Temporary scratch/owner logs/raw save excluded from main.
+
+- T1 candidate remote `a614a332f9a88f287d506417d3ab0242099ac1ac`, exact tree `e285ae85c9b375334a7df72d7af711a5a5d5899d` reported/remote SHA verified. Dev GREEN actual Veyr three retreats, same guard and HP/ID, pursuit distance decreases 9.19→7.02m over 50 ticks; 02a partial kill and gate. Scoped tests final pending, independent QA GPT-6.2 Astra Ultra dispatched; no main change. Distinct optional_post dismissal in later optional encounter is T1b audit, not repaired by this candidate; preserve director/bypass semantics.
