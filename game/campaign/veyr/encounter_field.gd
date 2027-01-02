@@ -21,8 +21,8 @@ const SCENES := {
 	"G": "res://game/enemy/grunt.tscn",
 	"A": "res://game/enemy/assassin/assassin.tscn",
 	"C": "res://game/enemy/caster/caster.tscn",
-	"S": "res://game/campaign/veyr/logic/shield.tscn",
-	"H": "res://game/campaign/veyr/logic/heavy.tscn",
+	"S": "res://game/campaign/veyr/art/ash_weir.tscn",
+	"H": "res://game/campaign/veyr/art/ash_kiln.tscn",
 	"V": "res://game/campaign/veyr/logic/boss.tscn",
 }
 const HAZARD := "res://game/campaign/veyr/logic/hammer_hazard.gd"
