@@ -386,6 +386,11 @@ func _offer_next(garden: bool, morthis: bool, bragor: bool = false) -> void:
 
 ## One line above the buttons, for a chapter action that could not be done.
 func show_notice(text: String) -> void:
+	if _routing:
+		# The attempted destination failed synchronously. Stay on Results and allow the
+		# player to retry after a release, without imposing another transition delay.
+		_shown_msec = Time.get_ticks_msec() - int(INPUT_GRACE_SECONDS * 1000.0)
+		_wait_for_release = _confirm_down()
 	_routing = false
 	_chapter_action_hint.text = text
 	_chapter_action_hint.visible = true

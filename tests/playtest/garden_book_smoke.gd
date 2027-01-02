@@ -311,21 +311,66 @@ func _test_veyr_replay_and_results() -> void:
 	for i in 3:
 		await process_frame
 	_check(results.visible and results.garden_button.visible and _focus() == results.garden_button, "Veyr Results offers the Garden")
-	results._shown_msec = -10000 # skip the accept grace period
+	_check(not results.progression.visible and not results.review_button.visible, "no receipt means no progression detour")
+	var deadline := Time.get_ticks_msec() + 1600
+	while not results.accepting_input() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_check(results.accepting_input(), "the original Results grace has elapsed without bypass")
 	await _press(KEY_S)
 	_check(_focus() == results.restart_button, "keys walk down the three buttons")
 	await _press(KEY_UP)
 	_check(_focus() == results.garden_button, "and back up")
 	GardenChapter.save_path = "user://no_such_folder/garden.cfg"
 	before = arena.get_instance_id()
+	var route_calls := [0]
+	results.garden_requested.connect(func() -> void: route_calls[0] += 1)
+	var saved_files := _files()
+	var wallet := _hash_or_empty(SkillProfile.config_path)
+	var mastery := _hash_or_empty(AshWeaponMastery.save_path)
 	await _press(KEY_ENTER)
-	_check(current_scene == arena and results.visible
+	_check(current_scene == arena and results.visible and _focus() == results.garden_button
 		and results.find_child("ChapterActionHint", true, false).text.begins_with("GARDEN SAVE ERROR"), "a failed save keeps Results up")
+	_check(route_calls[0] == 1 and results.accepting_input() and _files() == saved_files,
+		"failed zero-delta route leaves a fresh confirmation ready after release and no altered save")
+
+	# Mapped attack accepts the currently focused action on keydown, letting the route fail while
+	# the key is genuinely held. A corrected save path must not turn held/echo input into a route.
+	var old_key := InputSettings.current_key("attack")
+	_check(InputSettings.set_binding("attack", KEY_F8).is_empty(), "remapped confirm can exercise hold on failure")
+	await _held_key(KEY_F8, true)
+	_check(route_calls[0] == 2 and not results.accepting_input() and Input.is_action_pressed("attack")
+		and results.find_child("ChapterActionHint", true, false).text.begins_with("GARDEN SAVE ERROR"),
+		"route failure while accepting key is down retains release latch")
 	GardenChapter.save_path = _save_path
+	await _held_key(KEY_F8, true, true)
+	await _press(KEY_ENTER)
+	_check(route_calls[0] == 2 and current_scene == arena and not results.progression.visible and _files() == saved_files,
+		"echo and another accept while the first key is held do not dispatch or modify saves")
+	await _held_key(KEY_F8, false)
+	InputSettings.set_binding("attack", old_key)
+	_check(results.accepting_input(), "release permits fresh retry without a second artificial cooldown")
+	# No wall sleep or _shown_msec override: a fresh Enter after release must follow the original route.
 	await _press(KEY_ENTER)
 	await _scene(MAP_THREE, before)
-	_check(CampaignBook.in_garden() and FileAccess.get_sha256(_save_path) == garden_sha, "Continue resumes the saved Garden run")
+	_check(route_calls[0] == 3 and CampaignBook.in_garden() and FileAccess.get_sha256(_save_path) == garden_sha,
+		"fresh Continue resumes the same Garden exactly once")
+	_check(_hash_or_empty(SkillProfile.config_path) == wallet and _hash_or_empty(AshWeaponMastery.save_path) == mastery,
+		"failed and recovered route award no currency or mastery")
 	_veyr_untouched("Continue to the Garden")
+
+func _hash_or_empty(path: String) -> String:
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+
+func _held_key(code: Key, down: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	event.echo = echo
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await process_frame
+	await process_frame
 
 func _test_rebirth_hook() -> void:
 	var run: Run = _open()
