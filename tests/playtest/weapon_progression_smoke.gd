@@ -250,7 +250,6 @@ func _observer() -> void:
 	observer.name = "WeaponMastery"
 	arena.add_child(observer)
 	observer.bind(arena, player)
-	AshMasteryObserver.take_rank_ups()
 	_hits(player, [_hit(50, 50), _hit(0, 0)])
 	_check(observer.pending_xp(&"katana") == 0, "a hit that takes no health pays nothing")
 	var swing: Array[Dictionary] = []
@@ -269,8 +268,8 @@ func _observer() -> void:
 	_check(observer.pending_xp(&"bow") == 50, "the cap is per weapon")
 	observer.flush()
 	_check(AshWeaponMastery.load_saved().xp_of(&"katana") == 120 and AshWeaponMastery.load_saved().xp_of(&"bow") == 50, "both are saved")
-	var ups := AshMasteryObserver.take_rank_ups()
-	_check(ups == ({&"katana": 1} as Dictionary[StringName, int]) and AshMasteryObserver.take_rank_ups().is_empty(), "a new rank is reported once: %s" % str(ups))
+	var rows := observer.committed_rows()
+	_check(rows[&"katana"].rank_after == 1 and rows[&"katana"].rank_before == 0 and rows[&"bow"].rank_after == 0 and observer.committed_rows() == rows, "rank changes belong to this run and remain readable")
 	arena.queue_free()
 	await process_frame
 	await process_frame
@@ -287,7 +286,6 @@ func _observer() -> void:
 	second.queue_free()
 	await process_frame
 	await process_frame
-	AshMasteryObserver.take_rank_ups()
 
 ## The two refusals the campaign has, through the real receivers: Veyr's raised shield and Nocthar's projections.
 func _real_refusals() -> void:
@@ -326,7 +324,6 @@ func _real_refusals() -> void:
 	holder.queue_free()
 	await process_frame
 	await process_frame
-	AshMasteryObserver.take_rank_ups()
 
 func _frame(count: int = 2) -> void:
 	for i in count:
@@ -477,23 +474,23 @@ func _results() -> void:
 	observer.name = "WeaponMastery"
 	arena.add_child(observer)
 	observer.bind(arena, player)
-	AshMasteryObserver.take_rank_ups()
 	var swing: Array[Dictionary] = []
 	for i in 10:
 		swing.append(_hit(100, 90))
 	_hits(player, swing)
 	var results := AshResultsScreen.new()
 	arena.add_child(results)
-	results.show_results({"outcome": "VICTORY", "rank": "A", "time": 90.0, "max_combo": 12, "economy": {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}})
+	observer.flush()
+	results.show_results({"progression_receipt": {"weapon_mastery": observer.committed_rows()}, "outcome": "VICTORY", "rank": "A", "time": 90.0, "max_combo": 12, "economy": {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}})
 	await _frame(8)
 	_check(AshWeaponMastery.load_saved().xp_of(&"katana") == 65, "the won run's XP is saved as the Results show")
 	_check(results.weapon_rank_box.visible and results.weapon_rank_box.get_child_count() == 1, "the new rank is announced")
 	var line := results.weapon_rank_box.get_child(0).get_child(1) as Label
 	_check(line.text.begins_with("VESPER  ·  MASTERY RANK 1"), line.text)
 	# The fullest screen: a defeat with income and two new ranks.
-	AshMasteryObserver._rank_ups = {&"katana": 2, &"twin_blades": 1} as Dictionary[StringName, int]
+	var two := {"weapon_mastery": {&"katana": {"rank_before": 1, "rank_after": 2}, &"twin_blades": {"rank_before": 0, "rank_after": 1}}}
 	var income := {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}
-	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0, "wave": 3, "economy": income})
+	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0, "wave": 3, "economy": income, "progression_receipt": two})
 	await _frame(8)
 	var window := root.get_visible_rect()
 	var ranks := results.weapon_rank_box.get_global_rect()
@@ -502,7 +499,7 @@ func _results() -> void:
 		and not ranks.intersects(results.menu_button.get_global_rect()), "both buttons stay whole at 1280x720: %s" % str(results.menu_button.get_global_rect()))
 	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0})
 	await _frame(2)
-	_check(not results.weapon_rank_box.visible, "a rank is announced once")
+	_check(not results.weapon_rank_box.visible, "a different summary without a rank has no row")
 	arena.queue_free()
 	paused = false
 	await _frame(4)

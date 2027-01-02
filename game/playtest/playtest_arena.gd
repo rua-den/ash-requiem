@@ -42,6 +42,7 @@ const SAFE_STEP_TOLERANCE := 0.86
 const KILL_Y := -3.0
 const BOUNDARY_HEIGHT := 10.0
 const BOUNDARY_THICKNESS := 1.0
+const ProgressionReceipt := preload("res://game/playtest/progression_receipt.gd")
 const ENCOUNTER_PATH := "res://game/playtest/encounter/combat_lab.tres"
 
 ## Each campaign stage inherits this arena, not its transient run state. Zero is the ordinary Lab,
@@ -103,6 +104,8 @@ var _caster_scene: PackedScene
 ## Newer kinds and the Endless line-ups: loaded only for Endless and ENTER LAB, null everywhere else.
 var _variety: EndlessVariety
 var _last_summary: Dictionary = {}
+var _weapon_mastery: AshMasteryObserver
+var _weapon_unlocks: Array[StringName] = []
 var _last_safe := Vector3(0.0, 0.1, 0.0)
 ## Campaign: height of the last footing of any kind; a long drop is measured from here, not from the safe spot.
 var _floor_y := 0.0
@@ -265,10 +268,12 @@ func _ready() -> void:
 	var dev_only := CharacterRegistry.is_dev_only(StringName(player.get_meta("character_id", &"")))
 	_settlement.banks_progress = not dev_only and not _r2_prototype
 	if not PlaytestSession.is_training() and not dev_only and _rematch == null:
-		var weapon_mastery := AshMasteryObserver.new()
-		weapon_mastery.name = "WeaponMastery"
-		add_child(weapon_mastery)
-		weapon_mastery.bind(self, player)
+		_weapon_mastery = AshMasteryObserver.new()
+		_weapon_mastery.name = "WeaponMastery"
+		add_child(_weapon_mastery)
+		_weapon_mastery.bind(self, player)
+		if _campaign_route != null:
+			_weapon_mastery.enter_map(_campaign_route.get("run"))
 	logger = PlaytestLogger.new(self)
 	if _rematch == null:
 		add_child(logger)  # outside the tree it opens no file, and the routes can still bind to it
@@ -605,6 +610,11 @@ func _on_encounter_completed() -> void:
 		return
 	_finish("VICTORY")
 
+## Called only by the route that just committed the unlock. Reopening Results never queries save ownership.
+func note_weapon_unlock(id: StringName) -> void:
+	if _rematch == null and not finished and not _weapon_unlocks.has(id):
+		_weapon_unlocks.append(id)
+
 func _finish(outcome: String) -> void:
 	if finished:
 		return
@@ -638,11 +648,19 @@ func _finish(outcome: String) -> void:
 	_present_results_deferred()
 
 func _present_results_deferred() -> void:
+	var mode := PlaytestLogger._session_kind()
+	var run: RefCounted = _campaign_route.get("run") if _campaign_route != null else null
+	var campaign_id: Variant = run.get("run_id") if run != null else null
+	var run_id := str(campaign_id) if campaign_id != null else str(get_instance_id())
 	var tree := get_tree()
 	await tree.process_frame
+	if not is_inside_tree() or _last_summary.has("progression_receipt"):
+		return
 	_flush_settlement()
 	if _chapter_style != null:
 		_chapter_style.settle(_last_summary)
+	_last_summary["progression_receipt"] = ProgressionReceipt.freeze(_last_summary, _weapon_mastery, _weapon_unlocks,
+		mode, run_id, _chapter_style.settled_cinders if _chapter_style != null else 0)
 	await tree.process_frame
 	if is_inside_tree() and _last_summary.get("chapter") == AzrakarChapter.ID and _last_summary.get("outcome") == "VICTORY":
 		var notice := AshKagariNotice.open_on(self)
@@ -653,6 +671,8 @@ func _present_results_deferred() -> void:
 
 func _flush_settlement() -> void:
 	_settlement.flush_writes()
+	if is_instance_valid(_weapon_mastery):
+		_weapon_mastery.flush()
 	if _corruption != null:
 		_corruption.flush()
 
@@ -661,6 +681,8 @@ func _exit_tree() -> void:
 	if _corruption != null:
 		_corruption.arena_left()
 	_flush_settlement()  # a restart or menu exit in the gap must not lose the run
+	if _campaign_route != null and _campaign_route.crossing() and not finished and is_instance_valid(_weapon_mastery):
+		_weapon_mastery.pass_to_next_map(_campaign_route.get("run"))
 	if _rematch != null and logger != null:
 		logger.free()  # it never entered the tree
 

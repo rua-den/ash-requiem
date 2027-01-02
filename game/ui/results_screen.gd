@@ -237,7 +237,7 @@ func show_results(stats: Dictionary) -> void:
 		tile_of(key).visible = key in ["time", "damage"] if chapter else 			(not style_tile or not defeat or int(stats.get("issen_%s" % key, 0)) > 0)
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array, bool(stats.get("progression_save_failed", false)))
-	_show_weapon_ranks()
+	_show_weapon_ranks(stats.get("progression_receipt", {}).get("weapon_mastery", {}))
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	_wait_for_release = chapter and _confirm_down()
@@ -357,15 +357,15 @@ func _show_chapter_style(result: Dictionary) -> bool:
 	_chapter_reward.add_theme_color_override("font_color", AshUiTheme.EMBER if unsaved else AshUiTheme.GOLD)
 	return true
 
-## Writes this run's weapon Mastery (a won run is not otherwise saved until the arena is left) and names new ranks.
-func _show_weapon_ranks() -> void:
-	var observer := get_parent().get_node_or_null(^"WeaponMastery") as AshMasteryObserver
-	if observer != null:
-		observer.flush()
+## Read-only: the arena freezes these committed transitions before opening Results.
+func _show_weapon_ranks(rows: Dictionary) -> void:
 	for child in weapon_rank_box.get_children():
 		weapon_rank_box.remove_child(child)
 		child.queue_free()
-	var ups := AshMasteryObserver.take_rank_ups()
+	var ups := {}
+	for id: StringName in rows:
+		if rows[id].rank_after > rows[id].rank_before:
+			ups[id] = rows[id].rank_after
 	weapon_rank_box.visible = not ups.is_empty()
 	for id: StringName in ups:
 		var def := WeaponRegistry.get_def(id)

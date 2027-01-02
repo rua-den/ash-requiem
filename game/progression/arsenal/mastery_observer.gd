@@ -4,6 +4,8 @@ extends Node
 ## or projected hit pays nothing), up to the per-run cap. Read-only toward combat. XP is held in memory and written
 ## when Kane dies, the run ends, the arena is left or the window closes.
 
+const HANDOFF := &"weapon_mastery_map_handoff"
+
 var rules: AshArsenalRules = AshStoryArsenal.RULES
 var _player: Node
 var _pending: Dictionary[StringName, int] = {}
@@ -11,14 +13,27 @@ var _pending: Dictionary[StringName, int] = {}
 var _earned: Dictionary[StringName, int] = {}
 ## The Issen event last paid for, so a refused strike cannot pay for the one before it.
 var _last_issen: Dictionary = {}
-## weapon id -> rank reached by a saved run and not yet shown on a Results screen.
-static var _rank_ups: Dictionary[StringName, int] = {}
+## Rows of actual successful writes in this attempt, including a previous connected map.
+var _committed: Dictionary = {}
 
-## The ranks reached since the last call (weapon id -> new rank), once.
-static func take_rank_ups() -> Dictionary[StringName, int]:
-	var out := _rank_ups.duplicate()
-	_rank_ups.clear()
-	return out
+func committed_rows() -> Dictionary:
+	return _committed.duplicate(true)
+
+func has_pending() -> bool:
+	return not _pending.is_empty()
+
+## Only a genuine map crossing supplies this transient handoff. A retry/abandon never does.
+func pass_to_next_map(run: RefCounted) -> void:
+	run.set_meta(HANDOFF, {"run": run.get("run_id"), "rows": committed_rows(), "pending": _pending.duplicate()})
+
+func enter_map(run: RefCounted) -> void:
+	if not run.has_meta(HANDOFF):
+		return
+	var data: Dictionary = run.get_meta(HANDOFF)
+	run.remove_meta(HANDOFF)
+	if data.run == run.get("run_id"):
+		_committed = data.rows
+		_pending.assign(data.pending)
 
 ## `arena` is the node the player and its projectiles are children of.
 func bind(arena: Node, player: Node) -> void:
@@ -36,15 +51,18 @@ func flush() -> void:
 	if _pending.is_empty():
 		return
 	var store := AshWeaponMastery.load_saved()
-	var reached: Dictionary[StringName, int] = {}
+	var writes := {}
 	for weapon_id in _pending:
-		var before := rules.rank_for(store.xp_of(weapon_id))
+		var before := store.xp_of(weapon_id)
 		store.add(weapon_id, _pending[weapon_id])
-		var after := rules.rank_for(store.xp_of(weapon_id))
-		if after > before:
-			reached[weapon_id] = after
+		var after := store.xp_of(weapon_id)
+		var row: Dictionary = _committed.get(weapon_id, {"xp_before": before, "rank_before": rules.rank_for(before), "xp_delta": 0}).duplicate()
+		row["xp_delta"] = int(row.xp_delta) + _pending[weapon_id]
+		row["xp_after"] = after
+		row["rank_after"] = rules.rank_for(after)
+		writes[weapon_id] = row
 	if store.save() == OK:
-		_rank_ups.merge(reached, true)
+		_committed.merge(writes, true)
 		_pending.clear()
 
 func _active_weapon() -> StringName:

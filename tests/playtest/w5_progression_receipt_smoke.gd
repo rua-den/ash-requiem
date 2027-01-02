@@ -49,6 +49,9 @@ func _story(map: Node) -> void:
 	var seed := AshWeaponMastery.load_saved()
 	seed.add(&"katana", 56)
 	_check(seed.save() == OK, "disposable profile at 56 XP")
+	map.stats.max_combo = 3
+	map.stats.best_rank_index = 4
+	map.stats.best_rank = "S"
 	_hits(map, 3)
 	if not await Journey.new(self, map, _check).cross():
 		_check(false, "actual map crossing")
@@ -58,6 +61,10 @@ func _story(map: Node) -> void:
 	if not await journey.forge(false):
 		_check(false, "actual route reaches Varkhan")
 		return
+	map.stats.max_combo = 4
+	map.stats.best_rank_index = 4
+	map.stats.best_rank = "S"
+	var wallet_before := SkillRuntime.current_profile().cinders
 	_hits(map, 4)
 	var route: RefCounted = journey.route
 	var staging: String = route.run._store._staging_path
@@ -80,10 +87,13 @@ func _story(map: Node) -> void:
 	var row: Dictionary = receipt.get("weapon_mastery", {}).get(&"katana", {})
 	_check(row == {"xp_before": 56, "xp_after": 63, "xp_delta": 7, "rank_before": 0, "rank_after": 1}, "both maps' actual mastery transitions: %s" % row)
 	_check(receipt.is_read_only() and row.is_read_only(), "nested receipt cannot be changed")
+	var paid := SkillProfile.load_profile().cinders - wallet_before
+	_check(paid == 40 and receipt.get("chapter_cinders", -1) == paid and receipt.get("chapter_best", {}).get("best", "") == "S" and receipt.get("has_delta", false), "chapter receipt matches actual saved S reward")
 	var saved := FileAccess.get_sha256(AshWeaponMastery.save_path)
 	map.results.show_results(summary)
 	map.results.show_results(summary)
 	map._flush_settlement()
+	await _frames(3) # deliver deferred focus before leaving this screen
 	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path) and summary.get("progression_receipt", {}) == receipt, "double Results and flush do not change receipt or saved XP")
 	_check(map.results.weapon_rank_box.visible, "earned rank is still available on repeated Results")
 	# Re-enter the same final map with its genuinely earned Seal: replayed outro is not a new unlock.
@@ -94,6 +104,7 @@ func _story(map: Node) -> void:
 	repeat._campaign_route._finish_outro()
 	await _frames(8)
 	var replay_receipt: Dictionary = repeat._last_summary.get("progression_receipt", {})
+	_check(replay_receipt.get("chapter_cinders", -1) == 0 and not replay_receipt.get("has_delta", true), "previous chapter reward is not a fresh payout")
 	_check(not replay_receipt.is_empty() and replay_receipt.get("weapon_unlocks", []).is_empty() and replay_receipt.get("weapon_mastery", {}).is_empty(), "earned Seal/cold outro do not fabricate new gains")
 
 func _failed_mastery() -> void:

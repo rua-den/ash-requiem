@@ -296,6 +296,8 @@ func _scripted_run(training: bool, outcome: String, fail_save_and_retry: bool = 
 	summary["_pyre_raw"] = (arena.get("mastery") as MasteryTracker).run_xp(SkillNode.Style.PYRE)
 	if fail_save_and_retry:
 		var message := String(summary["_results_text"])
+		var receipt: Dictionary = summary.get("progression_receipt", {})
+		_check(receipt.get("failed", []).has(&"economy") and receipt.get("score_cinders", -1) == 0 and receipt.get("style_mastery", {}).is_empty(), "failed scored save reports no successful payout")
 		_check(bool(summary.get("progression_save_failed", false)) and not summary.has("economy"), "failed write produces only a failure, not an economy report")
 		_check(results.visible and bool(summary["_results_economy_visible"]) and message.contains("could not be saved") and not message.contains("+"), "actual Results warns without showing earned Cinders or XP")
 		_check(SkillRuntime.current_profile().cinders == old_balance and SkillRuntime.current_profile().mastery_xp == old_mastery, "failed commit does not leak staged Cinders or Mastery into the live profile")
@@ -342,6 +344,9 @@ func _test_arena() -> void:
 	# Normal PLAY, empty earned profile.
 	var on := await _scripted_run(false, "VICTORY")
 	_check(on.has("economy"), "normal PLAY: the summary carries the economy report")
+	var receipt: Dictionary = on.get("progression_receipt", {})
+	_check(receipt.get("mode") == "lab" and receipt.get("score_cinders", -1) == expected_total and receipt.get("style_mastery", {}) == on.economy.mastery and receipt.get("has_delta", false), "scored receipt is the existing actual economy transaction")
+	_check(not training.get("progression_receipt", {}).get("has_delta", true), "practice produces no progression step")
 	var cinders: Dictionary = (on.get("economy", {}) as Dictionary).get("cinders", {})
 	var mastery: Dictionary = (on.get("economy", {}) as Dictionary).get("mastery", {})
 	_check(int(cinders.get("base", -1)) == _expected_base(), "banked from base soul value (%s)" % str(cinders.get("base")))

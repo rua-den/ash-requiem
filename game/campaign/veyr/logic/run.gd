@@ -202,6 +202,9 @@ func record_death(actor_id: String, attempt: int) -> Dictionary:
 	result["group_cleared"] = group_cleared
 	result["boss_subdued"] = boss
 	result["seal_awarded"] = first_seal
+	# F6 preview also models a seal in memory, but cannot unlock a weapon in the saved campaign.
+	if first_seal and not _store._path.is_empty():
+		result["weapon_unlock"] = AshStoryArsenal.RULES.seal_weapons.get(SEAL_I, &"")
 	if group_cleared:
 		_end_attempt()
 	return result

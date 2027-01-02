@@ -22,6 +22,8 @@ var _stage: int
 var _run: RefCounted
 var _stats: AshRunStats
 var _settled := false
+## Amount actually paid by this settlement (not the running display total).
+var settled_cinders := 0
 
 func _init(chapter: StringName, stage: int, run: RefCounted, stats: AshRunStats) -> void:
 	_chapter = String(chapter)
@@ -76,14 +78,18 @@ func record() -> Dictionary:
 		var standing := int(state.best.get(_chapter, -1))
 		state.best[_chapter] = maxi(standing, rank)
 		result = {"rank": names[rank], "best": names[maxi(standing, rank)], "is_new_best": rank > standing}
-	if state != before:
-		_write(state)
+	var write_error := _write(state) if state != before else OK
+	if write_error != OK and not result.is_empty():
+		result["style_unsaved"] = true
+		result["is_new_best"] = false
+		result["best"] = StyleConfig.new().rank_names[int(before.best[_chapter])] if before.best.has(_chapter) else "—"
 	if not result.is_empty():
 		_pay(int(state.best[_chapter]), result)
 	return result
 
 func _pay(best: int, result: Dictionary) -> void:
 	var paid := SkillRuntime.current_profile().pay_chapter_reward(_chapter, RULES.cinder_reward(best))
+	settled_cinders = maxi(paid, 0)
 	if paid > 0:
 		_paid_now[_chapter] = int(_paid_now.get(_chapter, 0)) + paid
 	result["cinders"] = int(_paid_now.get(_chapter, 0))
@@ -128,7 +134,7 @@ static func _ranks(values: Dictionary, key_type: int) -> bool:
 			return false
 	return true
 
-static func _write(state: Dictionary) -> void:
+static func _write(state: Dictionary) -> Error:
 	var store := Store.new(save_path, SECTION, REVISION)
 	# A file this build cannot read (another revision, damaged) read as empty above: keep it before replacing it.
 	if FileAccess.file_exists(save_path) and store.read().error != OK:
@@ -136,3 +142,4 @@ static func _write(state: Dictionary) -> void:
 	var error: Error = store.write(state)
 	if error != OK:
 		push_warning("Could not save the chapter Style rank (error %d)." % error)
+	return error

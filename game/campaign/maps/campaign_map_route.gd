@@ -396,6 +396,9 @@ func note_death(enemy: Node) -> Dictionary:
 			_observe_group()
 			_refresh()
 		if result.boss_subdued:
+			var weapon := StringName(result.get("weapon_unlock", &""))
+			if weapon != &"":
+				_arena.note_weapon_unlock(weapon)
 			_begin_outro()
 	return result
 

@@ -121,6 +121,7 @@ static func settle(board: String, summary: Dictionary, fighter: String, pending:
 		var error := records.save(target)
 		if error != OK:
 			# An unsaved run holds no place: the block falls back to the standing best.
+			record["save_failed"] = true
 			record["place"] = 0
 			record["is_new_best"] = false
 			record["best"] = record["best_before"]
