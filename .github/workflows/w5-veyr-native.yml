@@ -42,7 +42,7 @@ jobs:
           echo "ASH_CAPTURE_DIR=$RUNNER_TEMP/ash-capture" >> "$GITHUB_ENV"
           echo "HOME=$RUNNER_TEMP/ash-profile" >> "$GITHUB_ENV"
           printf '%s\n' "$PRODUCT_SHA" > "$RUNNER_TEMP/ash-capture/product-sha.txt"
-          xvfb-run -a -s "-screen 0 1920x1080x24" glxinfo -B | tee "$RUNNER_TEMP/ash-capture/renderer.txt"
+          xvfb-run -a -s "-screen 0 2560x1440x24" glxinfo -B | tee "$RUNNER_TEMP/ash-capture/renderer.txt"
       - name: Import exact production source
         run: |
           set -euo pipefail
@@ -87,8 +87,9 @@ jobs:
           touch .agent-work/.gdignore
           for h in 720 1080; do
             OUT="$ASH_CAPTURE_DIR/$h"; mkdir -p "$OUT"
+            w=1280; if [ "$h" = 1080 ]; then w=1920; fi
             isolated="$RUNNER_TEMP/w5-profile-$h"; mkdir -p "$isolated"; touch "$isolated/.ash-part1-test"
-            timeout 470s env HOME="$isolated" XDG_DATA_HOME="$isolated" ASH_PART1_TEST_HOME="$isolated" ASH_HEIGHT="$h" ASH_W5_OUT="$OUT" xvfb-run -a -s '-screen 0 1920x1080x24' "$GODOT_BIN" --path . --fixed-fps 60 --single-threaded-scene --rendering-method gl_compatibility --audio-driver Dummy --log-file "$OUT/engine.log" --script res://tests/tools/capture/qa_w5_veyr.gd -- mode=fresh seed=1 > "$OUT/route.log" 2>&1 || { tail -80 "$OUT/route.log"; exit 1; }
+            timeout 470s env HOME="$isolated" XDG_DATA_HOME="$isolated" ASH_PART1_TEST_HOME="$isolated" ASH_HEIGHT="$h" ASH_W5_OUT="$OUT" xvfb-run -a -s '-screen 0 2560x1440x24' "$GODOT_BIN" --path . --resolution "${w}x${h}" --fixed-fps 60 --single-threaded-scene --rendering-method gl_compatibility --audio-driver Dummy --log-file "$OUT/engine.log" --script res://tests/tools/capture/qa_w5_veyr.gd -- mode=fresh seed=1 > "$OUT/route.log" 2>&1 || { tail -80 "$OUT/route.log"; exit 1; }
             grep -F VEYR_FRESH_PASS "$OUT/route.log"
             if grep -E 'SCRIPT ERROR|Parse Error|VEYR_PHYSICAL_FAIL' "$OUT/route.log"; then exit 1; fi
           done

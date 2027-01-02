@@ -20,6 +20,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output)
 	IsolatedUserConfig.begin("w5_veyr_%d" % dims.y)
 	GameSettings.set_display({"window_mode": GameSettings.MODE_WINDOWED, "resolution": "%dx%d" % [dims.x,dims.y], "render_scale": 1.0, "vsync": false})
+	root.size = dims
+	DisplayServer.window_set_size(dims)
 	RenderingServer.render_loop_enabled = false
 	print("W5_NATIVE ", Engine.get_version_info().string, " ", RenderingServer.get_video_adapter_name(), " ", dims)
 	await super._run()
@@ -55,7 +57,7 @@ func _w5_picture(label: String, actors: Dictionary, camera: Camera3D) -> void:
 	RenderingServer.force_draw(false)
 	var img := root.get_texture().get_image()
 	if img == null or img.is_empty() or img.get_size() != dims or DisplayServer.window_get_size() != dims or not is_equal_approx(root.scaling_3d_scale, 1.0):
-		_stop("invalid native pixels/scale for " + label); return
+		_stop("invalid raster %s requested=%s image=%s root=%s window=%s scale=%f" % [label, dims, img.get_size() if img != null else Vector2i.ZERO, root.size, DisplayServer.window_get_size(),root.scaling_3d_scale]); return
 	if img.save_png(output.path_join(label + ".png")) != OK:
 		_stop("failed native PNG write"); return
 	var pos := camera.global_position
@@ -88,3 +90,9 @@ func _accept_button(button: Button) -> bool:
 				if not is_instance_valid(title) or current_scene != title: return true
 			return false
 	return true
+
+func _attach_map(level: Node) -> void:
+	super._attach_map(level)
+	DisplayServer.window_set_size(dims)
+	root.size = dims
+	root.scaling_3d_scale = 1.0
