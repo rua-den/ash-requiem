@@ -1,0 +1,54 @@
+name: W5 T8 pressure observer (QA only)
+on:
+  push:
+    branches: [qa/w5-t8-pressure-observer-20270102]
+permissions:
+  contents: read
+jobs:
+  pressure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: 4.8-stable
+      GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Godot and import
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o godot.zip "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/head.txt
+          "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" --headless --path . --import >evidence/import.log 2>&1
+          tail -12 evidence/import.log
+      - name: Bounded actual-route and isolated comparative runs
+        run: |
+          set -euo pipefail
+          for run in 'isolated press off 1,2,3' 'isolated cautious on 1,2,3' 'isolated stationary off 1' 'campaign press off 1' 'campaign cautious on 2' 'campaign stationary off 3' 'rematch press off 2' 'rematch cautious on 1' 'rematch stationary off 3'; do
+            read -r route style defence seeds <<< "$run"
+            tag="$route-$style-$seeds"
+            export XDG_DATA_HOME="$RUNNER_TEMP/w5-$tag"
+            export HOME="$XDG_DATA_HOME"
+            mkdir -p "$HOME"
+            timeout 100 "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/tools/garden_boss_bot/w5_pressure_observer.gd -- weapon=katana "seeds=$seeds" "style=$style" "defence=$defence" "route=$route" 2>&1 | tee "evidence/$tag.log" || true
+          done
+          python3 - <<'PY'
+          import glob,json
+          rows=[]
+          for f in sorted(glob.glob("evidence/*.log")):
+            if f.endswith("import.log"): continue
+            for l in open(f):
+              if l.startswith("BOT "): rows.append(json.loads(l[4:]))
+          print("BOT ROWS:",len(rows))
+          json.dump(rows,open("evidence/rows.json","w"),indent=2)
+          assert len(rows)==13 and all("error" not in r for r in rows)
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: w5-t8-pressure-evidence
+          path: evidence
+          retention-days: 7
