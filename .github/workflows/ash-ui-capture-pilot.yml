@@ -41,6 +41,38 @@ jobs:
           set -euo pipefail
           "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --import > "$ASH_CAPTURE_DIR/import.log" 2>&1
           ! grep -E 'SCRIPT ERROR|Parse Error' "$ASH_CAPTURE_DIR/import.log"
+      - name: Verify and restore Godot import metadata only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          source = os.environ["PRODUCT_SHA"]
+          assert git("rev-parse", "HEAD").decode().strip() == source
+          paths = [os.fsdecode(p) for p in git("diff", "--name-only", "-z", source, "--").split(b"\0") if p]
+          permitted = {
+              b"+mesh_library/create_categories_from_hierarchy=false",
+              b"+compress/high_quality_mode=0",
+              b"+mipmaps/preserve_alpha_test_coverage=false",
+              b"+mipmaps/alpha_test_threshold=0.5",
+          }
+          assert all(p.endswith(".import") for p in paths), ("non-import product change", paths)
+          patch = git("diff", "--unified=0", source, "--")
+          for line in patch.splitlines():
+              if line.startswith((b"--- ", b"+++ ")):
+                  continue
+              if line.startswith((b"+", b"-")):
+                  assert line in permitted, ("unapproved imported value", line)
+          out = Path(os.environ["ASH_CAPTURE_DIR"])
+          (out / "godot-import-metadata.diff").write_bytes(patch)
+          if paths:
+              git("restore", "--source", source, "--worktree", "--", *paths)
+          assert not git("diff", "--name-only", source, "--"), "tracked product differs after metadata restore"
+          receipt = {"product_sha": source, "tracked_product_tree": git("rev-parse", "HEAD^{tree}").decode().strip(), "import_metadata_paths": paths, "import_metadata_patch_sha256": hashlib.sha256(patch).hexdigest(), "tracked_product_diff_after_restore": []}
+          (out / "product-integrity.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          print("PRODUCT_INTEGRITY exact tracked product restored; import metadata files:", len(paths))
+          PY
       - name: Add capture-only observers in disposable checkout
         run: |
           python - <<'PY'
