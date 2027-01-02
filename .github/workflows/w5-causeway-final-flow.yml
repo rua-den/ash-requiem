@@ -1,0 +1,89 @@
+name: W5 causeway final flow RED GREEN
+on:
+  push:
+    branches: [qa/w5-causeway-final-flow-20270102]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE: b274df069d323c0ed9cb9c3e64e0dc6223ec3293
+      CANDIDATE: 1968f673b69cf4ca0e94cc0a100eac8e16543929
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b274df069d323c0ed9cb9c3e64e0dc6223ec3293
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install exact Godot release
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/proof"
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: RED old test on exact current baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/proof"
+          mkdir -p "$RUNNER_TEMP/qa-red"
+          export HOME="$RUNNER_TEMP/qa-red" XDG_DATA_HOME="$RUNNER_TEMP/qa-red"
+          test "$(git rev-parse HEAD)" = "$BASE"
+          git rev-parse HEAD 'HEAD^{tree}' > "$OUT/red-source.txt"
+          "$GODOT_BIN" --version > "$OUT/engine.txt"
+          "$GODOT_BIN" --headless --path . --import > "$OUT/import.log" 2>&1
+          ! grep -Eq 'SCRIPT ERROR|Parse Error' "$OUT/import.log"
+          python3 - <<'PY'
+          import os,subprocess
+          changed=[os.fsdecode(p) for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p]
+          assert all(p.endswith('.import') for p in changed), changed
+          if changed: subprocess.run(['git','restore','--worktree','--',*changed],check=True)
+          PY
+          git diff --exit-code "$BASE" --
+          set +e
+          timeout 240s "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/playtest/causeway_fork_smoke.gd > "$OUT/red.log" 2>&1
+          status=$?
+          set -e
+          cat "$OUT/red.log"
+          test "$status" = 1
+          grep -F 'Leaving A2 releases its enemies and keeps A1' "$OUT/red.log"
+          grep -F 'Enter B1 with correct direction, active=A2' "$OUT/red.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error' "$OUT/red.log"
+      - uses: actions/checkout@v7
+        with:
+          ref: 1968f673b69cf4ca0e94cc0a100eac8e16543929
+          fetch-depth: 1
+          clean: false
+          persist-credentials: false
+      - name: GREEN candidate exact test-only tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/proof"
+          mkdir -p "$RUNNER_TEMP/qa-green"
+          export HOME="$RUNNER_TEMP/qa-green" XDG_DATA_HOME="$RUNNER_TEMP/qa-green"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git rev-parse HEAD 'HEAD^{tree}' > "$OUT/green-source.txt"
+          python3 scripts/validate_project.py | tee "$OUT/validator.log"
+          timeout 240s "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/playtest/causeway_fork_smoke.gd 2>&1 | tee "$OUT/green.log"
+          grep -E 'CAUSEWAY_FORK_SMOKE checks=[0-9]+ failures=0' "$OUT/green.log"
+          grep -E 'FORK_NO_LORE boss=Varkhan rush_windup_frames=[6-9][0-9]*' "$OUT/green.log"
+          test "$(grep -c '^ECHO ' "$OUT/green.log")" = 2
+          ! grep -Eq 'SCRIPT ERROR|Parse Error|^FAIL ' "$OUT/green.log"
+          git diff --exit-code "$CANDIDATE" --
+      - name: Log SHA256 receipts
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/proof"
+          sha256sum *.log *-source.txt engine.txt > sha256.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: w5-causeway-final-red-green
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
+          retention-days: 7
