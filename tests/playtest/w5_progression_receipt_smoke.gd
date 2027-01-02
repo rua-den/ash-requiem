@@ -96,7 +96,27 @@ func _story(map: Node) -> void:
 	map._flush_settlement()
 	await _frames(3) # deliver deferred focus before leaving this screen
 	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path) and summary.get("progression_receipt", {}) == receipt, "double Results and flush do not change receipt or saved XP")
-	_check(map.results.weapon_rank_box.visible, "earned rank is still available on repeated Results")
+	# The same first clear, now through the actual Results action. Keep the map alive for the
+	# cold-replay check below; a real route transition is exercised by the separate UI smoke.
+	var screen: AshResultsScreen = map.results
+	screen.garden_requested.disconnect(map._continue_to_garden)
+	var routes := [0]
+	screen.garden_requested.connect(func() -> void: routes[0] += 1)
+	while not screen.accepting_input():
+		await process_frame
+	screen.garden_button.pressed.emit()
+	await _frames(3)
+	var page := screen.get_node_or_null("Progression") as Control
+	_check(page != null and page.is_visible_in_tree() and routes[0] == 0,
+		"first Varkhan Continue opens dedicated progression before route; no Results overlap")
+	if page != null and page.is_visible_in_tree():
+		var words := ""
+		for label: Label in page.find_children("*", "Label", true, false):
+			words += label.text + "|"
+		_check("WEAPON UNLOCKED · MOON (Gauntlets)" in words and "Varkhan" in words and "Seal I" in words
+			and "Campaign → Weapons" in words and "56 → 63 XP" in words and "+40 Cinders" in words,
+			"real committed unlock, source, armory and actual XP/Cinders reach the player's screen")
+	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path), "opening the receipt never re-saves XP")
 	# Re-enter the same final map with its genuinely earned Seal: replayed outro is not a new unlock.
 	paused = false
 	reload_current_scene()
