@@ -1,0 +1,82 @@
+name: W5 Part I carry flow targeted
+on:
+  push:
+    branches: [qa/w5-final-carry-flow-20270102]
+permissions:
+  contents: read
+jobs:
+  carry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phase: red
+            sha: b8120a7d87b2a66919a729e6b186bce995b23a6b
+            tree: fb1a9b04c7beb19c9fbdd1f5afd404ddfa2a4186
+          - phase: green
+            sha: b274df069d323c0ed9cb9c3e64e0dc6223ec3293
+            tree: 4ed5878970bb48510bd68feb51b0c7fc9c3e5caa
+    env:
+      PRODUCT: ${{ matrix.sha }}
+      TREE: ${{ matrix.tree }}
+      PHASE: ${{ matrix.phase }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - name: Exact source and validator
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          mkdir -p "$RUNNER_TEMP"/{proof,isolated-profile,godot}
+          printf '%s\n%s\n' "$PRODUCT" "$TREE" > "$RUNNER_TEMP/proof/source.txt"
+          python3 scripts/validate_project.py | tee "$RUNNER_TEMP/proof/validator.log"
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Targeted real-input carry witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/isolated-profile" XDG_DATA_HOME="$RUNNER_TEMP/isolated-profile"
+          out="$RUNNER_TEMP/proof"
+          "$GODOT_BIN" --version > "$out/engine.txt"
+          "$GODOT_BIN" --headless --path . --import > "$out/import.log" 2>&1
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$out/import.log"
+          python3 - <<'PY'
+          import subprocess, os
+          paths=[os.fsdecode(p) for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p]
+          assert all(p.endswith('.import') for p in paths), paths
+          if paths: subprocess.run(['git','restore','--worktree','--',*paths],check=True)
+          PY
+          git diff --exit-code "$PRODUCT" --
+          set +e
+          timeout 300s "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/playtest/part1_carry_smoke.gd > "$out/carry.log" 2>&1
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$out/exit.txt"
+          grep -E 'PART1_CARRY |PART1_CARRY_SMOKE|FAIL |SCRIPT ERROR' "$out/carry.log" || true
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$out/carry.log"
+          if [ "$PHASE" = red ]; then
+            test "$status" = 1
+            grep -E 'FAIL .*THE FORGETTING SEA: the arena opens' "$out/carry.log"
+            grep -E 'PART1_CARRY_SMOKE checks=.*failures=[1-9]' "$out/carry.log"
+          else
+            test "$status" = 0
+            grep -E 'PART1_CARRY_SMOKE checks=.*failures=0' "$out/carry.log"
+            grep -E 'PART1_CARRY .*FIRST ABYSS|PART1_CARRY .*ABYSS' "$out/carry.log"
+            python3 scripts/run_smokes.py --no-import --jobs 1 w5_progression_screen w5_progression_receipt chapter_style | tee "$out/receipt.log"
+          fi
+          cd "$out"; sha256sum *.txt *.log > sha256.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: w5-carry-${{ matrix.phase }}-${{ matrix.sha }}
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
+          retention-days: 7
