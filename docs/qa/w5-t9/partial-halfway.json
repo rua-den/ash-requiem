@@ -1,0 +1,13 @@
+{
+  "state": "PARTIAL/HOLD, command is still running",
+  "at_utc": "2027-01-02T05:23:29.479228+00:00",
+  "tested_sha": "b8120a7d87b2a66919a729e6b186bce995b23a6b",
+  "expected_jobs": 338,
+  "completed_unique": 172,
+  "passed": 171,
+  "failed": [
+    "part1_carry_smoke"
+  ],
+  "canonical_prefix_sha256": "3dd08ad4052acf6c009cb36f4297952841319c07cb760cd2330e8c2917da316a",
+  "notice": "Main has a later test-only correction, b274df06. That separate correction does not change the running b8120a7d suite or make this a green result."
+}
