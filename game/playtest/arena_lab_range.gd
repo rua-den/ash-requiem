@@ -46,6 +46,7 @@ func _spawn(kind: StringName) -> void:
 		(enemy as AshGrunt).practice_dummy = true
 	elif enemy is AshCaster:
 		(enemy as AshCaster).practice_stationary = true
+	_arena.hud.bind_lab_hint_source(enemy)
 	_roster[kind] = enemy
 	_remaining.erase(kind)
 

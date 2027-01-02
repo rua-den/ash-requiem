@@ -223,6 +223,7 @@ var _controls_hint_time := 0.0
 var _absorb_flash := 0.0
 var _absorb_flash_label: Label
 const CONTROLS_HINT_SECONDS := 15.0
+const LAB_CHALLENGE_HINT := "Esc / Pad Start → 3-Wave Challenge"
 const DODGE_CAPTION := "DODGE CHARGES"
 const ISSEN_RHYTHM_CUE := "NO ISSEN · DODGING TOO OFTEN"
 const ISSEN_RHYTHM_CUE_SECONDS := 1.4
@@ -938,9 +939,20 @@ func show_controls_hint() -> void:
 		return
 	controls_hint.text = controls_hint_text()
 	if PlaytestSession.is_lab():
-		controls_hint.text += "\nEsc → 3-Wave Challenge"
+		controls_hint.text += "\n" + LAB_CHALLENGE_HINT
 	_controls_hint_time = CONTROLS_HINT_SECONDS
 	controls_hint.modulate.a = 1.0
+
+## Only the Lab roster binds this observer; whiffs, input and incoming damage cannot dismiss onboarding.
+func bind_lab_hint_source(enemy: Node) -> void:
+	if enemy.has_signal("hit_taken") and not enemy.is_connected("hit_taken", _on_lab_target_hit):
+		enemy.connect("hit_taken", _on_lab_target_hit)
+
+func _on_lab_target_hit(_enemy: Node, event: Dictionary) -> void:
+	if _controls_hint_time > 0.0 and PlaytestSession.is_lab() and float(event.get("damage", 0.0)) > 0.0:
+		# Leave the Challenge route visible for the original remainder; the full F1/H guide never changes.
+		if controls_hint.text != LAB_CHALLENGE_HINT:
+			controls_hint.text = LAB_CHALLENGE_HINT
 
 func dismiss_controls_hint() -> void:
 	_controls_hint_time = 0.0

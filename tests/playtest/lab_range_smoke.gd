@@ -206,11 +206,27 @@ func _run() -> void:
 	_check(grunt.practice_dummy and elite.practice_dummy and caster.practice_stationary,
 		"both melee types are passive; caster retains a fixed firing station")
 	# Independent of facing/attack range, use the enemy's real receiver to cover finite HP and hit reactions.
+	# A swing/whiff or refused damage must not take discoverability away from a new player.
+	var state_feed := {"state": "attack:chain_whip_light_1"}
+	arena.hud.set_stats(state_feed)
+	var full_hint: String = arena.hud.controls_hint.text
+	_check(full_hint.begins_with(arena.hud.controls_hint_text()) and full_hint.contains("3-Wave Challenge")
+		and arena.hud.state_label.text == "ATTACK:CHAIN_WHIP_LIGHT_1" and state_feed.state == "attack:chain_whip_light_1",
+		"showing attack state alone preserves the initial Lab guide and intentional dev readout")
+	var rejected := grunt.receiver.apply_damage({"damage": -1.0, "style_event": "light_1"})
+	_check(rejected.is_empty() and arena.hud.controls_hint.text == full_hint, "refused contact does not compact the Lab guide")
+	var hint_left: float = arena.hud._controls_hint_time
 	var original_hp := grunt.receiver.health
 	grunt.receiver.apply_damage({"damage": 3.0, "style_event": "light_1"})
 	await _frames(4)
 	_check(grunt.receiver.health < original_hp and grunt.receiver.health > 0.0 and grunt.receiver.hit_count > 0,
 		"passive dummy still takes normal damage")
+	_check(arena.hud.controls_hint.text == "Esc / Pad Start → 3-Wave Challenge" and arena.hud.controls_hint.modulate.a > 0.0
+		and arena.hud._controls_hint_time <= hint_left, "the first accepted damaging contact leaves only Challenge; both pause inputs; original timer never restarts")
+	_check(arena.hud._hint.text == AshUiTheme.spaced("%s controls" % arena.hud.help_keys_text())
+		and arena.hud.controls_text().contains("camera zoom"), "the full live-bound controls guide stays discoverable after the strip compacts")
+	arena.hud.set_stats({"state": "idle"})
+	_check(arena.hud.controls_hint.text == "Esc / Pad Start → 3-Wave Challenge", "idle does not bring the full-width guide back")
 	var attack_time: int = 540
 	for i in attack_time:
 		await physics_frame
@@ -226,8 +242,11 @@ func _run() -> void:
 		"lancer and burster wait at their side stations while the player keeps to the middle")
 	var old_id := grunt.stable_id
 	var live_caster_id := caster.stable_id
+	arena.hud.dismiss_controls_hint()
 	grunt.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
 	await _frames(150)
+	_check(arena.hud.controls_hint.modulate.a == 0.0 and is_zero_approx(arena.hud._controls_hint_time),
+		"later hits do not resurrect a previously dismissed guide")
 	var renewed := _row(arena)
 	var fresh: AshGrunt = renewed.get("grunt")
 	_check(renewed.size() == 5 and arena.grunts.size() == 5 and fresh != null and fresh.stable_id != old_id
