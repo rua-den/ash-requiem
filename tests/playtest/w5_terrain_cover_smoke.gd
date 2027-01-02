@@ -136,4 +136,3 @@ func _case(feet: Vector3, label: String) -> void:
 	_action(&"move_down",false)
 	await _frames(3)
 	_snap(label+"-step",rig.camera.size,false)
-
