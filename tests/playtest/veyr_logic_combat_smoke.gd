@@ -31,6 +31,7 @@ func _run() -> void:
 	_test_shield()
 	await _test_shield_hitstop()
 	await _test_shield_carry()
+	_test_body_recoil()
 	_test_heavy()
 	_test_boss()
 	_test_hazard()
@@ -146,6 +147,53 @@ func _test_shield_carry() -> void:
 	await _frames(2)
 	_check(shield.to_local(plate.global_position).distance_to(Vector3(0.0, 1.3, -0.72)) < 0.15, "a pooled shield is raised again")
 	shield.free()
+
+func _test_body_recoil() -> void:
+	for scene: PackedScene in [ShieldScene, HeavyScene, BossScene]:
+		var enemy: AshElite = _make_enemy(scene, 7)
+		var label: String = scene.resource_path.get_file()
+		var body: Node3D = enemy.get_node("Body")
+		var visible_rig: Node3D = enemy.model.visual
+		var rest: Transform3D = visible_rig.global_transform
+		var hurt: Transform3D = enemy.hurtbox.global_transform
+		_hero.motor.position = Vector3(0, 0.9, -2)
+		if scene == ShieldScene:
+			_react_to_hit(enemy, "heavy_finish")
+			_check(visible_rig.global_transform.is_equal_approx(rest), "blocked heavy leaves the visible shield rig at rest")
+		_hero.motor.position.z = 2.0
+		_react_to_hit(enemy, EnemyStatus.BURN_STYLE)
+		_check(visible_rig.global_transform.is_equal_approx(rest), label + ": burn damage leaves the rig at rest")
+		_react_to_hit(enemy, "light_1")
+		var light: float = body.rotation.length()
+		_check(light > 0.03 and visible_rig.global_position.distance_to(rest.origin) > 0.05,
+			label + ": light contact tilts and moves the visible rig")
+		_react_to_hit(enemy, "heavy_finish")
+		var heavy: float = body.rotation.length()
+		_check(heavy > light * 1.5, label + ": heavy recoil is visibly stronger")
+		var held_pose: Transform3D = visible_rig.global_transform
+		enemy.receiver.request_feedback(3 * TEST_TICK, Engine.get_physics_frames() - 1)
+		_step(enemy.receiver, 1)
+		_check(visible_rig.global_transform.is_equal_approx(held_pose), label + ": hitstop preserves the recoil pose")
+		enemy.receiver.local_hitstop.reset()
+		_react_to_hit(enemy, "light_1", AshElite.MAX_POSTURE)
+		var broken: float = body.rotation.length()
+		_check(enemy.state == AshGrunt.State.STAGGER and broken > heavy * 1.5
+			and enemy.hurtbox.global_transform.is_equal_approx(hurt), label + ": fresh armor break has the strongest kick without moving the hurtbox")
+		_step(enemy.receiver, 18)
+		_check(visible_rig.global_transform.is_equal_approx(rest), label + ": recoil returns to the exact rig rest pose")
+		_react_to_hit(enemy, "light_1")
+		_check(is_equal_approx(body.rotation.length(), light), label + ": a later hit in STAGGER uses normal recoil")
+		enemy.reset_for_reuse()
+		_check(visible_rig.global_transform.is_equal_approx(rest), label + ": pool reset clears an active kick")
+		_react_to_hit(enemy, "heavy_finish")
+		enemy.receiver.apply_damage({"damage": 9999.0, "style_event": "light_1"})
+		enemy.receiver.drain_reactions(enemy._on_hit)
+		_check(enemy.is_dead() and visible_rig.global_transform.is_equal_approx(rest), label + ": death clears an active kick")
+		enemy.free()
+
+func _react_to_hit(enemy: AshElite, style: String, posture_gain: float = 0.0) -> void:
+	enemy.receiver.apply_damage({"damage": 1.0, "style_event": style, "posture_gain": posture_gain})
+	enemy.receiver.drain_reactions(enemy._on_hit)
 
 func _test_heavy() -> void:
 	var heavy: AshElite = _make_enemy(HeavyScene, 2)

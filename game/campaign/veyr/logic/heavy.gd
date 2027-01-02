@@ -12,6 +12,7 @@ func _ready() -> void:
 	_arc.name = "HammerFan"
 	add_child(_arc)
 	super._ready()
+	receiver.call("enable_body_recoil")
 	_look.bar.position.y = BAR_Y
 	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 60, 14, Color("#FFDF8E"), Color("#321C18"), 2.8)
 	_exposure.hide()

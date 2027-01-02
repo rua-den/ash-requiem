@@ -16,6 +16,7 @@ func _ready() -> void:
 	_arc.forge_embers = true
 	add_child(_arc)
 	super._ready()
+	receiver.call("enable_body_recoil")
 	_exposure = _look.make_label(self, "CHEST LOCK OPEN", 70, 15, Color("#FFDF8E"), Color("#321C18"), 3.0)
 	_exposure.hide()
 

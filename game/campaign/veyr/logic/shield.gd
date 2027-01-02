@@ -45,6 +45,7 @@ func _ready() -> void:
 	_shield_part(knob, Vector3(0.0, 0.05, -0.08), _shield_metal(Color("#D9C3A0"), 0.6))
 	get_node("Body").add_child(_plate)
 	super._ready()
+	receiver.call("enable_body_recoil")
 	_look.bar.position.y = BAR_Y
 	_take_up_shield()
 
