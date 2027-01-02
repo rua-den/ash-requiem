@@ -242,10 +242,16 @@ func _street() -> void:
 	_flush_lines()
 
 	await _enter("10b")
+	var original_actor: Node = _alive()[0]
+	var token: int = _mrun.active_attempt
+	var clears: int = _route.companion.cleared
 	_go(_point("10b") + Vector3(0, 0, 6))
 	await _wait(3)
-	_check(_mrun.group_state("10b") == "ready" and _route.companion.cleared == 1, "10b resets on retreat, her zone too")
-	await _nothing_left("10b retreat")
+	_check(_mrun.active_group == "10b" and _mrun.active_attempt == token and _alive().has(original_actor)
+		and _route.companion.cleared == clears, "10b keeps its actor, attempt and companion zone on walk-away")
+	_route.field.retreat()
+	await _nothing_left("10b explicit reset")
+	_check(_route.companion.cleared == clears + 1, "only an explicit cancellation clears her zone")
 	_flush_lines()
 	await _enter("10b")
 	for enemy: Node in _alive():
@@ -287,6 +293,7 @@ func _strings_and_well() -> void:
 	await _wait(75)
 	_check(_mrun.save_error != OK and _mrun.active_group == "10c" and _route.field.save_failed,
 		"a failed write leaves the last puppet standing and says so")
+	_go(_point("10c") + Vector3.BACK * 6.0)
 	_block(false)
 	await _wait(75)
 	_check(_mrun.cleared_groups.has("10c") and puppets.all(func(p: Node) -> bool: return p.released == 1),
@@ -308,7 +315,7 @@ func _lower_street() -> void:
 	await _enter("10d")
 	_go(_point("10d") + Vector3(0, 0, 6))
 	await _wait(3)
-	_check(_mrun.group_state("10d") == "ready", "10d retreats")
+	_check(_mrun.active_group == "10d" and not _alive().is_empty(), "10d remains active after walking away")
 	_check(await _hear("KAGARI: You looked, at least."), "walking past the two is noticed")
 	_flush_lines()
 	await _fight("10d")

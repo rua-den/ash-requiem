@@ -50,7 +50,7 @@ func _map_one() -> void:
 
 	await j.enter("01a")
 	await j.at("01a", Vector3.BACK * 9.0)
-	_check(_story(repo) == ["group_start 01a false", "group_retreat 01a false"], "Start then retreat: %s" % [_story(repo)])
+	_check(_story(repo) == ["group_start 01a false"], "Walk-away logs no fake retreat: %s" % [_story(repo)])
 
 	# The same group ends and restarts between two observations.
 	await j.enter("01a")

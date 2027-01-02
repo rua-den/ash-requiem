@@ -35,7 +35,6 @@ var _run: Run
 var _batch: Array[Dictionary] = []
 var _frames := 0
 var _reverse := false
-var _leaving := false
 var _hazard: Node3D
 var _shield_wait := false
 var _demonstrating := false
@@ -98,8 +97,6 @@ func tick(foot: Vector3) -> void:
 		return
 	if _run.active_group.is_empty():
 		_check_entry(foot)
-	else:
-		_check_retreat(foot)
 	_previous = foot
 	if _run.active_group.is_empty():
 		return
@@ -172,7 +169,6 @@ func _holds(id: String, backwards: bool, foot: Vector3) -> bool:
 
 func _begin(id: String, backwards: bool) -> void:
 	_reverse = backwards
-	_leaving = false
 	_frames = 0
 	_batch = _run.actors(id)
 	_guard_far_edge(id, backwards)
@@ -306,19 +302,7 @@ func _release_guards(attempt: int) -> void:
 	if attempt == _run.active_attempt:
 		_shield_wait = false
 
-func _check_retreat(foot: Vector3) -> void:
-	var id := _run.active_group
-	var origin: Vector3 = _layout.point(id)
-	var delta := foot - origin
-	var back: float = delta.z if not _reverse else _layout.point(id + "_reverse").z - foot.z
-	if id == "K":
-		back = -delta.x
-	if back > 3.0 and not _leaving:
-		_arena.hud.flash("LEAVING COMBAT  /  UNFINISHED GROUP WILL RESET", 1.2)
-	_leaving = back > 3.0
-	if back > (5.0 if id == "K" else 7.0) or absf(delta.y) > 5.0:
-		retreat()
-
+## Explicit teardown only. Leaving the trigger on a connected map never ends an attempt.
 func retreat() -> void:
 	if not _run.retreat():
 		return

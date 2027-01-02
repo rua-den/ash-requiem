@@ -138,7 +138,8 @@ func _court_winch_past_line() -> void:
 	if j.route.run.active_group == "04c":
 		await j.at("04c", Vector3.BACK * 8.0)
 		await _frames(10)
-		_check(j.route.run.active_group.is_empty() and current_scene.grunts.is_empty(), "Retreat from 04c does not restart it")
+		_check(j.route.run.active_group == "04c" and not current_scene.grunts.is_empty(), "Backtracking leaves 04c live")
+		j.route.field.retreat()  # Intentional reset, unlike crossing the line.
 		await j.at("04c", Vector3.BACK * 0.4)
 		_check(j.route.run.active_group.is_empty(), "04c waits for a real crossing after retreat")
 	await j.clear("04c")

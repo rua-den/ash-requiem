@@ -34,7 +34,9 @@ func _run() -> void:
 	await j.section(["05a", "05b"])
 	await j.use("machine_stop")
 	await _die("CPX")
-	await j.section(["05c", "05d", "05e"])
+	await j.clear("05c")
+	await _bash_attempt()
+	await j.section(["05d", "05e"])
 	await j.use("red_door")
 	await j.enter("06")
 	await _die("CP2")
@@ -70,3 +72,20 @@ func _die(id: String) -> void:
 	_check(player.motor.global_position.distance_to(expected) < 0.3 and player.health == player.max_health, "Healthy at " + id)
 	_check(cleared == j.route.run.cleared_groups and current_scene.grunts.is_empty()
 		and j.route.run.active_group.is_empty(), "Clean scene after " + id)
+
+## A retreat neither drops the waiting shield nor lets a stale bash unlock its guards.
+func _bash_attempt() -> void:
+	await j.enter("05d")
+	var token: int = j.route.run.active_attempt
+	var shield: Node = j.arena.grunts[0]
+	await j.at("05d", Vector3.BACK * 8.0)
+	j.route.field._release_guards(token - 1)
+	await _frames(3)
+	_check(j.route.run.active_group == "05d" and j.route.run.active_attempt == token
+		and j.arena.grunts == [shield] and j.route.field._shield_wait, "stale bash does not release 05d after walking away")
+	if j.route.run.active_group != "05d":
+		return
+	shield.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "issen_true"})
+	await _frames(26)
+	_check(not j.route.field._shield_wait and j.arena.grunts.size() == 2
+		and j.route.run._spawned.size() == 3, "shield defeat releases exactly two waiting guards on original attempt")
