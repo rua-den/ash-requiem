@@ -3,46 +3,22 @@ extends "res://tests/playtest/support/r2_training_harness.gd"
 ## Fixed actor fixtures and a direct draw update synchronize the mesh check to the runner tick, not fabricated casts.
 
 const SEED := 61
-const CUE0 := "R2Contact0"
-const CUE1 := "R2Contact1"
+const CUE0 := "SkillHand0"
+const CUE1 := "SkillHand1"
 const SEAM := "R2EpitaphSeam"
 
 func _visible(node: Node3D) -> bool:
 	return is_instance_valid(node) and node.is_visible_in_tree()
 
-func _footprint_matches(cue: MeshInstance3D, action: CombatAction, heading: Vector3, index: int) -> bool:
+## Cue must follow the actual hand socket. Collision discs and range are not presentation input.
+func _gesture_matches(cue: MeshInstance3D, index: int) -> bool:
 	if not _visible(cue) or not cue.mesh is ArrayMesh or cue.mesh.get_surface_count() != 1:
 		return false
-	var box: MeleeHitbox = _player.melee_hitbox
-	var offsets: Array[Vector3] = box.sample_offsets(action, heading, index)
-	var radius: float = box.sample_radius(action, index)
-	if offsets.is_empty() or radius <= 0.0:
-		return false
-	var vertices: PackedVector3Array = cue.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	if vertices.is_empty():
-		return false
-	# Every visible contour vertex must lie within at least one real combat circle. Its total bounds
-	# still reach the outer extremes of the sampled union (one angular subdivision tolerance).
-	var low := Vector2(INF, INF)
-	var high := Vector2(-INF, -INF)
-	for offset: Vector3 in offsets:
-		low = low.min(Vector2(offset.x - radius, offset.z - radius))
-		high = high.max(Vector2(offset.x + radius, offset.z + radius))
-	var b: AABB = cue.mesh.get_aabb()
-	if not Vector2(b.position.x, b.position.z).is_equal_approx(low) and Vector2(b.position.x, b.position.z).distance_to(low) > 0.08:
-		return false
-	if Vector2(b.end.x, b.end.z).distance_to(high) > 0.08:
-		return false
-	for v: Vector3 in vertices:
-		var inside := false
-		for offset: Vector3 in offsets:
-			if Vector2(v.x - offset.x, v.z - offset.z).length() <= radius + 0.005:
-				inside = true
-				break
-		if not inside:
-			return false
-	var motor: Vector3 = _player.motor.global_position
-	return Vector2(cue.global_position.x - motor.x, cue.global_position.z - motor.z).length() < 0.02 and cue.global_position.y < motor.y
+	var slot: Dictionary = _player._weapons.slots[_player._active_slot]
+	var rig: WeaponRig = slot.get("rig") as WeaponRig
+	var anchor: Node3D = rig if index == 0 else rig.get_node_or_null(rig.trail_base_2) as Node3D
+	return is_instance_valid(anchor) and cue.global_position.distance_to(anchor.global_position) < 0.13 \
+		and cue.mesh.get_aabb().size.y > 0.10 and cue.mesh.get_aabb().size.length() < 1.8
 
 func _color(cue: MeshInstance3D) -> Color:
 	return (cue.material_override as StandardMaterial3D).albedo_color if cue != null and cue.material_override is StandardMaterial3D else Color.TRANSPARENT
@@ -82,6 +58,7 @@ func _melee_case(weapon: StringName, blocked: bool = false) -> void:
 	var active_alpha := 0.0
 	var saw_recovery := false
 	var saw_seam := false
+	var saw_contact := false
 	var seam_truth := true
 	var cast_seen := false
 	for tick: int in 115:
@@ -92,6 +69,7 @@ func _melee_case(weapon: StringName, blocked: bool = false) -> void:
 		var first: MeshInstance3D = fx.get_node_or_null(CUE0) as MeshInstance3D
 		var second: MeshInstance3D = fx.get_node_or_null(CUE1) as MeshInstance3D
 		var seam: MeshInstance3D = fx.get_node_or_null(SEAM) as MeshInstance3D
+		saw_contact = saw_contact or _visible(fx.get_node_or_null("SkillContact") as Node3D)
 		var snap: Dictionary = _player.skills.r2_seam_snapshot()
 		seam_truth = seam_truth and (_visible(seam) == (not snap.is_empty()))
 		if not snap.is_empty():
@@ -107,29 +85,30 @@ func _melee_case(weapon: StringName, blocked: bool = false) -> void:
 			continue
 		cast_seen = true
 		var elapsed: float = float(runner.elapsed_ticks) / ActionRunner.TICKS_PER_SECOND
-		var heading: Vector3 = _player.skills.r2_cast_facing()
 		var open: Array = ActionWindows.sample(action, elapsed).open_hit_window_indices
 		if elapsed < action.startup_seconds:
 			saw_preview = true
-			exact = exact and _footprint_matches(first, action, heading, 0)
+			exact = exact and _gesture_matches(first, 0)
 			preview_alpha = maxf(preview_alpha, _color(first).a)
 			if weapon == &"twin_blades":
-				exact = exact and _footprint_matches(second, action, heading, 1) and _color(first).r > _color(first).b and _color(second).b > _color(second).r
+				exact = exact and _gesture_matches(second, 1) and _color(first).r > _color(first).b and _color(second).b > _color(second).r
 		elif not open.is_empty():
 			var index: int = int(open[0])
 			saw_active[index] = true
 			var active: MeshInstance3D = first if index == 0 else second
 			var other: MeshInstance3D = second if index == 0 else first
-			exact = exact and _footprint_matches(active, action, heading, index) and not _visible(other)
+			exact = exact and _gesture_matches(active, index) and not _visible(other)
 			active_alpha = maxf(active_alpha, _color(active).a)
-			exact = exact and not _visible(fx.get_node_or_null("R2Rail0") as Node3D) and not fx._reach.visible and not fx._streak.visible
+			exact = exact and not _visible(fx.get_node_or_null("R2Rail0") as Node3D) and not _visible(fx.get_node_or_null("R2Contact0") as Node3D)
 		else:
 			saw_recovery = saw_recovery or elapsed >= action.startup_seconds + action.active_seconds
-			hidden = hidden and not _visible(first) and not _visible(second)
+			if elapsed < action.startup_seconds + action.active_seconds or elapsed >= action.startup_seconds + action.active_seconds + 0.12:
+				hidden = hidden and not _visible(first) and not _visible(second)
 	_check(cast_seen and saw_preview and saw_active[0] and (weapon != &"twin_blades" or saw_active[1]), "%s actual windup/active window witnesses" % weapon)
-	_check(exact and active_alpha > preview_alpha and preview_alpha > 0.0, "%s real contact footprint, accurate active color and geometry" % weapon)
-	_check(saw_recovery and hidden, "%s gaps/recovery/neutral hide all contact threat cues" % weapon)
+	_check(exact and active_alpha > preview_alpha and preview_alpha > 0.0, "%s weapon-anchored gesture, accurate active color and distinct shape" % weapon)
+	_check(saw_recovery and hidden, "%s gaps, end of short recovery tail and neutral hide gestures" % weapon)
 	if weapon == &"katana":
+		_check(saw_contact != blocked, "Epitaph positive contact stroke only for unobstructed damage (blocked=%s)" % blocked)
 		_check(seam_truth and saw_seam != blocked, "Epitaph real snapshot alone controls marked target and orientation (blocked=%s)" % blocked)
 		if not blocked and not _player.skills.r2_seam_snapshot().is_empty():
 			_tap(KEY_TAB)
@@ -207,10 +186,10 @@ func _original() -> void:
 	for tick: int in 75:
 		await physics_frame
 		fx._process(0.0)
-		legacy = legacy or fx._reach.visible or fx._streak.visible or fx._ring.visible
-		for path: String in [CUE0, CUE1, SEAM, "R2Rail0", "R2Rail1"]:
+		legacy = legacy or _gesture_matches(fx.get_node_or_null(CUE0) as MeshInstance3D, 0)
+		for path: String in ["R2Contact0", "R2Contact1", SEAM, "R2Rail0", "R2Rail1"]:
 			no_r2 = no_r2 and not _visible(fx.get_node_or_null(path) as Node3D)
-	_check(legacy and no_r2, "ordinary Vesper Single Point retains legacy presentation and never R2 cues")
+	_check(legacy and no_r2, "ordinary Vesper Single Point has a hand gesture and never R2-only marks")
 	await _close_arena()
 
 func _run() -> void:
