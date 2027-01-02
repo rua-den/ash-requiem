@@ -173,6 +173,7 @@ func _use(id: String) -> bool:
 func _map_three() -> void:
 	var story: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
 	_check(story != null and story.is_held() and story.get_node_or_null("Lane") == null, "an arrow hangs, without a lane")
+	_check(_story_arrow_legacy_look(story), "cart narrative held indefinitely keeps original projectile art")
 	for scene: PackedScene in _route.field._scene.values():
 		_check(_arena._pool.free_count(scene) > 0, "prewarmed " + scene.resource_path.get_file())
 	_checkpoint("M3_ENTRY")
@@ -209,7 +210,19 @@ func _map_three() -> void:
 	_grant(["07e"])
 	_check(not await _use("map_exit"), "no way up before 07g")
 	await _fight("07f")
-	await _wait(150)
+	var story_states := {}
+	var story_look_ok := true
+	var story_hp: float = _arena.player.health
+	for i in 150:
+		if not is_instance_valid(story):
+			break
+		var mode := "flight" if story.state == AshGardenArrow.State.FLYING else "release_countdown" if story.hold_left < INF else "waiting"
+		story_states[mode] = true
+		story_look_ok = story_look_ok and _story_arrow_legacy_look(story)
+		await physics_frame
+	_check(story_states.has("release_countdown") and story_states.has("flight") and story_look_ok,
+		"cart narrative release countdown and flight never show combat-only cues: %s" % str(story_states))
+	_check(is_equal_approx(_arena.player.health, story_hp), "cart narrative flight leaves HP unchanged")
 	_check(not is_instance_valid(story) and _route.layout.has_node("StoryArrow"), "the arrow flies on into the cart")
 	_grant(["07g"])
 	_checkpoint("M3_07G")
