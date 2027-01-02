@@ -5,8 +5,8 @@ on:
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: d543216ad60b8eb489dfebb0790575f678ad3fb8
-  ASH_PHASE: before
+  PRODUCT_SHA: 9193472235cdcd1408540a61d34720ca1ff31e9c
+  ASH_PHASE: after
   LIBGL_ALWAYS_SOFTWARE: '1'
 jobs:
   capture:
@@ -94,6 +94,19 @@ jobs:
           git diff --exit-code "$PRODUCT_SHA" -- .
       - name: Verify source-stamped frames and distinct neutrally rendered glyphs
         run: python qa-source/qa/w5-skill-icon-capture/verify.py
+      - name: Upload small native-review packet
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: w5-native-skills-review-${{ env.ASH_PHASE }}-${{ env.PRODUCT_SHA }}
+          path: |
+            ${{ runner.temp }}/frames/review-*.png
+            ${{ runner.temp }}/frames/frames-verified.json
+            ${{ runner.temp }}/frames/product-integrity.json
+            ${{ runner.temp }}/frames/neutral-glyphs-*.png
+            ${{ runner.temp }}/frames/neutral-glyphs-*.json
+            ${{ runner.temp }}/frames/glyph-silhouette-proof.json
+          retention-days: 14
       - name: Retain labeled screenshots and receipts even on observer failure
         if: always()
         uses: actions/upload-artifact@v7
