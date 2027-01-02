@@ -85,6 +85,8 @@ jobs:
           xvfb-run -a -s '-screen 0 1920x1080x24' glxinfo -B > "$OUT/renderer.txt"
           timeout 430s xvfb-run -a -s '-screen 0 1920x1080x24' "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1024x576 --fixed-fps 60 --path . --script res://tests/playtest/w5_native_progression_observer.gd 2>&1 | tee "$OUT/native.log"
           grep -q 'W5_UI_CAPTURE_OK frames=7' "$OUT/native.log"
+          grep -q 'W5_NATIVE_BOOT_READY .*cover=false' "$OUT/native.log"
+          test "$(grep -c 'W5_UI_FRAME ' "$OUT/native.log")" -eq 7
           ! grep -q 'SCRIPT ERROR\|Parse Error' "$OUT/native.log"
           python3 - <<'PY'
           import hashlib,os,struct
