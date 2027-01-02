@@ -69,3 +69,22 @@ func _w5_picture(label: String, actors: Dictionary, camera: Camera3D) -> void:
 	f.close()
 	saved[label] = true
 	print("W5_CAPTURE ", JSON.stringify(info))
+
+## A fresh profile now gets an actual tutorial invitation before the two films.
+func _accept_button(button: Button) -> bool:
+	var title: Node = current_scene
+	var is_campaign: bool = is_instance_valid(title) and button != null and button == title.get("campaign_button")
+	var accepted := await super._accept_button(button)
+	if not accepted or not is_campaign: return accepted
+	for i in 120:
+		await process_frame
+		if not is_instance_valid(title) or current_scene != title: return true
+		var invitation: Variant = title.get("tutorial_invite")
+		if invitation != null and invitation.is_visible_in_tree():
+			var skip: Button = invitation.choices[1]
+			if not skip.text.contains("START THE CAMPAIGN") or not await super._accept_button(skip): return false
+			for k in 300:
+				await process_frame
+				if not is_instance_valid(title) or current_scene != title: return true
+			return false
+	return true
