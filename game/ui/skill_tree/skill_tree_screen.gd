@@ -693,6 +693,7 @@ func _style_node_button(b: Button, node: SkillNode) -> void:
 func _refresh_detail() -> void:
 	var focused_action: bool = _action_buttons.has(get_viewport().gui_get_focus_owner())
 	respec_button.disabled = profile.unlocked.is_empty()
+	refund_button.text = "REFUND"
 	if selected == null:
 		_detail_name.text = ""
 		_detail_meta.text = ""
@@ -752,9 +753,10 @@ func _refresh_detail() -> void:
 	if owned and not forked:
 		buy_a_button.text = "OWNED"
 		buy_a_button.disabled = true
-	refund_button.text = "REFUND  +%d  (%d%%)" % [SkillProfile.refund_value(node.cost), SkillProfile.ARSENAL.respec_refund_permille / 10]
 	refund_button.disabled = not owned or profile.why_not_refund(node.id, tree) != ""
-	if owned and refund_button.disabled:
+	if not refund_button.disabled:
+		refund_button.text = "REFUND  +%d  (%d%%)" % [SkillProfile.refund_value(node.cost), SkillProfile.ARSENAL.respec_refund_permille / 10]
+	elif owned:
 		refund_button.text = "REFUND  (other nodes need it)"
 	_wire_action_focus(focused_action)
 

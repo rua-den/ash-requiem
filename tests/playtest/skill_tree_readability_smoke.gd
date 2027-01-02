@@ -86,6 +86,8 @@ func _run() -> void:
 	_check(screen.selected.id == &"edge_ruinous_chain" and screen._detail_status.text.contains("RANK 3")
 		and screen._detail_needs.text.contains("Air Appetite") and screen._detail_needs.text.contains("Charged Fist"),
 		"locked selected node states exact missing rank and dependencies")
+	_check(screen.refund_button.disabled and not screen.refund_button.text.contains("+"),
+		"a locked unowned capstone advertises no refundable Cinders")
 	var requirements: Control = screen.find_child("RequirementsSection", true, false) as Control
 	var effects: Control = screen.find_child("EffectsSection", true, false) as Control
 	_check(is_instance_valid(requirements) and is_instance_valid(effects) and requirements.get_global_rect().position.y < effects.get_global_rect().position.y,
@@ -126,15 +128,23 @@ func _run() -> void:
 	await _settle()
 	_check(screen.profile.cinders == 10 and not screen.buy_a_button.disabled and screen._detail_meta.text.contains("10 CINDERS")
 		and not screen.buy_a_button.text.contains("10"), "one price in pinned identity, simple available purchase action")
+	_check(screen.refund_button.disabled and not screen.refund_button.text.contains("+"),
+		"a buyable but not yet owned node advertises no refundable Cinders")
 	await _key_ui(KEY_ENTER)
 	_check(root.gui_get_focus_owner() == screen.buy_a_button and not screen.profile.is_unlocked(&"pyre_open_hand"), "keyboard Enter from node selects action without spending")
 	await _pad(JOY_BUTTON_A)
 	_check(screen.profile.is_unlocked(&"pyre_open_hand") and screen.profile.cinders == 0 and _focus_enabled(),
 		"pad commits existing purchase exactly once and focus lands on an enabled action")
+	_check(not screen.refund_button.disabled and screen.refund_button.text.contains("+7") and screen.refund_button.text.contains("70%"),
+		"only the purchased leaf offers its actual seven-Cinder refund")
 	_check(root.gui_get_focus_owner() == screen.refund_button or root.gui_get_focus_owner() == screen.respec_button,
 		"owned nonfork state moves focus away from disabled Buy")
 	await _pad(JOY_BUTTON_B)
 	_check(screen.visible and root.gui_get_focus_owner() == root_button, "pad Back from action returns to selected node")
+	locked.grab_focus()
+	await _settle()
+	_check(screen.selected.id == &"edge_ruinous_chain" and screen.refund_button.disabled and not screen.refund_button.text.contains("+"),
+		"moving from an owned leaf clears its refund quote on the next unowned selection")
 	await _key_ui(KEY_ESCAPE)
 	_check(not screen.visible and root.gui_get_focus_owner() == menu._skill_button, "keyboard Back returns to title opener")
 	IsolatedUserConfig.end()
