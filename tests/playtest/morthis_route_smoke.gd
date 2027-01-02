@@ -199,7 +199,15 @@ func _street() -> void:
 	var arrow: AshGardenArrow = _route.field.kept[0] if not _route.field.kept.is_empty() else null
 	_check(arrow != null and _arena.grunts.is_empty(), "an arrow flies at Kane before anything stands up")
 	var health: float = _arena.player.health
-	await _wait(90, false)
+	var states := {}
+	var legacy_look := true
+	for i in 90:
+		if is_instance_valid(arrow):
+			states[arrow.state] = true
+			legacy_look = legacy_look and _story_arrow_legacy_look(arrow)
+		await physics_frame
+	_check(states.has(AshGardenArrow.State.FLYING) and states.has(AshGardenArrow.State.HELD) and legacy_look,
+		"Morthis narrative flight then held rim keep original projectile art: %s" % str(states))
 	_check(arrow.is_held() and _arena.player.health >= health \
 		and arrow.global_position.distance_to(_arena.player.motor.global_position) > 1.0, "it is held short of him")
 	_check(await _hear("KAGARI: You can still move"), "she speaks of it")

@@ -84,3 +84,23 @@ func _veyr_clear(veyr: Veyr, group_ids: Array) -> void:
 		for actor: Dictionary in veyr.actors(group_id):
 			veyr.register_spawn(actor["id"], veyr.active_attempt)
 			veyr.record_death(actor["id"], veyr.active_attempt)
+
+## The targetless narrative arrow preserves its original shaft/model and red sphere.
+## The combat-only broadhead, flight streak and release nock are never shown.
+func _story_arrow_legacy_look(arrow: AshGardenArrow) -> bool:
+	if not is_instance_valid(arrow) or is_instance_valid(arrow._player):
+		return false
+	var model := arrow.get_node_or_null("Model") as Node3D
+	if model == null or not model.visible or model.scale != Vector3(3.5, 3.5, 1.5) or model.position != Vector3.ZERO:
+		return false
+	if (model.get_node("Arrow") as MeshInstance3D).material_override != null:
+		return false
+	var old_tip := false
+	for child: Node in arrow.get_children():
+		if child is MeshInstance3D and child.visible and child.mesh is SphereMesh and child.position.is_equal_approx(Vector3(0, 0, -0.62)):
+			old_tip = true
+	for label: String in ["Broadhead", "FlightWake", "ReleaseNock"]:
+		var part := arrow.get_node_or_null(label) as MeshInstance3D
+		if part != null and part.visible:
+			return false
+	return old_tip
