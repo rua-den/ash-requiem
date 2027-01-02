@@ -1,0 +1,71 @@
+name: W5 T1 native encounter pursuit
+on:
+  push:
+    branches: [qa/w5-encounter-pursuit-20270102]
+permissions:
+  contents: read
+jobs:
+  pursuit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PRODUCT_SHA: a614a332f9a88f287d506417d3ab0242099ac1ac
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: a614a332f9a88f287d506417d3ab0242099ac1ac
+          persist-credentials: false
+      - name: Prepare Godot 4.8 and isolated software display
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          mkdir -p "$RUNNER_TEMP/proof" "$RUNNER_TEMP/qa-profile"
+          git rev-parse HEAD 'HEAD^{tree}' > "$RUNNER_TEMP/proof/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-utils
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import product, then walk the real Veyr encounter on X11
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/qa-profile" XDG_DATA_HOME="$RUNNER_TEMP/qa-profile" ASH_W5_PURSUIT_CAPTURE=1
+          export OUT="$RUNNER_TEMP/proof"
+          "$GODOT_BIN" --version > "$OUT/engine.txt"
+          "$GODOT_BIN" --headless --path . --import > "$OUT/import.log" 2>&1
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$OUT/import.log"
+          python3 - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0')
+          changed=[os.fsdecode(p) for p in paths if p]
+          assert all(p.endswith('.import') for p in changed), changed
+          if changed: subprocess.run(['git','restore','--worktree','--',*changed],check=True)
+          PY
+          git diff --exit-code "$PRODUCT_SHA" --
+          xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B > "$OUT/renderer.txt"
+          timeout 420s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/playtest/w5_encounter_persistence_smoke.gd 2>&1 | tee "$OUT/route.log"
+          cp .agent-work/w5-feedback/pursuit/*.png "$OUT/"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,struct,hashlib
+          d=Path(os.environ['OUT']); logs=(d/'route.log').read_text()
+          assert 'W5_ENCOUNTER_PERSISTENCE_SMOKE' in logs and 'failures=0' in logs and 'SCRIPT ERROR' not in logs and logs.count('W5_FRAME ')==2 and 'X11' in logs
+          images=set()
+          for label in ['rear_crossing','pursuit']:
+              b=(d/(label+'.png')).read_bytes()
+              assert b[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack('>II',b[16:24])==(1280,720) and len(b)>10000
+              images.add(hashlib.sha256(b).hexdigest())
+          assert len(images)==2
+          PY
+          cd "$OUT"; sha256sum *.png route.log engine.txt renderer.txt source.txt > sha256.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: w5-encounter-pursuit-a614a332
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
+          retention-days: 7
