@@ -13,7 +13,7 @@ Product main `674f9bfe22c71cc7f93c878542a9c00c49692e38` (docs-only atop `31591d2
 | Task | State | Agent / actual model, branch |
 | --- | --- | --- |
 | T0 | Baseline source audit complete; actual route witnesses per lane | OC + Advisor GPT-6.2 Astra Ultra; main unchanged |
-| T1 | In progress | Dev E GPT-6.2 Astra High, `dev/w5-encounter-persistence-20270102` (planned staging, not yet confirmed pushed) |
+| T1 | In progress | Dev E GPT-6.2 Astra High, `dev/w5-encounter-persistence-20270102` checkpoint `5d603184` verified (RED test-only, not main). Actual Veyr map 1, seed 92, retreat 8.3m on walkable ground despawns wounded guard; expected RED 1/5. Partial-kill case uses 02a (01a has one guard). |
 | T3a | In progress | Dev R GPT-6.2 Astra High, `dev/w5-progression-receipt-20270102` (planned staging, not yet confirmed pushed) |
 | T2, T3b, T4–T8 | Pending | Sequence dependency and disjoint ownership; preserve full guide/readable enemy tells; no speculative terrain edits or new damaging held arrows |
 | T9 | Pending | Per-lane independent QA and integration gates, final full suite |
