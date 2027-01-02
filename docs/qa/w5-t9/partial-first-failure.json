@@ -1,0 +1,14 @@
+{
+  "state": "IN PROGRESS / HOLD \u2014 first live failure; no final result",
+  "at_utc": "2027-01-02T05:11:35.391667+00:00",
+  "tested_sha": "b8120a7d87b2a66919a729e6b186bce995b23a6b",
+  "expected_jobs": 338,
+  "completed": 85,
+  "unique": 85,
+  "passed": 84,
+  "failed": [
+    "part1_carry_smoke"
+  ],
+  "raw_prefix_sha256": "28b0d73cf3f6555b2d8df33657f08bcc6b763d00b96f654412cb0ffe6b77ff7d",
+  "note": "The unmodified runner prints assertions only in its end-of-run table. Canonical continues; do not infer product cause from a test name."
+}
