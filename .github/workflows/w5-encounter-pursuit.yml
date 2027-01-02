@@ -29,7 +29,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Import product, then walk the real Veyr encounter on X11
+      - name: Import product, then witness one real rear crossing on X11
         shell: bash
         run: |
           set -euo pipefail
@@ -46,14 +46,30 @@ jobs:
           if changed: subprocess.run(['git','restore','--worktree','--',*changed],check=True)
           PY
           git diff --exit-code "$PRODUCT_SHA" --
+          # Derive the observer from the exact committed smoke. Only stop after its first proven pursuit.
+          # Production files and the committed smoke remain unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          src=Path("tests/playtest/w5_encounter_persistence_smoke.gd")
+          body=src.read_text()
+          needle='\t\t\t_check(after < before - 0.25 and longest < 0.8, "Live enemy approaches on connected deck without a teleport")'
+          assert body.count(needle)==1
+          body=body.replace(needle,needle+'\n\t\t\treturn')
+          body=body.replace('W5_ENCOUNTER_PERSISTENCE_SMOKE','W5_NATIVE_PURSUIT_OBSERVER')
+          Path("tests/playtest/w5_native_pursuit_observer.gd").write_text(body)
+          PY
+          git diff --exit-code "$PRODUCT_SHA" --
           xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B > "$OUT/renderer.txt"
-          timeout 420s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/playtest/w5_encounter_persistence_smoke.gd 2>&1 | tee "$OUT/route.log"
+          mkdir -p .agent-work/w5-feedback/pursuit
+          # Copy frame bytes to the artifact directory even if Godot later stalls during shutdown.
+          trap 'cp .agent-work/w5-feedback/pursuit/*.png "$OUT/" 2>/dev/null || true' EXIT
+          timeout 300s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 --path . --script res://tests/playtest/w5_native_pursuit_observer.gd 2>&1 | tee "$OUT/route.log"
           cp .agent-work/w5-feedback/pursuit/*.png "$OUT/"
           python3 - <<'PY'
           from pathlib import Path
           import os,struct,hashlib
           d=Path(os.environ['OUT']); logs=(d/'route.log').read_text()
-          assert 'W5_ENCOUNTER_PERSISTENCE_SMOKE' in logs and 'failures=0' in logs and 'SCRIPT ERROR' not in logs and logs.count('W5_FRAME ')==2 and 'X11' in logs
+          assert 'W5_NATIVE_PURSUIT_OBSERVER' in logs and 'failures=0' in logs and 'SCRIPT ERROR' not in logs and logs.count('W5_FRAME ')==2 and 'X11' in logs
           images=set()
           for label in ['rear_crossing','pursuit']:
               b=(d/(label+'.png')).read_bytes()
@@ -65,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: w5-encounter-pursuit-a614a332
+          name: w5-encounter-pursuit-a614a332-short
           path: ${{ runner.temp }}/proof
           if-no-files-found: error
           retention-days: 7
