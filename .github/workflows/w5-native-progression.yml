@@ -1,0 +1,107 @@
+name: W5 native Results progression
+on:
+  push:
+    branches: [qa/w5-progression-screen-20270102]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PRODUCT: 3d0ae1457aca4822af462f25a3f3ec21ee3b2742
+      TREE: 231fb1bcb49de2e5bfe3524a6b490bf7cbb1d664
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: witness
+          persist-credentials: false
+          sparse-checkout: |
+            tests/tools/w5_native_progression_observer.gd
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 3d0ae1457aca4822af462f25a3f3ec21ee3b2742
+          path: product
+          persist-credentials: false
+      - name: Prepare exact source and software renderer
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          mkdir -p "$RUNNER_TEMP"/{proof,data,qa-profile,godot}
+          printf '%s\n%s\n' "$PRODUCT" "$TREE" > "$RUNNER_TEMP/proof/source.txt"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri mesa-utils
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/proof" >> "$GITHUB_ENV"
+          echo "W5_DATA=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
+      - name: Witness actual title to Varkhan transaction on the tested product
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/qa-profile" XDG_DATA_HOME="$RUNNER_TEMP/qa-profile"
+          "$GODOT_BIN" --version > "$OUT/engine.txt"
+          "$GODOT_BIN" --headless --path . --import > "$OUT/import.log" 2>&1
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$OUT/import.log"
+          python3 - <<'PY'
+          import os,subprocess
+          from pathlib import Path
+          changed=[os.fsdecode(p) for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p]
+          assert all(p.endswith('.import') for p in changed), changed
+          if changed: subprocess.run(['git','restore','--worktree','--',*changed],check=True)
+          src=Path('tests/playtest/w5_progression_receipt_smoke.gd').read_text()
+          needle='\t# The same first clear, now through the actual Results action.'
+          assert src.count(needle)==1
+          witness='''\tvar data_dir := OS.get_environment("W5_DATA")
+          \tvar report_file := FileAccess.open(data_dir.path_join("settled.var"), FileAccess.WRITE)
+          \treport_file.store_var(summary)
+          \treport_file.close()
+          \t_check(DirAccess.copy_absolute(ProjectSettings.globalize_path(VeyrChapter.save_path), data_dir.path_join("veyr.cfg")) == OK, "witness slot copied")
+          \tprint("W5_EARNED_RECEIPT ", JSON.stringify(receipt))
+          '''
+          Path('tests/playtest/w5_materialize_receipt.gd').write_text(src.replace(needle,witness+needle))
+          PY
+          git diff --exit-code "$PRODUCT" --
+          timeout 160s "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/playtest/w5_materialize_receipt.gd > "$OUT/settlement.log" 2>&1
+          grep -E 'W5_EARNED_RECEIPT|W5_PROGRESSION_RECEIPT checks=.*failures=0' "$OUT/settlement.log"
+          ! grep -q 'SCRIPT ERROR' "$OUT/settlement.log"
+          test -s "$W5_DATA/settled.var"
+      - name: Render actual Godot pages in X11, then inspect framebuffer dimensions
+        working-directory: product
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/qa-profile" XDG_DATA_HOME="$RUNNER_TEMP/qa-profile"
+          cp ../witness/tests/tools/w5_native_progression_observer.gd tests/playtest/w5_native_progression_observer.gd
+          git diff --exit-code "$PRODUCT" --
+          xvfb-run -a -s '-screen 0 1920x1080x24' glxinfo -B > "$OUT/renderer.txt"
+          timeout 430s xvfb-run -a -s '-screen 0 1920x1080x24' "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1024x576 --fixed-fps 60 --path . --script res://tests/playtest/w5_native_progression_observer.gd 2>&1 | tee "$OUT/native.log"
+          grep -q 'W5_UI_CAPTURE_OK frames=7' "$OUT/native.log"
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$OUT/native.log"
+          python3 - <<'PY'
+          import hashlib,os,struct
+          from pathlib import Path
+          d=Path(os.environ['OUT']); rows=[]
+          for p in sorted(d.glob('*.png')):
+              b=p.read_bytes()
+              dims=tuple(map(int,p.stem.rsplit('-',1)[1].split('x')))
+              assert b[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack('>II',b[16:24])==dims and len(b)>12000,p
+              rows.append((p.name,len(b),hashlib.sha256(b).hexdigest()))
+          assert len(rows)==7 and len({r[2] for r in rows})==7,rows
+          (d/'images.txt').write_text('\n'.join(f'{name} {n} {sha}' for name,n,sha in rows)+'\n')
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: w5-native-progression-3d0ae145
+          path: ${{ runner.temp }}/proof/
+          retention-days: 7
+          if-no-files-found: error
