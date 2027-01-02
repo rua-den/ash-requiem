@@ -1,0 +1,16 @@
+{
+  "state": "PARTIAL (canonical still running)",
+  "at_utc": "2027-01-02T05:57:38.006556+00:00",
+  "tested_sha": "aef6ff1114feecfa23bbc7cff279a3ea5d87d9a0",
+  "expected_jobs": 338,
+  "completed_unique": 172,
+  "passed": 172,
+  "failed": [],
+  "original_failure_retests_observed": [
+    [
+      "part1_carry_smoke",
+      "PASS"
+    ]
+  ],
+  "canonical_prefix_sha256": "a3da40c6f6cb116aec97c1ea49199aaa4ce9b44c3fdc810d5efb62297a32f912"
+}
