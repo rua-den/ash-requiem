@@ -117,9 +117,18 @@ func present(receipt: Dictionary, destination: String) -> void:
 		child.queue_free()
 	var mode := String(receipt.get("mode", "")).to_upper().replace("_", " ")
 	_eyebrow.text = "AFTER ACTION   /   %s" % (mode if not mode.is_empty() else "RUN")
-	if &"gauntlets" in receipt.get("weapon_unlocks", []):
-		_card(&"star", "WEAPON UNLOCKED · MOON (Gauntlets)",
-			"Varkhan · Seal I    /    Equip in Campaign → Weapons", AshUiTheme.GOLD)
+	# The settled IDs are the authority. Resolve the display name and first-seal reward
+	# through the registry and Story rules; shared UI never enumerates particular weapons.
+	var seal_reward: StringName = AshStoryArsenal.RULES.seal_weapons.get(VeyrChapter.Run.SEAL_I, &"")
+	for id: StringName in receipt.get("weapon_unlocks", []):
+		var def := WeaponRegistry.get_def(id)
+		var family := String(id).capitalize()
+		var weapon_name := def.display_name if def != null and not def.display_name.is_empty() else family
+		var caption := weapon_name if weapon_name == family else "%s (%s)" % [weapon_name, family]
+		var detail := "Equip in Campaign → Weapons"
+		if id == seal_reward:
+			detail = "Varkhan · Seal I    /    " + detail
+		_card(&"star", "WEAPON UNLOCKED · " + caption, detail, AshUiTheme.GOLD)
 	var weapons: Dictionary = receipt.get("weapon_mastery", {})
 	if not weapons.is_empty():
 		_section("WEAPON MASTERY")
