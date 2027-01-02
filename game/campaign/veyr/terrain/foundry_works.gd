@@ -38,7 +38,7 @@ static func dress(geometry: Node3D) -> void:
 	_channels(scenery, stone, iron)
 
 
-static func cover(geometry: Node3D, label: String, at: Vector3, size: Vector3 = Vector3.ONE) -> void:
+static func cover(geometry: Node3D, label: String, at: Vector3, size: Vector3 = Vector3.ONE) -> Node3D:
 	var body: StaticBody3D = geometry.get_node(label)
 	(body.get_child(0) as MeshInstance3D).hide()
 	var casing := Node3D.new()
@@ -69,6 +69,7 @@ static func cover(geometry: Node3D, label: String, at: Vector3, size: Vector3 = 
 	material.shader = WEATHERED
 	material.set_shader_parameter("oxide", 0.55)
 	batch.commit(casing, {&"winch": material})
+	return casing
 
 
 static func _mould_band(batch: Batch, height: Vector2, radii: Vector2, tint: Color) -> void:

@@ -3,6 +3,7 @@ extends RefCounted
 ## becomes translucent: never the solid collider, shared source materials or other scenery.
 const GROUP := &"camera_view_cover"
 const ART := &"camera_view_cover_art"
+const GHOST_TEMPLATE := &"camera_view_cover_ghost_template"
 const GHOST_ALPHA := 0.18
 const CLEAR_HOLD := 0.12
 
@@ -12,8 +13,12 @@ var _surfaces: Array[Dictionary] = []
 var _clear_for := CLEAR_HOLD
 var _ghosted := false
 
-static func mark(collider: StaticBody3D, visual: Node3D) -> void:
+## Optional per-pair authored ghost material for a custom opaque shader.
+## Unknown materials without this explicit local opt-in stay ordinary blockers.
+static func mark(collider: StaticBody3D, visual: Node3D, ghost_template: StandardMaterial3D = null) -> void:
 	collider.set_meta(ART, visual)
+	if ghost_template != null:
+		collider.set_meta(GHOST_TEMPLATE, ghost_template)
 	collider.add_to_group(GROUP)
 
 func prepare(collider: StaticBody3D) -> bool:
@@ -37,8 +42,11 @@ func prepare(collider: StaticBody3D) -> bool:
 func _add(mi: MeshInstance3D, surface: int, original: Material, active: Material) -> bool:
 	# Unknown/custom materials are not silently hidden; this pair stays a normal solid
 	# camera occluder if we can't represent its footprint translucently.
-	if not active is StandardMaterial3D: return false
-	var ghost := active.duplicate() as StandardMaterial3D
+	var source := active as StandardMaterial3D
+	if source == null:
+		source = body.get_meta(GHOST_TEMPLATE, null) as StandardMaterial3D
+	if source == null: return false
+	var ghost := source.duplicate() as StandardMaterial3D
 	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var tint := ghost.albedo_color
 	tint.a = GHOST_ALPHA

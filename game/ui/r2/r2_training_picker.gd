@@ -19,6 +19,8 @@ var confirm_button: Button
 var back_button: Button
 
 var _slot_titles: Array[Label] = []
+var _slot_glyphs: Array[Array] = []
+var _detail_glyphs: Array[AshIcon] = []
 var _alternate_buttons: Array[Button] = []
 var _status: Label
 var _ring: Array[Button] = []
@@ -114,7 +116,20 @@ func _build_slot(parent: Control, slot: int) -> void:
 		var spacer := Control.new()
 		spacer.custom_minimum_size.y = 31.0
 		column.add_child(spacer)
-	var skills := _label(column, "", 16, AshUiTheme.GOLD)
+	var summary := HBoxContainer.new()
+	summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	summary.add_theme_constant_override("separation", 6)
+	column.add_child(summary)
+	var marks := VBoxContainer.new()
+	marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marks.add_theme_constant_override("separation", 2)
+	marks.alignment = BoxContainer.ALIGNMENT_CENTER
+	summary.add_child(marks)
+	var pair: Array[AshIcon] = []
+	for letter: String in ["A", "B"]:
+		pair.append(_make_glyph(marks, "Slot%dGlyph%s" % [slot + 1, letter], 18.0, AshUiTheme.GOLD))
+	_slot_glyphs.append(pair)
+	var skills := _label(summary, "", 16, AshUiTheme.GOLD)
 	skills.custom_minimum_size.y = 44.0
 	skill_lines.append(skills)
 	var alternate := Button.new()
@@ -125,6 +140,13 @@ func _build_slot(parent: Control, slot: int) -> void:
 	alternate.hide()
 	column.add_child(alternate)
 	_alternate_buttons.append(alternate)
+
+func _make_glyph(parent: Control, node_name: String, px: float, color: Color) -> AshIcon:
+	var glyph := AshIcon.make(&"", px, color)
+	glyph.name = node_name
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	parent.add_child(glyph)
+	return glyph
 
 ## One non-interactive comparison, updated from the selected weapon in the focused column.
 ## These are the exact authored roles, not a recommendation or a third equipped move.
@@ -147,7 +169,15 @@ func _build_details(parent: Control) -> void:
 	row.add_theme_constant_override("separation", 12)
 	stack.add_child(row)
 	for index: int in 3:
-		var line := _label(row, "", 14, AshUiTheme.GOLD if index == 2 else AshUiTheme.INK)
+		var cell := HBoxContainer.new()
+		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 6)
+		row.add_child(cell)
+		var color: Color = AshUiTheme.GOLD if index == 2 else AshUiTheme.INK
+		var glyph_name: String = ["CurrentAGlyph", "CurrentBGlyph", "ReplacementGlyph"][index]
+		_detail_glyphs.append(_make_glyph(cell, glyph_name, 22.0, color))
+		var line := _label(cell, "", 14, color)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.custom_minimum_size.y = 80.0
@@ -163,8 +193,9 @@ func _refresh_details() -> void:
 	if _detail_heading == null:
 		return
 	# Clear first so an empty optional slot or missing resource can never retain old skill copy.
-	for line: Label in detail_lines:
-		line.text = ""
+	for index: int in detail_lines.size():
+		detail_lines[index].text = ""
+		_detail_glyphs[index].hide()
 	_detail_heading.text = ""
 	if _inspected_slot >= ids.size():
 		return
@@ -177,6 +208,8 @@ func _refresh_details() -> void:
 	var chosen: StringName = StringName(choices.get(weapon_id, &""))
 	for index: int in 2:
 		var current := AshR2SkillCatalog.resolve(def, index, chosen)
+		_detail_glyphs[index].set_skill(current.id if current != null else &"")
+		_detail_glyphs[index].show()
 		var slot_name: String = "A" if index == 0 else "B"
 		detail_lines[index].text = "CURRENT %s · %s\n%s" % [slot_name, current.display_name, current.description] if current != null else "CURRENT %s · Unavailable" % slot_name
 	var alternate := AshR2SkillCatalog.load_alternate(def)
@@ -185,6 +218,8 @@ func _refresh_details() -> void:
 	if alternate == null or original == null:
 		return
 	var other: AshSkillDef = original if chosen == alternate.id else alternate
+	_detail_glyphs[2].set_skill(other.id)
+	_detail_glyphs[2].show()
 	detail_lines[2].text = "AVAILABLE REPLACEMENT %s · %s\n%s" % ["A" if index == 0 else "B", other.display_name, other.description]
 
 func _add_weapon_button(parent: Control, slot: int, id: StringName, name_: String) -> void:
@@ -303,6 +338,12 @@ func _refresh() -> void:
 		var chosen := StringName(choices.get(selected, &""))
 		var a := AshR2SkillCatalog.resolve(def, 0, chosen)
 		var b := AshR2SkillCatalog.resolve(def, 1, chosen)
+		for i: int in 2:
+			var equipped: AshSkillDef = a if i == 0 else b
+			var glyph: AshIcon = _slot_glyphs[slot][i]
+			glyph.set_skill(equipped.id if equipped != null else &"")
+			glyph.visible = def != null
+		toggle.tooltip_text = ""
 		skill_lines[slot].text = "A  ·  %s\nB  ·  %s" % [a.display_name if a != null else "—", b.display_name if b != null else "—"]
 		if alternate != null:
 			var index := AshR2SkillCatalog.alternate_slot(selected)
@@ -313,8 +354,9 @@ func _refresh() -> void:
 				toggle.hide()
 				toggle.disabled = true
 			else:
-				toggle.text = "Use %s: %s" % ["A" if index == 0 else "B",
-					original.display_name if chosen == alternate.id else alternate.display_name]
+				var offered: AshSkillDef = original if chosen == alternate.id else alternate
+				toggle.text = "Use %s: %s" % ["A" if index == 0 else "B", offered.display_name]
+				toggle.tooltip_text = offered.description
 	confirm_button.disabled = not WeaponRegistry.is_valid_loadout_ids(_selected_ids())
 	_link_focus()
 	_refresh_details()
