@@ -30,6 +30,9 @@ extends Resource
 @export var ranged_max_m := 9.0
 ## Longest she walks into position before attacking anyway.
 @export var reposition_ticks := 120.0
+## If a chosen held volley can already launch from the readable range, stop trying for the ideal stance sooner.
+## The original full reposition budget remains for point-blank, distant, low-arc and Still Zone cases.
+@export var held_arrow_ready_reposition_ticks := 84.0
 ## Half the side of her square floor: the way out of the still zone is kept inside it.
 @export var arena_half_m := 12.0
 
