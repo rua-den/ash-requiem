@@ -37,7 +37,7 @@ func _probe(difficulty: StringName, plan: StringName, distance: float, walked: f
 	_boss.auto_attack = false
 	_boss.reset_fight()
 	_boss.phase = 3 if plan == &"still_zone" else 2
-	var before := _room.center + Vector3(-5.0, 0.0, 0.0)
+	var before: Vector3 = _room.center + Vector3(-5.0, 0.0, 0.0)
 	_boss.global_position = before
 	_boss.rotation.y = AshGardenShape.yaw_of(Vector3.RIGHT)
 	_player.reset_player()
