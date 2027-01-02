@@ -1,0 +1,122 @@
+name: W5 Veyr native silhouette
+on:
+  push:
+    branches: [qa/w5-veyr-native-20270102]
+permissions:
+  contents: read
+jobs:
+  veyr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    env:
+      PRODUCT_SHA: a614a332f9a88f287d506417d3ab0242099ac1ac
+      GODOT_VERSION: 4.8-stable
+      GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: .agent-work/qa-observer
+          persist-credentials: false
+          sparse-checkout: |
+            .github/qa-w5-veyr/observe.gd
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Prepare native Linux display and exact build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-utils libgl1-mesa-dri
+          curl -fL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ash-capture" "$RUNNER_TEMP/ash-profile"
+          echo "ASH_CAPTURE_DIR=$RUNNER_TEMP/ash-capture" >> "$GITHUB_ENV"
+          echo "HOME=$RUNNER_TEMP/ash-profile" >> "$GITHUB_ENV"
+          printf '%s\n' "$PRODUCT_SHA" > "$RUNNER_TEMP/ash-capture/product-sha.txt"
+          xvfb-run -a -s "-screen 0 1920x1080x24" glxinfo -B | tee "$RUNNER_TEMP/ash-capture/renderer.txt"
+      - name: Import exact production source
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --import > "$ASH_CAPTURE_DIR/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR|Parse Error' "$ASH_CAPTURE_DIR/import.log"
+      - name: Verify and restore Godot import metadata only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          source = os.environ["PRODUCT_SHA"]
+          assert git("rev-parse", "HEAD").decode().strip() == source
+          paths = [os.fsdecode(p) for p in git("diff", "--name-only", "-z", source, "--").split(b"\0") if p]
+          permitted = {
+              b"+mesh_library/create_categories_from_hierarchy=false",
+              b"+compress/high_quality_mode=0",
+              b"+mipmaps/preserve_alpha_test_coverage=false",
+              b"+mipmaps/alpha_test_threshold=0.5",
+          }
+          assert all(p.endswith(".import") for p in paths), ("non-import product change", paths)
+          patch = git("diff", "--unified=0", source, "--")
+          for line in patch.splitlines():
+              if line.startswith((b"--- ", b"+++ ")):
+                  continue
+              if line.startswith((b"+", b"-")):
+                  assert line in permitted, ("unapproved imported value", line)
+          out = Path(os.environ["ASH_CAPTURE_DIR"])
+          (out / "godot-import-metadata.diff").write_bytes(patch)
+          if paths:
+              git("restore", "--source", source, "--worktree", "--", *paths)
+          assert not git("diff", "--name-only", source, "--"), "tracked product differs after metadata restore"
+          receipt = {"product_sha": source, "tracked_product_tree": git("rev-parse", "HEAD^{tree}").decode().strip(), "import_metadata_paths": paths, "import_metadata_patch_sha256": hashlib.sha256(patch).hexdigest(), "tracked_product_diff_after_restore": []}
+          (out / "product-integrity.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          print("PRODUCT_INTEGRITY exact tracked product restored; import metadata files:", len(paths))
+          PY
+      - name: Play the actual two-map campaign at both native resolutions
+        run: |
+          set -euo pipefail
+          cp .agent-work/qa-observer/.github/qa-w5-veyr/observe.gd tests/tools/capture/qa_w5_veyr.gd
+          touch .agent-work/.gdignore
+          for h in 720 1080; do
+            OUT="$ASH_CAPTURE_DIR/$h"; mkdir -p "$OUT"
+            isolated="$RUNNER_TEMP/w5-profile-$h"; mkdir -p "$isolated"; touch "$isolated/.ash-part1-test"
+            timeout 470s env HOME="$isolated" XDG_DATA_HOME="$isolated" ASH_PART1_TEST_HOME="$isolated" ASH_HEIGHT="$h" ASH_W5_OUT="$OUT" xvfb-run -a -s '-screen 0 1920x1080x24' "$GODOT_BIN" --path . --fixed-fps 60 --single-threaded-scene --rendering-method gl_compatibility --audio-driver Dummy --log-file "$OUT/engine.log" --script res://tests/tools/capture/qa_w5_veyr.gd -- mode=fresh seed=1 > "$OUT/route.log" 2>&1 || { tail -80 "$OUT/route.log"; exit 1; }
+            grep -F VEYR_FRESH_PASS "$OUT/route.log"
+            if grep -E 'SCRIPT ERROR|Parse Error|VEYR_PHYSICAL_FAIL' "$OUT/route.log"; then exit 1; fi
+          done
+          git diff --exit-code HEAD -- 
+      - name: Verify actual PNG headers and per-case receipts
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, struct
+          from pathlib import Path
+          out = Path(os.environ["ASH_CAPTURE_DIR"])
+          cases = "01a 01b 01b_combat A2 A2_combat 04c 05c 05d 06".split()
+          rows=[]
+          for h,w in [(720,1280),(1080,1920)]:
+              for case in cases:
+                  p=out/str(h)/(case+".png")
+                  data=p.read_bytes()
+                  assert data[:8] == b'\x89PNG\r\n\x1a\n'
+                  assert struct.unpack(">II",data[16:24]) == (w,h)
+                  obs=json.loads(p.with_suffix(".json").read_text())
+                  assert obs["source"] == os.environ["PRODUCT_SHA"] and obs["window"] == [w,h] and obs["actors"] and obs["scale"] == 1
+                  rows.append(dict(**obs,sha256=hashlib.sha256(data).hexdigest()))
+          assert len({r["sha256"] for r in rows})==len(rows)
+          (out/"manifest.json").write_text(json.dumps(rows,indent=2)+"\n")
+          print("NATIVE_PASS",len(rows),"real PNGs",os.environ["PRODUCT_SHA"])
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: w5-veyr-native-${{ env.PRODUCT_SHA }}
+          path: ${{ runner.temp }}/ash-capture
+          retention-days: 14
