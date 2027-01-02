@@ -67,9 +67,24 @@ func _case(weapon: StringName, slot: int, alt: bool, target: bool = false) -> vo
 	_check(no_phantom and reached_contact == target and (not _receipts.is_empty()) == target, "%s contact accent only after actual positive damage" % label)
 	await _close_arena()
 
+## The style selection is weapon-owned authored data, not shared weapon identity switches.
+func _check_authored_gestures() -> void:
+	var paired_tints: Array[Color] = [Color(1.0, 0.38, 0.12), Color(0.22, 0.78, 1.0)]
+	for i: int in WEAPONS.size():
+		var def: WeaponDef = WeaponRegistry.get_def(WEAPONS[i])
+		var authored: Variant = def.get("skill_gesture")
+		var tints: Variant = def.get("skill_gesture_tints")
+		var expected_tints: Array[Color] = paired_tints if i == 2 else []
+		_check(authored is int and int(authored) == i and tints is Array and tints == expected_tints,
+			"%s has its own authored gesture and tints, defaults only where intended" % def.id)
+		var copy: WeaponDef = def.duplicate() as WeaponDef
+		_check(copy.get("skill_gesture") == authored and copy.get("skill_gesture_tints") == tints,
+			"%s presentation survives resource copy" % def.id)
+
 func _run() -> void:
 	IsolatedUserConfig.begin("w5_skill_visual_cue")
 	InputSettings.reset_to_defaults()
+	_check_authored_gestures()
 	for weapon: StringName in WEAPONS:
 		await _case(weapon, 0, false)
 		await _case(weapon, 1, false)
