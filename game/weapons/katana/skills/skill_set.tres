@@ -81,7 +81,7 @@ id = &"katana_riposte"
 display_name = "Riposte"
 description = "Raise the blade for half a second. A blockable strike from the front does nothing and is answered."
 action = SubResource("act_a")
-cooldown_ticks = 480
+cooldown_ticks = 120
 follow_action = SubResource("act_a2")
 parry_ticks = 30
 posture = 50
@@ -94,7 +94,7 @@ id = &"katana_single_point"
 display_name = "Single Point"
 description = "A 3 m lunging thrust down a narrow line."
 action = SubResource("act_b")
-cooldown_ticks = 600
+cooldown_ticks = 120
 plus_range_m = 0.6
 fx_color = Color(1, 0.9, 0.65, 1)
 

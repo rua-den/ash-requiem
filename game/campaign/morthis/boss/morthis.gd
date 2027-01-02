@@ -26,6 +26,7 @@ enum State { WAITING, IDLE, TELL, RECOVERY, KNEEL, GATE, LAST_KNOT, CLOSING, SUB
 const Sound := preload("res://game/campaign/morthis/sound.gd")
 const Body := preload("res://game/campaign/morthis/boss/morthis_body.gd")
 const Tells := preload("res://game/campaign/morthis/boss/morthis_tells.gd")
+const FingerLash := preload("res://game/campaign/morthis/boss/morthis_finger_lash.gd")
 const FIXED_TAG := "0730"
 const RHYTHM_SALT := 0x4D52
 const FINGER := &"finger_lines"
@@ -573,9 +574,11 @@ func _strike() -> void:
 		for held: Node in strung_bodies():
 			if held.is_slack() and not held.uncuttable:
 				held.rise_now()
-	var fx := AshCombatFx.find(self)
-	if toll and fx != null:
-		fx.toll(Vector3(global_position.x, _center.y, global_position.z), tuning.toll_radius_m, global_position + Vector3.UP * 3.0)
+		var fx := AshCombatFx.find(self)
+		if fx != null:
+			fx.toll(Vector3(global_position.x, _center.y, global_position.z), tuning.toll_radius_m, global_position + Vector3.UP * 3.0)
+	elif attack == FINGER:
+		FingerLash.spawn(self, tells.lane_endpoints(), body.finger_point(4), body.finger_point(5))
 	var foot: Variant = _player_position()
 	if foot == null or not _player.has_method("receive_enemy_attack"):
 		return

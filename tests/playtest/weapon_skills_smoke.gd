@@ -141,12 +141,14 @@ func _check_data() -> void:
 	for id in WEAPONS:
 		var def := WeaponRegistry.get_def(id)
 		var skills := AshSkillSet.for_weapon(def)
+		var alternate := AshR2SkillCatalog.load_alternate(def)
+		_check(alternate != null and alternate.cooldown_ticks == 120, "%s alternate has a two-second base cooldown" % id)
 		_check(skills != null and skills.a != null and skills.b != null, "%s has two skills" % id)
 		if skills == null:
 			continue
 		for skill in skills.list():
 			names[skill.display_name] = true
-			_check(skill.action != null and skill.action.tags.has(&"skill") and skill.cooldown_ticks > 0, "%s is a skill action with a cooldown" % skill.id)
+			_check(skill.action != null and skill.action.tags.has(&"skill") and skill.cooldown_ticks == 120, "%s is a skill action with a two-second base cooldown" % skill.id)
 			_check(String(skill.action.action_id).begins_with("%s_" % id), "%s action id carries its weapon" % skill.id)
 	_check(names.size() == 10, "ten differently named skills (%d)" % names.size())
 	for row in [["skill_1", KEY_SEMICOLON, -1.0], ["skill_2", KEY_P, 1.0]]:
@@ -413,9 +415,6 @@ func _check_cooldowns_and_switch() -> void:
 	await _frames(20)
 	_check(_player.active_weapon().id == &"gauntlets" and _skill(1).id == &"gauntlets_quake", "switching weapon switches the skills")
 	_check(_player.skills.cooldown_left_ticks(1) == 0, "the other weapon's cooldown is its own")
-	await _cast(1)
-	_check(_action_id() == &"gauntlets_skill_quake_heavy", "and casts at once (%s)" % _action_id())
-	await _settle()
 	_tap(KEY_TAB)
 	await _frames(20)
 	var now: int = _player.skills.cooldown_left_ticks(1)
@@ -424,6 +423,11 @@ func _check_cooldowns_and_switch() -> void:
 	_denied.clear()
 	await _cast(1)
 	_check(_action_id() == &"katana_skill_point_heavy" and _denied.is_empty(), "it casts again once the cooldown is over")
+	await _settle()
+	_tap(KEY_TAB)
+	await _frames(20)
+	await _cast(1)
+	_check(_action_id() == &"gauntlets_skill_quake_heavy", "and the other weapon can cast during it (%s)" % _action_id())
 	await _settle()
 
 
@@ -459,7 +463,7 @@ func _check_power() -> void:
 	await _fresh()
 	await _cast(0)
 	var left: int = _player.skills.cooldown_left_ticks(0)
-	_check(left <= 240 and left > 230, "cooldown_mult halves the cooldown (%d)" % left)
+	_check(left <= 60 and left > 50, "cooldown_mult halves the cooldown (%d)" % left)
 	await _settle()
 	_reset_power()
 

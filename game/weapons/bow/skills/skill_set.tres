@@ -44,7 +44,7 @@ id = &"bow_scatter"
 display_name = "Scatter Arrows"
 description = "Five arrows in a wide fan."
 action = SubResource("act_a")
-cooldown_ticks = 540
+cooldown_ticks = 120
 plus_projectiles = 1
 fx_color = Color(1, 0.85, 0.35, 1)
 
@@ -54,7 +54,7 @@ id = &"bow_piercing"
 display_name = "Piercing Arrow"
 description = "One heavy arrow that passes through four enemies."
 action = SubResource("act_b")
-cooldown_ticks = 720
+cooldown_ticks = 120
 plus_pierce = 1
 fx_color = Color(1, 0.72, 0.25, 1)
 

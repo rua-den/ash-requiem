@@ -73,8 +73,8 @@ func _resources() -> void:
 			"real grounded stationary lane, no early whiff escape or extra authored payload")
 		_check(AshR2SkillCatalog.resolve(def, 0, row[1]).id == AshSkillSet.for_weapon(def).a.id
 			and AshR2SkillCatalog.resolve(def, 1, row[1]).id == row[1], "exclusive B; original A")
-	_check(AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(&"katana")).cooldown_ticks == 600
-		and AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(&"gauntlets")).cooldown_ticks == 840, "G2 CD unchanged")
+	_check(AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(&"katana")).cooldown_ticks == 120
+		and AshR2SkillCatalog.load_alternate(WeaponRegistry.get_def(&"gauntlets")).cooldown_ticks == 120, "both alternates have a two-second base cooldown")
 
 func _open(weapon: StringName, choice: StringName, geometry := true, swap_weapon := false) -> void:
 	var ids: Array[StringName] = [weapon]

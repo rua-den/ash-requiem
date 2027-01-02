@@ -75,18 +75,18 @@ Rules:
 
 Each weapon adds two skills, on `;` and `P` (right stick left and right; a mostly vertical push stays camera zoom). Switching weapon switches the pair.
 
-| Weapon | Skill A (cooldown) | Skill B (cooldown) |
+| Weapon | Skill A | Skill B |
 | --- | --- | --- |
-| Vesper | Riposte, 8 s: 0.5 s stance. A blockable strike from the front does nothing (no damage, no chip) and is answered by a slash (45 damage, 50 posture) | Single Point, 10 s: 3 m lunging thrust, narrow line, 50 damage |
-| Moon | Armor Break, 9 s: slow punch, 30 damage, 70 posture, a heavy hit | Quake, 14 s: 3 m wave, 25 damage, 0.9 s stun |
-| Twin blades | Twin Pass, 8 s: 3 m dash, two cuts, fire then ice, so the second shatters | Ash-Frost Ring, 12 s: 2.2 m circle, 35 damage, burn and chill |
-| Mars | Hook Pull, 7 s: grapple out to 6 m, 30 posture | Chain Cyclone, 14 s: 360 degrees, 4 m, 30 damage, knockback |
-| Jupiter | Scatter Arrows, 9 s: 5 arrows, 12 degrees apart, 12 damage each | Piercing Arrow, 12 s: one arrow through 4 enemies, 55 damage |
+| Vesper | Riposte: 0.5 s stance. A blockable strike from the front does nothing (no damage, no chip) and is answered by a slash (45 damage, 50 posture) | Single Point: 3 m lunging thrust, narrow line, 50 damage |
+| Moon | Armor Break: slow punch, 30 damage, 70 posture, a heavy hit | Quake: 3 m wave, 25 damage, 0.9 s stun |
+| Twin blades | Twin Pass: 3 m dash, two cuts, fire then ice, so the second shatters | Ash-Frost Ring: 2.2 m circle, 35 damage, burn and chill |
+| Mars | Hook Pull: grapple out to 6 m, 30 posture | Chain Cyclone: 360 degrees, 4 m, 30 damage, knockback |
+| Jupiter | Scatter Arrows: 5 arrows, 12 degrees apart, 12 damage each | Piercing Arrow: one arrow through 4 enemies, 55 damage |
 
 Rules:
 
 - A skill is an ordinary authored action: one attack instance, its own startup, active and recovery, ground only, no steering once cast, and no dodge or guard cancel on a whiff. Hits go through the same receivers as attacks, so armor, wards and shields answer them.
-- The cooldown starts at the cast and runs in simulation ticks, also while the weapon is stowed. Death and restart clear it. A press during cooldown is refused; it is never queued to fire later.
+- The base cooldown for every Active Skill is 2 seconds (120 ticks). The cooldown starts at the cast and runs in simulation ticks, also while the weapon is stowed. Death and restart clear it. A press during cooldown is refused; it is never queued to fire later.
 - A cast turns to the locked target, else the held direction, else the nearest enemy the skill can reach.
 - Skills cost no Demon Energy; the Ultimate stays on Demon Energy. Their hits fill style and Demon Energy like other attacks.
 - Progression may shorten cooldowns, raise the weapon's damage (every hit of that weapon, not the Ultimate), gate Skill B and grant a "+" version (25% more damage and posture, plus reach, an extra arrow or one more pierce).

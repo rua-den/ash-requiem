@@ -9,9 +9,12 @@ const CLOTH := Color(0.22, 0.17, 0.19)
 const BONE := Color(0.95, 0.91, 0.8)
 const BRASS := Color(0.86, 0.68, 0.34)
 const THREAD := Color(1.0, 0.94, 0.78)
+const DRAW_THREAD := Color(0.93, 0.48, 0.19)
 const KNOT := Color(0.95, 0.2, 0.16)
 const HANDS := ["l", "r"]
 const FINGERS := ["index", "middle", "ring", "pinky"]
+const DRAW_STRANDS := 3
+const DRAW_SEGMENTS := 3
 
 var walking := false
 var _player: AnimationPlayer
@@ -27,6 +30,10 @@ var _ward: Node3D
 var _ward_mat: StandardMaterial3D
 var _knot: Node3D
 var _sign: Label3D
+var _draw_threads: Node3D
+var _draw_material: StandardMaterial3D
+var _draw_segments: Array[MeshInstance3D] = []
+var _draw_progress := 0.0
 
 func _ready() -> void:
 	var visual := Node3D.new()
@@ -56,6 +63,7 @@ func _ready() -> void:
 	_bend = PoseBend.new()
 	_skeleton.add_child(_bend)
 	_long_hands()
+	_build_finger_draw()
 	_build_ward()
 	_build_knot()
 	_sign = Label3D.new()
@@ -167,6 +175,44 @@ func _box(size: Vector3) -> BoxMesh:
 	mesh.size = size
 	return mesh
 
+func _build_finger_draw() -> void:
+	_draw_threads = Node3D.new()
+	_draw_threads.name = "FingerLinesDraw"
+	_draw_threads.hide()
+	add_child(_draw_threads)
+	_draw_material = _flat(DRAW_THREAD, true)
+	var filament := _cone(1.0, 1.0, 1.0, 5)
+	for i in DRAW_STRANDS * DRAW_SEGMENTS:
+		var segment := _mesh(_draw_threads, filament, _draw_material, Vector3.ZERO)
+		segment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_draw_segments.append(segment)
+	_skeleton.skeleton_updated.connect(_place_draw_threads)
+
+## Each strand joins the fingers that pull it. Loose loops straighten as the hands spread.
+func _place_draw_threads() -> void:
+	if not _draw_threads.visible or _tips.size() < HANDS.size() * FINGERS.size():
+		return
+	var tension := smoothstep(0.24, 0.86, _draw_progress)
+	_draw_material.albedo_color = DRAW_THREAD.lerp(THREAD, tension)
+	for strand in DRAW_STRANDS:
+		var caught := smoothstep(strand * 0.09, 0.12 + strand * 0.09, _draw_progress)
+		var start := to_local(_tips[strand].global_position)
+		var finish := to_local(_tips[FINGERS.size() + strand].global_position)
+		var slack := lerpf(0.42 + strand * 0.17, strand * 0.07, tension)
+		var width := lerpf(0.024, 0.04, tension) * caught
+		var from := start
+		for i in DRAW_SEGMENTS:
+			var part := float(i + 1) / DRAW_SEGMENTS
+			var to := start.lerp(finish, part) + Vector3.DOWN * (sin(part * PI) * slack)
+			var segment := _draw_segments[strand * DRAW_SEGMENTS + i]
+			var span := to - from
+			segment.visible = width > 0.004 and span.length_squared() > 0.0001
+			if segment.visible:
+				segment.transform = Transform3D(
+					Basis(Quaternion(Vector3.UP, span.normalized())).scaled_local(Vector3(width, span.length(), width)),
+					(from + to) * 0.5)
+			from = to
+
 ## Taut threads all round him while they hold: blows meet them.
 func _build_ward() -> void:
 	_ward = Node3D.new()
@@ -216,7 +262,7 @@ func refuse(parent: Node, at: Vector3) -> void:
 	_refused = 55.0
 	AshHitSpark.spawn(parent, at + Vector3(0, 1.4, 0), Vector3.UP, THREAD, 22, 6.0, 0.1)
 
-func present(boss: Node, _ticks: float) -> void:
+func present(boss: Node, ticks: float) -> void:
 	if _player == null:
 		return
 	_time += 1.0 / 60.0
@@ -224,6 +270,10 @@ func present(boss: Node, _ticks: float) -> void:
 	_refused = maxf(_refused - 1.0, 0.0)
 	var state: int = boss.state
 	var down := state == AshMorthis.State.KNEEL or state == AshMorthis.State.CLOSING or state == AshMorthis.State.SUBDUED or state == AshMorthis.State.GATE
+	var drawing: bool = state == AshMorthis.State.TELL and boss.attack == AshMorthis.FINGER
+	_draw_threads.visible = drawing
+	if drawing:
+		_draw_progress = clampf(ticks / maxf(boss._tell_length(), 1.0), 0.0, 1.0)
 	var clip := "Walk" if walking and state == AshMorthis.State.IDLE else "Idle"
 	if down:
 		clip = "Kneel"
@@ -233,7 +283,7 @@ func present(boss: Node, _ticks: float) -> void:
 		if clip == "Idle" or clip == "Walk":
 			_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		_player.play(clip, 0.25)
-	_pose(boss, state, down)
+	_pose(boss, state, down, drawing)
 	# On his knees he loses a third of his height and pitches forward: unmistakable from above.
 	_visual.scale.y = lerpf(_visual.scale.y, HEIGHT * (0.66 if down else 1.0), 0.14)
 	_visual.rotation.x = lerpf(_visual.rotation.x, -0.22 if down else 0.0, 0.14)
@@ -251,17 +301,24 @@ func present(boss: Node, _ticks: float) -> void:
 		_knot.rotation.y = _time * 0.8
 		_knot.scale = Vector3.ONE * (1.0 + 0.14 * sin(_time * 6.0))
 
-## Arms and back by what he is doing: lines are drawn with both hands low and forward, the toll is called from
-## overhead, a tug is one arm hauling.
-func _pose(boss: Node, state: int, down: bool) -> void:
+## He gathers the strands in front of his robe, then strains both hands apart. The toll lifts overhead;
+## the tug hauls with one arm.
+func _pose(boss: Node, state: int, down: bool, drawing: bool) -> void:
 	var lift := Vector2(-0.75, -0.55) # left, right upper arm
+	var elbows := Vector2.ZERO
+	var wrists := Vector2(-0.35, -0.35)
+	var out := 0.25 if down else 0.95
 	var stoop := 0.22
 	var sway := sin(_time * 1.7) * 0.12
 	if state == AshMorthis.State.TELL:
 		match boss.attack:
 			AshMorthis.FINGER:
-				lift = Vector2(-1.65, -1.65)
-				stoop = 0.34
+				var draw := smoothstep(0.2, 0.86, _draw_progress)
+				lift = Vector2(-1.08, -1.42).lerp(Vector2(-0.95, -1.25), draw)
+				elbows = Vector2(-0.88, -0.68).lerp(Vector2(-0.06, -0.22), draw)
+				wrists = Vector2(-0.58, -0.36).lerp(Vector2(0.42, 0.18), draw)
+				out = lerpf(0.16, 1.22, draw)
+				stoop = lerpf(0.39, 0.52, draw)
 			AshMorthis.TOLL:
 				lift = Vector2(-2.7, -2.7)
 				stoop = -0.14
@@ -277,13 +334,13 @@ func _pose(boss: Node, state: int, down: bool) -> void:
 		stoop = 0.3
 		sway = 0.0
 	var target := {"spine_02": stoop, "Head": stoop * 0.6 + (0.5 if down else 0.0),
-		"upperarm_l": lift.x + sway, "upperarm_r": lift.y - sway, "hand_l": -0.35, "hand_r": -0.35}
-	# Arms held out wide, so both hands show beside the robe.
-	var out := 0.25 if down else 0.95
-	_bend.spreads = {"upperarm_l": lerpf(float(_bend.spreads.get("upperarm_l", 0.0)), out, 0.16),
-		"upperarm_r": lerpf(float(_bend.spreads.get("upperarm_r", 0.0)), -out, 0.16)}
+		"upperarm_l": lift.x + sway, "upperarm_r": lift.y - sway,
+		"lowerarm_l": elbows.x, "lowerarm_r": elbows.y, "hand_l": wrists.x, "hand_r": wrists.y}
+	var response := 0.3 if drawing else 0.16
+	_bend.spreads = {"upperarm_l": lerpf(float(_bend.spreads.get("upperarm_l", 0.0)), out, response),
+		"upperarm_r": lerpf(float(_bend.spreads.get("upperarm_r", 0.0)), -out, response)}
 	for bone: String in target:
-		_bend.bends[bone] = lerpf(float(_bend.bends.get(bone, 0.0)), float(target[bone]), 0.16)
+		_bend.bends[bone] = lerpf(float(_bend.bends.get(bone, 0.0)), float(target[bone]), response)
 
 func _say(boss: Node, state: int, protected: bool) -> void:
 	var text := ""

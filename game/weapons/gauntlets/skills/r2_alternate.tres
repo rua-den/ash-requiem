@@ -34,6 +34,6 @@ id = &"gauntlets_anvil_gate"
 display_name = "Anvil Gate"
 description = "Commit to a short frontal strike with added posture. An exposed opening matters; a raised shield still blocks."
 action = SubResource("anvil_action")
-cooldown_ticks = 840
+cooldown_ticks = 120
 posture = 45
 fx_color = Color(0.72, 0.6, 1, 1)

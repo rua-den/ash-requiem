@@ -21,7 +21,7 @@ func _run() -> void:
 		IsolatedUserConfig.end()
 		_finish("R2_CROSS_WEAVE_SMOKE")
 		return
-	_check(skill.id == ID and skill.cooldown_ticks == 480, "trial identity and cooldown")
+	_check(skill.id == ID and skill.cooldown_ticks == 120, "trial identity and cooldown")
 	var a := skill.action
 	_check(a.hit_windows == [Vector2(0.08, 0.17), Vector2(0.2, 0.32)] and a.multi_hit
 		and a.hit_reset_policy == CombatAction.HitResetPolicy.RESET_PER_WINDOW, "separate reset windows")
@@ -128,7 +128,10 @@ func _case(alternate: bool, scenario: String, live: bool, interrupt: bool, block
 		_wall(_arena, Vector3(0,1,-0.85), Vector3(3,2,0.08))
 	_events.clear()
 	_casts = 0
-	_player.skill_used.connect(func(_i: int, _skill: AshSkillDef) -> void: _casts += 1)
+	var cast_cooldowns: Array[int] = []
+	_player.skill_used.connect(func(index: int, _skill: AshSkillDef) -> void:
+		_casts += 1
+		cast_cooldowns.append(_player.skills.cooldown_left_ticks(index)))
 	for enemy in enemies:
 		enemy.hit_taken.connect(func(_e: Node, event: Dictionary) -> void: _record(event))
 	_check(_player.skills.weapon_damage_mult() == 1.0 and not _player.skills.is_plus(0), "Training uses no power")
@@ -173,7 +176,7 @@ func _case(alternate: bool, scenario: String, live: bool, interrupt: bool, block
 		_check(not paid.has(key), "one actual payment per receiver/window")
 		paid[key] = true
 	print("R2_CROSS_WEAVE ", JSON.stringify({"alternate":alternate,"scenario":scenario,"live":live,"casts":_casts,"fire":events_fire.size(),"ice":events_ice.size(),"shatters":shatters,"health_lost":health-foe.receiver.health,"damage_taken":player_hp-_player.health,"travel_m":displacement.length(),"setup_drift_m":setup_drift,"cd_left":_player.skills.cooldown_left_ticks(0),"occupied_ticks":cc,"max_cast_travel_m":max_drift,"actual_events":skill_log,"enemy_attacks":foe.attacks_started}))
-	_check(_casts == 1 and _player.skills.cooldown_left_ticks(0) > 0, "real input accepted once, cooldown charged")
+	_check(_casts == 1 and cast_cooldowns == [120], "real input accepted once, with a two-second cooldown")
 	if not live and not interrupt and alternate:
 		_check(max_drift < 0.05 and displacement.length() < 0.05, "no dash or teleport during cast")
 	if scenario == "intersection":

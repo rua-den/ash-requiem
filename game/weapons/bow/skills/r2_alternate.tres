@@ -26,6 +26,6 @@ id = &"bow_twin_rail"
 display_name = "Twin Rail"
 description = "Fire two parallel arrows along separate rails. The center lane is open; each enemy can take only one arrow."
 action = SubResource("act_rail")
-cooldown_ticks = 540
+cooldown_ticks = 120
 plus_damage_mult = 1.0
 fx_color = Color(1, 0.85, 0.35, 1)

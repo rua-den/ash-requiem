@@ -34,5 +34,5 @@ id = &"katana_epitaph_cut"
 display_name = "Epitaph Cut"
 description = "A planted, narrow cut. Mark a living ordinary elite, then strike its flank with Vesper before the seam fades."
 action = SubResource("epitaph_action")
-cooldown_ticks = 600
+cooldown_ticks = 120
 fx_color = Color(1, 0.9, 0.65, 1)

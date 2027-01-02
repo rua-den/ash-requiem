@@ -34,6 +34,6 @@ id = &"chain_whip_reave_line"
 display_name = "Reave Line"
 description = "Sweep the front and guide up to three light enemies toward the line of the chain. Heavy or obstructed bodies stay unaligned."
 action = SubResource("act")
-cooldown_ticks = 840
+cooldown_ticks = 120
 radius_m = 0.0
 fx_color = Color(1, 0.45, 0.2, 1)

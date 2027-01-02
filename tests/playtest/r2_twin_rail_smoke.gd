@@ -24,7 +24,7 @@ func _run() -> void:
 		IsolatedUserConfig.end()
 		_finish("R2_TWIN_RAIL_SMOKE")
 		return
-	_check(skill.id == ID and skill.cooldown_ticks == 540 and skill.action.action_id == ACTION
+	_check(skill.id == ID and skill.cooldown_ticks == 120 and skill.action.action_id == ACTION
 		and skill.action.hit_windows.is_empty(), "identity and measured trial CD")
 	_check(spec.arrows == 2 and spec.pierce == 1 and spec.spread_deg == 0.0
 		and spec.get("parallel_offset_m") == 0.8 and spec.get("lock_parallel_cast_heading")
@@ -167,7 +167,7 @@ func _sample(alt: bool, scenario: String) -> void:
 	var snap: Dictionary = shooter.last_shot
 	var expected := 5 if not alt else (0 if scenario == "both_blocked" else (1 if scenario == "one_blocked" else 2))
 	if scenario == "pierce": expected = 1
-	_check(_casts == 1 and release_tick >= 0 and _cast_cd == (720 if scenario == "pierce" else 540), "accepted real input and full cooldown even when both rails blocked")
+	_check(_casts == 1 and release_tick >= 0 and _cast_cd == 120, "accepted real input and full cooldown even when both rails blocked")
 	_check(shooter.arrows_fired == expected and actual_launch.size() == expected, "actual spawned projectile count %s/%s" % [scenario, alt])
 	if alt and expected == 2:
 		var a: Dictionary = actual_launch[0]

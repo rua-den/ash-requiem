@@ -278,16 +278,20 @@ func _cooldown_chord(incoming_cooling: bool) -> void:
 	await _open(ids)
 	await _frozen(2.1)
 	_edge(KEY_P)
-	for frame: int in 100:
+	var switch_tick := 50
+	var chord_tick := 75
+	for frame: int in (switch_tick if incoming_cooling else chord_tick):
 		_tick = frame
 		await _fixture_frame()
 	if incoming_cooling:
 		_edge(KEY_TAB)
-		for frame: int in range(100, 135):
+		for frame: int in range(switch_tick, chord_tick):
 			_tick = frame
 			await _fixture_frame()
 	_tick += 1
 	var before_cd: Dictionary = _player.skills._ready_tick.duplicate()
+	_check(_player.active_weapon().id == (&"gauntlets" if incoming_cooling else &"katana")
+		and int(before_cd.get("katana:1", 0)) > _player.physics_tick, "the tested slot is still cooling at the chord")
 	_edge(KEY_TAB)
 	_edge(KEY_P)
 	for frame: int in range(_tick, _tick + 90):

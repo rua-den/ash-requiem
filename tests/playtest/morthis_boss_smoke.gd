@@ -29,6 +29,7 @@ func _run() -> void:
 	await _tug_issen()
 	await _tug_launched()
 	_lanes_stay_on_the_floor()
+	await _finger_lash()
 	await _strings_protect()
 	await _fight_through()
 	await _bounds()
@@ -186,7 +187,52 @@ func _lanes_stay_on_the_floor() -> void:
 	tells.lock_lanes(Vector3.ZERO,Vector3.RIGHT,2.0,0.4,16.0,Rect2(-8,-8,16,16),rim)
 	_check(tells.contains(Vector3(12,0,0)) and not tells.contains(Vector3(14,0,2)),
 		"finger lines reach the bay while the offset lanes end at the chamfer")
+	var ends: PackedVector3Array = tells.lane_endpoints()
+	_check(ends.size() == 6 and is_equal_approx(ends[1].x, 12.2) and is_equal_approx(ends[3].x, 13.7)
+		and is_equal_approx(ends[5].x, 12.2), "the strand ends share the three clipped lane centres")
 	tells.clear()
+
+func _finger_lash() -> void:
+	await _stage()
+	var at: Vector3 = _boss.global_position
+	_room.place_player(at + Vector3.RIGHT * 5.0)
+	var health: float = _player.health
+	_check(_boss.perform(AshMorthis.FINGER), "the lash test starts a finger tell")
+	var locked: PackedVector3Array = _boss.tells.lane_endpoints()
+	var drawing: Node3D = _boss.body.get_node("FingerLinesDraw") as Node3D
+	await _until(func() -> bool: return _left(AshMorthis.FINGER, null) <= 1.0, 200)
+	_check(_boss.state == State.TELL and drawing.visible and not _boss.has_node("FingerLash"),
+		"Morthis draws the hand cords before contact")
+	_room.place_player(at - Vector3.RIGHT * 3.0)
+	await _until(func() -> bool: return _boss.state != State.TELL, 10)
+	var lash: MeshInstance3D = _boss.get_node_or_null("FingerLash") as MeshInstance3D
+	_check(lash != null and not drawing.visible and _player.health == health,
+		"a missed strike still releases the drawn cords into a physical lash")
+	if lash == null:
+		return
+	var mesh: ImmediateMesh = lash.mesh as ImmediateMesh
+	var material: StandardMaterial3D = lash.material_override as StandardMaterial3D
+	var ink: Color = material.albedo_color
+	_check(mesh.get_surface_count() == 1 and not material.no_depth_test
+		and ink.r > 0.9 and ink.g > 0.85 and ink.b > 0.7 and ink.a > 0.9,
+		"the released geometry is depth-tested ivory at the strike beat")
+	_check(lash.get("_endpoints") == locked and is_equal_approx(lash.global_position.x + mesh.get_aabb().end.x, locked[3].x),
+		"the solid strands end at the locked reach even after Kane moves")
+	_boss.tells.clear()
+	await _frames(7)
+	_check(is_instance_valid(lash) and material.albedo_color.a < ink.a and material.albedo_color.a > 0.0
+		and lash.global_position.x + mesh.get_aabb().end.x < locked[3].x,
+		"the strands recoil and fade after release even when the tell is cleared")
+	await _frames(10)
+	_check(not is_instance_valid(lash) and not _boss.has_node("FingerLash"), "the lash is gone within a short recovery beat")
+	await _stage()
+	_boss.perform(AshMorthis.FINGER)
+	await _frames(5)
+	_boss.receive_issen("true", {"damage": 60.0})
+	await _frames(2)
+	drawing = _boss.body.get_node("FingerLinesDraw") as Node3D
+	_check(_boss.state == State.RECOVERY and not drawing.visible and not _boss.has_node("FingerLash"),
+		"an interrupted tell drops the drawn cords without releasing a lash")
 
 # ---- strings, gate, knot -----------------------------------------------------
 

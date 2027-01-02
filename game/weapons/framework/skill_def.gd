@@ -8,7 +8,7 @@ extends Resource
 ## What the skill does: run on the weapon slot's ActionRunner, like the Ultimate.
 @export var action: CombatAction
 ## Simulation ticks (60/s) before it can be used again.
-@export var cooldown_ticks := 480
+@export var cooldown_ticks := 120
 ## 0 = the action's own arc; above 0 = an area of this radius around the fighter.
 @export var radius_m := 0.0
 

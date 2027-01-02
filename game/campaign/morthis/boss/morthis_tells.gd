@@ -1,13 +1,13 @@
 extends RefCounted
 ## Morthis’s locked attack regions, clipped to the arena floor.
 
-var _lanes: Array = [] # [from, direction, length]
+var _lane_endpoints := PackedVector3Array() # Consecutive start/end pairs in world space.
 var _half := 0.0
 var _ring_at := Vector3.ZERO
 var _ring := 0.0
 
 func clear() -> void:
-	_lanes.clear()
+	_lane_endpoints.clear()
 	_ring = 0.0
 
 func lock_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, longest: float, floor_area: Rect2,
@@ -24,7 +24,12 @@ func lock_lanes(origin: Vector3, aim: Vector3, spacing: float, half: float, long
 				_inside_length(from - side * half, aim, longest, rim))
 			if length < 0.01:
 				continue
-		_lanes.append([from, aim, length])
+		_lane_endpoints.append(from)
+		_lane_endpoints.append(from + aim * length)
+
+## A snapshot of the same clipped segments used for contact. A released strand can outlast the tell.
+func lane_endpoints() -> PackedVector3Array:
+	return _lane_endpoints.duplicate()
 
 ## How far a lane runs before it leaves the floor.
 func _to_edge(from: Vector3, aim: Vector3, area: Rect2) -> float:
@@ -55,9 +60,10 @@ func lock_ring(center: Vector3, radius: float) -> void:
 func contains(point: Vector3) -> bool:
 	if _ring > 0.0:
 		return Vector2(point.x - _ring_at.x, point.z - _ring_at.z).length() <= _ring
-	for lane: Array in _lanes:
-		var from := AshGardenShape.flat(lane[0])
-		var to := from + AshGardenShape.flat(lane[1]) * float(lane[2])
-		if AshGardenShape.distance_to_segment(AshGardenShape.flat(point), from, to) <= _half:
+	var foot := AshGardenShape.flat(point)
+	for i in range(0, _lane_endpoints.size(), 2):
+		var from := AshGardenShape.flat(_lane_endpoints[i])
+		var to := AshGardenShape.flat(_lane_endpoints[i + 1])
+		if AshGardenShape.distance_to_segment(foot, from, to) <= _half:
 			return true
 	return false
