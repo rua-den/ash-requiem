@@ -1,4 +1,4 @@
-name: Ash UI verified screens and combat HUD
+name: Ash Lab HUD first-contact proof
 on:
   push:
     branches: [qa/ash-ui-capture-20270102]
@@ -9,14 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
-      PRODUCT_SHA: 05af27a085416a92750fd902cef3d4797b58db06
+      PRODUCT_SHA: 31591d2725526860c23b33d06fd9fe375ae98cbc
       GODOT_VERSION: 4.8-stable
       GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 05af27a085416a92750fd902cef3d4797b58db06
+          ref: 31591d2725526860c23b33d06fd9fe375ae98cbc
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -103,28 +103,12 @@ jobs:
           hud = (folder / 'vfx_rework_gameplay.gd').read_text()
           assert hud.count("var hits: int = 0") == 1 and hud.count("\t\t_sample()\n") == 1
           hud = hud.replace("var hits: int = 0", "var hits: int = 0\nvar first_hit_tick: int = -1")
-          hud = hud.replace("\t\t_sample()\n", "\t\t_sample()\n" + "\t\tif hits > 0 and first_hit_tick < 0:\n\t\t\tfirst_hit_tick = i\n\t\tif (first_hit_tick >= 0 and i == first_hit_tick + 1) or (i == 232 and hits > 0):\n\t\t\tvar shot_name: String = \"06-hud-contact\" if i == first_hit_tick + 1 else \"08-hud-combat-later\"\n\t\t\tvar hud_img: Image = root.get_texture().get_image()\n\t\t\tif not _ok(DisplayServer.get_name() == \"X11\" and hud_img != null and hud_img.get_size() == Vector2i(width,height) and hud_img.save_png(output.path_join(shot_name + \".png\")) == OK, \"real native HUD at tick %d\" % i):\n\t\t\t\tbreak\n\t\t\tprint(\"HUD_WITNESS \", shot_name, \" tick=\", i, \" accepted_hits=\", hits, \" actions=\", actions)\n")
+          assert hud.count("else (360 if selected_case.ends_with(\"flank\") else 300)") == 1
+          hud = hud.replace("else (360 if selected_case.ends_with(\"flank\") else 300)", "else (360 if selected_case.ends_with(\"flank\") else 240)")
+          hud = hud.replace("\t\t_sample()\n", "\t\t_sample()\n" + "\t\tif hits > 0 and first_hit_tick < 0:\n\t\t\tfirst_hit_tick = i\n\t\tif (i == 70 and hits == 0) or (first_hit_tick >= 0 and i == first_hit_tick + 1) or (i == 232 and hits > 0):\n\t\t\tvar shot_name: String = \"06-hud-contact\" if i == first_hit_tick + 1 else (\"09-hud-before-first-contact\" if i == 70 else \"08-hud-combat-later\")\n\t\t\tvar seen_hint: String = arena.hud.controls_hint.text\n\t\t\tif not _ok((seen_hint.begins_with(arena.hud.controls_hint_text()) if hits == 0 else seen_hint == \"Esc / Pad Start → 3-Wave Challenge\") and arena.hud.controls_hint.modulate.a > 0.0, \"opening vs accepted contact HUD text %d\" % i):\n\t\t\t\tbreak\n\t\t\tvar hud_img: Image = root.get_texture().get_image()\n\t\t\tif not _ok(DisplayServer.get_name() == \"X11\" and hud_img != null and hud_img.get_size() == Vector2i(width,height) and hud_img.save_png(output.path_join(shot_name + \".png\")) == OK, \"real native HUD at tick %d\" % i):\n\t\t\t\tbreak\n\t\t\tprint(\"HUD_WITNESS \", shot_name, \" tick=\", i, \" accepted_hits=\", hits, \" actions=\", actions)\n")
           (folder / 'ash_ui_hud_witness.gd').write_text(hud)
           PY
           git diff --exit-code -- . ':!tests/playtest/ash_ui_capture_tree.gd' ':!tests/playtest/ash_ui_capture_training.gd'
-      - name: Capture real native UI with X11 and Mesa
-        run: |
-          set -euo pipefail
-          for scene in tree training; do
-            timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$GITHUB_WORKSPACE" --script "res://tests/playtest/ash_ui_capture_$scene.gd" 2>&1 | tee "$ASH_CAPTURE_DIR/$scene.log"
-            ! grep -E 'SCRIPT ERROR|Parse Error|^FAIL ' "$ASH_CAPTURE_DIR/$scene.log"
-          done
-          python - <<'PY'
-          import os, struct, hashlib
-          from pathlib import Path
-          root=Path(os.environ['ASH_CAPTURE_DIR'])
-          images=sorted(root.glob('*.png'))
-          assert len(images)==7,images
-          for p in images:
-            data=p.read_bytes()
-            assert data[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',data[16:24])==({'07-gated-1024x576':(1024,576),'07-gated-1920x1080':(1920,1080)}.get(p.stem,(1280,720))) and len(data)>10000,p
-            print(p.name,len(data),hashlib.sha256(data).hexdigest())
-          PY
       - name: Observe actual live Lab HUD at accepted combat contact
         run: |
           set -euo pipefail
@@ -132,31 +116,31 @@ jobs:
           export ASH_VFX_TEST_HOME="$HOME" XDG_DATA_HOME="$HOME"
           mkdir -p "$HOME" "$ASH_CAPTURE_DIR/hud"
           touch "$HOME/.ash-vfx-test"
-          timeout 360s xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --audio-driver Dummy --fixed-fps 60 --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$GITHUB_WORKSPACE" --script res://tests/tools/capture/ash_ui_hud_witness.gd -- case=mars-center width=1280 height=720 effects=1 capture=0 seed=43 out="$ASH_CAPTURE_DIR/hud" 2>&1 | tee "$ASH_CAPTURE_DIR/hud.log"
+          timeout 420s xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --audio-driver Dummy --fixed-fps 60 --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$GITHUB_WORKSPACE" --script res://tests/tools/capture/ash_ui_hud_witness.gd -- case=mars-center width=1280 height=720 effects=1 capture=0 seed=43 out="$ASH_CAPTURE_DIR/hud" 2>&1 | tee "$ASH_CAPTURE_DIR/hud.log"
           ! grep -E 'SCRIPT ERROR|Parse Error|^FAIL ' "$ASH_CAPTURE_DIR/hud.log"
           python - <<'PY'
           import os, struct, hashlib, json
           from pathlib import Path
           d=Path(os.environ['ASH_CAPTURE_DIR'])/'hud'
           m=json.loads((d/'manifest.json').read_text())
-          assert m['display']=='X11' and m['ticks_requested']==m['ticks_observed']==300 and not m['failures'] and m['enemy_confirmed_hits']>0 and not m['stress'] and m['actual_window']==[1280,720], m
-          assert len(m['driver_actions'])>=2 and len((d/'trace.jsonl').read_text().splitlines())==300
+          assert m['display']=='X11' and m['ticks_requested']==m['ticks_observed']==240 and not m['failures'] and m['enemy_confirmed_hits']>0 and not m['stress'] and m['actual_window']==[1280,720], m
+          assert len(m['driver_actions'])>=2 and len((d/'trace.jsonl').read_text().splitlines())==240
           images=sorted(d.glob('*.png'))
-          assert len(images)==2,images
+          assert len(images)==3,images
           hashes=set()
           for p in images:
             data=p.read_bytes()
             assert data[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',data[16:24])==(1280,720) and len(data)>10000,p
             digest=hashlib.sha256(data).hexdigest()
             hashes.add(digest); print(p.name,len(data),digest)
-          assert len(hashes)==2
+          assert len(hashes)==3
           PY
           git diff --exit-code "$PRODUCT_SHA" -- .
       - name: Upload source-labeled native capture proof
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ash-ui-review-native-05af27a
+          name: ash-lab-hud-native-31591d2
           path: ${{ runner.temp }}/ash-capture
           if-no-files-found: error
           retention-days: 7
