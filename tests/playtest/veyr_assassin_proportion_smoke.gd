@@ -203,10 +203,12 @@ func _exact_skin(actor: AshAssassin, factor: float) -> bool:
 	return count==1 and eyes>0
 
 func _retreat(group: String) -> void:
-	# Real field threshold resets the attempt and recycles the same actor.
+	# Crossing alone preserves the actor. Explicit cancellation still recycles it.
 	await j.at(group,Vector3.BACK*8.0)
 	await _frames(5)
-	_check(j.route.run.active_group.is_empty() and j.arena.grunts.is_empty() and j.arena._pool.free_count(Stock)==1,"ordinary retreat parks original A: " + group)
+	_check(j.route.run.active_group == group and j.arena._pool.free_count(Stock) == 0, "walk-away keeps original A: " + group)
+	j.route.field.retreat()
+	_check(j.route.run.active_group.is_empty() and j.arena.grunts.is_empty() and j.arena._pool.free_count(Stock)==1,"explicit reset parks original A: " + group)
 
 func _kill_active(group: String) -> void:
 	for i: int in 360:

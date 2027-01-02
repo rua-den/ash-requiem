@@ -139,7 +139,10 @@ func _attacks(group: String, behaviour: String, limit: int) -> int:
 	motor.global_position = _route.layout.point(group) + Vector3(0.0, AshPlayerAerial.STAND_HEIGHT + 0.01, 6.0)
 	motor.velocity = Vector3.ZERO
 	await _frames(3)
-	_check(_run_now.active_group.is_empty(), "%s %s: the group resets" % [group, behaviour])
+	if not _run_now.active_group.is_empty():
+		_check(_run_now.active_group == group, "%s %s: walking out retains the lesson" % [group, behaviour])
+		_route.field.retreat()  # Explicitly reset the sample for the next input policy.
+	_check(_run_now.active_group.is_empty(), "%s %s: sample reset" % [group, behaviour])
 	return hits
 
 func _flat(foe: Node3D) -> Vector3:

@@ -138,9 +138,15 @@ func _nothing_left(label: String) -> void:
 		label + ": run and director at rest")
 
 func _retreat(id: String) -> void:
+	var token: int = _run_now.active_attempt
+	var door: Node3D = _route.field.doors()[0]
+	var body: Node = _alive()[0]
 	_go(_point(id) + Vector3(0.0, 0.0, 6.0))
 	await _wait(3)
-	_check(_run_now.group_state(id) == "ready", id + " resets on retreat")
+	_check(_run_now.active_group == id and _run_now.active_attempt == token and _route.field.doors().has(door)
+		and _alive().has(body), id + " keeps original attempt, actor and gate")
+	_route.field.retreat()
+	_check(_run_now.group_state(id) == "ready", id + " resets on explicit cancellation")
 	await _nothing_left(id + " retreat")
 
 ## Where a Retry puts Kane.
@@ -174,7 +180,18 @@ func _map_three() -> void:
 	_check(_route.field.doors().size() == 1 and _arena.director.max_attackers == 2, "a door shuts and two may attack")
 	await _retreat("07a")
 	await _failed_write()
-	await _fight("07b")
+	await _enter("07b")
+	var wave_attempt: int = _run_now.active_attempt
+	var wave_gate: Node3D = _route.field.doors()[0]
+	for enemy: Node in _alive():
+		_strike(enemy)
+	await _wait(3)
+	_check(_run_now.active_wave() == 2 and _alive().is_empty(), "07b second wave pending")
+	_go(_point("07b") + Vector3.BACK * 6.0)
+	await _wait(48)
+	_check(_run_now.active_group == "07b" and _run_now.active_attempt == wave_attempt
+		and _alive().size() == 1 and _route.field.doors().has(wave_gate), "07b releases pending wave once across threshold")
+	await _win("07b")
 	await _enter("07c")
 	_check(_arena.director.max_attackers == 1, "07c allows one attacker")
 	await _win("07c")

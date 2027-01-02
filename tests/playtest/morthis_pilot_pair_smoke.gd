@@ -156,12 +156,17 @@ func _check_well_interaction(originals: Array) -> void:
 	await _wait(6)
 	_check(_route.run.active_group == "W" and _leaners().is_empty() and not _arena.grunts.is_empty()
 		and _arena.grunts.all(_plain), "fresh Interact starts W with plain enemies and removes the leaners")
+	var pair: Array = _arena.grunts.duplicate()
+	var token: int = _route.run.active_attempt
 	_go("10c")
 	await _wait(7)
+	_check(_route.run.active_group == "W" and _route.run.active_attempt == token and _arena.grunts == pair
+		and _leaners().is_empty(), "walking out of the optional well keeps the live pair")
+	_route.field.retreat()  # An explicit reset restores the two passive garments.
 	_go(WELL)
 	await _wait(4)
 	_check(_route.run.active_group.is_empty() and _check_leaners("W retreat") == originals,
-		"retreat restores both garments and held Interact cannot restart W")
+		"explicit reset restores both garments and held Interact cannot restart W")
 	Input.action_release(INTERACT)
 
 func _enter_court() -> AshMorthis:

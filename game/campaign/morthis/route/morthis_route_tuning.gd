@@ -1,10 +1,6 @@
 extends Resource
 ## Numbers of the Morthis route (morthis_route_tuning.tres). Ticks are logical 60/s, distances metres.
 
-## Walking this far back over a group's entry line resets the group; a warning shows from `retreat_warn_m`.
-@export var retreat_m := 5.0
-@export var retreat_warn_m := 3.0
-@export var retreat_height_m := 5.0
 ## A later wave never appears this close to Kane: it takes the group's furthest spawn instead.
 @export var spawn_clearance_m := 2.5
 @export var wave_delay_ticks := 36.0

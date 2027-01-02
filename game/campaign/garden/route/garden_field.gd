@@ -46,7 +46,6 @@ var _bodies: Array[Node] = []
 var _doors: Array[Node3D] = []
 var _zone: AshGardenStillZone
 var _zone_left := 0.0
-var _warned := false
 var _sleeper: AshGardenKagari
 var _sleeper_layer := 0
 ## Nodes a reset leaves alone (map dressing that happens to be a Garden hazard class).
@@ -91,8 +90,6 @@ func tick(foot: Vector3, delta: float) -> void:
 	var ticks := AshGardenClock.ticks(delta)
 	if _run.active_group.is_empty():
 		_check_entry(foot)
-	else:
-		_check_retreat(foot)
 	if _run.active_group.is_empty():
 		return
 	_advance_spawns(ticks)
@@ -121,7 +118,6 @@ func _begin(id: String) -> void:
 	_queue.clear()
 	_queued_wave = 0
 	_wait = 0.0
-	_warned = false
 	_bodies.clear()
 	_arena.wave = _run.cleared_groups.size() + 1
 	_arena.player.begin_wave()
@@ -131,17 +127,7 @@ func _begin(id: String) -> void:
 	_zone_left = 0.0 if id == TUNING.teaching_group else TUNING.zone_delay_ticks
 	_close_doors(id)
 
-func _check_retreat(foot: Vector3) -> void:
-	var floor_box: AABB = _layout.area(_group)
-	var up: float = foot.y - AshPlayerAerial.STAND_HEIGHT - floor_box.position.y
-	# The boss room is shut behind Kane: only a fall out of it, or a retry, ends that fight early.
-	var back: float = 0.0 if Run.DATA.is_boss(_group) else foot.z - _layout.point(_group).z
-	if back > TUNING.retreat_warn_m and not _warned:
-		_arena.hud.flash("LEAVING COMBAT  /  UNFINISHED GROUP WILL RESET", 1.2)
-	_warned = back > TUNING.retreat_warn_m
-	if back > TUNING.retreat_m or absf(up) > TUNING.retreat_height_m:
-		retreat()
-
+## Explicit teardown only. Leaving the trigger on a connected map never ends an attempt.
 func retreat() -> void:
 	if _run.retreat():
 		clear()

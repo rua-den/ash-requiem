@@ -17,6 +17,7 @@ func _run() -> void:
 	await scene_changed
 	await _frames(10)
 	j = Journey.new(self, current_scene, _check)
+	input_target = current_scene.player
 	await j.enter("01a")
 	await _frames(3)
 	if _check_roster(1):
@@ -35,24 +36,34 @@ func _check_roster(n: int) -> bool:
 	_check(matches, "Expected %d live bodies, got %d" % [n, j.arena.grunts.size()])
 	return matches
 
-## Follow the authored deck centre in small steps; raycheck the walking surface
-## rather than teleport the enemy, disable AI or pretend an off-map point is reachable.
+## Walk the real motor with bound controls; both bodies keep their own physics.
 func _walk_field(target_z: float) -> void:
 	var motor: CharacterBody3D = j.arena.player.motor
-	var start := motor.global_position.z
-	var steps := maxi(1, ceili(absf(target_z - start) / 0.4))
-	for k: int in range(1, steps + 1):
-		var z := lerpf(start, target_z, float(k) / steps)
-		var deck := Sections.sample(Sections.FIELD, z)
-		var floor_at := Vector3(deck.x, deck.y, z)
-		var ray := PhysicsRayQueryParameters3D.create(floor_at + Vector3.UP * 0.65, floor_at - Vector3.UP * 0.65, 1)
-		var hit := motor.get_world_3d().direct_space_state.intersect_ray(ray)
-		if hit.is_empty() or hit.normal.y < 0.7:
-			_check(false, "No walkable floor at %s" % floor_at)
-			return
-		motor.global_position = hit.position + Vector3.UP * AshPlayerAerial.STAND_HEIGHT
-		motor.velocity = Vector3.ZERO
+	var deck := Sections.sample(Sections.FIELD, target_z)
+	var target := Vector3(deck.x, deck.y, target_z)
+	var falls: int = j.arena.player_falls
+	for step: int in 300:
+		var delta := target - motor.global_position
+		delta.y = 0.0
+		if delta.length() < 0.4:
+			break
+		_steer(delta.normalized())
 		await physics_frame
+	_steer(Vector3.ZERO)
+	var at := motor.global_position
+	var ray := PhysicsRayQueryParameters3D.create(at, at - Vector3.UP * 1.8, 1)
+	var hit := motor.get_world_3d().direct_space_state.intersect_ray(ray)
+	_check(absf(at.z - target_z) < 0.5 and j.arena.player_falls == falls and not hit.is_empty() and hit.normal.y > 0.7,
+		"Walked on connected floor to z=%.1f (at %s)" % [target_z, at])
+
+func _steer(direction: Vector3) -> void:
+	var right: float = direction.dot(j.arena.player.camera_right)
+	var back: float = direction.dot(j.arena.player.camera_back)
+	for pair: Array in [[&"move_right", right], [&"move_left", -right], [&"move_down", back], [&"move_up", -back]]:
+		for event: InputEvent in InputMap.action_get_events(pair[0]):
+			if event is InputEventKey:
+				_key((event as InputEventKey).physical_keycode, pair[1] > 0.38)
+				break
 
 func _opening() -> void:
 	var run: Run = j.route.run
@@ -76,6 +87,7 @@ func _opening() -> void:
 			and run.group_state("01b") != "ready", "Gate holds throughout rear crossing")
 		if crossing == 0:
 			var player_at: Vector3 = j.arena.player.motor.global_position
+			_capture_pursuit("rear_crossing", guard)
 			var before := guard.global_position.distance_to(player_at)
 			var prev := guard.global_position
 			var longest := 0.0
@@ -83,6 +95,7 @@ func _opening() -> void:
 				await physics_frame
 				longest = maxf(longest, prev.distance_to(guard.global_position))
 				prev = guard.global_position
+			_capture_pursuit("pursuit", guard)
 			var after := guard.global_position.distance_to(player_at)
 			print("W5 pursuit distance ", before, " -> ", after, "; largest step ", longest)
 			_check(after < before - 0.25 and longest < 0.8, "Live enemy approaches on connected deck without a teleport")
@@ -125,3 +138,17 @@ func _opening() -> void:
 	await _frames(3)
 	_check(run.cleared_groups.has("02a") and run.group_state("02b") == "ready", "Remaining death unlocks next pack")
 
+
+## Optional native evidence; ordinary headless smokes neither capture nor claim pixels.
+func _capture_pursuit(label: String, guard: Node3D) -> void:
+	if OS.get_environment("ASH_W5_PURSUIT_CAPTURE") != "1":
+		return
+	if DisplayServer.get_name() == "headless":
+		_check(false, "Native capture requested without a real display")
+		return
+	var image := root.get_texture().get_image()
+	var folder := ProjectSettings.globalize_path("res://.agent-work/w5-feedback/pursuit")
+	var ok := image != null and not image.is_empty() and DirAccess.make_dir_recursive_absolute(folder) == OK
+	_check(ok and image.save_png(folder.path_join(label + ".png")) == OK, "Native pursuit PNG " + label)
+	print("W5_FRAME ", label, " ", root.size, " ", DisplayServer.get_name(), " ", RenderingServer.get_video_adapter_name(),
+		" guard=", guard.get_instance_id(), " position=", guard.global_position, " player=", j.arena.player.motor.global_position)
