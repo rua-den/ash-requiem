@@ -1,0 +1,15 @@
+{
+  "start_utc": "2027-01-02T05:06:37.743655+00:00",
+  "sha": "b8120a7d87b2a66919a729e6b186bce995b23a6b",
+  "tree": "fb1a9b04c7beb19c9fbdd1f5afd404ddfa2a4186",
+  "baseline": "674f9bfe22c71cc7f93c878542a9c00c49692e38",
+  "engine": "4.8.stable.official.6b1d9928d",
+  "command": "python3 scripts/run_smokes.py --jobs 2",
+  "expected_jobs": 338,
+  "runner_sha256": "257c94b87d40f1679e60729a83f42c96f0bda1a4c1a5b3d7307c9d579b2cb05b",
+  "manifest_sha256": "404bd2fd681c72c26c0b81f11742476ed25ff9c1ca190c856d5314868c7a9461",
+  "validator_sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87",
+  "changed_paths": 67,
+  "test_user_data": "private randomized HOME/APPDATA/XDG_DATA_HOME per smoke; private importer",
+  "platform": "Linux headless, no Windows or hardware FPS claim"
+}
