@@ -481,25 +481,32 @@ func _results() -> void:
 	var results := AshResultsScreen.new()
 	arena.add_child(results)
 	observer.flush()
-	results.show_results({"progression_receipt": {"weapon_mastery": observer.committed_rows()}, "outcome": "VICTORY", "rank": "A", "time": 90.0, "max_combo": 12, "economy": {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}})
+	results.show_results({"progression_receipt": {"has_delta": true, "weapon_mastery": observer.committed_rows()}, "outcome": "VICTORY", "rank": "A", "time": 90.0, "max_combo": 12, "economy": {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}})
 	await _frame(8)
 	_check(AshWeaponMastery.load_saved().xp_of(&"katana") == 65, "the won run's XP is saved as the Results show")
-	_check(results.weapon_rank_box.visible and results.weapon_rank_box.get_child_count() == 1, "the new rank is announced")
-	var line := results.weapon_rank_box.get_child(0).get_child(1) as Label
-	_check(line.text.begins_with("VESPER  ·  MASTERY RANK 1"), line.text)
-	# The fullest screen: a defeat with income and two new ranks.
-	var two := {"weapon_mastery": {&"katana": {"rank_before": 1, "rank_after": 2}, &"twin_blades": {"rank_before": 0, "rank_after": 1}}}
-	var income := {"cinders": {"total": 40, "base": 4, "per_value": 3}, "mastery": {}}
-	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0, "wave": 3, "economy": income, "progression_receipt": two})
-	await _frame(8)
+	_check(results.review_button.visible and not results.progression.visible, "the committed rank offers a separate review, not a bottom overlay")
+	while not results.accepting_input():
+		await process_frame
+	await _click(results.review_button)
+	var words := ""
+	for label: Label in results.progression.body.find_children("*", "Label", true, false):
+		words += label.text + "|"
+	_check(results.progression.visible and "Vesper" in words and "Rank 0 → 1" in words and "55 → 65 XP" in words, "earned rank, reward and exact XP remain available: " + words)
+	# A dense defeat receipt has its own bounded surface and no mastery over the route buttons.
+	var two := {"has_delta": true, "weapon_mastery": {&"katana": {"rank_before": 1, "rank_after": 2, "xp_before": 175, "xp_after": 185, "xp_delta": 10},
+		&"twin_blades": {"rank_before": 0, "rank_after": 1, "xp_before": 58, "xp_after": 61, "xp_delta": 3}}, "score_cinders": 40}
+	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0, "wave": 3, "progression_receipt": two})
+	while not results.accepting_input():
+		await process_frame
+	await _click(results.review_button)
+	await _frame(3)
 	var window := root.get_visible_rect()
-	var ranks := results.weapon_rank_box.get_global_rect()
-	_check(results.weapon_rank_box.get_child_count() == 2 and _inside(results.weapon_rank_box) and window.encloses(ranks), "two ranks fit: %s" % str(ranks))
-	_check(window.encloses(results.restart_button.get_global_rect()) and window.encloses(results.menu_button.get_global_rect())
-		and not ranks.intersects(results.menu_button.get_global_rect()), "both buttons stay whole at 1280x720: %s" % str(results.menu_button.get_global_rect()))
+	var ranks := results.progression.scroll.get_global_rect()
+	_check(results.progression.visible and window.encloses(ranks) and not ranks.intersects(results.progression.back.get_global_rect()), "two ranks fit above navigation: %s" % ranks)
+	_check(not results.menu_button.is_visible_in_tree() and not results.restart_button.is_visible_in_tree(), "underlying Results cannot overlap or receive focus")
 	results.show_results({"outcome": "DEFEAT", "rank": "C", "time": 30.0})
 	await _frame(2)
-	_check(not results.weapon_rank_box.visible, "a different summary without a rank has no row")
+	_check(not results.progression.visible and not results.review_button.visible, "different summary without gains has no progression step")
 	arena.queue_free()
 	paused = false
 	await _frame(4)

@@ -97,7 +97,7 @@ func _story(map: Node) -> void:
 	await _frames(3) # deliver deferred focus before leaving this screen
 	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path) and summary.get("progression_receipt", {}) == receipt, "double Results and flush do not change receipt or saved XP")
 	# The same first clear, now through the actual Results action. Keep the map alive for the
-	# cold-replay check below; a real route transition is exercised by the separate UI smoke.
+	# cold-replay check below; its real route handler is exercised after the cold re-entry.
 	var screen: AshResultsScreen = map.results
 	screen.garden_requested.disconnect(map._continue_to_garden)
 	var routes := [0]
@@ -127,6 +127,39 @@ func _story(map: Node) -> void:
 	var replay_receipt: Dictionary = repeat._last_summary.get("progression_receipt", {})
 	_check(replay_receipt.get("chapter_cinders", -1) == 0 and not replay_receipt.get("has_delta", true), "previous chapter reward is not a fresh payout")
 	_check(not replay_receipt.is_empty() and replay_receipt.get("weapon_unlocks", []).is_empty() and replay_receipt.get("weapon_mastery", {}).is_empty(), "earned Seal/cold outro do not fabricate new gains")
+
+	# Re-present the original frozen first-clear receipt (not the cold replay's empty one)
+	# through the real arena wiring. A Garden write failure must return to a usable Results.
+	screen = repeat.results
+	var garden_path := GardenChapter.save_path
+	GardenChapter.save_path = "user://w5_missing_dir/garden.cfg"
+	screen.show_results(summary)
+	await _open_then_continue(screen)
+	_check(screen.title_label.is_visible_in_tree() and screen.garden_button.has_focus()
+		and screen._chapter_action_hint.is_visible_in_tree() and "GARDEN SAVE ERROR" in screen._chapter_action_hint.text,
+		"real failed Garden route stays on Results, correct focus and actionable notice")
+	GardenChapter.save_path = garden_path
+	await _open_then_continue(screen)
+	var garden := await _scene(GardenChapter.MAP_THREE_SCENE)
+	_check(garden != null and CampaignBook.in_garden(), "the selected route really arrives on Garden map III")
+	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path), "two UI confirmations and retry never pay XP twice")
+
+func _open_then_continue(screen: AshResultsScreen) -> void:
+	var deadline := Time.get_ticks_msec() + 1800
+	while not screen.accepting_input() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	screen.garden_button.pressed.emit()
+	await _frames(2)
+	var page := screen.get_node_or_null("Progression") as Control
+	_check(page != null and page.is_visible_in_tree() and not screen.title_label.is_visible_in_tree(),
+		"real route first enters distinct saved progression")
+	if page == null or not page.is_visible_in_tree():
+		return
+	deadline = Time.get_ticks_msec() + 1800
+	while not screen.accepting_input() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	(page.get("advance") as Button).pressed.emit()
+	await _frames(3)
 
 func _failed_mastery() -> void:
 	PlaytestSession.mode = PlaytestSession.Mode.PLAY

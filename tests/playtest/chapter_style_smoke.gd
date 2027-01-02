@@ -424,10 +424,21 @@ func _arena_lifecycle() -> void:
 	arena._on_encounter_completed()
 	screen = await _results(arena)
 	_check(screen._chapter_style_row.visible and screen._chapter_rank_label.text == "S"
-		and screen._chapter_best_label.text == "BEST S" and screen._chapter_new_best.visible,
-		"the chapter's end shows its S as a new best")
-	_check(screen._chapter_reward.visible and screen._chapter_reward.text == "+40 CINDERS" and _balance() == 40,
-		"Results show the reward that was paid")
+		and screen._chapter_best_label.text == "BEST S", "Results still shows chapter rank and standing best")
+	while not screen.accepting_input():
+		await process_frame
+	var chosen := screen.bragor_button if screen.bragor_button.visible else screen.review_button
+	chosen.pressed.emit()
+	await _frames(2)
+	var shown := ""
+	for label: Label in screen.progression.body.find_children("*", "Label", true, false):
+		shown += label.text + "|"
+	_check(screen.progression.visible and "New chapter best · S" in shown and "+40 Cinders" in shown and _balance() == 40,
+		"the dedicated progression page shows the actual new best and the reward already paid")
+	while not screen.accepting_input():
+		await process_frame
+	screen.progression.back.pressed.emit()
+	_check(chosen.has_focus() and not screen._chapter_reward.visible, "Back restores Results without a duplicate award")
 	_check(not "Style" in screen._chapter_combat_note.text and "Best combo 4" in screen._chapter_combat_note.text,
 		"one Style rank on the screen: %s" % screen._chapter_combat_note.text)
 	_check(_best(BragorChapter.ID) == 4 and not screen._seal_col.visible and screen.economy_box.visible == false,
@@ -452,7 +463,7 @@ func _arena_lifecycle() -> void:
 	arena._on_encounter_completed()
 	screen = await _results(arena)
 	_check(screen._chapter_rank_label.text == "C" and screen._chapter_best_label.text == "BEST S"
-		and not screen._chapter_new_best.visible, "a weaker replay shows C against the standing S")
+		and not screen.review_button.visible, "a weaker replay shows C against the standing S, without a new award")
 	_check(not screen._chapter_reward.visible and _balance() == 40, "a replay pays and shows nothing")
 	change_scene_to_file(PlaytestSession.MENU_SCENE)
 	await scene_changed
