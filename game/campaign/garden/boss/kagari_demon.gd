@@ -609,7 +609,12 @@ func _idle(delta: float, step_ticks: float) -> void:
 			way.y = 0.0
 			if way.length() > 0.15:
 				move = way.normalized()
-	if move != Vector3.ZERO and _walked < tuning.reposition_ticks:
+	# A chosen volley need not keep retreating from a follower once it has a readable shot.
+	# Keep the original budget outside this range; never shorten a sweep or Still Zone.
+	var reposition_limit := tuning.reposition_ticks
+	if next == &"held_arrows" and distance >= tuning.arc_start_range_m and distance <= tuning.ranged_max_m:
+		reposition_limit = minf(reposition_limit, tuning.held_arrow_ready_reposition_ticks)
+	if move != Vector3.ZERO and _walked < reposition_limit:
 		_walked += step_ticks
 		if _walk(move, delta):
 			_pose = &"walk"
