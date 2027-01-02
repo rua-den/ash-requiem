@@ -11,6 +11,16 @@ const KINDS: Array[StringName] = [
 	&"chevron_left", &"chevron_right", &"fighter", &"focus",
 ]
 
+## Skill glyphs use the *authored skill ID*, not a weapon, display name, or A/B slot.
+## Silhouettes work in one ink. Cut-outs use the same dark cut as the existing glyphs.
+const SKILL_IDS: Array[StringName] = [
+	&"katana_riposte", &"katana_single_point", &"katana_epitaph_cut",
+	&"gauntlets_armor_break", &"gauntlets_quake", &"gauntlets_anvil_gate",
+	&"twin_blades_pass", &"twin_blades_ash_frost_ring", &"twin_blades_cross_weave",
+	&"chain_whip_hook_pull", &"chain_whip_cyclone", &"chain_whip_reave_line",
+	&"bow_scatter", &"bow_piercing", &"bow_twin_rail",
+]
+
 @export var kind: StringName = &"":
 	set(value):
 		kind = value
@@ -27,6 +37,12 @@ static func make(p_kind: StringName, px: float = 24.0, p_tint: Color = Color("e0
 	icon.custom_minimum_size = Vector2(px, px)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
+
+## A missing/foreign ID must never retain the previous skill's mark.
+func set_skill(skill_id: StringName) -> void:
+	var next: StringName = skill_id if SKILL_IDS.has(skill_id) else &"unknown_skill"
+	if kind != next:
+		kind = next
 
 func _draw() -> void:
 	var s := minf(size.x, size.y) / 24.0
@@ -191,4 +207,92 @@ func _draw_kind() -> void:
 			draw_circle(Vector2(12, 6.5), 4.0, tint)
 			_fill([Vector2(4, 22), Vector2(5.5, 12.5), Vector2(18.5, 12.5), Vector2(20, 22)])
 		_:
-			pass
+			_draw_skill()
+
+func _draw_skill() -> void:
+	match kind:
+		&"katana_riposte":
+			# A descending strike turns back upward against a braced blade.
+			_stroke([Vector2(3, 5), Vector2(3, 12), Vector2(6, 16), Vector2(10, 17), Vector2(14, 14)], 2.5)
+			_fill([Vector2(11, 11), Vector2(17, 10), Vector2(16, 16)])
+			_fill([Vector2(11, 21), Vector2(9, 19), Vector2(19, 5), Vector2(22, 2), Vector2(21, 8)])
+		&"katana_single_point":
+			# A single long, straight thrust trailing two lines of displaced air.
+			_fill([Vector2(3, 12), Vector2(8, 9), Vector2(16, 10), Vector2(22, 12), Vector2(14, 14), Vector2(7, 14)])
+			_stroke([Vector2(2, 7), Vector2(9, 7)], 1.8)
+			_stroke([Vector2(3, 17), Vector2(11, 17)], 1.8)
+		&"katana_epitaph_cut":
+			# A planted seal with the narrow, open seam cut out of its face.
+			_fill([Vector2(4, 21), Vector2(4, 7), Vector2(9, 3), Vector2(15, 3), Vector2(11, 9), Vector2(12, 12), Vector2(7, 21)])
+			_fill([Vector2(18, 4), Vector2(20, 7), Vector2(20, 21), Vector2(10, 21), Vector2(15, 12), Vector2(14, 9)])
+		&"gauntlets_armor_break":
+			_fill([Vector2(4, 6), Vector2(11, 3), Vector2(12, 8), Vector2(9, 11), Vector2(12, 13), Vector2(9, 19), Vector2(4, 14)])
+			_fill([Vector2(14, 3), Vector2(21, 6), Vector2(21, 13), Vector2(12, 22), Vector2(15, 13), Vector2(12, 11), Vector2(15, 8)])
+			_stroke([Vector2(1.5, 8), Vector2(3, 9)], 1.7)
+		&"gauntlets_quake":
+			# Hammer point and receding, horizontal shock fronts.
+			_fill([Vector2(9, 2), Vector2(15, 2), Vector2(15, 7), Vector2(18, 7), Vector2(12, 13), Vector2(6, 7), Vector2(9, 7)])
+			_stroke([Vector2(6, 12), Vector2(3, 15), Vector2(8, 18), Vector2(16, 18), Vector2(21, 15), Vector2(18, 12)], 2.1)
+			_stroke([Vector2(2, 18), Vector2(7, 21), Vector2(17, 21), Vector2(22, 18)], 1.7)
+		&"gauntlets_anvil_gate":
+			# Heavy horn, waist and foot form a single stepped anvil.
+			_fill([Vector2(2, 7), Vector2(9, 7), Vector2(9, 5), Vector2(22, 5), Vector2(22, 10),
+				Vector2(17, 11), Vector2(15, 14), Vector2(15, 17), Vector2(19, 19), Vector2(19, 21),
+				Vector2(6, 21), Vector2(6, 19), Vector2(10, 17), Vector2(10, 13), Vector2(6, 12)])
+			_stroke([Vector2(11, 8), Vector2(19, 8)], 1.4, false, _cut())
+		&"twin_blades_pass":
+			# Paired forward-swept cuts: parallel motion, not a crossed stance.
+			_fill([Vector2(2, 19), Vector2(4, 13), Vector2(15, 3), Vector2(12, 9), Vector2(8, 15)])
+			_fill([Vector2(7, 22), Vector2(9, 16), Vector2(22, 5), Vector2(19, 12), Vector2(14, 18)])
+		&"twin_blades_ash_frost_ring":
+			draw_arc(Vector2(12, 12), 7.2, deg_to_rad(20), deg_to_rad(175), 17, tint, 2.8, true)
+			draw_arc(Vector2(12, 12), 7.2, deg_to_rad(205), deg_to_rad(352), 17, tint, 2.8, true)
+			_fill([Vector2(2, 14), Vector2(3, 7), Vector2(5, 9), Vector2(8, 6), Vector2(6, 14)])
+			_fill([Vector2(19, 8), Vector2(22, 12), Vector2(19, 16), Vector2(16, 12)])
+		&"twin_blades_cross_weave":
+			_fill([Vector2(2, 3), Vector2(8, 5), Vector2(22, 20), Vector2(19, 22), Vector2(14, 15)])
+			# A narrow break makes the other cut pass over, like woven bands.
+			_stroke([Vector2(3, 21), Vector2(19, 5)], 5.8, false, _cut())
+			_fill([Vector2(2, 22), Vector2(6, 15), Vector2(17, 5), Vector2(22, 2), Vector2(19, 9), Vector2(8, 18)])
+		&"chain_whip_hook_pull":
+			draw_circle(Vector2(5, 4), 1.7, tint)
+			draw_circle(Vector2(8.5, 7), 1.7, tint)
+			_stroke([Vector2(11, 9), Vector2(15, 12), Vector2(16, 16), Vector2(14, 19.5), Vector2(10, 21), Vector2(6, 19), Vector2(5.5, 15)], 2.6)
+			_fill([Vector2(3, 17), Vector2(5, 10), Vector2(8, 15)])
+		&"chain_whip_cyclone":
+			# A single coiling chain, with a weighted end.
+			_stroke([Vector2(11, 12), Vector2(13, 10), Vector2(16, 11), Vector2(17, 14), Vector2(15, 17),
+				Vector2(10, 18), Vector2(6, 15), Vector2(5, 10), Vector2(8, 5.5), Vector2(14, 4), Vector2(19, 7), Vector2(21, 12)], 2.1)
+			draw_circle(Vector2(21, 14), 2.1, tint)
+		&"chain_whip_reave_line":
+			# Opposing sweeps push bodies onto one central, dotted axis.
+			_stroke([Vector2(3, 4), Vector2(7, 8), Vector2(16, 9)], 2.3)
+			_stroke([Vector2(3, 20), Vector2(7, 16), Vector2(16, 15)], 2.3)
+			_fill([Vector2(14, 5.5), Vector2(21, 9.5), Vector2(14, 10.5)])
+			_fill([Vector2(14, 13.5), Vector2(21, 14.5), Vector2(14, 18.5)])
+			for x: int in [5, 10, 15, 20]:
+				draw_circle(Vector2(x, 12), 1.0, tint)
+		&"bow_scatter":
+			# Five shots fan out from one nock.
+			for end: Vector2 in [Vector2(2, 9), Vector2(7, 5), Vector2(12, 2), Vector2(17, 5), Vector2(22, 9)]:
+				var step: Vector2 = (end - Vector2(12, 21)).normalized()
+				var side: Vector2 = step.orthogonal()
+				_stroke([Vector2(12, 21), end - step * 2.5], 1.55)
+				_fill([end, end - step * 4.2 + side * 1.65, end - step * 4.2 - side * 1.65])
+		&"bow_piercing":
+			# One broadhead visibly passes through two transverse obstacles.
+			_stroke([Vector2(4, 20), Vector2(18, 6)], 2.3)
+			_fill([Vector2(14, 5), Vector2(22, 2), Vector2(19, 10)])
+			_stroke([Vector2(4, 11), Vector2(8, 15)], 2.1)
+			_stroke([Vector2(10, 17), Vector2(13, 20)], 2.1)
+			_stroke([Vector2(9, 6), Vector2(12.2, 9.2)], 2.1)
+			_stroke([Vector2(15, 12), Vector2(18, 15)], 2.1)
+		&"bow_twin_rail":
+			# Parallel shots, deliberately open through the centre.
+			for y: float in [7.0, 17.0]:
+				_stroke([Vector2(3, y), Vector2(17, y)], 2.3)
+				_fill([Vector2(15, y - 3.3), Vector2(22, y), Vector2(15, y + 3.3)])
+		&"unknown_skill":
+			_stroke([Vector2(5, 4), Vector2(17, 4), Vector2(20, 7), Vector2(20, 20), Vector2(4, 20), Vector2(4, 7)], 1.8, true)
+			_stroke([Vector2(9, 9), Vector2(11, 7.5), Vector2(14.5, 8), Vector2(15, 10.5), Vector2(12, 13)], 1.8)
+			draw_circle(Vector2(12, 16), 1.25, tint)

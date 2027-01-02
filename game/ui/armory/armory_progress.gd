@@ -91,6 +91,10 @@ func _add_skill_card(slot: String) -> void:
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(head)
+	var glyph := AshIcon.make(&"", 24.0, AshUiTheme.GOLD)
+	glyph.name = "SkillGlyph"
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(glyph)
 	var title := AshStatWidgets.label("", 16, AshUiTheme.INK)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
@@ -99,7 +103,7 @@ func _add_skill_card(slot: String) -> void:
 	head.add_child(cooldown)
 	var body := _text("", 12, AshUiTheme.MUTED, false, column)
 	var note := _text("", 12, AshUiTheme.GOLD, false, column)
-	skill_cards[slot] = {"panel": panel, "title": title, "cooldown": cooldown, "body": body, "note": note}
+	skill_cards[slot] = {"panel": panel, "glyph": glyph, "title": title, "cooldown": cooldown, "body": body, "note": note}
 
 ## Fills the panel for `def` from the saved Mastery, boss seals and `profile`.
 func show_weapon(def: WeaponDef) -> void:
@@ -162,6 +166,8 @@ func _fill_skill(slot: String, skills: AshSkillSet, gained: PackedStringArray) -
 	var card: Dictionary = skill_cards[slot]
 	var skill := skill_of(skills, slot)
 	var plus := gained.has("%s_plus" % slot)
+	(card["glyph"] as AshIcon).set_skill(skill.id if skill != null else &"")
+	(card["panel"] as PanelContainer).tooltip_text = skill.description if skill != null else "Skill unavailable"
 	(card["title"] as Label).text = "%s  ·  %s%s" % [slot.to_upper(), skill_name(skills, slot), "+" if plus else ""]
 	var body := card["body"] as Label
 	body.text = skill.description if skill != null else ""

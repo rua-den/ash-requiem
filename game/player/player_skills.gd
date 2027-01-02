@@ -89,7 +89,7 @@ func hud_state() -> Array[Dictionary]:
 		if def == null:
 			return []
 		var left := cooldown_left_ticks(index)
-		out.append({"name": def.display_name + ("+" if is_plus(index) else ""), "action": String(ACTIONS[index]),
+		out.append({"id": def.id, "name": def.display_name + ("+" if is_plus(index) else ""), "action": String(ACTIONS[index]),
 			"locked": not unlocked(index), "ready": left == 0, "seconds": ceilf(left / 6.0) / 10.0,
 			"ratio": float(left) / maxf(float(_cooldown_ticks.get(_key(index), 1)), 1.0)})
 	return out

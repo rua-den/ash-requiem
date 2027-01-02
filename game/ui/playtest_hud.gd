@@ -335,6 +335,9 @@ class SkillSlots extends Control:
 	const GAP := 12.0
 	var data: Array = []
 	var keys: Array[String] = ["", ""]
+	var _pad_keys: Array[String] = ["", ""]
+	var _pad_revision := -1
+	var _glyphs: Array[AshIcon] = []
 	var _deny: Array[float] = [0.0, 0.0]
 	var _used: Array[float] = [0.0, 0.0]
 	var _font: Font = ThemeDB.fallback_font
@@ -342,12 +345,38 @@ class SkillSlots extends Control:
 	func _init() -> void:
 		custom_minimum_size = Vector2(SLOT.x * 2.0 + GAP + 12.0, SLOT.y)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for i: int in 2:
+			var glyph := AshIcon.make(&"", 23.0)
+			glyph.name = "SkillGlyphA" if i == 0 else "SkillGlyphB"
+			glyph.size = Vector2(23, 23)
+			glyph.hide()
+			add_child(glyph)
+			_glyphs.append(glyph)
 
 	func set_data(next: Array, next_keys: Array[String]) -> void:
 		visible = not next.is_empty()
-		if next != data or next_keys != keys:
+		var bindings_changed := _pad_revision != InputSettings.revision
+		if bindings_changed:
+			_pad_revision = InputSettings.revision
+			for i: int in 2:
+				var action: String = "skill_%d" % (i + 1)
+				match InputSettings.current_pad(action):
+					"a2-": _pad_keys[i] = "Pad R←"
+					"a2+": _pad_keys[i] = "Pad R→"
+					_: _pad_keys[i] = InputSettings.get_pad_text(action)
+		if next != data or next_keys != keys or bindings_changed:
 			data = next.duplicate(true)
 			keys = next_keys.duplicate()
+			for i: int in 2:
+				var glyph: AshIcon = _glyphs[i]
+				glyph.visible = i < data.size()
+				if glyph.visible:
+					var slot: Dictionary = data[i]
+					glyph.set_skill(StringName(slot.get("id", &"")))
+					var ink := Color("ffe0a7") if bool(slot.ready) and not bool(slot.locked) else Color("cfbdad")
+					if ink != glyph.tint:
+						glyph.tint = ink
+					glyph.position = Vector2(_card_x(i) + 8.0, 0.0)
 			queue_redraw()
 
 	func deny(index: int) -> void:
@@ -368,7 +397,11 @@ class SkillSlots extends Control:
 			if _deny[i] > 0.0 or _used[i] > 0.0:
 				_deny[i] = maxf(_deny[i] - delta, 0.0)
 				_used[i] = maxf(_used[i] - delta, 0.0)
+				_glyphs[i].position.x = _card_x(i) + 8.0
 				queue_redraw()
+
+	func _card_x(index: int) -> float:
+		return 4.0 + index * (SLOT.x + GAP) + sin(_deny[index] * 90.0) * 3.0 * (_deny[index] / 0.45)
 
 	func _slab(x: float, w: float) -> PackedVector2Array:
 		return PackedVector2Array([Vector2(x + 7, 0), Vector2(x + w + 7, 0), Vector2(x + w, SLOT.y), Vector2(x, SLOT.y)])
@@ -380,7 +413,7 @@ class SkillSlots extends Control:
 	func _draw() -> void:
 		for i in mini(data.size(), 2):
 			var slot: Dictionary = data[i]
-			var x := 4.0 + i * (SLOT.x + GAP) + sin(_deny[i] * 90.0) * 3.0 * (_deny[i] / 0.45)
+			var x := _card_x(i)
 			var usable := bool(slot.ready) and not bool(slot.locked)
 			draw_colored_polygon(_slab(x, SLOT.x), Color(0.16, 0.07, 0.05, 0.9) if usable else Color(0.04, 0.035, 0.05, 0.85))
 			var left := 0.0 if bool(slot.locked) else clampf(float(slot.ratio), 0.0, 1.0)
@@ -393,12 +426,23 @@ class SkillSlots extends Control:
 			var outline := _slab(x, SLOT.x)
 			outline.append(outline[0])
 			draw_polyline(outline, edge, 2.0 if usable else 1.0, true)
-			var cap := Rect2(x + 8, 7, 28, 26)
-			draw_rect(cap, Color(0.95, 0.55, 0.22, 0.95) if usable else Color(0.24, 0.21, 0.23, 0.95))
-			_text(Vector2(cap.position.x, 26), keys[i], cap.size.x, 16, Color(1.0, 0.95, 0.88), HORIZONTAL_ALIGNMENT_CENTER)
-			_text(Vector2(x + 43, 17), String(slot.name).to_upper(), SLOT.x - 46, 12, Color(0.97, 0.9, 0.8) if usable else Color(0.66, 0.6, 0.6))
-			_text(Vector2(x + 43, 33), status_text(i), SLOT.x - 46, 12, Color(0.95, 0.55, 0.22) if usable else Color(0.72, 0.68, 0.68))
-			_text(Vector2(x + SLOT.x - 58, 33), "Pad R←" if i == 0 else "Pad R→", 54, 11, Color(0.7, 0.64, 0.6, 0.8), HORIZONTAL_ALIGNMENT_RIGHT)
+			# Top: semantic silhouette and full skill name. Bottom: actual key,
+			# status and pad hint. Keep the original 160x40 subtitle-safe footprint.
+			_text(Vector2(x + 35, 17), String(slot.name).to_upper(), SLOT.x - 36, 12, Color(0.97, 0.9, 0.8) if usable else Color(0.82, 0.76, 0.73))
+			var status := status_text(i)
+			var pad := _pad_keys[i]
+			var pad_w := ceilf(_font.get_string_size(pad, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x) + 2.0
+			var status_w := ceilf(_font.get_string_size(status, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 3.0
+			var max_key_w := maxf(18.0, SLOT.x - 21.0 - status_w - pad_w)
+			var key_font := 12
+			while key_font > 9 and _font.get_string_size(keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, key_font).x + 6.0 > max_key_w:
+				key_font -= 1
+			var key_w := clampf(ceilf(_font.get_string_size(keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, key_font).x) + 6.0, 18.0, max_key_w)
+			var cap := Rect2(x + 7, 23, key_w, 15)
+			draw_rect(cap, Color(0.72, 0.34, 0.13) if usable else Color(0.27, 0.23, 0.24))
+			_text(Vector2(cap.position.x, 35), keys[i], cap.size.x, key_font, Color("fff4e3"), HORIZONTAL_ALIGNMENT_CENTER)
+			_text(Vector2(cap.end.x + 5, 35), status, status_w, 12, Color(1.0, 0.67, 0.35) if usable else Color(0.80, 0.75, 0.74))
+			_text(Vector2(x + SLOT.x - pad_w - 4, 35), pad, pad_w, 11, Color(0.83, 0.77, 0.72), HORIZONTAL_ALIGNMENT_RIGHT)
 
 class WeaponSlots extends Control:
 	var names: Array[String] = ["", ""]
