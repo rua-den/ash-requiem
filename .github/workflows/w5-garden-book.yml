@@ -1,0 +1,61 @@
+name: W5 Garden book targeted
+on:
+  push:
+    branches: [qa/w5-final-garden-book-20270102]
+permissions:
+  contents: read
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PRODUCT: fe21b0f1864a55abd3f09a1db6e1c9ee91b4a1b3
+      TREE: 77850a3872066fa8e13c1261676c90ca3e421f48
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fe21b0f1864a55abd3f09a1db6e1c9ee91b4a1b3
+          persist-credentials: false
+      - name: Exact source and targeted Garden book
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          mkdir -p "$RUNNER_TEMP"/{proof,isolated-profile,godot}
+          export HOME="$RUNNER_TEMP/isolated-profile" XDG_DATA_HOME="$RUNNER_TEMP/isolated-profile"
+          out="$RUNNER_TEMP/proof"
+          printf '%s\n%s\n' "$PRODUCT" "$TREE" > "$out/source.txt"
+          python3 scripts/validate_project.py | tee "$out/validator.log"
+          curl -fLsS --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          export GODOT_BIN="$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --version > "$out/engine.txt"
+          "$GODOT_BIN" --headless --path . --import > "$out/import.log" 2>&1
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$out/import.log"
+          python3 - <<'PY'
+          import subprocess,os
+          paths=[os.fsdecode(p) for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p]
+          assert all(p.endswith('.import') for p in paths),paths
+          if paths: subprocess.run(['git','restore','--worktree','--',*paths],check=True)
+          PY
+          git diff --exit-code "$PRODUCT" --
+          set +e
+          timeout 240s "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tests/playtest/garden_book_smoke.gd > "$out/book.log" 2>&1
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$out/exit.txt"
+          grep -E 'GARDEN_BOOK|FAIL |SCRIPT ERROR' "$out/book.log" || true
+          test "$status" = 0
+          grep -q 'GARDEN_BOOK_SMOKE checks=.*failures=0' "$out/book.log"
+          ! grep -q 'SCRIPT ERROR\|Parse Error' "$out/book.log"
+          python3 scripts/run_smokes.py --no-import --jobs 1 campaign_results menu_resize_focus w5_progression_screen w5_progression_receipt chapter_style part1_carry | tee "$out/regression.log"
+          cd "$out"; sha256sum *.log engine.txt source.txt exit.txt > sha256.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: w5-book-fe21b0f1
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
+          retention-days: 7
