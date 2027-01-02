@@ -11,5 +11,37 @@
   "validator_sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87",
   "changed_paths": 76,
   "test_user_data": "private randomized HOME/APPDATA/XDG_DATA_HOME per smoke; private importer",
-  "platform": "Linux headless, no Windows or hardware FPS claim"
+  "platform": "Linux headless, no Windows or hardware FPS claim",
+  "end_utc": "2027-01-02T06:04:41.372656+00:00",
+  "exit_code": 0,
+  "reported_jobs": 338,
+  "unique_jobs": 338,
+  "live_jobs": 338,
+  "duplicates": [],
+  "missing": [],
+  "unexpected": [],
+  "bad": [],
+  "script_errors": 0,
+  "summary": [
+    [
+      "338",
+      "338",
+      "2",
+      "1501"
+    ]
+  ],
+  "canonical_log_sha256": "3d7dd270ed01ad1286ca83a09bd32f37da28f50874aae177d67d09a9c002f63f",
+  "tracked_head_after": "aef6ff1114feecfa23bbc7cff279a3ea5d87d9a0",
+  "worktree_after": "M game/characters/models/third_party/kaykit_adventurers/Knight.glb.import\n M game/characters/models/third_party/kaykit_adventurers/Knight_knight_texture.png.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage.glb.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Mage_skeleton_texture.png.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion.glb.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Minion_skeleton_texture.png.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue.glb.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Rogue_skeleton_texture.png.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior.glb.import\n M game/characters/models/third_party/kaykit_skeletons/Skeleton_Warrior_skeleton_texture.png.import\n M game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Axe.gltf.import\n M game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Blade.gltf.import\n M game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Large_A.gltf.import\n M game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Shield_Small_A.gltf.import\n M game/characters/models/third_party/kaykit_skeletons/props/Skeleton_Staff.gltf.import\n M game/characters/models/third_party/kaykit_skeletons/props/skeleton_texture.png.import\n M game/characters/models/third_party/quaternius_superhero/Superhero_Male_FullBody.gltf.import\n M game/characters/models/third_party/quaternius_superhero/T_Eye_Brown.png.import\n M game/characters/models/third_party/quaternius_superhero/T_Hair_1_BaseColor.png.import\n M game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Dark.png.import\n M game/characters/models/third_party/quaternius_superhero/T_Superhero_Male_Normal.png.import\n M game/characters/models/third_party/quaternius_superhero/UAL1_Standard.glb.import\n M game/characters/models/third_party/quaternius_superhero_female/Superhero_Female_FullBody.gltf.import\n M game/characters/models/third_party/quaternius_superhero_female/T_Eye_Brown.png.import\n M game/characters/models/third_party/quaternius_superhero_female/T_Hair_2_BaseColor.png.import\n M game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Dark_BaseColor.png.import\n M game/characters/models/third_party/quaternius_superhero_female/T_Superhero_Female_Normal.png.import\n M game/ui/art/ash_menu_background.webp.import\n M game/ui/branding/ash_requiem_icon.png.import\n M game/ui/skill_tree/art/edge.png.import\n M game/ui/skill_tree/art/pyre.png.import\n M game/ui/skill_tree/art/vigil.png.import\n?? game/campaign/azrakar/art/arrival.webp.import\n?? game/campaign/azrakar/art/ending.webp.import\n?? game/campaign/bragor/art/arrival.webp.import\n?? game/campaign/bragor/art/ending.webp.import\n?? game/campaign/gharoth/art/arrival.webp.import\n?? game/campaign/gharoth/art/ending.webp.import\n?? game/campaign/nerissa/art/arrival.webp.import\n?? game/campaign/nerissa/art/ending.webp.import\n?? game/campaign/nocthar/art/arrival.webp.import\n?? game/campaign/nocthar/art/ending.webp.import\n?? game/campaign/throne/epilogue/plates/E01.webp.import\n?? game/campaign/throne/epilogue/plates/E02.webp.import\n?? game/campaign/throne/epilogue/plates/E03.webp.import\n?? game/campaign/throne/epilogue/plates/E04.webp.import\n?? game/campaign/throne/epilogue/plates/E05.webp.import",
+  "generated_sidecars_only": true,
+  "tracked_import_paths": 32,
+  "new_import_paths": 15,
+  "import_patch_sha256": "78156a80e278ca18a1ba86d282eb5a3aaa5524174597053d792b540dec3ece8a",
+  "import_default_additions": {
+    "mesh_library/create_categories_from_hierarchy=false": 13,
+    "compress/high_quality_mode=0": 19,
+    "mipmaps/preserve_alpha_test_coverage=false": 19,
+    "mipmaps/alpha_test_threshold=0.5": 19
+  },
+  "verdict": "PASS"
 }

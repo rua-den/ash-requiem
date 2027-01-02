@@ -1,0 +1,11 @@
+{
+  "restored_only_after_runner_exit": true,
+  "tracked_sidecars": 32,
+  "untracked_sidecars_moved_to_private_scratch": 15,
+  "source_delta": "none",
+  "git_status_after": "clean",
+  "head": "aef6ff1114feecfa23bbc7cff279a3ea5d87d9a0",
+  "tree": "0dc925c856f1df052e3f2bd857498c34e92759f9",
+  "import_patch_sha256": "78156a80e278ca18a1ba86d282eb5a3aaa5524174597053d792b540dec3ece8a",
+  "changed_defaults": "13\u00d7mesh_library/create_categories_from_hierarchy=false; 19 each of compress/high_quality_mode=0, mipmaps/alpha_test_threshold=0.5, mipmaps/preserve_alpha_test_coverage=false"
+}

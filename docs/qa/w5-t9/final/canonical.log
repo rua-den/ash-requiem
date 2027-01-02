@@ -1,0 +1,678 @@
+done  PASS  arrow_wake_smoke
+done  PASS  arsenal_choice_smoke
+done  PASS  arsenal_mastery_smoke
+done  PASS  azrakar_anatomy_smoke
+done  PASS  arsenal_unlock_smoke
+done  PASS  azrakar_art_smoke
+done  PASS  azrakar_first_cover_smoke
+done  PASS  azrakar_held_post_smoke
+done  PASS  azrakar_mercy_visual_smoke
+done  PASS  azrakar_pillars_crossing_smoke
+done  PASS  azrakar_leg_smoke
+done  PASS  azrakar_rules_smoke
+done  PASS  azrakar_story_smoke
+done  PASS  azrakar_pilot_brace_smoke
+done  PASS  beta_polish_smoke
+done  PASS  bragor_art_smoke
+done  PASS  bragor_forge_witness_smoke
+done  PASS  bragor_install_smoke
+done  PASS  bragor_pilot_art_smoke
+done  PASS  bragor_pilot_geometry_smoke
+done  PASS  bragor_pilot_route_smoke
+done  PASS  boss_rematch_smoke
+done  PASS  bragor_rules_smoke
+done  PASS  bragor_story_smoke
+done  PASS  campaign_boss_contact_smoke
+done  PASS  bragor_witness_route_smoke
+done  PASS  campaign_help_layout_smoke
+done  PASS  campaign_interact_smoke
+done  PASS  campaign_hero_lighting_smoke
+done  PASS  campaign_results_smoke
+done  PASS  chapter_style_smoke
+done  PASS  combat_fx_smoke
+done  PASS  command_badge_smoke
+done  PASS  combat_chain_smoke
+done  PASS  companion_ally_smoke
+done  PASS  corruption_smoke
+done  PASS  demon_energy_smoke
+done  PASS  difficulty_levels_smoke
+done  PASS  difficulty_timing_smoke
+done  PASS  enemy_depth_smoke
+done  PASS  gharoth_art_smoke
+done  PASS  gharoth_cart_family_smoke
+done  PASS  garden_pilot_channel_smoke
+done  PASS  gharoth_cold_guard_restore_smoke
+done  PASS  gharoth_course_smoke
+done  PASS  gharoth_cover_smoke
+done  PASS  gharoth_pilot_tow_smoke
+done  PASS  gharoth_leg_smoke
+done  PASS  gharoth_ration_station_smoke
+done  PASS  gharoth_road_art_smoke
+done  PASS  gharoth_ration_route_smoke
+done  PASS  gharoth_rules_smoke
+done  PASS  gharoth_story_smoke
+done  PASS  gharoth_road_priority_smoke
+done  PASS  gharoth_venue_presentation_smoke
+done  PASS  hud_readability_smoke
+done  PASS  ground_impact_smoke
+done  PASS  issen_stroke_smoke
+done  PASS  jupiter_release_anchor_smoke
+done  PASS  late_campaign_audio_smoke
+done  PASS  late_campaign_book_smoke
+done  PASS  kagari_unlock_smoke
+done  PASS  menu_resize_focus_smoke
+done  PASS  nerissa_art_smoke
+done  PASS  morthis_pilot_pair_smoke
+done  PASS  nerissa_pilot_echo_smoke
+done  PASS  nerissa_leg_smoke
+done  PASS  nerissa_rules_smoke
+done  PASS  nerissa_story_smoke
+done  PASS  nerissa_tower_return_smoke
+done  PASS  nerissa_wake_smoke
+done  PASS  nocthar_art_smoke
+done  PASS  nocthar_petition_counter_smoke
+done  PASS  nocthar_pilot_art_smoke
+done  PASS  nocthar_pilot_gallery_smoke
+done  PASS  nocthar_rules_smoke
+done  PASS  nocthar_leg_smoke
+done  PASS  nocthar_story_smoke
+done  PASS  optional_post_smoke
+done  PASS  optional_mini_boss_smoke
+done  PASS  playtest_log_rotation_smoke
+done  PASS  r2_alternate_cue_smoke
+done  PASS  part1_carry_smoke
+done  PASS  r2_alternates_boss_smoke
+done  PASS  r2_alternates_integrated_smoke
+done  PASS  r2_alternates_ui_smoke
+done  PASS  r2_alternates_mode_isolation_smoke
+done  PASS  r2_baseline_control_smoke
+done  PASS  r2_baseline_precision_smoke
+done  PASS  r2_baseline_cross_smoke
+done  PASS  r2_baseline_range_smoke
+done  PASS  r2_cross_weave_smoke
+done  PASS  r2_reave_line_smoke
+done  PASS  r2_precision_alternates_smoke
+done  PASS  r2_skill_selection_smoke
+done  PASS  r2_training_picker_smoke
+done  PASS  r2_training_skill_details_smoke
+done  PASS  r2_training_session_smoke
+done  PASS  r2_window_geometry_smoke
+done  PASS  r2_twin_rail_smoke
+done  PASS  r3_boss_rhythm_smoke
+done  PASS  r3_progression_witness_smoke
+done  PASS  required_leg_smoke
+done  PASS  r3_optional_depth_smoke
+done  PASS  selective_mars_jupiter_trail_smoke
+done  PASS  script_parse_smoke
+done  PASS  skill_tree_readability_smoke
+done  PASS  skill_telemetry_smoke
+done  PASS  throne_city_windows_smoke
+done  PASS  throne_chooser_smoke
+done  PASS  throne_epilogue_smoke
+done  PASS  throne_pilot_order_smoke
+done  PASS  throne_seal_gate_smoke
+done  PASS  throne_course_smoke
+done  PASS  throne_story_smoke
+done  PASS  ultimate_boss_smoke
+done  PASS  veyr_aqueduct_art_smoke
+done  PASS  veyr_ash_caster_smoke
+done  PASS  veyr_ash_watch_smoke
+done  PASS  veyr_ashfield_art_smoke
+done  PASS  veyr_assassin_proportion_smoke
+done  PASS  veyr_camera_cover_smoke
+done  PASS  veyr_foundry_art_smoke
+done  PASS  veyr_memory_smoke
+done  PASS  throne_ward_crossing_smoke
+done  PASS  veyr_set_aside_smoke
+done  PASS  w5_encounter_persistence_smoke
+done  PASS  veyr_pilot_shortcut_smoke
+done  PASS  w5_kagari_arrow_contact_smoke
+done  PASS  w5_progression_receipt_smoke
+done  PASS  w5_skill_icon_consistency_smoke
+done  PASS  w5_progression_screen_smoke
+done  PASS  w5_terrain_cover_smoke
+done  PASS  weapon_progression_smoke
+done  PASS  w5_skill_visual_cue_smoke
+done  PASS  weapon_skills_smoke
+done  PASS  weapon_touch_smoke
+done  PASS  flow_sweep_smoke
+done  PASS  encounter_clear_chain_whip_smoke
+done  PASS  weapon_skills_boss_smoke
+done  PASS  encounter_clear_gauntlets_smoke
+done  PASS  issen_mash_matrix_smoke
+done  PASS  skill_tree_edge_smoke
+done  PASS  encounter_clear_katana_smoke
+done  PASS  issen_mash_bow_smoke
+done  PASS  issen_mash_twin_smoke
+done  PASS  campaign_map_two_fall_smoke
+done  PASS  issen_mash_cadence_smoke
+done  PASS  issen_mash_reach_smoke
+done  PASS  aerial_route_matrix_smoke
+done  PASS  issen_mash_roster_smoke
+done  PASS  aerial_juggle_exploit_smoke
+done  PASS  style_farming_smoke
+done  PASS  encounter_clear_bow_smoke
+done  PASS  arena_restart_soak_smoke
+done  PASS  ground_layout_smoke
+done  PASS  encounter_smoke
+done  PASS  encounter_clear_twin_blades_smoke
+done  PASS  deflect_owner_lifecycle_smoke
+done  PASS  endless_variety_smoke
+done  PASS  caster_mixed_pressure_smoke
+done  PASS  p5_precision_balance_smoke
+done  PASS  issen_chain_arena_smoke
+done  PASS  campaign_fall_smoke
+done  PASS  veyr_seal_scene_smoke
+done  PASS  garden_boss_smoke
+done  PASS  arena_bounds_smoke
+done  PASS  anim_polish_smoke
+done  PASS  intro_gate_smoke
+done  PASS  garden_route_smoke
+done  PASS  assassin_smoke
+done  PASS  aerial_route_20_smoke
+done  PASS  veyr_campaign_smoke
+done  PASS  issen_deflect_sequence_smoke
+done  PASS  veyr_gate_entry_smoke
+done  PASS  bow_teardown_smoke
+done  PASS  burster_smoke
+done  PASS  causeway_fork_smoke
+done  PASS  lab_range_smoke
+done  PASS  bow_lock_smoke
+done  PASS  ground_combo_recovery_smoke
+done  PASS  garden_book_smoke
+done  PASS  aerial_smoke
+done  PASS  env_refresh_smoke
+done  PASS  veyr_orders_vault_smoke
+done  PASS  garden_terrain_smoke
+done  PASS  arena_integration_smoke
+done  PASS  veyr_orders_direct_smoke
+done  PASS  veyr_retry_smoke
+done  PASS  campaign_screen_smoke
+done  PASS  audio_smoke
+done  PASS  bow_pose_smoke
+done  PASS  garden_rules_smoke
+done  PASS  camera_wall_smoke
+done  PASS  defense_timing_smoke
+done  PASS  show_fps_smoke
+done  PASS  skill_tree_vow_smoke
+done  PASS  bow_grip_smoke
+done  PASS  dodge_distance_smoke
+done  PASS  garden_teach_smoke
+done  PASS  issen_smoke
+done  PASS  lancer_smoke
+done  PASS  pad_menu_smoke
+done  PASS  enemy_wall_launch_smoke
+done  PASS  skill_tree_economy_smoke
+done  PASS  launcher_pose_smoke
+done  PASS  playtest_auto_log_smoke
+done  PASS  playtest_ux_flow_smoke
+done  PASS  armory_smoke
+done  PASS  bow_smoke
+done  PASS  tutorial_exit_smoke
+done  PASS  tutorial_smoke
+done  PASS  test_runner
+done  PASS  hud_pause_smoke
+done  PASS  aerial_framing_smoke
+done  PASS  options_smoke
+done  PASS  weapon_preview_smoke
+done  PASS  veyr_motion_smoke
+done  PASS  whip_grapple_step_smoke
+done  PASS  veyr_playtest_log_smoke
+done  PASS  arena_roster_smoke
+done  PASS  enemy_token_park_smoke
+done  PASS  issen_simulation_clock_smoke
+done  PASS  katana_finisher_visual_smoke
+done  PASS  katana_ground_endings_smoke
+done  PASS  perf_enemy_pool_smoke
+done  PASS  morthis_foes_smoke
+done  PASS  auto_scale_smoke
+done  PASS  character_smoke
+done  PASS  issen_real_smoke
+done  PASS  loadout_smoke
+done  PASS  move_blocked_smoke
+done  PASS  campaign_varkhan_smoke
+done  PASS  veyr_assassin_smoke
+done  PASS  character_model_smoke
+done  PASS  enemy_grunt_smoke
+done  PASS  guard_pose_smoke
+done  PASS  lab_ranged_fit_smoke
+done  PASS  run_end_smoke
+done  PASS  target_lock_smoke
+done  PASS  anim_smoke
+done  PASS  veyr_terrain_smoke
+done  PASS  chainbearer_smoke
+done  PASS  editor_skill_tree_smoke
+done  PASS  elite_smoke
+done  PASS  companion_smoke
+done  PASS  enemy_model_smoke
+done  PASS  gear_fit_smoke
+done  PASS  kagari_r34_smoke
+done  PASS  loading_screen_smoke
+done  PASS  pad_armory_smoke
+done  PASS  pad_pause_smoke
+done  PASS  morthis_route_smoke
+done  PASS  shell_smoke
+done  PASS  caster_smoke
+done  PASS  ground_buffer_window_smoke
+done  PASS  held_sword_ready_smoke
+done  PASS  pause_input_regression_smoke
+done  PASS  morthis_boss_smoke
+done  PASS  select_lazy_preview_smoke
+done  PASS  trail_order_smoke
+done  PASS  sword_grip_motion_smoke
+done  PASS  armor_cloth_smoke
+done  PASS  weapon_motion_smoke
+done  PASS  armor_readability_smoke
+done  PASS  chain_issen_smoke
+done  PASS  character_stats_smoke
+done  PASS  chain_issen_targeting_smoke
+done  PASS  garden_rebirth_smoke
+done  PASS  gauntlet_body_smoke
+done  PASS  garden_art_smoke
+done  PASS  guard_idle_skip_smoke
+done  PASS  kagari_vesper_lab_motion_smoke
+done  PASS  menu_description_smoke
+done  PASS  kane_character_smoke
+done  PASS  skin_smoke
+done  PASS  whip_air_grapple_smoke
+done  PASS  aerial_heavy_dive_smoke
+done  PASS  gauntlet_chain_smoke
+done  PASS  enemy_fx_smoke
+done  PASS  hair_smoke
+done  PASS  jump_smoke
+done  PASS  kane_blade_native_hit_smoke
+done  PASS  kane_blade_native_smoke
+done  PASS  menu_hero_smoke
+done  PASS  skill_tree_ui_smoke
+done  PASS  weapon_visual_smoke
+done  PASS  morthis_real_smoke
+done  PASS  arena_look_smoke
+done  PASS  input_chord_smoke
+done  PASS  kane_graphite_equipped_smoke
+done  PASS  lab_r34_motion_smoke
+done  PASS  light_combo_anim_smoke
+done  PASS  player_mechanics_smoke
+done  PASS  playtest_log_evidence_smoke
+done  PASS  armor_kit_smoke
+done  PASS  weapon_content_smoke
+done  PASS  garden_save_smoke
+done  PASS  hud_hints_smoke
+done  PASS  hud_redraw_smoke
+done  PASS  companion_offer_smoke
+done  PASS  orphan_leak_smoke
+done  PASS  leg_drive_smoke
+done  PASS  player_weapons_smoke
+done  PASS  readability_smoke
+done  PASS  skill_tree_smoke
+done  PASS  skill_tree_vigil_smoke
+done  PASS  stats_smoke
+done  PASS  status_effects_smoke
+done  PASS  status_process_gate_smoke
+done  PASS  weapon_containment_smoke
+done  PASS  weapon_smoke
+done  PASS  weapon_switch_smoke
+done  PASS  wind_trail_smoke
+done  PASS  camera_zoom_smoke
+done  PASS  cinder_vfx_smoke
+done  PASS  display_smoke
+done  PASS  env_style_smoke
+done  PASS  run_records_smoke
+done  PASS  feedback_smoke
+done  PASS  input_conflict_smoke
+done  PASS  moon_mounts_smoke
+done  PASS  souls_smoke
+done  PASS  veyr_ground_smoke
+done  PASS  morthis_book_smoke
+done  PASS  veyr_save_recovery_smoke
+done  PASS  veyr_logic_combat_smoke
+done  PASS  visual_smoke
+done  PASS  hitstop_pause_smoke
+done  PASS  input_modifier_smoke
+done  PASS  skill_tree_pyre_smoke
+done  PASS  style_smoke
+done  PASS  morthis_place_smoke
+done  PASS  target_tie_smoke
+done  PASS  tutorial_elite_layout_smoke
+done  PASS  user_config_isolation_smoke
+done  PASS  veyr_logic_routes_smoke
+done  PASS  veyr_logic_save_smoke
+PASS  test_runner                exit=0    script_errors=0     6.0s
+PASS  aerial_framing_smoke       exit=0    script_errors=0     3.7s
+PASS  aerial_heavy_dive_smoke    exit=0    script_errors=0     2.8s
+PASS  aerial_juggle_exploit_smoke exit=0    script_errors=0    20.3s
+PASS  aerial_route_20_smoke      exit=0    script_errors=0     7.7s
+PASS  aerial_route_matrix_smoke  exit=0    script_errors=0    21.1s
+PASS  aerial_smoke               exit=0    script_errors=0     7.8s
+PASS  anim_polish_smoke          exit=0    script_errors=0     7.5s
+PASS  anim_smoke                 exit=0    script_errors=0     2.9s
+PASS  arena_bounds_smoke         exit=0    script_errors=0     6.2s
+PASS  arena_integration_smoke    exit=0    script_errors=0     5.3s
+PASS  arena_look_smoke           exit=0    script_errors=0     1.4s
+PASS  arena_restart_soak_smoke   exit=0    script_errors=0    28.2s
+PASS  arena_roster_smoke         exit=0    script_errors=0     3.5s
+PASS  armor_cloth_smoke          exit=0    script_errors=0     4.6s
+PASS  armor_kit_smoke            exit=0    script_errors=0     2.1s
+PASS  armor_readability_smoke    exit=0    script_errors=0     2.1s
+PASS  armory_smoke               exit=0    script_errors=0     4.5s
+PASS  arrow_wake_smoke           exit=0    script_errors=0     1.4s
+PASS  arsenal_choice_smoke       exit=0    script_errors=0     4.5s
+PASS  arsenal_mastery_smoke      exit=0    script_errors=0     4.3s
+PASS  arsenal_unlock_smoke       exit=0    script_errors=0     3.7s
+PASS  assassin_smoke             exit=0    script_errors=0     7.0s
+PASS  audio_smoke                exit=0    script_errors=0     7.1s
+PASS  auto_scale_smoke           exit=0    script_errors=0     5.3s
+PASS  azrakar_anatomy_smoke      exit=0    script_errors=0     1.2s
+PASS  azrakar_art_smoke          exit=0    script_errors=0     1.5s
+PASS  azrakar_first_cover_smoke  exit=0    script_errors=0     6.4s
+PASS  azrakar_held_post_smoke    exit=0    script_errors=0     7.6s
+PASS  azrakar_leg_smoke          exit=0    script_errors=0    17.2s
+PASS  azrakar_mercy_visual_smoke exit=0    script_errors=0     1.7s
+PASS  azrakar_pillars_crossing_smoke exit=0    script_errors=0    12.8s
+PASS  azrakar_pilot_brace_smoke  exit=0    script_errors=0    12.4s
+PASS  azrakar_rules_smoke        exit=0    script_errors=0     7.8s
+PASS  azrakar_story_smoke        exit=0    script_errors=0     1.2s
+PASS  beta_polish_smoke          exit=0    script_errors=0     5.9s
+PASS  boss_rematch_smoke         exit=0    script_errors=0    24.3s
+PASS  bow_grip_smoke             exit=0    script_errors=0     5.9s
+PASS  bow_lock_smoke             exit=0    script_errors=0     8.2s
+PASS  bow_pose_smoke             exit=0    script_errors=0     5.3s
+PASS  bow_smoke                  exit=0    script_errors=0     5.1s
+PASS  bow_teardown_smoke         exit=0    script_errors=0     6.7s
+PASS  bragor_art_smoke           exit=0    script_errors=0     1.6s
+PASS  bragor_forge_witness_smoke exit=0    script_errors=0     1.7s
+PASS  bragor_install_smoke       exit=0    script_errors=0     1.8s
+PASS  bragor_pilot_art_smoke     exit=0    script_errors=0     1.7s
+PASS  bragor_pilot_geometry_smoke exit=0    script_errors=0     1.7s
+PASS  bragor_pilot_route_smoke   exit=0    script_errors=0     8.2s
+PASS  bragor_rules_smoke         exit=0    script_errors=0     3.9s
+PASS  bragor_story_smoke         exit=0    script_errors=0     1.4s
+PASS  bragor_witness_route_smoke exit=0    script_errors=0     5.9s
+PASS  burster_smoke              exit=0    script_errors=0     8.5s
+PASS  camera_wall_smoke          exit=0    script_errors=0     5.1s
+PASS  camera_zoom_smoke          exit=0    script_errors=0     1.4s
+PASS  campaign_boss_contact_smoke exit=0    script_errors=0     3.3s
+PASS  campaign_fall_smoke        exit=0    script_errors=0    12.8s
+PASS  campaign_help_layout_smoke exit=0    script_errors=0     1.7s
+PASS  campaign_hero_lighting_smoke exit=0    script_errors=0     6.8s
+PASS  campaign_interact_smoke    exit=0    script_errors=0     5.0s
+PASS  campaign_map_two_fall_smoke exit=0    script_errors=0    39.3s
+PASS  campaign_results_smoke     exit=0    script_errors=0     4.2s
+PASS  campaign_screen_smoke      exit=0    script_errors=0    10.2s
+PASS  campaign_varkhan_smoke     exit=0    script_errors=0     3.0s
+PASS  caster_mixed_pressure_smoke exit=0    script_errors=0    14.7s
+PASS  caster_smoke               exit=0    script_errors=0     3.8s
+PASS  causeway_fork_smoke        exit=0    script_errors=0    10.1s
+PASS  chain_issen_smoke          exit=0    script_errors=0     2.2s
+PASS  chain_issen_targeting_smoke exit=0    script_errors=0     3.0s
+PASS  chainbearer_smoke          exit=0    script_errors=0     4.0s
+PASS  chapter_style_smoke        exit=0    script_errors=0    10.9s
+PASS  character_model_smoke      exit=0    script_errors=0     3.1s
+PASS  character_smoke            exit=0    script_errors=0     4.7s
+PASS  character_stats_smoke      exit=0    script_errors=0     2.4s
+PASS  cinder_vfx_smoke           exit=0    script_errors=0     1.2s
+PASS  combat_chain_smoke         exit=0    script_errors=0    17.2s
+PASS  combat_fx_smoke            exit=0    script_errors=0     4.0s
+PASS  command_badge_smoke        exit=0    script_errors=0     1.5s
+PASS  companion_ally_smoke       exit=0    script_errors=0    12.0s
+PASS  companion_offer_smoke      exit=0    script_errors=0     5.1s
+PASS  companion_smoke            exit=0    script_errors=0     8.0s
+PASS  corruption_smoke           exit=0    script_errors=0    12.0s
+PASS  defense_timing_smoke       exit=0    script_errors=0     5.0s
+PASS  deflect_owner_lifecycle_smoke exit=0    script_errors=0    22.3s
+PASS  demon_energy_smoke         exit=0    script_errors=0     5.1s
+PASS  difficulty_levels_smoke    exit=0    script_errors=0     5.7s
+PASS  difficulty_timing_smoke    exit=0    script_errors=0     6.0s
+PASS  display_smoke              exit=0    script_errors=0     1.4s
+PASS  dodge_distance_smoke       exit=0    script_errors=0     8.8s
+PASS  editor_skill_tree_smoke    exit=0    script_errors=0     2.4s
+PASS  elite_smoke                exit=0    script_errors=0     2.7s
+PASS  encounter_clear_bow_smoke  exit=0    script_errors=0    26.1s
+PASS  encounter_clear_chain_whip_smoke exit=0    script_errors=0    34.7s
+PASS  encounter_clear_gauntlets_smoke exit=0    script_errors=0    44.4s
+PASS  encounter_clear_katana_smoke exit=0    script_errors=0    30.9s
+PASS  encounter_clear_twin_blades_smoke exit=0    script_errors=0    30.5s
+PASS  encounter_smoke            exit=0    script_errors=0    24.8s
+PASS  endless_variety_smoke      exit=0    script_errors=0    19.2s
+PASS  enemy_depth_smoke          exit=0    script_errors=0     8.1s
+PASS  enemy_fx_smoke             exit=0    script_errors=0     2.9s
+PASS  enemy_grunt_smoke          exit=0    script_errors=0     3.6s
+PASS  enemy_model_smoke          exit=0    script_errors=0     3.6s
+PASS  enemy_token_park_smoke     exit=0    script_errors=0     3.7s
+PASS  enemy_wall_launch_smoke    exit=0    script_errors=0     5.5s
+PASS  env_refresh_smoke          exit=0    script_errors=0    33.4s
+PASS  env_style_smoke            exit=0    script_errors=0     1.5s
+PASS  feedback_smoke             exit=0    script_errors=0     1.5s
+PASS  flow_sweep_smoke           exit=0    script_errors=0    79.3s
+PASS  garden_art_smoke           exit=0    script_errors=0     6.1s
+PASS  garden_book_smoke          exit=0    script_errors=0     9.1s
+PASS  garden_boss_smoke          exit=0    script_errors=0    12.1s
+PASS  garden_pilot_channel_smoke exit=0    script_errors=0     9.4s
+PASS  garden_rebirth_smoke       exit=0    script_errors=0     2.5s
+PASS  garden_route_smoke         exit=0    script_errors=0    14.8s
+PASS  garden_rules_smoke         exit=0    script_errors=0     8.4s
+PASS  garden_save_smoke          exit=0    script_errors=0     1.6s
+PASS  garden_teach_smoke         exit=0    script_errors=0    13.8s
+PASS  garden_terrain_smoke       exit=0    script_errors=0    40.3s
+PASS  gauntlet_body_smoke        exit=0    script_errors=0     3.3s
+PASS  gauntlet_chain_smoke       exit=0    script_errors=0     2.5s
+PASS  gear_fit_smoke             exit=0    script_errors=0     3.0s
+PASS  gharoth_art_smoke          exit=0    script_errors=0     1.4s
+PASS  gharoth_cart_family_smoke  exit=0    script_errors=0     1.4s
+PASS  gharoth_cold_guard_restore_smoke exit=0    script_errors=0     7.0s
+PASS  gharoth_course_smoke       exit=0    script_errors=0     7.5s
+PASS  gharoth_cover_smoke        exit=0    script_errors=0     6.0s
+PASS  gharoth_leg_smoke          exit=0    script_errors=0    15.3s
+PASS  gharoth_pilot_tow_smoke    exit=0    script_errors=0     7.9s
+PASS  gharoth_ration_route_smoke exit=0    script_errors=0     9.1s
+PASS  gharoth_ration_station_smoke exit=0    script_errors=0     1.8s
+PASS  gharoth_road_art_smoke     exit=0    script_errors=0     2.0s
+PASS  gharoth_road_priority_smoke exit=0    script_errors=0    12.6s
+PASS  gharoth_rules_smoke        exit=0    script_errors=0     7.3s
+PASS  gharoth_story_smoke        exit=0    script_errors=0     1.4s
+PASS  gharoth_venue_presentation_smoke exit=0    script_errors=0     2.0s
+PASS  ground_buffer_window_smoke exit=0    script_errors=0     2.4s
+PASS  ground_combo_recovery_smoke exit=0    script_errors=0     5.9s
+PASS  ground_impact_smoke        exit=0    script_errors=0     3.7s
+PASS  ground_layout_smoke        exit=0    script_errors=0    20.3s
+PASS  guard_idle_skip_smoke      exit=0    script_errors=0     2.8s
+PASS  guard_pose_smoke           exit=0    script_errors=0     2.1s
+PASS  hair_smoke                 exit=0    script_errors=0     2.7s
+PASS  held_sword_ready_smoke     exit=0    script_errors=0     2.9s
+PASS  hitstop_pause_smoke        exit=0    script_errors=0     1.6s
+PASS  hud_hints_smoke            exit=0    script_errors=0     1.4s
+PASS  hud_pause_smoke            exit=0    script_errors=0     4.9s
+PASS  hud_readability_smoke      exit=0    script_errors=0     2.0s
+PASS  hud_redraw_smoke           exit=0    script_errors=0     1.5s
+PASS  input_chord_smoke          exit=0    script_errors=0     2.5s
+PASS  input_conflict_smoke       exit=0    script_errors=0     1.8s
+PASS  input_modifier_smoke       exit=0    script_errors=0     1.6s
+PASS  intro_gate_smoke           exit=0    script_errors=0     9.7s
+PASS  issen_chain_arena_smoke    exit=0    script_errors=0    14.1s
+PASS  issen_deflect_sequence_smoke exit=0    script_errors=0    10.3s
+PASS  issen_mash_bow_smoke       exit=0    script_errors=0    32.0s
+PASS  issen_mash_cadence_smoke   exit=0    script_errors=0    26.2s
+PASS  issen_mash_matrix_smoke    exit=0    script_errors=0    39.2s
+PASS  issen_mash_reach_smoke     exit=0    script_errors=0    28.6s
+PASS  issen_mash_roster_smoke    exit=0    script_errors=0    28.3s
+PASS  issen_mash_twin_smoke      exit=0    script_errors=0    68.9s
+PASS  issen_real_smoke           exit=0    script_errors=0     3.9s
+PASS  issen_simulation_clock_smoke exit=0    script_errors=0     4.9s
+PASS  issen_smoke                exit=0    script_errors=0    10.8s
+PASS  issen_stroke_smoke         exit=0    script_errors=0     1.4s
+PASS  jump_smoke                 exit=0    script_errors=0     2.8s
+PASS  jupiter_release_anchor_smoke exit=0    script_errors=0     3.1s
+PASS  kagari_r34_smoke           exit=0    script_errors=0     3.3s
+PASS  kagari_unlock_smoke        exit=0    script_errors=0     7.6s
+PASS  kagari_vesper_lab_motion_smoke exit=0    script_errors=0     3.4s
+PASS  kane_blade_native_hit_smoke exit=0    script_errors=0     2.4s
+PASS  kane_blade_native_smoke    exit=0    script_errors=0     2.3s
+PASS  kane_character_smoke       exit=0    script_errors=0     4.0s
+PASS  kane_graphite_equipped_smoke exit=0    script_errors=0     2.3s
+PASS  katana_finisher_visual_smoke exit=0    script_errors=0     4.5s
+PASS  katana_ground_endings_smoke exit=0    script_errors=0     4.9s
+PASS  lab_r34_motion_smoke       exit=0    script_errors=0     2.6s
+PASS  lab_range_smoke            exit=0    script_errors=0    11.6s
+PASS  lab_ranged_fit_smoke       exit=0    script_errors=0     4.6s
+PASS  lancer_smoke               exit=0    script_errors=0     7.2s
+PASS  late_campaign_audio_smoke  exit=0    script_errors=0     2.7s
+PASS  late_campaign_book_smoke   exit=0    script_errors=0     2.4s
+PASS  launcher_pose_smoke        exit=0    script_errors=0     8.7s
+PASS  leg_drive_smoke            exit=0    script_errors=0     2.1s
+PASS  light_combo_anim_smoke     exit=0    script_errors=0     4.1s
+PASS  loading_screen_smoke       exit=0    script_errors=0     3.9s
+PASS  loadout_smoke              exit=0    script_errors=0     6.4s
+PASS  menu_description_smoke     exit=0    script_errors=0     3.0s
+PASS  menu_hero_smoke            exit=0    script_errors=0     2.6s
+PASS  menu_resize_focus_smoke    exit=0    script_errors=0     2.6s
+PASS  moon_mounts_smoke          exit=0    script_errors=0     2.1s
+PASS  morthis_book_smoke         exit=0    script_errors=0     4.8s
+PASS  morthis_boss_smoke         exit=0    script_errors=0    14.2s
+PASS  morthis_foes_smoke         exit=0    script_errors=0    11.5s
+PASS  morthis_pilot_pair_smoke   exit=0    script_errors=0     6.8s
+PASS  morthis_place_smoke        exit=0    script_errors=0     4.7s
+PASS  morthis_real_smoke         exit=0    script_errors=0     8.6s
+PASS  morthis_route_smoke        exit=0    script_errors=0    12.1s
+PASS  move_blocked_smoke         exit=0    script_errors=0     3.7s
+PASS  nerissa_art_smoke          exit=0    script_errors=0     1.9s
+PASS  nerissa_leg_smoke          exit=0    script_errors=0    14.4s
+PASS  nerissa_pilot_echo_smoke   exit=0    script_errors=0     6.3s
+PASS  nerissa_rules_smoke        exit=0    script_errors=0     6.9s
+PASS  nerissa_story_smoke        exit=0    script_errors=0     1.4s
+PASS  nerissa_tower_return_smoke exit=0    script_errors=0     6.9s
+PASS  nerissa_wake_smoke         exit=0    script_errors=0     8.3s
+PASS  nocthar_art_smoke          exit=0    script_errors=0     1.8s
+PASS  nocthar_leg_smoke          exit=0    script_errors=0    23.9s
+PASS  nocthar_petition_counter_smoke exit=0    script_errors=0     1.7s
+PASS  nocthar_pilot_art_smoke    exit=0    script_errors=0     1.9s
+PASS  nocthar_pilot_gallery_smoke exit=0    script_errors=0     9.2s
+PASS  nocthar_rules_smoke        exit=0    script_errors=0     9.8s
+PASS  nocthar_story_smoke        exit=0    script_errors=0     1.3s
+PASS  optional_mini_boss_smoke   exit=0    script_errors=0    37.5s
+PASS  optional_post_smoke        exit=0    script_errors=0    21.1s
+PASS  options_smoke              exit=0    script_errors=0     5.1s
+PASS  orphan_leak_smoke          exit=0    script_errors=0     1.8s
+PASS  p5_precision_balance_smoke exit=0    script_errors=0    21.1s
+PASS  pad_armory_smoke           exit=0    script_errors=0     2.9s
+PASS  pad_menu_smoke             exit=0    script_errors=0     8.0s
+PASS  pad_pause_smoke            exit=0    script_errors=0     4.5s
+PASS  part1_carry_smoke          exit=0    script_errors=0    40.1s
+PASS  pause_input_regression_smoke exit=0    script_errors=0     6.3s
+PASS  perf_enemy_pool_smoke      exit=0    script_errors=0     5.3s
+PASS  player_mechanics_smoke     exit=0    script_errors=0     3.1s
+PASS  player_weapons_smoke       exit=0    script_errors=0     2.0s
+PASS  playtest_auto_log_smoke    exit=0    script_errors=0     7.0s
+PASS  playtest_log_evidence_smoke exit=0    script_errors=0     1.8s
+PASS  playtest_log_rotation_smoke exit=0    script_errors=0     1.6s
+PASS  playtest_ux_flow_smoke     exit=0    script_errors=0     7.3s
+PASS  r2_alternate_cue_smoke     exit=0    script_errors=0     7.5s
+PASS  r2_alternates_boss_smoke   exit=0    script_errors=0    17.2s
+PASS  r2_alternates_integrated_smoke exit=0    script_errors=0     5.7s
+PASS  r2_alternates_mode_isolation_smoke exit=0    script_errors=0     8.9s
+PASS  r2_alternates_ui_smoke     exit=0    script_errors=0     3.3s
+PASS  r2_baseline_control_smoke  exit=0    script_errors=0    21.0s
+PASS  r2_baseline_cross_smoke    exit=0    script_errors=0    48.2s
+PASS  r2_baseline_precision_smoke exit=0    script_errors=0    20.6s
+PASS  r2_baseline_range_smoke    exit=0    script_errors=0    11.7s
+PASS  r2_cross_weave_smoke       exit=0    script_errors=0     8.1s
+PASS  r2_precision_alternates_smoke exit=0    script_errors=0    23.0s
+PASS  r2_reave_line_smoke        exit=0    script_errors=0    10.0s
+PASS  r2_skill_selection_smoke   exit=0    script_errors=0    11.7s
+PASS  r2_training_picker_smoke   exit=0    script_errors=0     5.1s
+PASS  r2_training_session_smoke  exit=0    script_errors=0     8.0s
+PASS  r2_training_skill_details_smoke exit=0    script_errors=0     3.4s
+PASS  r2_twin_rail_smoke         exit=0    script_errors=0    15.1s
+PASS  r2_window_geometry_smoke   exit=0    script_errors=0     1.6s
+PASS  r3_boss_rhythm_smoke       exit=0    script_errors=0    13.3s
+PASS  r3_optional_depth_smoke    exit=0    script_errors=0    23.8s
+PASS  r3_progression_witness_smoke exit=0    script_errors=0     5.1s
+PASS  readability_smoke          exit=0    script_errors=0     2.1s
+PASS  required_leg_smoke         exit=0    script_errors=0    12.6s
+PASS  run_end_smoke              exit=0    script_errors=0     5.6s
+PASS  run_records_smoke          exit=0    script_errors=0    25.8s
+PASS  script_parse_smoke         exit=0    script_errors=0     7.0s
+PASS  select_lazy_preview_smoke  exit=0    script_errors=0     5.6s
+PASS  selective_mars_jupiter_trail_smoke exit=0    script_errors=0     4.0s
+PASS  shell_smoke                exit=0    script_errors=0     3.7s
+PASS  show_fps_smoke             exit=0    script_errors=0     9.7s
+PASS  skill_telemetry_smoke      exit=0    script_errors=0     5.3s
+PASS  skill_tree_economy_smoke   exit=0    script_errors=0    14.3s
+PASS  skill_tree_edge_smoke      exit=0    script_errors=0    60.3s
+PASS  skill_tree_pyre_smoke      exit=0    script_errors=0     1.6s
+PASS  skill_tree_readability_smoke exit=0    script_errors=0     2.3s
+PASS  skill_tree_smoke           exit=0    script_errors=0     2.4s
+PASS  skill_tree_ui_smoke        exit=0    script_errors=0     2.8s
+PASS  skill_tree_vigil_smoke     exit=0    script_errors=0     2.4s
+PASS  skill_tree_vow_smoke       exit=0    script_errors=0     7.0s
+PASS  skin_smoke                 exit=0    script_errors=0     3.4s
+PASS  souls_smoke                exit=0    script_errors=0     1.6s
+PASS  stats_smoke                exit=0    script_errors=0     2.0s
+PASS  status_effects_smoke       exit=0    script_errors=0     2.5s
+PASS  status_process_gate_smoke  exit=0    script_errors=0     2.0s
+PASS  style_farming_smoke        exit=0    script_errors=0    35.3s
+PASS  style_smoke                exit=0    script_errors=0     1.7s
+PASS  sword_grip_motion_smoke    exit=0    script_errors=0     5.6s
+PASS  target_lock_smoke          exit=0    script_errors=0     5.1s
+PASS  target_tie_smoke           exit=0    script_errors=0     1.3s
+PASS  throne_chooser_smoke       exit=0    script_errors=0     4.8s
+PASS  throne_city_windows_smoke  exit=0    script_errors=0     1.5s
+PASS  throne_course_smoke        exit=0    script_errors=0     9.2s
+PASS  throne_epilogue_smoke      exit=0    script_errors=0     1.4s
+PASS  throne_pilot_order_smoke   exit=0    script_errors=0     5.6s
+PASS  throne_seal_gate_smoke     exit=0    script_errors=0     1.2s
+PASS  throne_story_smoke         exit=0    script_errors=0     1.3s
+PASS  throne_ward_crossing_smoke exit=0    script_errors=0    33.7s
+PASS  trail_order_smoke          exit=0    script_errors=0     5.2s
+PASS  tutorial_elite_layout_smoke exit=0    script_errors=0     1.3s
+PASS  tutorial_exit_smoke        exit=0    script_errors=0     5.8s
+PASS  tutorial_smoke             exit=0    script_errors=0     5.5s
+PASS  ultimate_boss_smoke        exit=0    script_errors=0    13.2s
+PASS  user_config_isolation_smoke exit=0    script_errors=0     1.3s
+PASS  veyr_aqueduct_art_smoke    exit=0    script_errors=0     2.0s
+PASS  veyr_ash_caster_smoke      exit=0    script_errors=0     1.9s
+PASS  veyr_ash_watch_smoke       exit=0    script_errors=0     2.0s
+PASS  veyr_ashfield_art_smoke    exit=0    script_errors=0     2.1s
+PASS  veyr_assassin_proportion_smoke exit=0    script_errors=0     5.0s
+PASS  veyr_assassin_smoke        exit=0    script_errors=0     4.9s
+PASS  veyr_camera_cover_smoke    exit=0    script_errors=0     1.9s
+PASS  veyr_campaign_smoke        exit=0    script_errors=0    11.5s
+PASS  veyr_foundry_art_smoke     exit=0    script_errors=0     1.7s
+PASS  veyr_gate_entry_smoke      exit=0    script_errors=0     9.1s
+PASS  veyr_ground_smoke          exit=0    script_errors=0     1.4s
+PASS  veyr_logic_combat_smoke    exit=0    script_errors=0     1.8s
+PASS  veyr_logic_routes_smoke    exit=0    script_errors=0     1.3s
+PASS  veyr_logic_save_smoke      exit=0    script_errors=0     1.5s
+PASS  veyr_memory_smoke          exit=0    script_errors=0     1.9s
+PASS  veyr_motion_smoke          exit=0    script_errors=0     5.8s
+PASS  veyr_orders_direct_smoke   exit=0    script_errors=0    12.9s
+PASS  veyr_orders_vault_smoke    exit=0    script_errors=0    11.4s
+PASS  veyr_pilot_shortcut_smoke  exit=0    script_errors=0    11.8s
+PASS  veyr_playtest_log_smoke    exit=0    script_errors=0     5.1s
+PASS  veyr_retry_smoke           exit=0    script_errors=0    11.4s
+PASS  veyr_save_recovery_smoke   exit=0    script_errors=0     1.4s
+PASS  veyr_seal_scene_smoke      exit=0    script_errors=0    18.0s
+PASS  veyr_set_aside_smoke       exit=0    script_errors=0     2.1s
+PASS  veyr_terrain_smoke         exit=0    script_errors=0    10.6s
+PASS  visual_smoke               exit=0    script_errors=0     1.6s
+PASS  w5_encounter_persistence_smoke exit=0    script_errors=0     5.6s
+PASS  w5_kagari_arrow_contact_smoke exit=0    script_errors=0    10.7s
+PASS  w5_progression_receipt_smoke exit=0    script_errors=0    11.4s
+PASS  w5_progression_screen_smoke exit=0    script_errors=0    11.5s
+PASS  w5_skill_icon_consistency_smoke exit=0    script_errors=0     6.9s
+PASS  w5_skill_visual_cue_smoke  exit=0    script_errors=0    13.2s
+PASS  w5_terrain_cover_smoke     exit=0    script_errors=0     5.0s
+PASS  weapon_containment_smoke   exit=0    script_errors=0     1.9s
+PASS  weapon_content_smoke       exit=0    script_errors=0     3.3s
+PASS  weapon_motion_smoke        exit=0    script_errors=0     5.0s
+PASS  weapon_preview_smoke       exit=0    script_errors=0    14.0s
+PASS  weapon_progression_smoke   exit=0    script_errors=0     5.4s
+PASS  weapon_skills_boss_smoke   exit=0    script_errors=0   170.7s
+PASS  weapon_skills_smoke        exit=0    script_errors=0    14.5s
+PASS  weapon_smoke               exit=0    script_errors=0     2.2s
+PASS  weapon_switch_smoke        exit=0    script_errors=0     2.1s
+PASS  weapon_touch_smoke         exit=0    script_errors=0     5.7s
+PASS  weapon_visual_smoke        exit=0    script_errors=0     2.7s
+PASS  whip_air_grapple_smoke     exit=0    script_errors=0     5.9s
+PASS  whip_grapple_step_smoke    exit=0    script_errors=0     3.4s
+PASS  wind_trail_smoke           exit=0    script_errors=0     2.3s
+
+338/338 passed  (jobs=2, wall 1501s)
