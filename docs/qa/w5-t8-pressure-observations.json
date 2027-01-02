@@ -1,0 +1,6662 @@
+{
+  "decision": "KEEP original main timing; candidate not approved for merge",
+  "tested_base": "96364fdf8c4594ff66bc642ddfdc0f27ba1e3cb5",
+  "candidate": "d77ab98be97ad209f7151687ead6953d32f43c47",
+  "baseline_run": 53250666939,
+  "causal_run": 53251019231,
+  "candidate_run": 53251506400,
+  "red": {
+    "checks": 21,
+    "expected_failures": 3,
+    "sha256": "6ab66afd7bf7f734c452d2cc4cd40e34c138adeae07eb6e65094d1f7e3987c73"
+  },
+  "green": {
+    "checks": 21,
+    "failures": 0,
+    "sha256": "d5c50423f470f7c58a0a4e867abba8c03e90754a9be8aea271340b886b7f2f58"
+  },
+  "gate": "both actual normal cautious longest quiet <=96; not met (117/110)",
+  "notes": [
+    "Physics frames, not FPS; release sample dedup by projectile ID excludes subsequent Still-zone rim release; not exact time with live damage.",
+    "Expired and wall are outcomes, not proof of range-caused whiff.",
+    "Actual campaign fixtures begin at earned checkpoint; no full human run. Rematch seed state uses real chapter transaction. No human data."
+  ],
+  "baseline_rows": [
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "burst+low_arc@6.4",
+        "held_arrows@10.3",
+        "held_arrows@15.1",
+        "still_zone@17.0",
+        "burst+held_arrows@22.8"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        9,
+        15.7
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 136,
+          "frames": 393,
+          "idle_no_hazard": 75,
+          "longest_quiet": 41,
+          "max_release_gap": 161,
+          "recovery": 84,
+          "releases": [
+            [
+              285,
+              "low_arc"
+            ],
+            [
+              446,
+              "burst"
+            ],
+            [
+              524,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 34
+        },
+        "2": {
+          "first_release": 132,
+          "frames": 320,
+          "idle_no_hazard": 64,
+          "longest_quiet": 64,
+          "max_release_gap": 18,
+          "recovery": 64,
+          "releases": [
+            [
+              751,
+              "flying_arrow"
+            ],
+            [
+              769,
+              "flying_arrow"
+            ],
+            [
+              787,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 64,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 381,
+          "idle_no_hazard": 27,
+          "longest_quiet": 27,
+          "max_release_gap": 14,
+          "recovery": 88,
+          "releases": [
+            [
+              1082,
+              "flying_arrow"
+            ],
+            [
+              1088,
+              "flying_arrow"
+            ],
+            [
+              1094,
+              "flying_arrow"
+            ],
+            [
+              1108,
+              "flying_arrow"
+            ],
+            [
+              1114,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 27
+        }
+      },
+      "punishes": {
+        "1:low_arc": 3,
+        "2:held_arrows": 2,
+        "3:still_zone": 4
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 23.4,
+      "seed": 1,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.8m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "burst+low_arc@6.1",
+        "held_arrows@10.5",
+        "held_arrows@15.3",
+        "still_zone@17.2",
+        "burst+held_arrows@23.1"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        9.2,
+        15.9
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 134,
+          "frames": 404,
+          "idle_no_hazard": 72,
+          "longest_quiet": 41,
+          "max_release_gap": 138,
+          "recovery": 110,
+          "releases": [
+            [
+              283,
+              "low_arc"
+            ],
+            [
+              421,
+              "burst"
+            ],
+            [
+              497,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 31
+        },
+        "2": {
+          "first_release": 131,
+          "frames": 321,
+          "idle_no_hazard": 72,
+          "longest_quiet": 72,
+          "max_release_gap": 18,
+          "recovery": 75,
+          "releases": [
+            [
+              761,
+              "flying_arrow"
+            ],
+            [
+              779,
+              "flying_arrow"
+            ],
+            [
+              797,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 72,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 354,
+          "idle_no_hazard": 29,
+          "longest_quiet": 29,
+          "max_release_gap": 14,
+          "recovery": 74,
+          "releases": [
+            [
+              1094,
+              "flying_arrow"
+            ],
+            [
+              1100,
+              "flying_arrow"
+            ],
+            [
+              1106,
+              "flying_arrow"
+            ],
+            [
+              1120,
+              "flying_arrow"
+            ],
+            [
+              1126,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 29
+        }
+      },
+      "punishes": {
+        "1:low_arc": 5,
+        "2:held_arrows": 3,
+        "3:still_zone": 3
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 23.1,
+      "seed": 2,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.9m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 5,
+        "expired": 3,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "burst+low_arc@5.9",
+        "held_arrows@10.5",
+        "held_arrows@15.4",
+        "still_zone@17.2"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        9.3,
+        15.9
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 105,
+          "frames": 406,
+          "idle_no_hazard": 70,
+          "longest_quiet": 41,
+          "max_release_gap": 161,
+          "recovery": 70,
+          "releases": [
+            [
+              254,
+              "low_arc"
+            ],
+            [
+              415,
+              "burst"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 29
+        },
+        "2": {
+          "first_release": 134,
+          "frames": 321,
+          "idle_no_hazard": 72,
+          "longest_quiet": 72,
+          "max_release_gap": 18,
+          "recovery": 75,
+          "releases": [
+            [
+              766,
+              "flying_arrow"
+            ],
+            [
+              784,
+              "flying_arrow"
+            ],
+            [
+              802,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 72,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 63,
+          "frames": 315,
+          "idle_no_hazard": 0,
+          "longest_quiet": 0,
+          "max_release_gap": 9,
+          "recovery": 78,
+          "releases": [
+            [
+              1098,
+              "flying_arrow"
+            ],
+            [
+              1104,
+              "flying_arrow"
+            ],
+            [
+              1110,
+              "flying_arrow"
+            ],
+            [
+              1116,
+              "flying_arrow"
+            ],
+            [
+              1125,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 0
+        }
+      },
+      "punishes": {
+        "1:low_arc": 3,
+        "2:held_arrows": 3,
+        "3:still_zone": 4
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 22.5,
+      "seed": 3,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.9m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 6,
+        "expired": 62,
+        "wall": 1
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "burst+low_arc@6.7",
+        "burst+low_arc@9.7",
+        "held_arrows@14.1",
+        "held_arrows@18.0",
+        "low_arc@21.8",
+        "low_arc@24.7",
+        "held_arrows@28.6",
+        "held_arrows@32.9",
+        "low_arc@36.5",
+        "burst+low_arc@39.1",
+        "still_zone@43.7",
+        "held_arrows@49.4",
+        "held_arrows@54.0",
+        "still_zone@57.8",
+        "still_zone@63.5",
+        "held_arrows@69.8",
+        "still_zone@74.0",
+        "held_arrows@80.0",
+        "held_arrows@83.9",
+        "still_zone@88.2",
+        "still_zone@93.8",
+        "held_arrows@99.6",
+        "low_arc@103.5",
+        "held_arrows@107.7",
+        "still_zone@111.5"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "2:garden_low_arc:perfect_guard": 1,
+        "3:garden_low_arc:hit": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        12.7,
+        41.9
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 2
+      },
+      "outcomes": {
+        "hit": 1,
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 101.6,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 124,
+          "frames": 614,
+          "idle_no_hazard": 125,
+          "longest_quiet": 41,
+          "max_release_gap": 178,
+          "recovery": 205,
+          "releases": [
+            [
+              273,
+              "low_arc"
+            ],
+            [
+              451,
+              "burst"
+            ],
+            [
+              501,
+              "low_arc"
+            ],
+            [
+              632,
+              "burst"
+            ],
+            [
+              688,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 84
+        },
+        "2": {
+          "first_release": 123,
+          "frames": 1667,
+          "idle_no_hazard": 281,
+          "longest_quiet": 127,
+          "max_release_gap": 291,
+          "recovery": 414,
+          "releases": [
+            [
+              968,
+              "flying_arrow"
+            ],
+            [
+              986,
+              "flying_arrow"
+            ],
+            [
+              1004,
+              "flying_arrow"
+            ],
+            [
+              1203,
+              "flying_arrow"
+            ],
+            [
+              1221,
+              "flying_arrow"
+            ],
+            [
+              1239,
+              "flying_arrow"
+            ],
+            [
+              1363,
+              "low_arc"
+            ],
+            [
+              1540,
+              "low_arc"
+            ],
+            [
+              1831,
+              "flying_arrow"
+            ],
+            [
+              1849,
+              "flying_arrow"
+            ],
+            [
+              1867,
+              "flying_arrow"
+            ],
+            [
+              2086,
+              "flying_arrow"
+            ],
+            [
+              2104,
+              "flying_arrow"
+            ],
+            [
+              2122,
+              "flying_arrow"
+            ],
+            [
+              2260,
+              "low_arc"
+            ],
+            [
+              2396,
+              "burst"
+            ],
+            [
+              2495,
+              "low_arc"
+            ]
+          ],
+          "reposition": 200,
+          "rest_idle": 81
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 4251,
+          "idle_no_hazard": 527,
+          "longest_quiet": 129,
+          "max_release_gap": 419,
+          "recovery": 912,
+          "releases": [
+            [
+              2675,
+              "flying_arrow"
+            ],
+            [
+              2681,
+              "flying_arrow"
+            ],
+            [
+              2687,
+              "flying_arrow"
+            ],
+            [
+              2693,
+              "flying_arrow"
+            ],
+            [
+              2699,
+              "flying_arrow"
+            ],
+            [
+              3103,
+              "flying_arrow"
+            ],
+            [
+              3121,
+              "flying_arrow"
+            ],
+            [
+              3139,
+              "flying_arrow"
+            ],
+            [
+              3358,
+              "flying_arrow"
+            ],
+            [
+              3376,
+              "flying_arrow"
+            ],
+            [
+              3394,
+              "flying_arrow"
+            ],
+            [
+              3522,
+              "flying_arrow"
+            ],
+            [
+              3528,
+              "flying_arrow"
+            ],
+            [
+              3534,
+              "flying_arrow"
+            ],
+            [
+              3540,
+              "flying_arrow"
+            ],
+            [
+              3546,
+              "flying_arrow"
+            ],
+            [
+              3868,
+              "flying_arrow"
+            ],
+            [
+              3874,
+              "flying_arrow"
+            ],
+            [
+              3880,
+              "flying_arrow"
+            ],
+            [
+              3886,
+              "flying_arrow"
+            ],
+            [
+              3892,
+              "flying_arrow"
+            ],
+            [
+              4311,
+              "flying_arrow"
+            ],
+            [
+              4329,
+              "flying_arrow"
+            ],
+            [
+              4347,
+              "flying_arrow"
+            ],
+            [
+              4492,
+              "flying_arrow"
+            ],
+            [
+              4498,
+              "flying_arrow"
+            ],
+            [
+              4504,
+              "flying_arrow"
+            ],
+            [
+              4510,
+              "flying_arrow"
+            ],
+            [
+              4516,
+              "flying_arrow"
+            ],
+            [
+              4917,
+              "flying_arrow"
+            ],
+            [
+              4935,
+              "flying_arrow"
+            ],
+            [
+              4953,
+              "flying_arrow"
+            ],
+            [
+              5174,
+              "flying_arrow"
+            ],
+            [
+              5192,
+              "flying_arrow"
+            ],
+            [
+              5210,
+              "flying_arrow"
+            ],
+            [
+              5345,
+              "flying_arrow"
+            ],
+            [
+              5351,
+              "flying_arrow"
+            ],
+            [
+              5357,
+              "flying_arrow"
+            ],
+            [
+              5363,
+              "flying_arrow"
+            ],
+            [
+              5369,
+              "flying_arrow"
+            ],
+            [
+              5682,
+              "flying_arrow"
+            ],
+            [
+              5688,
+              "flying_arrow"
+            ],
+            [
+              5694,
+              "flying_arrow"
+            ],
+            [
+              5700,
+              "flying_arrow"
+            ],
+            [
+              5706,
+              "flying_arrow"
+            ],
+            [
+              6092,
+              "flying_arrow"
+            ],
+            [
+              6110,
+              "flying_arrow"
+            ],
+            [
+              6128,
+              "flying_arrow"
+            ],
+            [
+              6281,
+              "low_arc"
+            ],
+            [
+              6580,
+              "flying_arrow"
+            ],
+            [
+              6598,
+              "flying_arrow"
+            ],
+            [
+              6616,
+              "flying_arrow"
+            ],
+            [
+              6744,
+              "flying_arrow"
+            ],
+            [
+              6750,
+              "flying_arrow"
+            ],
+            [
+              6756,
+              "flying_arrow"
+            ],
+            [
+              6762,
+              "flying_arrow"
+            ],
+            [
+              6768,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 419,
+          "rest_idle": 108
+        }
+      },
+      "punishes": {
+        "1:low_arc": 9,
+        "2:low_arc": 8,
+        "3:held_arrows": 2,
+        "3:low_arc": 1,
+        "3:still_zone": 5
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 114.5,
+      "seed": 1,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 6deg",
+        "miss 1.0m 176deg",
+        "jump 2.2m 2deg",
+        "miss 0.1m 171deg",
+        "miss 0.5m 3deg",
+        "perfect_guard 1.4m 2deg",
+        "hit 2.1m 9deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 4,
+        "expired": 38,
+        "wall": 2
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "burst+low_arc@5.7",
+        "burst+low_arc@9.6",
+        "held_arrows@14.3",
+        "held_arrows@18.2",
+        "low_arc@22.0",
+        "held_arrows@25.9",
+        "low_arc@29.8",
+        "low_arc@33.5",
+        "still_zone@37.1",
+        "low_arc@42.9",
+        "burst+low_arc@46.3",
+        "still_zone@52.0",
+        "still_zone@57.9",
+        "low_arc@63.5",
+        "still_zone@68.0",
+        "low_arc@73.7",
+        "burst+low_arc@76.0",
+        "held_arrows@81.2",
+        "held_arrows@85.2",
+        "still_zone@89.2",
+        "held_arrows@95.7"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 36.8,
+          "hits": 2
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 1,
+        "2:garden_low_arc:perfect_guard": 1,
+        "3:garden_low_arc:hit": 1,
+        "3:garden_low_arc:perfect_guard": 2
+      },
+      "defence": true,
+      "gate_at_s": [
+        13,
+        35.8
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 1
+      },
+      "outcomes": {
+        "hit": 2,
+        "perfect_guard": 3
+      },
+      "phase": 3,
+      "player_health": 83.2,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 122,
+          "frames": 631,
+          "idle_no_hazard": 118,
+          "longest_quiet": 44,
+          "max_release_gap": 183,
+          "recovery": 206,
+          "releases": [
+            [
+              271,
+              "low_arc"
+            ],
+            [
+              393,
+              "burst"
+            ],
+            [
+              443,
+              "low_arc"
+            ],
+            [
+              626,
+              "burst"
+            ],
+            [
+              707,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 77
+        },
+        "2": {
+          "first_release": 116,
+          "frames": 1288,
+          "idle_no_hazard": 256,
+          "longest_quiet": 124,
+          "max_release_gap": 300,
+          "recovery": 364,
+          "releases": [
+            [
+              976,
+              "flying_arrow"
+            ],
+            [
+              994,
+              "flying_arrow"
+            ],
+            [
+              1012,
+              "flying_arrow"
+            ],
+            [
+              1212,
+              "flying_arrow"
+            ],
+            [
+              1230,
+              "flying_arrow"
+            ],
+            [
+              1248,
+              "flying_arrow"
+            ],
+            [
+              1375,
+              "low_arc"
+            ],
+            [
+              1675,
+              "flying_arrow"
+            ],
+            [
+              1693,
+              "flying_arrow"
+            ],
+            [
+              1711,
+              "flying_arrow"
+            ],
+            [
+              1882,
+              "low_arc"
+            ],
+            [
+              2063,
+              "low_arc"
+            ]
+          ],
+          "reposition": 175,
+          "rest_idle": 81
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 3629,
+          "idle_no_hazard": 657,
+          "longest_quiet": 129,
+          "max_release_gap": 383,
+          "recovery": 827,
+          "releases": [
+            [
+              2283,
+              "flying_arrow"
+            ],
+            [
+              2289,
+              "flying_arrow"
+            ],
+            [
+              2295,
+              "flying_arrow"
+            ],
+            [
+              2301,
+              "flying_arrow"
+            ],
+            [
+              2307,
+              "flying_arrow"
+            ],
+            [
+              2690,
+              "low_arc"
+            ],
+            [
+              2827,
+              "burst"
+            ],
+            [
+              2935,
+              "low_arc"
+            ],
+            [
+              3175,
+              "flying_arrow"
+            ],
+            [
+              3181,
+              "flying_arrow"
+            ],
+            [
+              3187,
+              "flying_arrow"
+            ],
+            [
+              3193,
+              "flying_arrow"
+            ],
+            [
+              3199,
+              "flying_arrow"
+            ],
+            [
+              3526,
+              "flying_arrow"
+            ],
+            [
+              3532,
+              "flying_arrow"
+            ],
+            [
+              3538,
+              "flying_arrow"
+            ],
+            [
+              3544,
+              "flying_arrow"
+            ],
+            [
+              3550,
+              "flying_arrow"
+            ],
+            [
+              3896,
+              "low_arc"
+            ],
+            [
+              4134,
+              "flying_arrow"
+            ],
+            [
+              4140,
+              "flying_arrow"
+            ],
+            [
+              4146,
+              "flying_arrow"
+            ],
+            [
+              4152,
+              "flying_arrow"
+            ],
+            [
+              4158,
+              "flying_arrow"
+            ],
+            [
+              4476,
+              "low_arc"
+            ],
+            [
+              4607,
+              "burst"
+            ],
+            [
+              4685,
+              "low_arc"
+            ],
+            [
+              4993,
+              "flying_arrow"
+            ],
+            [
+              5011,
+              "flying_arrow"
+            ],
+            [
+              5029,
+              "flying_arrow"
+            ],
+            [
+              5231,
+              "flying_arrow"
+            ],
+            [
+              5249,
+              "flying_arrow"
+            ],
+            [
+              5267,
+              "flying_arrow"
+            ],
+            [
+              5404,
+              "flying_arrow"
+            ],
+            [
+              5410,
+              "flying_arrow"
+            ],
+            [
+              5416,
+              "flying_arrow"
+            ],
+            [
+              5422,
+              "flying_arrow"
+            ],
+            [
+              5428,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 509,
+          "rest_idle": 148
+        }
+      },
+      "punishes": {
+        "1:low_arc": 8,
+        "2:held_arrows": 1,
+        "2:low_arc": 8,
+        "3:held_arrows": 1,
+        "3:low_arc": 8,
+        "3:still_zone": 1
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 97.6,
+      "seed": 2,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.1m 180deg",
+        "miss 0.5m 180deg",
+        "hit 3.4m 0deg",
+        "jump 3.4m 0deg",
+        "miss 1.1m 3deg",
+        "miss 1.1m 3deg",
+        "perfect_guard 2.4m 2deg",
+        "miss 1.2m 0deg",
+        "jump 3.6m 0deg",
+        "jump 3.6m 0deg",
+        "miss 1.2m 9deg",
+        "hit 1.7m 4deg",
+        "jump 3.0m 0deg",
+        "perfect_guard 3.0m 0deg",
+        "miss 1.3m 15deg",
+        "perfect_guard 1.7m 2deg",
+        "jump 2.9m 2deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 50,
+        "wall": 5
+      },
+      "attacks": [
+        "low_arc@3.2",
+        "low_arc@5.8",
+        "low_arc@9.4",
+        "burst+low_arc@11.7",
+        "held_arrows@17.3",
+        "held_arrows@21.6",
+        "low_arc@25.3",
+        "held_arrows@29.7",
+        "held_arrows@33.4",
+        "low_arc@37.7",
+        "low_arc@41.4",
+        "still_zone@44.7",
+        "still_zone@50.4",
+        "held_arrows@56.8",
+        "held_arrows@60.7",
+        "low_arc@64.2",
+        "still_zone@68.5",
+        "held_arrows@74.7",
+        "held_arrows@78.8",
+        "still_zone@82.7",
+        "low_arc@88.4",
+        "burst+low_arc@90.4",
+        "held_arrows@96.7",
+        "held_arrows@100.5",
+        "still_zone@104.5",
+        "low_arc@110.2"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 55.2,
+          "hits": 3
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 2,
+        "3:garden_low_arc:hit": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        15.9,
+        43.3
+      ],
+      "issen": {
+        "issen_true": 2
+      },
+      "outcomes": {
+        "hit": 3
+      },
+      "phase": 3,
+      "player_health": 64.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 99,
+          "frames": 807,
+          "idle_no_hazard": 154,
+          "longest_quiet": 41,
+          "max_release_gap": 213,
+          "recovery": 257,
+          "releases": [
+            [
+              248,
+              "low_arc"
+            ],
+            [
+              461,
+              "low_arc"
+            ],
+            [
+              611,
+              "low_arc"
+            ],
+            [
+              750,
+              "burst"
+            ],
+            [
+              879,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 113
+        },
+        "2": {
+          "first_release": 143,
+          "frames": 1563,
+          "idle_no_hazard": 252,
+          "longest_quiet": 127,
+          "max_release_gap": 295,
+          "recovery": 386,
+          "releases": [
+            [
+              1179,
+              "flying_arrow"
+            ],
+            [
+              1197,
+              "flying_arrow"
+            ],
+            [
+              1215,
+              "flying_arrow"
+            ],
+            [
+              1411,
+              "flying_arrow"
+            ],
+            [
+              1429,
+              "flying_arrow"
+            ],
+            [
+              1447,
+              "flying_arrow"
+            ],
+            [
+              1604,
+              "low_arc"
+            ],
+            [
+              1899,
+              "flying_arrow"
+            ],
+            [
+              1917,
+              "flying_arrow"
+            ],
+            [
+              1935,
+              "flying_arrow"
+            ],
+            [
+              2148,
+              "flying_arrow"
+            ],
+            [
+              2166,
+              "flying_arrow"
+            ],
+            [
+              2184,
+              "flying_arrow"
+            ],
+            [
+              2390,
+              "low_arc"
+            ]
+          ],
+          "reposition": 186,
+          "rest_idle": 66
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 4067,
+          "idle_no_hazard": 608,
+          "longest_quiet": 127,
+          "max_release_gap": 428,
+          "recovery": 874,
+          "releases": [
+            [
+              2736,
+              "flying_arrow"
+            ],
+            [
+              2742,
+              "flying_arrow"
+            ],
+            [
+              2748,
+              "flying_arrow"
+            ],
+            [
+              2754,
+              "flying_arrow"
+            ],
+            [
+              2760,
+              "flying_arrow"
+            ],
+            [
+              3077,
+              "flying_arrow"
+            ],
+            [
+              3083,
+              "flying_arrow"
+            ],
+            [
+              3089,
+              "flying_arrow"
+            ],
+            [
+              3095,
+              "flying_arrow"
+            ],
+            [
+              3101,
+              "flying_arrow"
+            ],
+            [
+              3529,
+              "flying_arrow"
+            ],
+            [
+              3547,
+              "flying_arrow"
+            ],
+            [
+              3565,
+              "flying_arrow"
+            ],
+            [
+              3758,
+              "flying_arrow"
+            ],
+            [
+              3776,
+              "flying_arrow"
+            ],
+            [
+              3794,
+              "flying_arrow"
+            ],
+            [
+              3932,
+              "low_arc"
+            ],
+            [
+              4163,
+              "flying_arrow"
+            ],
+            [
+              4169,
+              "flying_arrow"
+            ],
+            [
+              4175,
+              "flying_arrow"
+            ],
+            [
+              4181,
+              "flying_arrow"
+            ],
+            [
+              4187,
+              "flying_arrow"
+            ],
+            [
+              4601,
+              "flying_arrow"
+            ],
+            [
+              4619,
+              "flying_arrow"
+            ],
+            [
+              4637,
+              "flying_arrow"
+            ],
+            [
+              4847,
+              "flying_arrow"
+            ],
+            [
+              4865,
+              "flying_arrow"
+            ],
+            [
+              4883,
+              "flying_arrow"
+            ],
+            [
+              5019,
+              "flying_arrow"
+            ],
+            [
+              5025,
+              "flying_arrow"
+            ],
+            [
+              5031,
+              "flying_arrow"
+            ],
+            [
+              5037,
+              "flying_arrow"
+            ],
+            [
+              5043,
+              "flying_arrow"
+            ],
+            [
+              5359,
+              "low_arc"
+            ],
+            [
+              5475,
+              "burst"
+            ],
+            [
+              5612,
+              "low_arc"
+            ],
+            [
+              5927,
+              "flying_arrow"
+            ],
+            [
+              5945,
+              "flying_arrow"
+            ],
+            [
+              5963,
+              "flying_arrow"
+            ],
+            [
+              6154,
+              "flying_arrow"
+            ],
+            [
+              6172,
+              "flying_arrow"
+            ],
+            [
+              6190,
+              "flying_arrow"
+            ],
+            [
+              6327,
+              "flying_arrow"
+            ],
+            [
+              6333,
+              "flying_arrow"
+            ],
+            [
+              6339,
+              "flying_arrow"
+            ],
+            [
+              6345,
+              "flying_arrow"
+            ],
+            [
+              6351,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 488,
+          "rest_idle": 120
+        }
+      },
+      "punishes": {
+        "1:low_arc": 10,
+        "2:held_arrows": 1,
+        "2:low_arc": 6,
+        "3:held_arrows": 3,
+        "3:low_arc": 6
+      },
+      "result": "win",
+      "route": "isolated",
+      "seconds": 112.5,
+      "seed": 3,
+      "style": "cautious",
+      "sweeps": [
+        "miss 1.1m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 0deg",
+        "hit 1.4m 0deg",
+        "hit 3.0m 0deg",
+        "jump 3.5m 0deg",
+        "jump 3.0m 0deg",
+        "jump 3.0m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 10deg",
+        "miss 0.9m 170deg",
+        "jump 3.3m 0deg",
+        "jump 3.5m 0deg",
+        "hit 2.4m 1deg",
+        "jump 2.9m 0deg",
+        "miss 0.8m 166deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1
+      },
+      "attacks": [
+        "low_arc@4.1",
+        "low_arc@6.8",
+        "low_arc@8.8",
+        "low_arc@10.8",
+        "low_arc@13.2",
+        "low_arc@16.4"
+      ],
+      "boss_health": 750,
+      "bursts": [],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 128.8,
+          "hits": 7
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 7
+      },
+      "defence": false,
+      "gate_at_s": [],
+      "issen": {},
+      "outcomes": {
+        "hit": 7
+      },
+      "phase": 1,
+      "player_health": 0,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 181,
+          "frames": 900,
+          "idle_no_hazard": 220,
+          "longest_quiet": 98,
+          "max_release_gap": 179,
+          "recovery": 241,
+          "releases": [
+            [
+              330,
+              "low_arc"
+            ],
+            [
+              457,
+              "low_arc"
+            ],
+            [
+              585,
+              "low_arc"
+            ],
+            [
+              725,
+              "low_arc"
+            ],
+            [
+              904,
+              "low_arc"
+            ]
+          ],
+          "reposition": 162,
+          "rest_idle": 58
+        }
+      },
+      "punishes": {},
+      "result": "loss",
+      "route": "isolated",
+      "seconds": 17.5,
+      "seed": 1,
+      "style": "stationary",
+      "sweeps": [
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 4.1m 0deg",
+        "hit 3.6m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.1",
+        "held_arrows@10.0",
+        "held_arrows@14.7",
+        "still_zone@16.7",
+        "held_arrows@22.5"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        8.7,
+        15.3
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 144,
+          "frames": 393,
+          "idle_no_hazard": 78,
+          "longest_quiet": 41,
+          "max_release_gap": 153,
+          "recovery": 76,
+          "releases": [
+            [
+              272,
+              "low_arc"
+            ],
+            [
+              425,
+              "burst"
+            ],
+            [
+              503,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 37
+        },
+        "2": {
+          "first_release": 132,
+          "frames": 320,
+          "idle_no_hazard": 64,
+          "longest_quiet": 64,
+          "max_release_gap": 18,
+          "recovery": 64,
+          "releases": [
+            [
+              730,
+              "flying_arrow"
+            ],
+            [
+              748,
+              "flying_arrow"
+            ],
+            [
+              766,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 64,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 394,
+          "idle_no_hazard": 27,
+          "longest_quiet": 27,
+          "max_release_gap": 6,
+          "recovery": 88,
+          "releases": [
+            [
+              1061,
+              "flying_arrow"
+            ],
+            [
+              1067,
+              "flying_arrow"
+            ],
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 27
+        }
+      },
+      "punishes": {
+        "1:low_arc": 3,
+        "2:held_arrows": 2,
+        "3:still_zone": 4
+      },
+      "result": "win",
+      "route": "campaign",
+      "seconds": 23.3,
+      "seed": 1,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.8m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 17,
+        "wall": 2
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.4",
+        "burst+low_arc@9.3",
+        "held_arrows@14.0",
+        "held_arrows@17.8",
+        "low_arc@21.6",
+        "held_arrows@25.7",
+        "low_arc@29.6",
+        "still_zone@34.2",
+        "still_zone@39.8",
+        "low_arc@45.6",
+        "burst+low_arc@48.8"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 1,
+        "2:garden_low_arc:perfect_guard": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        12.7,
+        32.8
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 3
+      },
+      "outcomes": {
+        "hit": 1,
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 101.6,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 122,
+          "frames": 631,
+          "idle_no_hazard": 118,
+          "longest_quiet": 44,
+          "max_release_gap": 183,
+          "recovery": 206,
+          "releases": [
+            [
+              250,
+              "low_arc"
+            ],
+            [
+              372,
+              "burst"
+            ],
+            [
+              422,
+              "low_arc"
+            ],
+            [
+              605,
+              "burst"
+            ],
+            [
+              686,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 77
+        },
+        "2": {
+          "first_release": 116,
+          "frames": 1131,
+          "idle_no_hazard": 212,
+          "longest_quiet": 129,
+          "max_release_gap": 306,
+          "recovery": 314,
+          "releases": [
+            [
+              955,
+              "flying_arrow"
+            ],
+            [
+              973,
+              "flying_arrow"
+            ],
+            [
+              991,
+              "flying_arrow"
+            ],
+            [
+              1191,
+              "flying_arrow"
+            ],
+            [
+              1209,
+              "flying_arrow"
+            ],
+            [
+              1227,
+              "flying_arrow"
+            ],
+            [
+              1354,
+              "low_arc"
+            ],
+            [
+              1660,
+              "flying_arrow"
+            ],
+            [
+              1678,
+              "flying_arrow"
+            ],
+            [
+              1696,
+              "flying_arrow"
+            ],
+            [
+              1867,
+              "low_arc"
+            ]
+          ],
+          "reposition": 155,
+          "rest_idle": 57
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 1075,
+          "idle_no_hazard": 61,
+          "longest_quiet": 23,
+          "max_release_gap": 351,
+          "recovery": 302,
+          "releases": [
+            [
+              2105,
+              "flying_arrow"
+            ],
+            [
+              2111,
+              "flying_arrow"
+            ],
+            [
+              2117,
+              "flying_arrow"
+            ],
+            [
+              2123,
+              "flying_arrow"
+            ],
+            [
+              2129,
+              "flying_arrow"
+            ],
+            [
+              2445,
+              "flying_arrow"
+            ],
+            [
+              2451,
+              "flying_arrow"
+            ],
+            [
+              2457,
+              "flying_arrow"
+            ],
+            [
+              2463,
+              "flying_arrow"
+            ],
+            [
+              2469,
+              "flying_arrow"
+            ],
+            [
+              2820,
+              "low_arc"
+            ],
+            [
+              2978,
+              "burst"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 61
+        }
+      },
+      "punishes": {
+        "1:low_arc": 8,
+        "2:held_arrows": 3,
+        "2:low_arc": 7,
+        "3:low_arc": 6,
+        "3:still_zone": 1
+      },
+      "result": "win",
+      "route": "campaign",
+      "seconds": 52.1,
+      "seed": 2,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.1m 180deg",
+        "miss 0.5m 180deg",
+        "hit 3.4m 0deg",
+        "jump 3.4m 0deg",
+        "miss 1.1m 0deg",
+        "miss 1.1m 3deg",
+        "perfect_guard 2.3m 2deg",
+        "miss 1.1m 64deg",
+        "miss 0.2m 3deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1
+      },
+      "attacks": [
+        "low_arc@3.8",
+        "low_arc@6.0",
+        "low_arc@9.3",
+        "low_arc@11.4",
+        "low_arc@14.8"
+      ],
+      "boss_health": 750,
+      "bursts": [],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 128.8,
+          "hits": 7
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 7
+      },
+      "defence": false,
+      "gate_at_s": [],
+      "issen": {},
+      "outcomes": {
+        "hit": 7
+      },
+      "phase": 1,
+      "player_health": 0,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 155,
+          "frames": 814,
+          "idle_no_hazard": 192,
+          "longest_quiet": 97,
+          "max_release_gap": 206,
+          "recovery": 221,
+          "releases": [
+            [
+              283,
+              "low_arc"
+            ],
+            [
+              476,
+              "low_arc"
+            ],
+            [
+              606,
+              "low_arc"
+            ],
+            [
+              812,
+              "low_arc"
+            ]
+          ],
+          "reposition": 161,
+          "rest_idle": 31
+        }
+      },
+      "punishes": {},
+      "result": "loss",
+      "route": "campaign",
+      "seconds": 15.7,
+      "seed": 3,
+      "style": "stationary",
+      "sweeps": [
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 4.1m 0deg",
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 4.1m 0deg",
+        "hit 3.6m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.8",
+        "held_arrows@10.2",
+        "held_arrows@15.0",
+        "still_zone@16.9",
+        "held_arrows@22.7"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        8.9,
+        15.5
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 134,
+          "frames": 404,
+          "idle_no_hazard": 72,
+          "longest_quiet": 41,
+          "max_release_gap": 138,
+          "recovery": 110,
+          "releases": [
+            [
+              262,
+              "low_arc"
+            ],
+            [
+              400,
+              "burst"
+            ],
+            [
+              476,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 31
+        },
+        "2": {
+          "first_release": 131,
+          "frames": 321,
+          "idle_no_hazard": 72,
+          "longest_quiet": 72,
+          "max_release_gap": 18,
+          "recovery": 75,
+          "releases": [
+            [
+              740,
+              "flying_arrow"
+            ],
+            [
+              758,
+              "flying_arrow"
+            ],
+            [
+              776,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 72,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 386,
+          "idle_no_hazard": 29,
+          "longest_quiet": 29,
+          "max_release_gap": 6,
+          "recovery": 71,
+          "releases": [
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ],
+            [
+              1091,
+              "flying_arrow"
+            ],
+            [
+              1097,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 29
+        }
+      },
+      "punishes": {
+        "1:low_arc": 5,
+        "2:held_arrows": 3,
+        "3:still_zone": 2
+      },
+      "result": "win",
+      "route": "rematch",
+      "seconds": 23.3,
+      "seed": 2,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.9m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 14,
+        "wall": 6
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.3",
+        "burst+low_arc@9.4",
+        "held_arrows@13.7",
+        "held_arrows@17.6",
+        "low_arc@21.4",
+        "low_arc@24.3",
+        "held_arrows@28.2",
+        "held_arrows@32.4",
+        "low_arc@36.0",
+        "still_zone@39.3",
+        "held_arrows@44.9",
+        "low_arc@49.0",
+        "low_arc@51.9"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {},
+      "damage_phase": {
+        "3:garden_low_arc:perfect_guard": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        12.4,
+        38
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 3
+      },
+      "outcomes": {
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 120,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 124,
+          "frames": 614,
+          "idle_no_hazard": 125,
+          "longest_quiet": 41,
+          "max_release_gap": 178,
+          "recovery": 205,
+          "releases": [
+            [
+              252,
+              "low_arc"
+            ],
+            [
+              430,
+              "burst"
+            ],
+            [
+              480,
+              "low_arc"
+            ],
+            [
+              611,
+              "burst"
+            ],
+            [
+              667,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 84
+        },
+        "2": {
+          "first_release": 123,
+          "frames": 1459,
+          "idle_no_hazard": 245,
+          "longest_quiet": 127,
+          "max_release_gap": 291,
+          "recovery": 392,
+          "releases": [
+            [
+              947,
+              "flying_arrow"
+            ],
+            [
+              965,
+              "flying_arrow"
+            ],
+            [
+              983,
+              "flying_arrow"
+            ],
+            [
+              1182,
+              "flying_arrow"
+            ],
+            [
+              1200,
+              "flying_arrow"
+            ],
+            [
+              1218,
+              "flying_arrow"
+            ],
+            [
+              1342,
+              "low_arc"
+            ],
+            [
+              1519,
+              "low_arc"
+            ],
+            [
+              1810,
+              "flying_arrow"
+            ],
+            [
+              1828,
+              "flying_arrow"
+            ],
+            [
+              1846,
+              "flying_arrow"
+            ],
+            [
+              2057,
+              "flying_arrow"
+            ],
+            [
+              2075,
+              "flying_arrow"
+            ],
+            [
+              2093,
+              "flying_arrow"
+            ],
+            [
+              2231,
+              "low_arc"
+            ]
+          ],
+          "reposition": 187,
+          "rest_idle": 58
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 943,
+          "idle_no_hazard": 73,
+          "longest_quiet": 27,
+          "max_release_gap": 389,
+          "recovery": 276,
+          "releases": [
+            [
+              2415,
+              "flying_arrow"
+            ],
+            [
+              2421,
+              "flying_arrow"
+            ],
+            [
+              2427,
+              "flying_arrow"
+            ],
+            [
+              2433,
+              "flying_arrow"
+            ],
+            [
+              2439,
+              "flying_arrow"
+            ],
+            [
+              2828,
+              "flying_arrow"
+            ],
+            [
+              2846,
+              "flying_arrow"
+            ],
+            [
+              2864,
+              "flying_arrow"
+            ],
+            [
+              3014,
+              "low_arc"
+            ],
+            [
+              3222,
+              "low_arc"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 73
+        }
+      },
+      "punishes": {
+        "1:low_arc": 9,
+        "2:held_arrows": 1,
+        "2:low_arc": 7,
+        "3:low_arc": 7,
+        "3:still_zone": 1
+      },
+      "result": "win",
+      "route": "rematch",
+      "seconds": 55.1,
+      "seed": 1,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 6deg",
+        "miss 1.0m 179deg",
+        "jump 2.2m 1deg",
+        "miss 0.1m 172deg",
+        "miss 1.0m 164deg",
+        "jump 2.8m 4deg",
+        "perfect_guard 2.6m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1
+      },
+      "attacks": [
+        "low_arc@3.8",
+        "low_arc@6.0",
+        "low_arc@9.3",
+        "low_arc@11.4",
+        "low_arc@14.8"
+      ],
+      "boss_health": 750,
+      "bursts": [],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 128.8,
+          "hits": 7
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 7
+      },
+      "defence": false,
+      "gate_at_s": [],
+      "issen": {},
+      "outcomes": {
+        "hit": 7
+      },
+      "phase": 1,
+      "player_health": 0,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 155,
+          "frames": 814,
+          "idle_no_hazard": 192,
+          "longest_quiet": 97,
+          "max_release_gap": 206,
+          "recovery": 221,
+          "releases": [
+            [
+              283,
+              "low_arc"
+            ],
+            [
+              476,
+              "low_arc"
+            ],
+            [
+              606,
+              "low_arc"
+            ],
+            [
+              812,
+              "low_arc"
+            ]
+          ],
+          "reposition": 161,
+          "rest_idle": 31
+        }
+      },
+      "punishes": {},
+      "result": "loss",
+      "route": "rematch",
+      "seconds": 15.7,
+      "seed": 3,
+      "style": "stationary",
+      "sweeps": [
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 4.1m 0deg",
+        "hit 3.6m 0deg",
+        "hit 3.6m 0deg",
+        "hit 4.1m 0deg",
+        "hit 3.6m 0deg"
+      ],
+      "weapon": "katana"
+    }
+  ],
+  "causal_rows": [
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 17,
+        "wall": 2
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.4",
+        "burst+low_arc@9.3",
+        "held_arrows@14.0",
+        "held_arrows@17.8",
+        "low_arc@21.6",
+        "held_arrows@25.7",
+        "low_arc@29.6",
+        "still_zone@34.2",
+        "still_zone@39.8",
+        "low_arc@45.6",
+        "burst+low_arc@48.8"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 1,
+        "2:garden_low_arc:perfect_guard": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        12.7,
+        32.8
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 3
+      },
+      "outcomes": {
+        "hit": 1,
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 101.6,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 122,
+          "frames": 631,
+          "idle_no_hazard": 118,
+          "longest_quiet": 44,
+          "max_release_gap": 183,
+          "recovery": 206,
+          "releases": [
+            [
+              250,
+              "low_arc"
+            ],
+            [
+              372,
+              "burst"
+            ],
+            [
+              422,
+              "low_arc"
+            ],
+            [
+              605,
+              "burst"
+            ],
+            [
+              686,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 77
+        },
+        "2": {
+          "first_release": 116,
+          "frames": 1131,
+          "idle_no_hazard": 212,
+          "longest_quiet": 129,
+          "max_release_gap": 306,
+          "recovery": 314,
+          "releases": [
+            [
+              955,
+              "flying_arrow"
+            ],
+            [
+              973,
+              "flying_arrow"
+            ],
+            [
+              991,
+              "flying_arrow"
+            ],
+            [
+              1191,
+              "flying_arrow"
+            ],
+            [
+              1209,
+              "flying_arrow"
+            ],
+            [
+              1227,
+              "flying_arrow"
+            ],
+            [
+              1354,
+              "low_arc"
+            ],
+            [
+              1660,
+              "flying_arrow"
+            ],
+            [
+              1678,
+              "flying_arrow"
+            ],
+            [
+              1696,
+              "flying_arrow"
+            ],
+            [
+              1867,
+              "low_arc"
+            ]
+          ],
+          "reposition": 155,
+          "rest_idle": 57
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 1075,
+          "idle_no_hazard": 61,
+          "longest_quiet": 23,
+          "max_release_gap": 351,
+          "recovery": 302,
+          "releases": [
+            [
+              2105,
+              "flying_arrow"
+            ],
+            [
+              2111,
+              "flying_arrow"
+            ],
+            [
+              2117,
+              "flying_arrow"
+            ],
+            [
+              2123,
+              "flying_arrow"
+            ],
+            [
+              2129,
+              "flying_arrow"
+            ],
+            [
+              2445,
+              "flying_arrow"
+            ],
+            [
+              2451,
+              "flying_arrow"
+            ],
+            [
+              2457,
+              "flying_arrow"
+            ],
+            [
+              2463,
+              "flying_arrow"
+            ],
+            [
+              2469,
+              "flying_arrow"
+            ],
+            [
+              2820,
+              "low_arc"
+            ],
+            [
+              2978,
+              "burst"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 61
+        }
+      },
+      "punishes": {
+        "1:low_arc": 8,
+        "2:held_arrows": 3,
+        "2:low_arc": 7,
+        "3:low_arc": 6,
+        "3:still_zone": 1
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.147994995117188,
+          "d_at_84": -1,
+          "dlast": 0.52593994140625,
+          "dmax": 0.52593994140625,
+          "dmin": 0.147994995117188,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 29,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 295,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.67315673828125,
+          "d_at_84": -1,
+          "dlast": 1.15605163574219,
+          "dmax": 1.15605163574219,
+          "dmin": 0.67315673828125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 44,
+          "max_rest": 29,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 513,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.974411010742188,
+          "d_at_84": -1,
+          "dlast": 1.04339599609375,
+          "dmax": 1.04339599609375,
+          "dmin": 0.974411010742188,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 4,
+          "max_rest": 3,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 756,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.28815364837646,
+          "d_at_84": 3.28815364837646,
+          "dlast": 2.79660487174988,
+          "dmax": 3.76313138008118,
+          "dmin": 2.79660487174988,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 120,
+          "move_m": 1.29999263212085,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1044,
+          "t_at_84": 1044
+        },
+        {
+          "d0": 3.10276484489441,
+          "d_at_84": -1,
+          "dlast": 3.10276484489441,
+          "dmax": 3.10276484489441,
+          "dmin": 3.10276484489441,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 20,
+          "max_rest": 20,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1280,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.03825974464417,
+          "d_at_84": 3.76601409912109,
+          "dlast": 2.91198992729187,
+          "dmax": 3.76602363586426,
+          "dmin": 0.0843103528022766,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 129,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.00031927973032,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1412,
+          "t_at_84": 1504
+        },
+        {
+          "d0": 3.098548412323,
+          "d_at_84": -1,
+          "dlast": 3.098548412323,
+          "dmax": 3.098548412323,
+          "dmin": 3.098548412323,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1749,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.999994337558746,
+          "d_at_84": -1,
+          "dlast": 1.18385088443756,
+          "dmax": 1.18385088443756,
+          "dmin": 0.999994337558746,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 9,
+          "max_rest": 8,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1962,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.46879506111145,
+          "d_at_84": 3.46879506111145,
+          "dlast": 3.46879506111145,
+          "dmax": 3.46879506111145,
+          "dmin": 3.46879506111145,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 18,
+          "max_rest": 18,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 2373,
+          "t_at_84": 2373
+        },
+        {
+          "d0": 3.58111786842346,
+          "d_at_84": -1,
+          "dlast": 3.58111786842346,
+          "dmax": 3.58111786842346,
+          "dmin": 3.58111786842346,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 23,
+          "max_rest": 23,
+          "max_walked": 1,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2712,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.08770370483398,
+          "d_at_84": -1,
+          "dlast": 1.36110377311707,
+          "dmax": 1.36110377311707,
+          "dmin": 1.08770370483398,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 20,
+          "max_rest": 16,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2910,
+          "t_at_84": -1
+        }
+      ],
+      "result": "win",
+      "route": "campaign",
+      "seconds": 52.1,
+      "seed": 2,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.1m 180deg",
+        "miss 0.5m 180deg",
+        "hit 3.4m 0deg",
+        "jump 3.4m 0deg",
+        "miss 1.1m 0deg",
+        "miss 1.1m 3deg",
+        "perfect_guard 2.3m 2deg",
+        "miss 1.1m 64deg",
+        "miss 0.2m 3deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 14,
+        "wall": 6
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.3",
+        "burst+low_arc@9.4",
+        "held_arrows@13.7",
+        "held_arrows@17.6",
+        "low_arc@21.4",
+        "low_arc@24.3",
+        "held_arrows@28.2",
+        "held_arrows@32.4",
+        "low_arc@36.0",
+        "still_zone@39.3",
+        "held_arrows@44.9",
+        "low_arc@49.0",
+        "low_arc@51.9"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {},
+      "damage_phase": {
+        "3:garden_low_arc:perfect_guard": 1
+      },
+      "defence": true,
+      "gate_at_s": [
+        12.4,
+        38
+      ],
+      "issen": {
+        "issen_deflect": 1,
+        "issen_true": 3
+      },
+      "outcomes": {
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 120,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 124,
+          "frames": 614,
+          "idle_no_hazard": 125,
+          "longest_quiet": 41,
+          "max_release_gap": 178,
+          "recovery": 205,
+          "releases": [
+            [
+              252,
+              "low_arc"
+            ],
+            [
+              430,
+              "burst"
+            ],
+            [
+              480,
+              "low_arc"
+            ],
+            [
+              611,
+              "burst"
+            ],
+            [
+              667,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 84
+        },
+        "2": {
+          "first_release": 123,
+          "frames": 1459,
+          "idle_no_hazard": 245,
+          "longest_quiet": 127,
+          "max_release_gap": 291,
+          "recovery": 392,
+          "releases": [
+            [
+              947,
+              "flying_arrow"
+            ],
+            [
+              965,
+              "flying_arrow"
+            ],
+            [
+              983,
+              "flying_arrow"
+            ],
+            [
+              1182,
+              "flying_arrow"
+            ],
+            [
+              1200,
+              "flying_arrow"
+            ],
+            [
+              1218,
+              "flying_arrow"
+            ],
+            [
+              1342,
+              "low_arc"
+            ],
+            [
+              1519,
+              "low_arc"
+            ],
+            [
+              1810,
+              "flying_arrow"
+            ],
+            [
+              1828,
+              "flying_arrow"
+            ],
+            [
+              1846,
+              "flying_arrow"
+            ],
+            [
+              2057,
+              "flying_arrow"
+            ],
+            [
+              2075,
+              "flying_arrow"
+            ],
+            [
+              2093,
+              "flying_arrow"
+            ],
+            [
+              2231,
+              "low_arc"
+            ]
+          ],
+          "reposition": 187,
+          "rest_idle": 58
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 943,
+          "idle_no_hazard": 73,
+          "longest_quiet": 27,
+          "max_release_gap": 389,
+          "recovery": 276,
+          "releases": [
+            [
+              2415,
+              "flying_arrow"
+            ],
+            [
+              2421,
+              "flying_arrow"
+            ],
+            [
+              2427,
+              "flying_arrow"
+            ],
+            [
+              2433,
+              "flying_arrow"
+            ],
+            [
+              2439,
+              "flying_arrow"
+            ],
+            [
+              2828,
+              "flying_arrow"
+            ],
+            [
+              2846,
+              "flying_arrow"
+            ],
+            [
+              2864,
+              "flying_arrow"
+            ],
+            [
+              3014,
+              "low_arc"
+            ],
+            [
+              3222,
+              "low_arc"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 73
+        }
+      },
+      "punishes": {
+        "1:low_arc": 9,
+        "2:held_arrows": 1,
+        "2:low_arc": 7,
+        "3:low_arc": 7,
+        "3:still_zone": 1
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18672180175781,
+          "d_at_84": -1,
+          "dlast": 1.33228492736816,
+          "dmax": 1.36172485351562,
+          "dmin": 1.18672180175781,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 29,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 353,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.65801239013672,
+          "d_at_84": -1,
+          "dlast": 1.14098501205444,
+          "dmax": 1.65801239013672,
+          "dmin": 0.845485508441925,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 36,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 527,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.06553721427917,
+          "d_at_84": -1,
+          "dlast": 1.40724968910217,
+          "dmax": 1.40724968910217,
+          "dmin": 1.06553721427917,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 19,
+          "max_rest": 18,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 724,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.74256539344788,
+          "d_at_84": 3.74256539344788,
+          "dlast": 2.81117343902588,
+          "dmax": 3.74280095100403,
+          "dmin": 2.78062534332275,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0.799996435642242,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1036,
+          "t_at_84": 1036
+        },
+        {
+          "d0": 3.08716344833374,
+          "d_at_84": -1,
+          "dlast": 3.08716344833374,
+          "dmax": 3.08716344833374,
+          "dmin": 3.08716344833374,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 17,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1271,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.08776724338531,
+          "d_at_84": -1,
+          "dlast": 1.45750057697296,
+          "dmax": 1.45750057697296,
+          "dmin": 1.08776724338531,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 18,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1442,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.32655954360962,
+          "d_at_84": 3.63161468505859,
+          "dlast": 3.65104794502258,
+          "dmax": 3.72566819190979,
+          "dmin": 1.26461756229401,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 127,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.00004645809531,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1567,
+          "t_at_84": 1657
+        },
+        {
+          "d0": 3.57528018951416,
+          "d_at_84": 3.66069459915161,
+          "dlast": 3.60307002067566,
+          "dmax": 3.66957569122314,
+          "dmin": 3.57331109046936,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 44,
+          "max_rest": 44,
+          "max_walked": 120,
+          "move_m": 2.14999493211508,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1899,
+          "t_at_84": 1906
+        },
+        {
+          "d0": 2.8398015499115,
+          "d_at_84": -1,
+          "dlast": 2.8398015499115,
+          "dmax": 2.8398015499115,
+          "dmin": 2.8398015499115,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 15,
+          "max_rest": 15,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 2146,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.5049204826355,
+          "d_at_84": 3.5049204826355,
+          "dlast": 3.5049204826355,
+          "dmax": 3.5049204826355,
+          "dmin": 3.5049204826355,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 2670,
+          "t_at_84": 2670
+        },
+        {
+          "d0": 2.81654524803162,
+          "d_at_84": -1,
+          "dlast": 2.81654524803162,
+          "dmax": 2.81654524803162,
+          "dmin": 2.81654524803162,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2917,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18672299385071,
+          "d_at_84": -1,
+          "dlast": 1.4146808385849,
+          "dmax": 1.4146808385849,
+          "dmin": 1.18672299385071,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 22,
+          "max_rest": 13,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3094,
+          "t_at_84": -1
+        }
+      ],
+      "result": "win",
+      "route": "rematch",
+      "seconds": 55.1,
+      "seed": 1,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 6deg",
+        "miss 1.0m 179deg",
+        "jump 2.2m 1deg",
+        "miss 0.1m 172deg",
+        "miss 1.0m 164deg",
+        "jump 2.8m 4deg",
+        "perfect_guard 2.6m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.1",
+        "held_arrows@10.0",
+        "held_arrows@14.7",
+        "still_zone@16.7",
+        "held_arrows@22.5"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        8.7,
+        15.3
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 144,
+          "frames": 393,
+          "idle_no_hazard": 78,
+          "longest_quiet": 41,
+          "max_release_gap": 153,
+          "recovery": 76,
+          "releases": [
+            [
+              272,
+              "low_arc"
+            ],
+            [
+              425,
+              "burst"
+            ],
+            [
+              503,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 37
+        },
+        "2": {
+          "first_release": 132,
+          "frames": 320,
+          "idle_no_hazard": 64,
+          "longest_quiet": 64,
+          "max_release_gap": 18,
+          "recovery": 64,
+          "releases": [
+            [
+              730,
+              "flying_arrow"
+            ],
+            [
+              748,
+              "flying_arrow"
+            ],
+            [
+              766,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 64,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 394,
+          "idle_no_hazard": 27,
+          "longest_quiet": 27,
+          "max_release_gap": 6,
+          "recovery": 88,
+          "releases": [
+            [
+              1061,
+              "flying_arrow"
+            ],
+            [
+              1067,
+              "flying_arrow"
+            ],
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 27
+        }
+      },
+      "punishes": {
+        "1:low_arc": 3,
+        "2:held_arrows": 2,
+        "3:still_zone": 4
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.895294189453125,
+          "d_at_84": -1,
+          "dlast": 0.895294189453125,
+          "dmax": 0.895294189453125,
+          "dmin": 0.895294189453125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 37,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 329,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.93972778320312,
+          "d_at_84": 2.07696533203125,
+          "dlast": 2.32685852050781,
+          "dmax": 2.43492126464844,
+          "dmin": 1.78652954101562,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 64,
+          "max_rest": 50,
+          "max_walked": 120,
+          "move_m": 2.45014953613281,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 819,
+          "t_at_84": 835
+        },
+        {
+          "d0": 2.26141357421875,
+          "d_at_84": 2.26141357421875,
+          "dlast": 1.6533203125,
+          "dmax": 2.26141357421875,
+          "dmin": 1.6533203125,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 27,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 1322,
+          "t_at_84": 1322
+        }
+      ],
+      "result": "win",
+      "route": "campaign",
+      "seconds": 23.3,
+      "seed": 1,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.8m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.8",
+        "held_arrows@10.2",
+        "held_arrows@15.0",
+        "still_zone@16.9",
+        "held_arrows@22.7"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "gate_at_s": [
+        8.9,
+        15.5
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 134,
+          "frames": 404,
+          "idle_no_hazard": 72,
+          "longest_quiet": 41,
+          "max_release_gap": 138,
+          "recovery": 110,
+          "releases": [
+            [
+              262,
+              "low_arc"
+            ],
+            [
+              400,
+              "burst"
+            ],
+            [
+              476,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 31
+        },
+        "2": {
+          "first_release": 131,
+          "frames": 321,
+          "idle_no_hazard": 72,
+          "longest_quiet": 72,
+          "max_release_gap": 18,
+          "recovery": 75,
+          "releases": [
+            [
+              740,
+              "flying_arrow"
+            ],
+            [
+              758,
+              "flying_arrow"
+            ],
+            [
+              776,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 72,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 386,
+          "idle_no_hazard": 29,
+          "longest_quiet": 29,
+          "max_release_gap": 6,
+          "recovery": 71,
+          "releases": [
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ],
+            [
+              1091,
+              "flying_arrow"
+            ],
+            [
+              1097,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 29
+        }
+      },
+      "punishes": {
+        "1:low_arc": 5,
+        "2:held_arrows": 3,
+        "3:still_zone": 2
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.895294189453125,
+          "d_at_84": -1,
+          "dlast": 0.895294189453125,
+          "dmax": 0.895294189453125,
+          "dmin": 0.895294189453125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 31,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 315,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.71725463867188,
+          "d_at_84": 1.76446533203125,
+          "dlast": 2.35684204101562,
+          "dmax": 2.41812133789062,
+          "dmin": 1.50277709960938,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 72,
+          "max_rest": 58,
+          "max_walked": 120,
+          "move_m": 2.85017395019531,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 829,
+          "t_at_84": 853
+        },
+        {
+          "d0": 2.24568176269531,
+          "d_at_84": 2.24568176269531,
+          "dlast": 1.63758850097656,
+          "dmax": 2.24568176269531,
+          "dmin": 1.63758850097656,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 29,
+          "max_rest": 26,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 1334,
+          "t_at_84": 1334
+        }
+      ],
+      "result": "win",
+      "route": "rematch",
+      "seconds": 23.3,
+      "seed": 2,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.9m 0deg"
+      ],
+      "weapon": "katana"
+    }
+  ],
+  "candidate_rows": [
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 42,
+        "wall": 5
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.4",
+        "burst+low_arc@9.3",
+        "held_arrows@14.0",
+        "held_arrows@17.9",
+        "low_arc@21.7",
+        "held_arrows@25.5",
+        "low_arc@29.4",
+        "low_arc@32.5",
+        "held_arrows@35.9",
+        "held_arrows@39.8",
+        "low_arc@44.1",
+        "still_zone@46.8",
+        "low_arc@52.5",
+        "held_arrows@56.2",
+        "still_zone@60.1",
+        "held_arrows@65.8",
+        "still_zone@69.8",
+        "still_zone@75.4",
+        "held_arrows@81.2",
+        "held_arrows@85.2",
+        "low_arc@89.5"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_low_arc:hit": 1,
+        "2:garden_low_arc:perfect_guard": 1
+      },
+      "defence": true,
+      "difficulty": "normal",
+      "gate_at_s": [
+        12.7,
+        45
+      ],
+      "issen": {
+        "issen_true": 3
+      },
+      "outcomes": {
+        "hit": 1,
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 101.6,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 122,
+          "frames": 631,
+          "idle_no_hazard": 118,
+          "longest_quiet": 44,
+          "max_release_gap": 183,
+          "recovery": 206,
+          "releases": [
+            [
+              250,
+              "low_arc"
+            ],
+            [
+              372,
+              "burst"
+            ],
+            [
+              422,
+              "low_arc"
+            ],
+            [
+              605,
+              "burst"
+            ],
+            [
+              686,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 77
+        },
+        "2": {
+          "first_release": 116,
+          "frames": 1860,
+          "idle_no_hazard": 365,
+          "longest_quiet": 117,
+          "max_release_gap": 293,
+          "recovery": 436,
+          "releases": [
+            [
+              955,
+              "flying_arrow"
+            ],
+            [
+              973,
+              "flying_arrow"
+            ],
+            [
+              991,
+              "flying_arrow"
+            ],
+            [
+              1194,
+              "flying_arrow"
+            ],
+            [
+              1212,
+              "flying_arrow"
+            ],
+            [
+              1230,
+              "flying_arrow"
+            ],
+            [
+              1357,
+              "low_arc"
+            ],
+            [
+              1650,
+              "flying_arrow"
+            ],
+            [
+              1668,
+              "flying_arrow"
+            ],
+            [
+              1686,
+              "flying_arrow"
+            ],
+            [
+              1857,
+              "low_arc"
+            ],
+            [
+              2004,
+              "low_arc"
+            ],
+            [
+              2275,
+              "flying_arrow"
+            ],
+            [
+              2293,
+              "flying_arrow"
+            ],
+            [
+              2311,
+              "flying_arrow"
+            ],
+            [
+              2530,
+              "flying_arrow"
+            ],
+            [
+              2548,
+              "flying_arrow"
+            ],
+            [
+              2566,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 257,
+          "rest_idle": 108
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 2716,
+          "idle_no_hazard": 320,
+          "longest_quiet": 113,
+          "max_release_gap": 393,
+          "recovery": 625,
+          "releases": [
+            [
+              2862,
+              "flying_arrow"
+            ],
+            [
+              2868,
+              "flying_arrow"
+            ],
+            [
+              2874,
+              "flying_arrow"
+            ],
+            [
+              2880,
+              "flying_arrow"
+            ],
+            [
+              2886,
+              "flying_arrow"
+            ],
+            [
+              3202,
+              "low_arc"
+            ],
+            [
+              3494,
+              "flying_arrow"
+            ],
+            [
+              3512,
+              "flying_arrow"
+            ],
+            [
+              3530,
+              "flying_arrow"
+            ],
+            [
+              3663,
+              "flying_arrow"
+            ],
+            [
+              3669,
+              "flying_arrow"
+            ],
+            [
+              3675,
+              "flying_arrow"
+            ],
+            [
+              3681,
+              "flying_arrow"
+            ],
+            [
+              3687,
+              "flying_arrow"
+            ],
+            [
+              4072,
+              "flying_arrow"
+            ],
+            [
+              4090,
+              "flying_arrow"
+            ],
+            [
+              4108,
+              "flying_arrow"
+            ],
+            [
+              4240,
+              "flying_arrow"
+            ],
+            [
+              4246,
+              "flying_arrow"
+            ],
+            [
+              4252,
+              "flying_arrow"
+            ],
+            [
+              4258,
+              "flying_arrow"
+            ],
+            [
+              4264,
+              "flying_arrow"
+            ],
+            [
+              4579,
+              "flying_arrow"
+            ],
+            [
+              4585,
+              "flying_arrow"
+            ],
+            [
+              4591,
+              "flying_arrow"
+            ],
+            [
+              4597,
+              "flying_arrow"
+            ],
+            [
+              4603,
+              "flying_arrow"
+            ],
+            [
+              4996,
+              "flying_arrow"
+            ],
+            [
+              5014,
+              "flying_arrow"
+            ],
+            [
+              5032,
+              "flying_arrow"
+            ],
+            [
+              5256,
+              "flying_arrow"
+            ],
+            [
+              5274,
+              "flying_arrow"
+            ],
+            [
+              5292,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 212,
+          "rest_idle": 108
+        }
+      },
+      "punishes": {
+        "1:low_arc": 8,
+        "2:held_arrows": 1,
+        "2:low_arc": 6,
+        "3:held_arrows": 1,
+        "3:low_arc": 4,
+        "3:still_zone": 3
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.147994995117188,
+          "d_at_84": -1,
+          "dlast": 0.52593994140625,
+          "dmax": 0.52593994140625,
+          "dmin": 0.147994995117188,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 29,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 295,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.67315673828125,
+          "d_at_84": -1,
+          "dlast": 1.15605163574219,
+          "dmax": 1.15605163574219,
+          "dmin": 0.67315673828125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 44,
+          "max_rest": 29,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 513,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.974411010742188,
+          "d_at_84": -1,
+          "dlast": 1.04339599609375,
+          "dmax": 1.04339599609375,
+          "dmin": 0.974411010742188,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 4,
+          "max_rest": 3,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 756,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.28815364837646,
+          "d_at_84": 3.28815364837646,
+          "dlast": 2.67156147956848,
+          "dmax": 3.63814258575439,
+          "dmin": 2.67156147956848,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 30,
+          "max_rest": 30,
+          "max_walked": 120,
+          "move_m": 1.30001417919993,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1044,
+          "t_at_84": 1044
+        },
+        {
+          "d0": 3.04890918731689,
+          "d_at_84": -1,
+          "dlast": 3.04890918731689,
+          "dmax": 3.04890918731689,
+          "dmin": 3.04890918731689,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 20,
+          "max_rest": 20,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1283,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.0960590839386,
+          "d_at_84": 3.30506706237793,
+          "dlast": 3.63783431053162,
+          "dmax": 3.76454734802246,
+          "dmin": 0.664131939411163,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 117,
+          "max_rest": 113,
+          "max_walked": 113,
+          "move_m": 5.65006406605244,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1414,
+          "t_at_84": 1501
+        },
+        {
+          "d0": 3.09029102325439,
+          "d_at_84": -1,
+          "dlast": 3.09029102325439,
+          "dmax": 3.09029102325439,
+          "dmin": 3.09029102325439,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1739,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.777709186077118,
+          "d_at_84": -1,
+          "dlast": 1.8040018081665,
+          "dmax": 1.8040018081665,
+          "dmin": 0.777709186077118,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 29,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1921,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.00919997692108,
+          "d_at_84": 3.74994826316833,
+          "dlast": 3.74994826316833,
+          "dmax": 3.74994826316833,
+          "dmin": 0.083449013531208,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 91,
+          "max_rest": 84,
+          "max_walked": 84,
+          "move_m": 4.1997951194644,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 2064,
+          "t_at_84": 2154
+        },
+        {
+          "d0": 3.60009741783142,
+          "d_at_84": 3.60009741783142,
+          "dlast": 3.64190983772278,
+          "dmax": 3.64190983772278,
+          "dmin": 3.58172035217285,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 1.14998956769705,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 2364,
+          "t_at_84": 2364
+        },
+        {
+          "d0": 3.02009296417236,
+          "d_at_84": -1,
+          "dlast": 3.02009296417236,
+          "dmax": 3.02009296417236,
+          "dmin": 3.02009296417236,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 2619,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.55094051361084,
+          "d_at_84": -1,
+          "dlast": 3.55094051361084,
+          "dmax": 3.55094051361084,
+          "dmin": 3.55094051361084,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 23,
+          "max_rest": 23,
+          "max_walked": 3,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.2435976266861,
+          "d_at_84": 3.10882759094238,
+          "dlast": 3.6442174911499,
+          "dmax": 3.73714160919189,
+          "dmin": 1.2435976266861,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 113,
+          "max_rest": 112,
+          "max_walked": 112,
+          "move_m": 5.60014017671347,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 3262,
+          "t_at_84": 3346
+        },
+        {
+          "d0": 3.70378446578979,
+          "d_at_84": 3.70378446578979,
+          "dlast": 2.7117326259613,
+          "dmax": 3.73002362251282,
+          "dmin": 2.71074366569519,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 26,
+          "max_rest": 26,
+          "max_walked": 120,
+          "move_m": 1.24999579787254,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 3583,
+          "t_at_84": 3583
+        },
+        {
+          "d0": 3.43053650856018,
+          "d_at_84": 3.43053650856018,
+          "dlast": 3.43053650856018,
+          "dmax": 3.43053650856018,
+          "dmin": 3.43053650856018,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 22,
+          "max_rest": 22,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 3930,
+          "t_at_84": 3930
+        },
+        {
+          "d0": 4.51938390731812,
+          "d_at_84": 4.51938390731812,
+          "dlast": 3.63724374771118,
+          "dmax": 4.51938390731812,
+          "dmin": 3.63724374771118,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 25,
+          "max_rest": 25,
+          "max_walked": 120,
+          "move_m": 0.850004732608795,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 4161,
+          "t_at_84": 4161
+        },
+        {
+          "d0": 2.97118330001831,
+          "d_at_84": 2.97118330001831,
+          "dlast": 2.82030653953552,
+          "dmax": 2.97118330001831,
+          "dmin": 2.65482997894287,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 18,
+          "max_rest": 18,
+          "max_walked": 120,
+          "move_m": 0.850036710500717,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 4507,
+          "t_at_84": 4507
+        },
+        {
+          "d0": 2.81956696510315,
+          "d_at_84": 2.81956696510315,
+          "dlast": 2.81956696510315,
+          "dmax": 2.81956696510315,
+          "dmin": 2.81956696510315,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 28,
+          "max_rest": 28,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 4846,
+          "t_at_84": 4846
+        },
+        {
+          "d0": 3.59061074256897,
+          "d_at_84": 3.5753219127655,
+          "dlast": 3.59818744659424,
+          "dmax": 3.64551734924316,
+          "dmin": 3.57109642028809,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 39,
+          "max_rest": 39,
+          "max_walked": 120,
+          "move_m": 1.85002128779888,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 5075,
+          "t_at_84": 5076
+        },
+        {
+          "d0": 3.02622509002686,
+          "d_at_84": -1,
+          "dlast": 3.02622509002686,
+          "dmax": 3.02622509002686,
+          "dmin": 3.02622509002686,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 26,
+          "max_rest": 26,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 5345,
+          "t_at_84": -1
+        }
+      ],
+      "result": "win",
+      "route": "campaign",
+      "seconds": 92.1,
+      "seed": 2,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.1m 180deg",
+        "miss 0.5m 180deg",
+        "hit 3.4m 0deg",
+        "jump 3.4m 0deg",
+        "miss 1.1m 1deg",
+        "miss 1.0m 3deg",
+        "perfect_guard 2.3m 2deg",
+        "miss 1.1m 1deg",
+        "miss 0.7m 173deg",
+        "jump 3.6m 0deg",
+        "miss 0.1m 180deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 6,
+        "expired": 14,
+        "wall": 6
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.3",
+        "burst+low_arc@9.4",
+        "held_arrows@13.7",
+        "held_arrows@17.6",
+        "low_arc@21.4",
+        "low_arc@24.3",
+        "held_arrows@27.9",
+        "held_arrows@32.1",
+        "low_arc@35.8",
+        "still_zone@39.1",
+        "held_arrows@44.7",
+        "low_arc@48.9",
+        "burst+low_arc@51.7",
+        "still_zone@57.7"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "3:garden_low_arc:hit": 1
+      },
+      "defence": true,
+      "difficulty": "normal",
+      "gate_at_s": [
+        12.4,
+        37.8
+      ],
+      "issen": {
+        "issen_true": 3
+      },
+      "outcomes": {
+        "hit": 1
+      },
+      "phase": 3,
+      "player_health": 101.6,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 124,
+          "frames": 614,
+          "idle_no_hazard": 125,
+          "longest_quiet": 41,
+          "max_release_gap": 178,
+          "recovery": 205,
+          "releases": [
+            [
+              252,
+              "low_arc"
+            ],
+            [
+              430,
+              "burst"
+            ],
+            [
+              480,
+              "low_arc"
+            ],
+            [
+              611,
+              "burst"
+            ],
+            [
+              667,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 84
+        },
+        "2": {
+          "first_release": 123,
+          "frames": 1446,
+          "idle_no_hazard": 232,
+          "longest_quiet": 110,
+          "max_release_gap": 274,
+          "recovery": 392,
+          "releases": [
+            [
+              947,
+              "flying_arrow"
+            ],
+            [
+              965,
+              "flying_arrow"
+            ],
+            [
+              983,
+              "flying_arrow"
+            ],
+            [
+              1182,
+              "flying_arrow"
+            ],
+            [
+              1200,
+              "flying_arrow"
+            ],
+            [
+              1218,
+              "flying_arrow"
+            ],
+            [
+              1342,
+              "low_arc"
+            ],
+            [
+              1519,
+              "low_arc"
+            ],
+            [
+              1793,
+              "flying_arrow"
+            ],
+            [
+              1811,
+              "flying_arrow"
+            ],
+            [
+              1829,
+              "flying_arrow"
+            ],
+            [
+              2044,
+              "flying_arrow"
+            ],
+            [
+              2062,
+              "flying_arrow"
+            ],
+            [
+              2080,
+              "flying_arrow"
+            ],
+            [
+              2218,
+              "low_arc"
+            ]
+          ],
+          "reposition": 176,
+          "rest_idle": 56
+        },
+        "3": {
+          "first_release": 55,
+          "frames": 1294,
+          "idle_no_hazard": 197,
+          "longest_quiet": 129,
+          "max_release_gap": 392,
+          "recovery": 346,
+          "releases": [
+            [
+              2402,
+              "flying_arrow"
+            ],
+            [
+              2408,
+              "flying_arrow"
+            ],
+            [
+              2414,
+              "flying_arrow"
+            ],
+            [
+              2420,
+              "flying_arrow"
+            ],
+            [
+              2426,
+              "flying_arrow"
+            ],
+            [
+              2818,
+              "flying_arrow"
+            ],
+            [
+              2836,
+              "flying_arrow"
+            ],
+            [
+              2854,
+              "flying_arrow"
+            ],
+            [
+              3004,
+              "low_arc"
+            ],
+            [
+              3151,
+              "burst"
+            ],
+            [
+              3277,
+              "low_arc"
+            ],
+            [
+              3518,
+              "flying_arrow"
+            ],
+            [
+              3524,
+              "flying_arrow"
+            ],
+            [
+              3530,
+              "flying_arrow"
+            ],
+            [
+              3536,
+              "flying_arrow"
+            ],
+            [
+              3542,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 120,
+          "rest_idle": 77
+        }
+      },
+      "punishes": {
+        "1:low_arc": 9,
+        "2:held_arrows": 1,
+        "2:low_arc": 7,
+        "3:low_arc": 5,
+        "3:still_zone": 5
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18672180175781,
+          "d_at_84": -1,
+          "dlast": 1.33228492736816,
+          "dmax": 1.36172485351562,
+          "dmin": 1.18672180175781,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 29,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 353,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.65801239013672,
+          "d_at_84": -1,
+          "dlast": 1.14098501205444,
+          "dmax": 1.65801239013672,
+          "dmin": 0.845485508441925,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 36,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 527,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.06553721427917,
+          "d_at_84": -1,
+          "dlast": 1.40724968910217,
+          "dmax": 1.40724968910217,
+          "dmin": 1.06553721427917,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 19,
+          "max_rest": 18,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 724,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.64255714416504,
+          "d_at_84": 3.64255714416504,
+          "dlast": 2.88331508636475,
+          "dmax": 3.64279365539551,
+          "dmin": 2.73336219787598,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0.900008872151375,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1036,
+          "t_at_84": 1036
+        },
+        {
+          "d0": 3.08994054794312,
+          "d_at_84": -1,
+          "dlast": 3.08994054794312,
+          "dmax": 3.08994054794312,
+          "dmin": 3.08994054794312,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 17,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1271,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.08764159679413,
+          "d_at_84": -1,
+          "dlast": 1.45755398273468,
+          "dmax": 1.45755398273468,
+          "dmin": 1.08764159679413,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 18,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1442,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.32677471637726,
+          "d_at_84": 3.62244129180908,
+          "dlast": 3.63978242874146,
+          "dmax": 3.77263832092285,
+          "dmin": 1.26242399215698,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 110,
+          "max_rest": 103,
+          "max_walked": 103,
+          "move_m": 5.15008688718081,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1567,
+          "t_at_84": 1657
+        },
+        {
+          "d0": 3.58404850959778,
+          "d_at_84": 3.59232521057129,
+          "dlast": 3.60549211502075,
+          "dmax": 3.63995432853699,
+          "dmin": 3.57287406921387,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 48,
+          "max_rest": 48,
+          "max_walked": 120,
+          "move_m": 2.35002882778645,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1882,
+          "t_at_84": 1893
+        },
+        {
+          "d0": 2.86688184738159,
+          "d_at_84": -1,
+          "dlast": 2.86688184738159,
+          "dmax": 2.86688184738159,
+          "dmin": 2.86688184738159,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 15,
+          "max_rest": 15,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 2133,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.44449734687805,
+          "d_at_84": 3.44449734687805,
+          "dlast": 3.44449734687805,
+          "dmax": 3.44449734687805,
+          "dmin": 3.44449734687805,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 2660,
+          "t_at_84": 2660
+        },
+        {
+          "d0": 3.48319125175476,
+          "d_at_84": -1,
+          "dlast": 3.48319125175476,
+          "dmax": 3.48319125175476,
+          "dmin": 3.48319125175476,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 27,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2907,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18664836883545,
+          "d_at_84": -1,
+          "dlast": 0.6571164727211,
+          "dmax": 1.26525616645813,
+          "dmin": 0.6571164727211,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 17,
+          "max_rest": 13,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3086,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.27088606357574,
+          "d_at_84": 2.70601606369019,
+          "dlast": 2.91879653930664,
+          "dmax": 3.75299954414368,
+          "dmin": 1.27088606357574,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 129,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 5.99986634403467,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 3335,
+          "t_at_84": 3427
+        }
+      ],
+      "result": "win",
+      "route": "rematch",
+      "seconds": 60.7,
+      "seed": 1,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "jump 3.1m 0deg",
+        "miss 1.1m 6deg",
+        "miss 1.0m 180deg",
+        "jump 2.2m 0deg",
+        "miss 0.1m 158deg",
+        "miss 0.8m 170deg",
+        "miss 0.1m 133deg",
+        "hit 1.6m 6deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@6.1",
+        "held_arrows@10.0",
+        "held_arrows@14.7",
+        "still_zone@16.7",
+        "held_arrows@22.5"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "difficulty": "normal",
+      "gate_at_s": [
+        8.7,
+        15.3
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 144,
+          "frames": 393,
+          "idle_no_hazard": 78,
+          "longest_quiet": 41,
+          "max_release_gap": 153,
+          "recovery": 76,
+          "releases": [
+            [
+              272,
+              "low_arc"
+            ],
+            [
+              425,
+              "burst"
+            ],
+            [
+              503,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 37
+        },
+        "2": {
+          "first_release": 132,
+          "frames": 320,
+          "idle_no_hazard": 64,
+          "longest_quiet": 64,
+          "max_release_gap": 18,
+          "recovery": 64,
+          "releases": [
+            [
+              730,
+              "flying_arrow"
+            ],
+            [
+              748,
+              "flying_arrow"
+            ],
+            [
+              766,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 64,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 394,
+          "idle_no_hazard": 27,
+          "longest_quiet": 27,
+          "max_release_gap": 6,
+          "recovery": 88,
+          "releases": [
+            [
+              1061,
+              "flying_arrow"
+            ],
+            [
+              1067,
+              "flying_arrow"
+            ],
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 27
+        }
+      },
+      "punishes": {
+        "1:low_arc": 3,
+        "2:held_arrows": 2,
+        "3:still_zone": 4
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.895294189453125,
+          "d_at_84": -1,
+          "dlast": 0.895294189453125,
+          "dmax": 0.895294189453125,
+          "dmin": 0.895294189453125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 37,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 329,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.93972778320312,
+          "d_at_84": 2.07696533203125,
+          "dlast": 2.32685852050781,
+          "dmax": 2.43492126464844,
+          "dmin": 1.78652954101562,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 64,
+          "max_rest": 50,
+          "max_walked": 120,
+          "move_m": 2.45014953613281,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 819,
+          "t_at_84": 835
+        },
+        {
+          "d0": 2.26141357421875,
+          "d_at_84": 2.26141357421875,
+          "dlast": 1.6533203125,
+          "dmax": 2.26141357421875,
+          "dmin": 1.6533203125,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 27,
+          "max_rest": 24,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 1322,
+          "t_at_84": 1322
+        }
+      ],
+      "result": "win",
+      "route": "campaign",
+      "seconds": 23.3,
+      "seed": 1,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.8m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 7,
+        "hit": 1
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "burst+low_arc@5.8",
+        "held_arrows@10.2",
+        "held_arrows@15.0",
+        "still_zone@16.9",
+        "held_arrows@22.7"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "hit"
+      ],
+      "damage_by_attack": {
+        "garden_arrow": {
+          "damage": 13.8,
+          "hits": 1
+        },
+        "garden_burst": {
+          "damage": 18.4,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "1:garden_burst:hit": 1,
+        "3:garden_arrow:hit": 1
+      },
+      "defence": false,
+      "difficulty": "normal",
+      "gate_at_s": [
+        8.9,
+        15.5
+      ],
+      "issen": {},
+      "outcomes": {
+        "hit": 2
+      },
+      "phase": 3,
+      "player_health": 87.8,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 134,
+          "frames": 404,
+          "idle_no_hazard": 72,
+          "longest_quiet": 41,
+          "max_release_gap": 138,
+          "recovery": 110,
+          "releases": [
+            [
+              262,
+              "low_arc"
+            ],
+            [
+              400,
+              "burst"
+            ],
+            [
+              476,
+              "low_arc"
+            ]
+          ],
+          "reposition": 41,
+          "rest_idle": 31
+        },
+        "2": {
+          "first_release": 131,
+          "frames": 321,
+          "idle_no_hazard": 72,
+          "longest_quiet": 72,
+          "max_release_gap": 18,
+          "recovery": 75,
+          "releases": [
+            [
+              740,
+              "flying_arrow"
+            ],
+            [
+              758,
+              "flying_arrow"
+            ],
+            [
+              776,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 72,
+          "rest_idle": 0
+        },
+        "3": {
+          "first_release": 61,
+          "frames": 386,
+          "idle_no_hazard": 29,
+          "longest_quiet": 29,
+          "max_release_gap": 6,
+          "recovery": 71,
+          "releases": [
+            [
+              1073,
+              "flying_arrow"
+            ],
+            [
+              1079,
+              "flying_arrow"
+            ],
+            [
+              1085,
+              "flying_arrow"
+            ],
+            [
+              1091,
+              "flying_arrow"
+            ],
+            [
+              1097,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 0,
+          "rest_idle": 29
+        }
+      },
+      "punishes": {
+        "1:low_arc": 5,
+        "2:held_arrows": 3,
+        "3:still_zone": 2
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.39166259765625,
+          "d_at_84": -1,
+          "dlast": 3.57174682617188,
+          "dmax": 8.39166259765625,
+          "dmin": 3.57174682617188,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 42,
+          "move_m": 2.0001220703125,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.895294189453125,
+          "d_at_84": -1,
+          "dlast": 0.895294189453125,
+          "dmax": 0.895294189453125,
+          "dmin": 0.895294189453125,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 31,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 315,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.71725463867188,
+          "d_at_84": 1.76446533203125,
+          "dlast": 2.35684204101562,
+          "dmax": 2.41812133789062,
+          "dmin": 1.50277709960938,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 72,
+          "max_rest": 58,
+          "max_walked": 120,
+          "move_m": 2.85017395019531,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 829,
+          "t_at_84": 853
+        },
+        {
+          "d0": 2.24568176269531,
+          "d_at_84": 2.24568176269531,
+          "dlast": 1.63758850097656,
+          "dmax": 2.24568176269531,
+          "dmin": 1.63758850097656,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 29,
+          "max_rest": 26,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 1334,
+          "t_at_84": 1334
+        }
+      ],
+      "result": "win",
+      "route": "rematch",
+      "seconds": 23.3,
+      "seed": 2,
+      "style": "press",
+      "sweeps": [
+        "miss 0.9m 0deg",
+        "miss 0.9m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 21,
+        "wall": 1
+      },
+      "attacks": [
+        "low_arc@2.9",
+        "burst+low_arc@6.0",
+        "held_arrows@10.8",
+        "held_arrows@15.2",
+        "held_arrows@19.6",
+        "low_arc@23.8",
+        "still_zone@28.1",
+        "held_arrows@33.9",
+        "low_arc@38.4",
+        "burst+low_arc@41.0",
+        "still_zone@46.7",
+        "low_arc@52.6"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "miss",
+        "perfect_guard"
+      ],
+      "damage_by_attack": {
+        "garden_low_arc": {
+          "damage": 11.04,
+          "hits": 1
+        }
+      },
+      "damage_phase": {
+        "3:garden_burst:perfect_guard": 1,
+        "3:garden_low_arc:hit": 1
+      },
+      "defence": true,
+      "difficulty": "story",
+      "gate_at_s": [
+        9.4,
+        26.8
+      ],
+      "issen": {
+        "issen_true": 2
+      },
+      "outcomes": {
+        "hit": 1,
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 108.96,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 139,
+          "frames": 438,
+          "idle_no_hazard": 79,
+          "longest_quiet": 42,
+          "max_release_gap": 150,
+          "recovery": 145,
+          "releases": [
+            [
+              267,
+              "low_arc"
+            ],
+            [
+              417,
+              "burst"
+            ],
+            [
+              477,
+              "low_arc"
+            ]
+          ],
+          "reposition": 42,
+          "rest_idle": 37
+        },
+        "2": {
+          "first_release": 141,
+          "frames": 958,
+          "idle_no_hazard": 89,
+          "longest_quiet": 40,
+          "max_release_gap": 240,
+          "recovery": 287,
+          "releases": [
+            [
+              789,
+              "flying_arrow"
+            ],
+            [
+              807,
+              "flying_arrow"
+            ],
+            [
+              825,
+              "flying_arrow"
+            ],
+            [
+              1051,
+              "flying_arrow"
+            ],
+            [
+              1069,
+              "flying_arrow"
+            ],
+            [
+              1087,
+              "flying_arrow"
+            ],
+            [
+              1327,
+              "flying_arrow"
+            ],
+            [
+              1345,
+              "flying_arrow"
+            ],
+            [
+              1363,
+              "flying_arrow"
+            ]
+          ],
+          "reposition": 71,
+          "rest_idle": 18
+        },
+        "3": {
+          "first_release": 65,
+          "frames": 1667,
+          "idle_no_hazard": 225,
+          "longest_quiet": 129,
+          "max_release_gap": 422,
+          "recovery": 447,
+          "releases": [
+            [
+              1748,
+              "flying_arrow"
+            ],
+            [
+              1754,
+              "flying_arrow"
+            ],
+            [
+              1760,
+              "flying_arrow"
+            ],
+            [
+              1766,
+              "flying_arrow"
+            ],
+            [
+              1772,
+              "flying_arrow"
+            ],
+            [
+              2194,
+              "flying_arrow"
+            ],
+            [
+              2212,
+              "flying_arrow"
+            ],
+            [
+              2230,
+              "flying_arrow"
+            ],
+            [
+              2367,
+              "low_arc"
+            ],
+            [
+              2517,
+              "burst"
+            ],
+            [
+              2602,
+              "low_arc"
+            ],
+            [
+              2866,
+              "flying_arrow"
+            ],
+            [
+              2872,
+              "flying_arrow"
+            ],
+            [
+              2878,
+              "flying_arrow"
+            ],
+            [
+              2884,
+              "flying_arrow"
+            ],
+            [
+              2890,
+              "flying_arrow"
+            ],
+            [
+              3296,
+              "low_arc"
+            ]
+          ],
+          "reposition": 128,
+          "rest_idle": 97
+        }
+      },
+      "punishes": {
+        "1:low_arc": 7,
+        "2:held_arrows": 2,
+        "2:low_arc": 3,
+        "3:low_arc": 4,
+        "3:still_zone": 3
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.40167236328125,
+          "d_at_84": -1,
+          "dlast": 3.66029357910156,
+          "dmax": 8.40167236328125,
+          "dmin": 3.66029357910156,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 42,
+          "max_rest": 42,
+          "max_walked": 43,
+          "move_m": 1.84492492675781,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.070556640625,
+          "d_at_84": -1,
+          "dlast": 0.4384765625,
+          "dmax": 0.4384765625,
+          "dmin": 0.070556640625,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 37,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 322,
+          "t_at_84": -1
+        },
+        {
+          "d0": 2.94861841201782,
+          "d_at_84": 2.94861841201782,
+          "dlast": 2.83460831642151,
+          "dmax": 3.64096665382385,
+          "dmin": 2.83460831642151,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 35,
+          "max_rest": 35,
+          "max_walked": 120,
+          "move_m": 1.44002287089825,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 878,
+          "t_at_84": 878
+        },
+        {
+          "d0": 3.61861681938171,
+          "d_at_84": 3.64511346817017,
+          "dlast": 3.60511016845703,
+          "dmax": 3.64511346817017,
+          "dmin": 3.58435583114624,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 40,
+          "max_rest": 40,
+          "max_walked": 120,
+          "move_m": 1.66499421745539,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1140,
+          "t_at_84": 1141
+        },
+        {
+          "d0": 3.0675892829895,
+          "d_at_84": -1,
+          "dlast": 3.0675892829895,
+          "dmax": 3.0675892829895,
+          "dmin": 3.0675892829895,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 14,
+          "max_rest": 14,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1412,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.49505829811096,
+          "d_at_84": 3.49505829811096,
+          "dlast": 3.49505829811096,
+          "dmax": 3.49505829811096,
+          "dmin": 3.49505829811096,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 17,
+          "max_rest": 17,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "held_arrows",
+          "start": 2015,
+          "t_at_84": 2015
+        },
+        {
+          "d0": 3.02840733528137,
+          "d_at_84": -1,
+          "dlast": 3.02840733528137,
+          "dmax": 3.02840733528137,
+          "dmin": 3.02840733528137,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 19,
+          "max_rest": 19,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2283,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.52361595630646,
+          "d_at_84": -1,
+          "dlast": 0.680095314979553,
+          "dmax": 1.5484493970871,
+          "dmin": 0.671815991401672,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 34,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 2425,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.14545118808746,
+          "d_at_84": 2.81737399101257,
+          "dlast": 2.85651731491089,
+          "dmax": 2.90131974220276,
+          "dmin": 0.725784361362457,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 129,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 5.39993291348219,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 2673,
+          "t_at_84": 2765
+        },
+        {
+          "d0": 3.0711989402771,
+          "d_at_84": -1,
+          "dlast": 3.0711989402771,
+          "dmax": 3.0711989402771,
+          "dmin": 3.0711989402771,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 26,
+          "max_rest": 26,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3133,
+          "t_at_84": -1
+        }
+      ],
+      "result": "win",
+      "route": "campaign",
+      "seconds": 55.9,
+      "seed": 2,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.1m 0deg",
+        "miss 0.7m 180deg",
+        "miss 0.6m 37deg",
+        "hit 1.7m 27deg",
+        "miss 1.1m 14deg",
+        "jump 3.1m 0deg",
+        "jump 3.1m 0deg"
+      ],
+      "weapon": "katana"
+    },
+    {
+      "arrows": {
+        "cleared": 1,
+        "expired": 32,
+        "wall": 6
+      },
+      "attacks": [
+        "low_arc@2.8",
+        "low_arc@6.0",
+        "low_arc@8.7",
+        "held_arrows@11.7",
+        "held_arrows@15.7",
+        "low_arc@19.3",
+        "burst+low_arc@21.4",
+        "held_arrows@25.9",
+        "held_arrows@29.8",
+        "low_arc@33.2",
+        "burst+low_arc@35.6",
+        "held_arrows@41.1",
+        "held_arrows@45.2",
+        "low_arc@49.3",
+        "still_zone@52.0",
+        "low_arc@57.5",
+        "still_zone@61.1",
+        "low_arc@66.7",
+        "still_zone@70.8",
+        "still_zone@76.6",
+        "low_arc@82.2",
+        "burst+low_arc@84.3"
+      ],
+      "boss_health": 0,
+      "bursts": [
+        "perfect_guard",
+        "miss",
+        "miss"
+      ],
+      "damage_by_attack": {},
+      "damage_phase": {
+        "2:garden_burst:perfect_guard": 1
+      },
+      "defence": true,
+      "difficulty": "hard",
+      "gate_at_s": [
+        10.3,
+        50.1
+      ],
+      "issen": {
+        "issen_true": 6
+      },
+      "outcomes": {
+        "perfect_guard": 1
+      },
+      "phase": 3,
+      "player_health": 120,
+      "player_max": 120,
+      "pressure_by_phase": {
+        "1": {
+          "first_release": 114,
+          "frames": 491,
+          "idle_no_hazard": 112,
+          "longest_quiet": 39,
+          "max_release_gap": 166,
+          "recovery": 209,
+          "releases": [
+            [
+              242,
+              "low_arc"
+            ],
+            [
+              406,
+              "low_arc"
+            ],
+            [
+              572,
+              "low_arc"
+            ]
+          ],
+          "reposition": 39,
+          "rest_idle": 73
+        },
+        "2": {
+          "first_release": 111,
+          "frames": 2310,
+          "idle_no_hazard": 476,
+          "longest_quiet": 124,
+          "max_release_gap": 418,
+          "recovery": 485,
+          "releases": [
+            [
+              810,
+              "flying_arrow"
+            ],
+            [
+              828,
+              "flying_arrow"
+            ],
+            [
+              846,
+              "flying_arrow"
+            ],
+            [
+              1053,
+              "flying_arrow"
+            ],
+            [
+              1071,
+              "flying_arrow"
+            ],
+            [
+              1089,
+              "flying_arrow"
+            ],
+            [
+              1208,
+              "low_arc"
+            ],
+            [
+              1328,
+              "burst"
+            ],
+            [
+              1394,
+              "low_arc"
+            ],
+            [
+              1662,
+              "flying_arrow"
+            ],
+            [
+              1680,
+              "flying_arrow"
+            ],
+            [
+              1698,
+              "flying_arrow"
+            ],
+            [
+              1890,
+              "flying_arrow"
+            ],
+            [
+              1908,
+              "flying_arrow"
+            ],
+            [
+              1926,
+              "flying_arrow"
+            ],
+            [
+              2057,
+              "low_arc"
+            ],
+            [
+              2179,
+              "burst"
+            ],
+            [
+              2597,
+              "flying_arrow"
+            ],
+            [
+              2615,
+              "flying_arrow"
+            ],
+            [
+              2633,
+              "flying_arrow"
+            ],
+            [
+              2846,
+              "flying_arrow"
+            ],
+            [
+              2864,
+              "flying_arrow"
+            ],
+            [
+              2882,
+              "flying_arrow"
+            ],
+            [
+              3005,
+              "low_arc"
+            ]
+          ],
+          "reposition": 356,
+          "rest_idle": 120
+        },
+        "3": {
+          "first_release": 51,
+          "frames": 2128,
+          "idle_no_hazard": 359,
+          "longest_quiet": 129,
+          "max_release_gap": 331,
+          "recovery": 475,
+          "releases": [
+            [
+              3168,
+              "flying_arrow"
+            ],
+            [
+              3174,
+              "flying_arrow"
+            ],
+            [
+              3180,
+              "flying_arrow"
+            ],
+            [
+              3186,
+              "flying_arrow"
+            ],
+            [
+              3192,
+              "flying_arrow"
+            ],
+            [
+              3497,
+              "low_arc"
+            ],
+            [
+              3720,
+              "flying_arrow"
+            ],
+            [
+              3726,
+              "flying_arrow"
+            ],
+            [
+              3732,
+              "flying_arrow"
+            ],
+            [
+              3738,
+              "flying_arrow"
+            ],
+            [
+              3744,
+              "flying_arrow"
+            ],
+            [
+              4052,
+              "low_arc"
+            ],
+            [
+              4301,
+              "flying_arrow"
+            ],
+            [
+              4307,
+              "flying_arrow"
+            ],
+            [
+              4313,
+              "flying_arrow"
+            ],
+            [
+              4319,
+              "flying_arrow"
+            ],
+            [
+              4325,
+              "flying_arrow"
+            ],
+            [
+              4646,
+              "flying_arrow"
+            ],
+            [
+              4652,
+              "flying_arrow"
+            ],
+            [
+              4658,
+              "flying_arrow"
+            ],
+            [
+              4664,
+              "flying_arrow"
+            ],
+            [
+              4670,
+              "flying_arrow"
+            ],
+            [
+              5001,
+              "low_arc"
+            ],
+            [
+              5105,
+              "burst"
+            ],
+            [
+              5152,
+              "low_arc"
+            ]
+          ],
+          "reposition": 256,
+          "rest_idle": 103
+        }
+      },
+      "punishes": {
+        "1:low_arc": 10,
+        "2:held_arrows": 1,
+        "2:low_arc": 8,
+        "3:low_arc": 8,
+        "3:still_zone": 1
+      },
+      "quiet_episodes": [
+        {
+          "d0": 8.38168334960938,
+          "d_at_84": -1,
+          "dlast": 3.62548828125,
+          "dmax": 8.38168334960938,
+          "dmin": 3.62548828125,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 39,
+          "max_rest": 39,
+          "max_walked": 40,
+          "move_m": 2.0897216796875,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 130,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18672180175781,
+          "d_at_84": -1,
+          "dlast": 2.05999755859375,
+          "dmax": 2.05999755859375,
+          "dmin": 1.18672180175781,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 34,
+          "max_rest": 25,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 327,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18672180175781,
+          "d_at_84": -1,
+          "dlast": 1.78565979003906,
+          "dmax": 1.78565979003906,
+          "dmin": 1.18672180175781,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 36,
+          "max_rest": 27,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 485,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.13346862792969,
+          "d_at_84": -1,
+          "dlast": 1.17945861816406,
+          "dmax": 1.17945861816406,
+          "dmin": 1.13346862792969,
+          "end_attack": "",
+          "end_state": "gate",
+          "frames": 3,
+          "max_rest": 2,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 1,
+          "plan": "low_arc",
+          "start": 617,
+          "t_at_84": -1
+        },
+        {
+          "d0": 2.96932196617126,
+          "d_at_84": 2.67629051208496,
+          "dlast": 3.58001947402954,
+          "dmax": 3.58001947402954,
+          "dmin": 2.65511059761047,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 44,
+          "max_rest": 44,
+          "max_walked": 120,
+          "move_m": 2.36498000472784,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 899,
+          "t_at_84": 906
+        },
+        {
+          "d0": 2.88730597496033,
+          "d_at_84": -1,
+          "dlast": 2.88730597496033,
+          "dmax": 2.88730597496033,
+          "dmin": 2.88730597496033,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 17,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1142,
+          "t_at_84": -1
+        },
+        {
+          "d0": 0.694710850715637,
+          "d_at_84": -1,
+          "dlast": 0.914627850055695,
+          "dmax": 0.914627850055695,
+          "dmin": 0.694710850715637,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 26,
+          "max_rest": 17,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1258,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.62092053890228,
+          "d_at_84": 3.60267686843872,
+          "dlast": 3.59527564048767,
+          "dmax": 3.69130682945251,
+          "dmin": 1.62092053890228,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 124,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.59996645525098,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1433,
+          "t_at_84": 1520
+        },
+        {
+          "d0": 3.92088866233826,
+          "d_at_84": 3.47729420661926,
+          "dlast": 3.6501579284668,
+          "dmax": 3.92088866233826,
+          "dmin": 2.59297657012939,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 41,
+          "max_rest": 41,
+          "max_walked": 116,
+          "move_m": 2.19998301193118,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 1746,
+          "t_at_84": 1754
+        },
+        {
+          "d0": 2.95139217376709,
+          "d_at_84": -1,
+          "dlast": 2.95139217376709,
+          "dmax": 2.95139217376709,
+          "dmin": 2.95139217376709,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 15,
+          "max_rest": 15,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 1979,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.30497992038727,
+          "d_at_84": -1,
+          "dlast": 1.04133021831512,
+          "dmax": 1.30497992038727,
+          "dmin": 0.757094264030457,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 33,
+          "max_rest": 24,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 2102,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.18665456771851,
+          "d_at_84": 3.59747886657715,
+          "dlast": 3.59284234046936,
+          "dmax": 3.78615665435791,
+          "dmin": 1.18665456771851,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 124,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.60009329766035,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 2343,
+          "t_at_84": 2430
+        },
+        {
+          "d0": 3.59860730171204,
+          "d_at_84": 3.59860730171204,
+          "dlast": 3.00690937042236,
+          "dmax": 3.62156963348389,
+          "dmin": 3.00690937042236,
+          "end_attack": "held_arrows",
+          "end_state": "windup:held_arrows",
+          "frames": 28,
+          "max_rest": 28,
+          "max_walked": 120,
+          "move_m": 1.4849755987525,
+          "phase": 2,
+          "plan": "held_arrows",
+          "start": 2686,
+          "t_at_84": 2686
+        },
+        {
+          "d0": 3.04120755195618,
+          "d_at_84": -1,
+          "dlast": 3.04120755195618,
+          "dmax": 3.04120755195618,
+          "dmin": 3.04120755195618,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 24,
+          "max_rest": 24,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 2,
+          "plan": "low_arc",
+          "start": 2935,
+          "t_at_84": -1
+        },
+        {
+          "d0": 3.54906892776489,
+          "d_at_84": -1,
+          "dlast": 3.54906892776489,
+          "dmax": 3.54906892776489,
+          "dmin": 3.54906892776489,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 17,
+          "max_rest": 17,
+          "max_walked": 22,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3435,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.58393239974976,
+          "d_at_84": 3.61648845672607,
+          "dlast": 3.58812355995178,
+          "dmax": 3.78642463684082,
+          "dmin": 1.55394947528839,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 129,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.60000879690051,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 3541,
+          "t_at_84": 3633
+        },
+        {
+          "d0": 3.08121299743652,
+          "d_at_84": -1,
+          "dlast": 3.08121299743652,
+          "dmax": 3.08121299743652,
+          "dmin": 3.08121299743652,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 16,
+          "max_rest": 16,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 3987,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.08773481845856,
+          "d_at_84": 3.65796113014221,
+          "dlast": 3.60770916938782,
+          "dmax": 3.76060271263123,
+          "dmin": 1.08773481845856,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 124,
+          "max_rest": 120,
+          "max_walked": 120,
+          "move_m": 6.60003776103258,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 4127,
+          "t_at_84": 4214
+        },
+        {
+          "d0": 3.09841752052307,
+          "d_at_84": 3.09841752052307,
+          "dlast": 3.09841752052307,
+          "dmax": 3.09841752052307,
+          "dmin": 3.09841752052307,
+          "end_attack": "still_zone",
+          "end_state": "windup:still_zone",
+          "frames": 28,
+          "max_rest": 28,
+          "max_walked": 120,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "still_zone",
+          "start": 4568,
+          "t_at_84": 4568
+        },
+        {
+          "d0": 3.05163383483887,
+          "d_at_84": -1,
+          "dlast": 3.05163383483887,
+          "dmax": 3.05163383483887,
+          "dmin": 3.05163383483887,
+          "end_attack": "low_arc",
+          "end_state": "windup:low_arc",
+          "frames": 22,
+          "max_rest": 22,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 4913,
+          "t_at_84": -1
+        },
+        {
+          "d0": 1.69955658912659,
+          "d_at_84": -1,
+          "dlast": 1.14078426361084,
+          "dmax": 1.74884963035583,
+          "dmin": 1.14078426361084,
+          "end_attack": "low_arc",
+          "end_state": "burst:low_arc",
+          "frames": 17,
+          "max_rest": 13,
+          "max_walked": 0,
+          "move_m": 0,
+          "phase": 3,
+          "plan": "low_arc",
+          "start": 5044,
+          "t_at_84": -1
+        }
+      ],
+      "result": "win",
+      "route": "rematch",
+      "seconds": 87.4,
+      "seed": 1,
+      "style": "cautious",
+      "sweeps": [
+        "miss 0.9m 180deg",
+        "miss 0.2m 0deg",
+        "miss 1.2m 0deg",
+        "miss 1.3m 10deg",
+        "jump 3.4m 0deg",
+        "jump 3.0m 0deg",
+        "miss 0.9m 163deg",
+        "miss 0.1m 179deg",
+        "jump 3.5m 0deg",
+        "miss 0.2m 13deg",
+        "jump 3.1m 0deg",
+        "miss 0.7m 177deg"
+      ],
+      "weapon": "katana"
+    }
+  ]
+}
