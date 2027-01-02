@@ -1,10 +1,13 @@
 extends SmokeBase
 const Field := preload("res://game/campaign/veyr/encounter_field.gd")
 const Watch := preload("res://game/campaign/veyr/art/ash_watch.tscn")
-const Look := preload("res://game/campaign/veyr/art/ash_watch_look.gd")
 const Stock := preload("res://game/enemy/grunt.tscn")
-const Donor := preload("res://game/enemy/models/baked/guard.scn")
-const Knight := preload("res://game/characters/models/third_party/kaykit_adventurers/Knight.glb")
+const GUARD := preload("res://game/enemy/models/baked/guard.scn")
+const SHIELD := preload("res://game/enemy/models/baked/shield.scn")
+const HAMMER := preload("res://game/enemy/models/baked/hammer.scn")
+const SHARED_SHIELD := preload("res://game/campaign/veyr/logic/shield.tscn")
+const SHARED_HEAVY := preload("res://game/campaign/veyr/logic/heavy.tscn")
+const BOSS := preload("res://game/campaign/veyr/logic/boss.tscn")
 const Run := preload("res://game/campaign/veyr/logic/run.gd")
 
 func _run() -> void:
@@ -41,11 +44,11 @@ func _run() -> void:
 					selected.append(actor.id)
 		_check(selected == expected_ids[map_id] and authored_g == expected_ids[map_id],
 			"map %d exact authored watch IDs (%d), no non-G replacement" % [map_id, selected.size()])
-	_check(scoped and unchanged_non_g > 0 and caster_exception == ["Veyr.A1.01", "Veyr.A2.03", "Veyr.A4.02", "Veyr.05a.01", "Veyr.05c.03", "Veyr.05e.02", "Veyr.K.03"], "every authored non-G scene unchanged except exactly seven approved C IDs")
+	_check(scoped and unchanged_non_g > 0 and caster_exception == ["Veyr.A1.01", "Veyr.A2.03", "Veyr.A4.02", "Veyr.05a.01", "Veyr.05c.03", "Veyr.05e.02", "Veyr.K.03"], "role selection unchanged, including exactly seven reviewed skeleton C IDs")
 	_check(Field.scene_key("future_group", "G") == "G"
 		and Field.scene_key("B2", "S") == "S" and Field.scene_key("future_group", "C") == "C" and Field.scene_key("K", "C") == Field.CASTER_PILOT
 		and Field.scene_key("05c", "A") == "A" and Field.scene_key("04c", "H") == "H"
-		and Field.scene_key("06", "V") == "V", "future and non-G actors stay stock, including mixed roles")
+		and Field.scene_key("06", "V") == "V", "stable semantic keys for future and mixed roles")
 	_check(Field.SCENES.G == Stock.resource_path and Field.PREWARM == ["A", "S", "H"]
 		and not Field.PREWARM.has(Field.WATCH) and not Field.PREWARM.has("G"),
 		"shared stock G scene, Veyr field prewarm list and watch lazy policy unchanged")
@@ -58,82 +61,39 @@ func _run() -> void:
 	var bb := b.hurtbox.get_node("CollisionShape3D") as CollisionShape3D
 	_check(a.receiver.get_script() == b.receiver.get_script() and a.receiver.team_id == b.receiver.team_id and a.receiver.health == b.receiver.health and a.receiver.max_health == b.receiver.max_health, "original HP/receiver/ordinary team")
 	_check(a.hurtbox.position == b.hurtbox.position and a.hurtbox.collision_layer == b.hurtbox.collision_layer and a.hurtbox.collision_mask == b.hurtbox.collision_mask and aa.shape == bb.shape, "original hit geometry/layers")
-	_check(a.model.model == Donor and a.model.looks == null and a.model.main_hand == null and a.model.off_hand == null and a.model.skeleton.get_bone_count() == 65, "one existing rig, no added weapon mount")
-	_check(a.model.clip_set == &"melee" and a.model.rig == AshEnemyAnimator.RIG_UAL and a.model.animation_player.has_animation(&"Sword_Attack") and a.model.animation_player.has_animation(&"Sword_Finishing_Cut"), "native melee clip table, not shield/bash")
-	var donor := Donor.instantiate() as Node3D
-	var sk := donor.find_child("Skeleton3D",true,false) as Skeleton3D
-	var knight := Knight.instantiate() as Node3D
-	var shield := knight.find_child("Round_Shield",true,false) as MeshInstance3D
-	var expected := 0
-	for s in shield.mesh.get_surface_count():
-		expected += shield.mesh.surface_get_array_index_len(s)
-	var removed := 0
-	var colored := 0
-	var preserved := true
-	var mixed := false
-	var sword_faces := 0
-	var left_near := 0
-	var normal_delta := 0.0
-	var sword_dye_diff := 0
-	var left_near_bones: Dictionary = {}
-	for source: MeshInstance3D in sk.find_children("*","MeshInstance3D",true,false):
-		var current := a.model.skeleton.find_child(String(source.name),true,false) as MeshInstance3D
-		if current == null or current.mesh.get_surface_count() != source.mesh.get_surface_count():
-			preserved = false
-			continue
-		for s in source.mesh.get_surface_count():
-			var before := source.mesh.surface_get_arrays(s)
-			var after := current.mesh.surface_get_arrays(s)
-			for key: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
-				preserved = preserved and before[key] == after[key]
-			# Godot octahedrally repacks the unit normal when rebuilding an ArrayMesh.
-			var normals: PackedVector3Array = before[Mesh.ARRAY_NORMAL]
-			var rebuilt: PackedVector3Array = after[Mesh.ARRAY_NORMAL]
-			for i in normals.size():
-				normal_delta = maxf(normal_delta, normals[i].distance_to(rebuilt[i]))
-			if before[Mesh.ARRAY_COLOR] != after[Mesh.ARRAY_COLOR]:
-				colored += 1
-			var kept := PackedInt32Array()
-			var idx: PackedInt32Array = before[Mesh.ARRAY_INDEX]
-			var bones: PackedInt32Array = before[Mesh.ARRAY_BONES]
-			var weights: PackedFloat32Array = before[Mesh.ARRAY_WEIGHTS]
-			var vertices: PackedVector3Array = before[Mesh.ARRAY_VERTEX]
-			var dyes: PackedColorArray = before[Mesh.ARRAY_COLOR]
-			var after_dyes: PackedColorArray = after[Mesh.ARRAY_COLOR]
-			@warning_ignore("integer_division")
-			var stride: int = bones.size()/vertices.size()
-			var hand_r := sk.find_bone(&"hand_r")
-			var hand_l := sk.find_bone(&"hand_l")
-			for i in range(0,idx.size(),3):
-				var count := 0
-				var rigid_sword := true
-				for j in 3:
-					var k := idx[i+j]
-					count += int(Look.is_buckler(before,k,source.skin,sk))
-					var bind := bones[k*stride]
-					var bone_name := source.skin.get_bind_name(bind)
-					var is_right := bone_name == &"hand_r" if bone_name != &"" else source.skin.get_bind_bone(bind) == hand_r
-					if vertices[k].distance_to(sk.get_bone_global_rest(hand_l).origin) < 0.2 and not Look.is_buckler(before,k,source.skin,sk):
-						left_near += 1
-						left_near_bones[bone_name] = int(left_near_bones.get(bone_name,0))+1
-					rigid_sword = rigid_sword and is_right and weights[k*stride] > 0.999 and dyes[k].a < 0.5 and vertices[k].distance_to(sk.get_bone_global_rest(hand_r).origin) > 0.2
-				if count == 3:
-					removed += 3
-				else:
-					mixed = mixed or count > 0
-					kept.append_array(PackedInt32Array([idx[i],idx[i+1],idx[i+2]]))
-				if rigid_sword:
-					sword_faces+=1
-					for j in 3:
-						if dyes[idx[i+j]] != after_dyes[idx[i+j]]:
-							sword_dye_diff += 1
-							preserved = false
-			preserved = preserved and kept == after[Mesh.ARRAY_INDEX]
-	print("ASH_WATCH_NORMAL max_delta=",normal_delta," left_near_bones=",left_near_bones," sword_dye_diff=",sword_dye_diff)
-	print("ASH_WATCH_MESH indices=",removed," expected=",expected," mixed=",mixed," retained=",preserved," recolored_surfaces=",colored," sword_faces=",sword_faces," left_near_indices=",left_near)
-	donor.free(); knight.free()
-	_check(expected > 0 and removed == expected and not mixed, "all and only the real source buckler triangles removed (%d indices == %d authored Knight indices); no mixed hands" % [removed, expected])
-	_check(preserved and normal_delta < 0.001 and colored > 0 and sword_faces > 0 and left_near > 0, "exact retained vertex/UV/skin/index and sword colors (%d sword faces), left-palm-adjacent indexed geometry (%d corners), bounded normal repack; iron dyed" % [sword_faces,left_near])
+	_check(a.model.looks == null and a.model.main_hand == null and a.model.off_hand == null,
+		"G never gains a shield or extra weapon mount")
+	_body_contract(a.model, GUARD, &"melee", "G")
+	for role: String in ["S", "H"]:
+		var shared: PackedScene = SHARED_SHIELD if role == "S" else SHARED_HEAVY
+		var variant := load(Field.SCENES[role]) as PackedScene
+		_check(variant != shared and variant.resource_path.begins_with("res://game/campaign/veyr/art/"),
+			"%s uses a local wrapper; shared chapters keep original scenes" % role)
+		var local := variant.instantiate() as AshElite
+		var control := shared.instantiate() as AshElite
+		root.add_child(local); local.set_physics_process(false)
+		root.add_child(control); control.set_physics_process(false)
+		var target := local.get_node("Hurtbox") as Area3D
+		var stock := control.get_node("Hurtbox") as Area3D
+		var hit := local.get_node("HitReceiver") as HitReceiver
+		var stock_hit := control.get_node("HitReceiver") as HitReceiver
+		_check(local.get_script() == control.get_script() and hit.get_script() == stock_hit.get_script()
+			and hit.max_health == stock_hit.max_health and hit.health == stock_hit.health and hit.team_id == stock_hit.team_id
+			and target.transform == stock.transform and target.collision_mask == stock.collision_mask
+			and target.collision_layer == stock.collision_layer
+			and (target.get_node("CollisionShape3D") as CollisionShape3D).shape == (stock.get_node("CollisionShape3D") as CollisionShape3D).shape
+			and local.state == control.state and local.attacks_started == control.attacks_started,
+			"%s original AI, HP, receiver, hurt geometry and starting state" % role)
+		_check(local.model.model == control.model.model and local.model.model_scale == control.model.model_scale,
+			"%s same rig and scale, local visual change only" % role)
+		_body_contract(local.model, SHIELD if role == "S" else HAMMER, &"shield" if role == "S" else &"melee", role)
+		if role == "S":
+			_check(local.has_node("Body/WeirShieldPlate") and local.model.skeleton.has_node("ShieldArm")
+				and local.model.animation_player.has_animation(&"Punch_Jab"), "tower plate, hand IK and bash clip remain")
+		else:
+			_check(local.has_node("HammerFan"), "hammer fan telegraph still exists")
+	_check(Field.SCENES.V == BOSS.resource_path and Field.SCENES.A == "res://game/enemy/assassin/assassin.tscn",
+		"Varkhan and existing stock skeleton Rogue were not replaced")
 	# Three G actors spawn simultaneously in 04a/04b. The local pool must
 	# deliver three different live bodies, then return exactly the recycled one.
 	var pool := AshEnemyPool.new(root)
@@ -152,3 +112,73 @@ func _run() -> void:
 	_check(again == w2 and again != w and again != w3 and pool.free_count(Stock) == 0,
 		"watch recycles only the released instance, not a current watch or stock G")
 	_finish("VEYR_ASH_WATCH")
+
+
+## Inspect actual model geometry rather than a resource name or tint. Human heads/cloth
+## use textured surfaces. The replacement has no such surface and has actual skull-bound
+## projections to each side. The weapon is still the original exact triangles in the hand.
+func _body_contract(model: AshEnemyModel, donor: PackedScene, clips: StringName, role: String) -> void:
+	var original := donor.instantiate()
+	var src := original.find_child("Skeleton3D", true, false) as Skeleton3D
+	var rig := model.skeleton
+	var same_rest := rig.get_bone_count() == 65 and src.get_bone_count() == 65
+	for i in mini(rig.get_bone_count(), src.get_bone_count()):
+		same_rest = same_rest and rig.get_bone_name(i) == src.get_bone_name(i) and rig.get_bone_rest(i) == src.get_bone_rest(i)
+	_check(same_rest and model.rig == AshEnemyAnimator.RIG_UAL and model.clip_set == clips
+		and model.animation_player.has_animation(&"Sword_Attack") and model.animation_player.has_animation(&"Sword_Finishing_Cut"),
+		"%s same UAL skeleton, bone rests and native attack clips" % role)
+	var before := src.get_node("Body") as MeshInstance3D
+	var after := rig.get_node("Body") as MeshInstance3D
+	var old_weapon := _weapon_geometry(before)
+	_check(not old_weapon.is_empty() and old_weapon == _weapon_geometry(after), "%s hand-held weapon triangles, pose and colors retained" % role)
+	var head := rig.find_bone("Head")
+	var anchor := rig.get_bone_global_rest(head).origin
+	var left := false
+	var right := false
+	var solid := true
+	var skin_names := {}
+	for s in after.mesh.get_surface_count():
+		var arrays := after.mesh.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var skin: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for i in points.size():
+			var name := after.skin.get_bind_name(skin[i * 4])
+			solid = solid and colors[i].a < 0.5
+			if weights[i*4] > .99:
+				skin_names[name] = true
+				if name == &"Head":
+					var off := points[i] - anchor
+					left = left or (off.x < -.22 and off.y > .15)
+					right = right or (off.x > .22 and off.y > .15)
+	_check(after.mesh != before.mesh and solid and left and right and skin_names.size() >= 14
+		and not (rig.get_node("Eyes") as MeshInstance3D).is_visible_in_tree(),
+		"%s solid-art monster, no human face/outfit or eyeballs, twin skull projections, animated limbs" % role)
+	_check(after.mesh.get_surface_count() == 1 and after.get_surface_override_material(0) is ShaderMaterial,
+		"%s single skinned surface with the real status/hit/dissolve shader" % role)
+	original.free()
+
+## The bake gives its hand_r weapon pieces a unique rigid bind and .4 roughness.
+## Use ordered triangle corners (not unused vertices), including color, UV and finish.
+func _weapon_geometry(body: MeshInstance3D) -> Array:
+	var result: Array = []
+	for s in body.mesh.get_surface_count():
+		var a := body.mesh.surface_get_arrays(s)
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var colors: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var binds: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var finish: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		for f in range(0, idx.size(), 3):
+			var corners: Array = []
+			for n in 3:
+				var i := idx[f+n]
+				if body.skin.get_bind_name(binds[i*4]) != &"hand_r" or weights[i*4] < .999 or colors[i].a >= .5 or absf(finish[i].y - .4) > .001:
+					break
+				corners.append([pts[i], colors[i], uv[i], finish[i]])
+			if corners.size() == 3:
+				result.append(corners)
+	return result

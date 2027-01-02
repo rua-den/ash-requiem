@@ -377,7 +377,8 @@ func _dress_causeway() -> void:
 	(_geometry.get_node("BrokenCart").get_child(0) as MeshInstance3D).hide()
 	_replace("GatePierWest", PILLAR, Vector3(-5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
 	_replace("GatePierEast", PILLAR, Vector3(5.6, 3, -23.7), 0, Vector3(0.97, 1.22, 1.3))
-	AqueductMasonry.cover(_geometry, "A1Cover", point("pillar_a"))
+	var a1_art := AqueductMasonry.cover(_geometry, "A1Cover", point("pillar_a"))
+	_mark_shader_cover("A1Cover", a1_art)
 	var a4_art := AqueductMasonry.cover(_geometry, "A4Cover", point("pillar_a_reverse"))
 	ViewCover.mark(_geometry.get_node("A4Cover") as StaticBody3D, a4_art)
 	AqueductMasonry.cover(_geometry, "CanalBaffle", locate(Vector3(-13.5, -2, -64.5)), 0.78)
@@ -441,7 +442,8 @@ func _dress_foundry() -> void:
 	SiegeWorks.banner_court(_geometry)
 	LandEdges.foundry(_geometry)
 	LandEdges.banner_court(_geometry)
-	FoundryWorks.cover(_geometry, "ForgeCover", point("pillar_forge"))
+	var forge_art := FoundryWorks.cover(_geometry, "ForgeCover", point("pillar_forge"))
+	_mark_shader_cover("ForgeCover", forge_art)
 	FoundryWorks.cover(_geometry, "ForgeSidePier", locate(Vector3(5.6, 8, -6)), Vector3(0.72, 0.60, 0.72))
 	_replace("Furnace", MOLD, locate(Vector3(5.9, 8, -28)), 90, Vector3(1.0, 1.16, 1.0))
 	_replace("RedDoorCover", PILLAR, Vector3(3.1, 8, -58.3), 0, Vector3(0.95, 0.7, 0.95))
@@ -795,3 +797,14 @@ func _material(color: Color) -> Material:
 			material.roughness = 0.91
 			_materials[color] = material
 	return _materials[color]
+
+
+## The two measured Veyr optical obstructions have vertex-coloured custom
+## opaque shaders. Supply a transient, local ghost only; original art and
+## shader overrides remain intact, with the same physical cover as A4.
+func _mark_shader_cover(label: String, visual: Node3D) -> void:
+	var ghost_template := StandardMaterial3D.new()
+	ghost_template.vertex_color_use_as_albedo = true
+	ghost_template.vertex_color_is_srgb = true
+	ghost_template.roughness = 0.88
+	ViewCover.mark(_geometry.get_node(label) as StaticBody3D, visual, ghost_template)

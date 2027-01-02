@@ -43,7 +43,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var registered := get_nodes_in_group(ViewCover.GROUP)
-	_check(registered.size() == 1 and registered[0] == cover, "only A4's actual paired visual is opted in")
+	_check(registered.size() == 2 and registered.has(cover) and registered.has(layout.get_node("Geometry/A1Cover")), "only measured A1 and A4 covers are opted in on map one")
 	for zoom: float in [AshCombatCamera.ZOOM_MIN, AshCombatCamera.ZOOM_DEFAULT, AshCombatCamera.ZOOM_MAX]:
 		rig.camera.size = zoom
 		var pose := rig.step_camera(DELTA)

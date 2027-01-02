@@ -290,8 +290,14 @@ func _scripted_run(training: bool, outcome: String, fail_save_and_retry: bool = 
 	await process_frame  # Results are built with the definitive save outcome
 	var summary: Dictionary = (arena.get("_last_summary") as Dictionary).duplicate(true)
 	var results := arena.get("results") as AshResultsScreen
-	summary["_results_economy_visible"] = results.economy_box.visible
-	summary["_results_text"] = _economy_text(results)
+	var display: Control = results.economy_box
+	if results.review_button.visible and not fail_save_and_retry:
+		while not results.accepting_input():
+			await process_frame
+		results.review_button.pressed.emit()
+		display = results.progression.body
+	summary["_results_economy_visible"] = display.is_visible_in_tree()
+	summary["_results_text"] = _economy_text(display)
 	summary["_tracker_value"] = (arena.get("mastery") as MasteryTracker).absorbed_base_value
 	summary["_pyre_raw"] = (arena.get("mastery") as MasteryTracker).run_xp(SkillNode.Style.PYRE)
 	if fail_save_and_retry:
@@ -319,9 +325,9 @@ func _scripted_run(training: bool, outcome: String, fail_save_and_retry: bool = 
 	await _free_arena(arena)
 	return summary
 
-func _economy_text(results: AshResultsScreen) -> String:
+func _economy_text(display: Control) -> String:
 	var text := ""
-	for node in results.economy_box.find_children("*", "Label", true, false):
+	for node in display.find_children("*", "Label", true, false):
 		text += (node as Label).text + "|"
 	return text
 
@@ -358,7 +364,7 @@ func _test_arena() -> void:
 	_check(int((mastery.get("vigil", {}) as Dictionary).get("xp", -1)) == MasteryTracker.scaled_xp(vigil_raw, lab.vigil_xp_permille), "Vigil xp from perfect guards and Issen, at the Lab scale")
 	for style: String in ["edge", "vigil", "pyre"]:
 		var shown := int((mastery.get(style, {}) as Dictionary).get("xp", -1))
-		_check(String(on["_results_text"]).contains("+%d xp" % shown) and SkillProfile.load_profile(PROFILE_PATH).mastery_xp.get(style, 0) == shown,
+		_check(String(on["_results_text"]).contains("+%d XP" % shown) and SkillProfile.load_profile(PROFILE_PATH).mastery_xp.get(style, 0) == shown,
 			"Results shows the %s xp that was saved (%d)" % [style, shown])
 	_check(int((mastery.get("pyre", {}) as Dictionary).get("xp", 0)) > 0, "Pyre xp from absorbing with enemies alive")
 	_check(bool(on["_results_economy_visible"]) and String(on["_results_text"]).contains("+%d" % expected_total) and String(on["_results_text"]).contains("EDGE MASTERY"),

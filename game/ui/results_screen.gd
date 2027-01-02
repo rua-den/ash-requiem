@@ -11,6 +11,7 @@ signal morthis_requested
 signal bragor_requested
 signal next_region_requested(id: StringName)
 
+const ProgressPage := preload("res://game/ui/results_progression.gd")
 const ICON := preload("res://game/ui/icons/ash_icon.gd")
 
 var restart_button: Button
@@ -26,11 +27,15 @@ var _next_region: AshLateChapters.Entry
 var title_label: Label
 ## Stat key -> the Label that holds its value (rank, combo, true, deflect, chain, damage, time, wave, kills).
 var rows: Dictionary = {}
-## Skill tree income block (Cinders, Mastery per Style), present only for a settled progression run.
+## Save-error and run-modifier context. Actual gains live on the separate progression page.
 var economy_box: VBoxContainer
-## Weapon Mastery ranks reached since the last Results screen, one line each under the figure (the stat panel has no
-## height to spare); hidden when there are none.
-var weapon_rank_box: VBoxContainer
+var review_button: Button
+var _results_page: Control
+var progression: ProgressPage
+var _receipt: Dictionary
+var _origin: Button
+var _pending_route: Callable
+var _routing := false
 ## Local records line: BEST value (Lab: rank + clear time, Endless: wave + kills) and the NEW BEST tag.
 ## Hidden when the run carries no `record` (Training, old summaries) or the board holds nothing yet.
 var best_row: HBoxContainer
@@ -53,7 +58,6 @@ var _chapter_combat_note: Label
 var _chapter_style_row: HBoxContainer
 var _chapter_rank_label: Label
 var _chapter_best_label: Label
-var _chapter_new_best: Label
 var _chapter_reward: Label
 var _chapter := false
 var _wait_for_release := false
@@ -79,8 +83,6 @@ const HERO_MAX_WIDTH := 820.0
 const PANEL_WIDTH := 620.0
 ## Gap between the panel and the right screen edge.
 const PANEL_EDGE_MARGIN := 32.0
-const RANK_BOX_MARGIN := 24.0
-const RANK_BOX_MIN_WIDTH := 240.0
 ## Right-hand shade behind the panel only (fraction of the width it spans); the figure side stays clear.
 const SHADE_START := 0.42
 const SEAL_SIZE := 160.0
@@ -154,6 +156,12 @@ func visible_tile_count() -> int:
 
 func show_results(stats: Dictionary) -> void:
 	_build_once()
+	_receipt = stats.get("progression_receipt", {})
+	_pending_route = Callable()
+	_origin = null
+	_routing = false
+	progression.hide()
+	_results_page.show()
 	var defeat := String(stats.get("outcome", "")) == "DEFEAT"
 	var accent := AshUiTheme.CRIMSON if defeat else AshUiTheme.GOLD
 	var heading := String(stats.get("outcome", "RESULTS"))
@@ -237,7 +245,6 @@ func show_results(stats: Dictionary) -> void:
 		tile_of(key).visible = key in ["time", "damage"] if chapter else 			(not style_tile or not defeat or int(stats.get("issen_%s" % key, 0)) > 0)
 	_show_best(stats.get("record", {}) as Dictionary)
 	_show_economy(stats.get("economy", {}) as Dictionary, stats.get("vows", []) as Array, bool(stats.get("progression_save_failed", false)))
-	_show_weapon_ranks(stats.get("progression_receipt", {}).get("weapon_mastery", {}))
 	hero.set_dimmed(false)
 	_shown_msec = Time.get_ticks_msec()
 	_wait_for_release = chapter and _confirm_down()
@@ -280,7 +287,7 @@ func show_results(stats: Dictionary) -> void:
 	actions.move_child(menu_button, restart_button.get_index() if chapter and defeat else actions.get_child_count() - 1)
 	_offer_next(offer_garden, offer_morthis, offer_bragor)
 	var first := garden_button if offer_garden else (morthis_button if offer_morthis 		else (bragor_button if offer_bragor else (menu_button if garden_done or morthis_done or bragor_done or (chapter and defeat) else restart_button)))
-	first.grab_focus.call_deferred()
+	_focus_result.call_deferred(first)
 
 static func _format_time(seconds: float) -> String:
 	return "%02d:%02d" % [int(seconds) / 60, int(seconds) % 60]
@@ -304,20 +311,69 @@ func _morthis_finished() -> bool:
 	var morthis := MorthisChapter.peek()
 	return morthis.save_error == OK and morthis.chapter_complete and not morthis.ending_pending
 
+func _focus_result(button: Button) -> void:
+	if visible and _results_page.visible and is_instance_valid(button) and button.is_visible_in_tree():
+		button.grab_focus()
+
 func _continue_region() -> void:
 	if _next_region == null or not _next_region.available():
 		return
-	if _next_region.id == BragorChapter.ID:
-		bragor_requested.emit()
-	else:
-		next_region_requested.emit(_next_region.id)
+	var region_id := _next_region.id
+	var route := bragor_requested.emit if region_id == BragorChapter.ID else next_region_requested.emit.bind(region_id)
+	_select_next(bragor_button, route)
+
+func _input_grace() -> void:
+	_shown_msec = Time.get_ticks_msec()
+	_wait_for_release = _confirm_down()
+
+func _select_next(origin: Button, route: Callable) -> void:
+	if _routing or progression.visible:
+		return
+	if not _receipt.get("has_delta", false):
+		_input_grace()
+		_routing = true
+		route.call()
+		return
+	_open_updates(origin, route)
+
+func _open_updates(origin: Button, route := Callable()) -> void:
+	if _routing or progression.visible or not _receipt.get("has_delta", false):
+		return
+	_origin = origin
+	_pending_route = route
+	_results_page.hide()
+	_input_grace()
+	progression.present(_receipt, origin.text if route.is_valid() else "")
+
+func _back_to_results() -> void:
+	if not progression.visible:
+		return
+	progression.hide()
+	_results_page.show()
+	_pending_route = Callable()
+	_focus_result(_origin)
+	_input_grace()
+
+func _advance_updates() -> void:
+	if not accepting_input() or not progression.visible or _routing or not _pending_route.is_valid():
+		return
+	# Clear the selection before invoking the existing route, which may synchronously show a save error.
+	var selected := _pending_route
+	_back_to_results()
+	_routing = true
+	selected.call()
 
 ## Shows or hides the next chapter's button and closes the vertical focus ring around the visible buttons.
 func _offer_next(garden: bool, morthis: bool, bragor: bool = false) -> void:
 	garden_button.visible = garden
 	morthis_button.visible = morthis
 	bragor_button.visible = bragor
+	review_button.visible = _receipt.get("has_delta", false) and not (garden or morthis or bragor)
 	var ring: Array[Button] = [restart_button, menu_button]
+	if _chapter and _defeat:
+		ring.reverse()
+	if review_button.visible:
+		ring.append(review_button)
 	if garden:
 		ring.push_front(garden_button)
 	if morthis:
@@ -330,6 +386,7 @@ func _offer_next(garden: bool, morthis: bool, bragor: bool = false) -> void:
 
 ## One line above the buttons, for a chapter action that could not be done.
 func show_notice(text: String) -> void:
+	_routing = false
 	_chapter_action_hint.text = text
 	_chapter_action_hint.visible = true
 
@@ -349,109 +406,42 @@ func _show_chapter_style(result: Dictionary) -> bool:
 	_chapter_rank_label.text = rank
 	_chapter_rank_label.add_theme_color_override("font_color", (RANK_LOOK.get(rank, RANK_LOOK["D"]) as Array)[0])
 	_chapter_best_label.text = "BEST %s" % String(result.get("best", rank))
-	_chapter_new_best.visible = bool(result.get("is_new_best", false))
-	var paid := int(result.get("cinders", 0))
 	var unsaved := bool(result.get("reward_unsaved", false))
-	_chapter_reward.visible = unsaved or paid > 0
-	_chapter_reward.text = "REWARD NOT SAVED" if unsaved else "+%d CINDERS" % paid
+	_chapter_reward.visible = unsaved
+	_chapter_reward.text = "REWARD NOT SAVED"
 	_chapter_reward.add_theme_color_override("font_color", AshUiTheme.EMBER if unsaved else AshUiTheme.GOLD)
 	return true
 
-## Read-only: the arena freezes these committed transitions before opening Results.
-func _show_weapon_ranks(rows: Dictionary) -> void:
-	for child in weapon_rank_box.get_children():
-		weapon_rank_box.remove_child(child)
-		child.queue_free()
-	var ups := {}
-	for id: StringName in rows:
-		if rows[id].rank_after > rows[id].rank_before:
-			ups[id] = rows[id].rank_after
-	weapon_rank_box.visible = not ups.is_empty()
-	for id: StringName in ups:
-		var def := WeaponRegistry.get_def(id)
-		var ladder := AshStoryArsenal.RULES.ladder_of(id)
-		var rank: int = ups[id]
-		var text := "%s  ·  MASTERY RANK %d" % [def.display_name.to_upper() if def != null else String(id), rank]
-		if rank >= 1 and rank <= ladder.size():
-			text += "  ·  %s" % AshArmoryProgress.reward_text(ladder[rank - 1], AshSkillSet.for_weapon(def))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		row.add_child(ICON.make(&"star", 18.0, AshUiTheme.GOLD))
-		var line := _label(text, 16, AshUiTheme.GOLD)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(line)
-		weapon_rank_box.add_child(row)
-
-## Cinders and Mastery from a settled run (`stats["economy"]`).
-## `vows` = the ids of the Vows taken this run (empty without any): shown as chips with the multiplier they paid.
+## Keep actionable failures and opt-in run modifiers visible. No award reads here.
 func _show_economy(economy: Dictionary, vows: Array, save_failed: bool) -> void:
 	for child in economy_box.get_children():
 		economy_box.remove_child(child)
 		child.queue_free()
-	economy_box.visible = save_failed or not economy.is_empty()
-	if save_failed:
-		var warning := _label("Cinders and Mastery could not be saved.", 18, AshUiTheme.EMBER)
+	var failed: Array = _receipt.get("failed", [])
+	var warnings: Array[String] = []
+	if save_failed or &"economy" in failed:
+		warnings.append("Cinders and Mastery could not be saved.")
+	if &"weapon_mastery" in failed:
+		warnings.append("Weapon mastery could not be saved.")
+	if &"chapter_style" in failed or &"record" in failed:
+		warnings.append("Your new record could not be saved.")
+	if not warnings.is_empty():
+		var warning := _label(" ".join(warnings), 16, AshUiTheme.EMBER)
 		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		economy_box.add_child(warning)
-		return
-	if not economy_box.visible:
-		return
-	var bank: Dictionary = economy.get("cinders", {})
-	var vow_permille := int(bank.get("vow_permille", 1000))
-	var cinders_row := HBoxContainer.new()
-	cinders_row.add_theme_constant_override("separation", 10)
-	cinders_row.tooltip_text = "%d souls value x%d" % [int(bank.get("base", 0)), int(bank.get("per_value", 1))]
-	var encounter_permille := int(bank.get("encounter_permille", 1000))
-	if encounter_permille != 1000:
-		cinders_row.tooltip_text += ", Lab payout x%.3f" % (float(encounter_permille) / 1000.0)
-	economy_box.add_child(cinders_row)
-	cinders_row.add_child(ICON.make(&"ember", 30.0, AshUiTheme.GOLD))
-	cinders_row.add_child(_label("CINDERS", 14, AshUiTheme.MUTED, false))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cinders_row.add_child(spacer)
-	cinders_row.add_child(_label("+%d" % int(bank.get("total", 0)), 34, AshUiTheme.GOLD, true))
-	var chips := HFlowContainer.new()
-	chips.add_theme_constant_override("h_separation", 6)
-	chips.add_theme_constant_override("v_separation", 6)
-	economy_box.add_child(chips)
-	chips.add_child(_chip(&"star", "STYLE x%.2f" % (float(bank.get("rank_permille", 1000)) / 1000.0), AshUiTheme.GOLD))
-	if not vows.is_empty():
-		chips.add_child(_chip(&"flame", "VOWS x%.2f" % (float(vow_permille) / 1000.0), AshUiTheme.EMBER))
+	if not vows.is_empty() and not economy.is_empty():
+		var chips := HFlowContainer.new()
+		chips.add_theme_constant_override("h_separation", 6)
+		economy_box.add_child(chips)
+		var bank: Dictionary = economy.get("cinders", {})
+		chips.add_child(_chip(&"flame", "VOWS x%.2f" % (float(bank.get("vow_permille", 1000)) / 1000.0), AshUiTheme.EMBER))
 		for id: Variant in vows:
 			var vow := VowSet.shared().find(StringName(id))
 			chips.add_child(_chip(VowPicker.icon_for(StringName(id)), vow.display_name if vow != null else String(id), AshUiTheme.MUTED))
-	if int(bank.get("loss_permille", 1000)) < 1000:
-		chips.add_child(_chip(&"skull", "LOSS PAYS HALF", AshUiTheme.CRIMSON))
-	var mastery: Dictionary = economy.get("mastery", {})
-	var grid := HBoxContainer.new()
-	grid.add_theme_constant_override("separation", 8)
-	economy_box.add_child(grid)
-	for style: StringName in SkillNode.STYLE_NAMES:
-		var entry: Dictionary = mastery.get(String(style), {})
-		var cell := VBoxContainer.new()
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_theme_constant_override("separation", 0)
-		var cell_style := AshUiTheme.style(TILE_FILL, AshUiTheme.EMBER, 2)
-		cell_style.content_margin_left = 10.0
-		var cell_panel := PanelContainer.new()
-		cell_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell_panel.add_theme_stylebox_override("panel", cell_style)
-		cell_panel.add_child(cell)
-		grid.add_child(cell_panel)
-		cell.add_child(_label("%s MASTERY" % String(style).to_upper(), 11, AshUiTheme.MUTED, false))
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 8)
-		cell.add_child(line)
-		line.add_child(_label("+%d xp" % int(entry.get("xp", 0)), 20, AshUiTheme.INK))
-		if int(entry.get("rank", 0)) > int(entry.get("rank_before", 0)):
-			var up := _label("RANK %d" % int(entry.get("rank", 0)), 12, AshUiTheme.GOLD)
-			up.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
-			line.add_child(up)
+	economy_box.visible = economy_box.get_child_count() > 0
 
 func accepting_input() -> bool:
-	return visible and not _wait_for_release and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
+	return visible and not _routing and not _wait_for_release and Time.get_ticks_msec() - _shown_msec >= int(INPUT_GRACE_SECONDS * 1000.0)
 
 func _confirm_down() -> bool:
 	return Input.is_action_pressed("ui_accept") or Input.is_action_pressed("attack") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
@@ -461,6 +451,33 @@ func _process(_delta: float) -> void:
 		_wait_for_release = false
 
 func _input(event: InputEvent) -> void:
+	if visible and progression.visible:
+		var viewport := get_viewport()
+		if event.is_action("ui_cancel"):
+			viewport.set_input_as_handled()
+			if event.is_pressed() and not event.is_echo():
+				_back_to_results()
+		elif event.is_action("ui_accept") or event.is_action("attack"):
+			viewport.set_input_as_handled()
+			if not accepting_input():
+				_wait_for_release = _wait_for_release or _confirm_down()
+			elif event.is_pressed() and not event.is_echo():
+				if progression.advance.has_focus():
+					_advance_updates()
+				elif progression.back.has_focus():
+					_back_to_results()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not accepting_input():
+			viewport.set_input_as_handled()
+			_wait_for_release = _wait_for_release or _confirm_down()
+		elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			var vertical := InputSettings.nav_direction(event)
+			var horizontal := int(event.is_action_pressed("ui_right") or event.is_action_pressed("move_right")) - int(event.is_action_pressed("ui_left") or event.is_action_pressed("move_left"))
+			if vertical != 0 or horizontal != 0:
+				viewport.set_input_as_handled()
+				progression.navigate(vertical, horizontal)
+			elif not event.is_action("ui_focus_next") and not event.is_action("ui_focus_prev"):
+				viewport.set_input_as_handled()
+		return
 	if visible and _chapter and not accepting_input() and (event.is_action("ui_accept") or event.is_action("attack") or event is InputEventMouseButton):
 		if _confirm_down():
 			_wait_for_release = true
@@ -481,7 +498,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var viewport := get_viewport()
 	var focused := viewport.gui_get_focus_owner() as Button
-	if focused == null or focused not in [garden_button, morthis_button, bragor_button, restart_button, menu_button]:
+	if focused == null or focused not in [garden_button, morthis_button, bragor_button, restart_button, menu_button, review_button]:
 		return
 	# Navigation, like the native arrows, is available during grace. Only confirming is blocked.
 	var direction := InputSettings.nav_direction(event)
@@ -489,7 +506,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			return
 		var neighbor := focused.find_valid_focus_neighbor(SIDE_TOP if direction < 0 else SIDE_BOTTOM)
-		if neighbor in [garden_button, morthis_button, bragor_button, restart_button, menu_button]:
+		if neighbor in [garden_button, morthis_button, bragor_button, restart_button, menu_button, review_button]:
 			neighbor.grab_focus()
 			viewport.set_input_as_handled()
 		return
@@ -613,11 +630,16 @@ func _style_rank(rank: String) -> void:
 func _build_once() -> void:
 	if restart_button != null:
 		return
+	_results_page = Control.new()
+	_results_page.name = "ResultsPage"
+	_results_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_results_page)
+	_results_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Light backdrop everywhere, a darker gradient only under the right-hand panel: the figure stays readable.
 	var wash := ColorRect.new()
 	wash.color = Color(0.02, 0.015, 0.03, 0.28)
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(wash)
+	_results_page.add_child(wash)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var shade := TextureRect.new()
 	var ramp := Gradient.new()
@@ -631,7 +653,7 @@ func _build_once() -> void:
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
+	_results_page.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.anchor_left = SHADE_START
 	shade.offset_left = 0.0
@@ -641,7 +663,7 @@ func _build_once() -> void:
 		if hero.fighter_override == VeyrChapter.FIGHTER_ID:
 			hero.skin_override = VeyrChapter.skin()
 	hero.yaw_degrees = 28.0
-	add_child(hero)
+	_results_page.add_child(hero)
 	hero.anchor_left = 0.0
 	hero.anchor_right = 0.0
 	hero.anchor_top = 0.08
@@ -650,7 +672,7 @@ func _build_once() -> void:
 	hero.offset_bottom = 0.0
 	var edge := HBoxContainer.new()
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(edge)
+	_results_page.add_child(edge)
 	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var left_space := Control.new()
 	left_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -715,10 +737,6 @@ func _build_once() -> void:
 	_chapter_style_row.add_child(_chapter_rank_label)
 	_chapter_best_label = _label("", 18, AshUiTheme.INK)
 	_chapter_style_row.add_child(_chapter_best_label)
-	_chapter_new_best = _label("NEW BEST", 13, AshUiTheme.GOLD)
-	_chapter_new_best.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_chapter_new_best.add_theme_stylebox_override("normal", _pill_style(AshUiTheme.GOLD))
-	_chapter_style_row.add_child(_chapter_new_best)
 	_chapter_reward = _label("", 18, AshUiTheme.GOLD, true)
 	_chapter_reward.name = "ChapterReward"
 	_chapter_style_row.add_child(_chapter_reward)
@@ -794,10 +812,10 @@ func _build_once() -> void:
 	_chapter_action_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_chapter_action_hint.visible = false
 	box.add_child(_chapter_action_hint)
-	garden_button = _button(box, "CONTINUE TO THE GARDEN", func() -> void: garden_requested.emit())
+	garden_button = _button(box, "CONTINUE TO THE GARDEN", func() -> void: _select_next(garden_button, garden_requested.emit))
 	garden_button.visible = false
 	_button_icon(garden_button, &"chevron_right")
-	morthis_button = _button(box, "CONTINUE TO THE DEAD CITY", func() -> void: morthis_requested.emit())
+	morthis_button = _button(box, "CONTINUE TO THE DEAD CITY", func() -> void: _select_next(morthis_button, morthis_requested.emit))
 	morthis_button.visible = false
 	_button_icon(morthis_button, &"chevron_right")
 	bragor_button = _button(box, "CONTINUE TO THE FOUNDRY", _continue_region)
@@ -808,17 +826,18 @@ func _build_once() -> void:
 	retry_button = menu_button
 	_restart_icon = _button_icon(restart_button, &"play")
 	_menu_icon = _button_icon(menu_button, &"exit")
-	weapon_rank_box = VBoxContainer.new()
-	weapon_rank_box.name = "WeaponRanks"
-	weapon_rank_box.add_theme_constant_override("separation", 2)
-	weapon_rank_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	weapon_rank_box.visible = false
-	add_child(weapon_rank_box)
-	weapon_rank_box.anchor_top = 1.0
-	weapon_rank_box.anchor_bottom = 1.0
-	weapon_rank_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	weapon_rank_box.offset_top = -RANK_BOX_MARGIN
-	weapon_rank_box.offset_bottom = -RANK_BOX_MARGIN
+	review_button = _button(box, "VIEW PROGRESSION", func() -> void: _open_updates(review_button))
+	review_button.name = "ReviewProgression"
+	_button_icon(review_button, &"book")
+	review_button.hide()
+	progression = ProgressPage.new()
+	progression.name = "Progression"
+	progression.hide()
+	add_child(progression)
+	progression.back.pressed.connect(func() -> void:
+		if accepting_input():
+			_back_to_results())
+	progression.advance.pressed.connect(_advance_updates)
 	get_viewport().size_changed.connect(layout_hero)
 	layout_hero()
 
@@ -855,8 +874,6 @@ func layout_hero() -> void:
 	var hero_width := clampf(width * HERO_WIDTH_FRACTION, HERO_MIN_WIDTH, HERO_MAX_WIDTH)
 	hero.offset_right = right
 	hero.offset_left = maxf(right - hero_width, 0.0)
-	weapon_rank_box.offset_left = RANK_BOX_MARGIN
-	weapon_rank_box.offset_right = maxf(panel_left - RANK_BOX_MARGIN, RANK_BOX_MIN_WIDTH)
 
 func _button(parent: Node, text: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -865,7 +882,7 @@ func _button(parent: Node, text: String, callback: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_ALL
 	AshUiTheme.style_button(b, 22)
 	b.pressed.connect(func() -> void:
-		if accepting_input():
+		if accepting_input() and b.is_visible_in_tree():
 			callback.call())
 	parent.add_child(b)
 	return b
