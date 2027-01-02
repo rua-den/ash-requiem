@@ -17,6 +17,7 @@
 script = ExtResource("2_def")
 launcher_pose = &"free_hand"
 id = &"bow"
+skill_gesture = 4
 display_name = "Jupiter"
 lunge_scale = 0.0
 epithet = "Bow of the Cinder Vigil"

@@ -74,7 +74,9 @@ func _check_authored_gestures() -> void:
 		var def: WeaponDef = WeaponRegistry.get_def(WEAPONS[i])
 		var authored: Variant = def.get("skill_gesture")
 		var tints: Variant = def.get("skill_gesture_tints")
-		var expected_tints: Array[Color] = paired_tints if i == 2 else []
+		var expected_tints: Array[Color] = []
+		if i == 2:
+			expected_tints = paired_tints
 		_check(authored is int and int(authored) == i and tints is Array and tints == expected_tints,
 			"%s has its own authored gesture and tints, defaults only where intended" % def.id)
 		var copy: WeaponDef = def.duplicate() as WeaponDef

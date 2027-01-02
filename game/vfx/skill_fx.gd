@@ -13,11 +13,11 @@ const R2_ACTIONS := {
 }
 const R2_CROSS := &"twin_blades_skill_cross_weave_r2"
 const R2_RAIL := &"bow_skill_twin_rail_r2"
-const R2_EMBER := Color(1.0, 0.38, 0.12)
-const R2_RIME := Color(0.22, 0.78, 1.0)
 const R2_PREVIEW_ALPHA := 0.30
 const R2_ACTIVE_ALPHA := 0.90
 const R2_RAIL_LENGTH := 0.82
+## Internal confirmed-contact stroke, not an equipable weapon gesture.
+const CONTACT_SHAPE := -1
 const CONTACT_SECONDS := 0.16
 const RELEASE_TAIL := 0.12
 
@@ -37,7 +37,7 @@ func _ready() -> void:
 		var hand: MeshInstance3D = _mesh(null)
 		hand.name = "SkillHand%d" % i
 		_hands.append(hand)
-	_contact = _mesh(_gesture_shape(&"contact"))
+	_contact = _mesh(_gesture_shape(CONTACT_SHAPE))
 	_contact.name = "SkillContact"
 	_player.connect("skill_used", _on_skill_used)
 	_player.connect("melee_hits_confirmed", _on_hits)
@@ -60,12 +60,12 @@ func _paint(node: MeshInstance3D, color: Color, alpha: float) -> void:
 	(node.material_override as StandardMaterial3D).albedo_color = Color(color, alpha * minf(GameSettings.effects_scale(), 1.0))
 
 ## Small tapered open ink strokes in weapon space. Shape and size are art dimensions, independent of combat reach.
-func _gesture_shape(family: StringName) -> ArrayMesh:
+func _gesture_shape(family: int) -> ArrayMesh:
 	if _shapes.has(family):
 		return _shapes[family] as ArrayMesh
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()
-	var bands: int = 3 if family == &"gauntlets" or family == &"contact" else 1
+	var bands: int = 3 if family == WeaponDef.SkillGesture.KNUCKLE_FACETS or family == CONTACT_SHAPE else 1
 	for band: int in bands:
 		var start: int = vertices.size()
 		for j: int in 13:
@@ -74,21 +74,21 @@ func _gesture_shape(family: StringName) -> ArrayMesh:
 			var half: float = 0.014 + wave * 0.070
 			var p := Vector3(lerpf(-0.36, 0.62, t), 0.20 * wave + 0.22 * t, -0.55 * t)
 			match family:
-				&"gauntlets": # Three facets wrapping over the knuckles, not a ground shock radius.
+				WeaponDef.SkillGesture.KNUCKLE_FACETS: # Three facets wrapping over the knuckles, not a ground shock radius.
 					p = Vector3(lerpf(-0.23, 0.25, t), 0.08 * band + 0.11 * wave, -0.20 * wave - 0.12 * t)
 					half *= 0.43
-				&"twin_blades":
+				WeaponDef.SkillGesture.PAIRED_ARCS:
 					p = Vector3(lerpf(-0.40, 0.48, t), 0.30 * wave + 0.16 * t, -0.47 * t)
-				&"chain_whip":
+				WeaponDef.SkillGesture.FLEXIBLE_ARC:
 					p = Vector3(lerpf(-0.43, 0.63, t), 0.23 * sin(1.8 * PI * t), -0.65 * t)
-				&"bow": # Small nock glint; the rig owns all travelling arrows and their impact.
+				WeaponDef.SkillGesture.NOCK_GLINT: # Small nock glint; the rig owns all travelling arrows and their impact.
 					p = Vector3(0.12 * sin(TAU * t), 0.14 * wave, -0.44 * t)
 					half *= 0.56
-				&"contact":
+				CONTACT_SHAPE:
 					var a: float = -0.96 + 0.95 * band
 					p = Vector3(sin(a) * 0.55 * t, cos(a) * 0.62 * t, 0.11 * sin(t * PI))
 					half *= 0.48
-			var width: Vector3 = Vector3(half, 0.05 * half, 0.0) if family == &"contact" else Vector3(0.0, half, 0.018 * wave)
+			var width: Vector3 = Vector3(half, 0.05 * half, 0.0) if family == CONTACT_SHAPE else Vector3(0.0, half, 0.018 * wave)
 			vertices.append(p - width)
 			vertices.append(p + width)
 			if j > 0:
@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 	var open: Array = ActionWindows.sample(action, elapsed).get("open_hit_window_indices", []) if cross else []
 	if cross and not startup and not recovery and open.is_empty():
 		return # Air between the two actual cuts.
-	for i: int in (2 if def.id == &"twin_blades" else 1):
+	for i: int in (2 if def.skill_gesture == WeaponDef.SkillGesture.PAIRED_ARCS else 1):
 		if cross and not startup and not recovery and int(open[0]) != i:
 			continue
 		var anchor: Node3D = rig
@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(anchor):
 			continue
 		var hand: MeshInstance3D = _hands[i]
-		var shape: ArrayMesh = _gesture_shape(def.id)
+		var shape: ArrayMesh = _gesture_shape(def.skill_gesture)
 		if hand.mesh != shape:
 			hand.mesh = shape
 		var windup: float = clampf(elapsed / maxf(action.startup_seconds, 0.001), 0.0, 1.0)
@@ -205,7 +205,7 @@ func _process(delta: float) -> void:
 		var basis: Basis = Basis.looking_at(_player.motor.facing, Vector3.UP)
 		var mirror: float = 1.0 if i == 0 else -1.0
 		hand.global_transform = Transform3D(basis * Basis.from_scale(Vector3(size * mirror, size, size)), anchor.global_position + Vector3.UP * 0.08)
-		var tint: Color = (R2_EMBER if i == 0 else R2_RIME) if def.id == &"twin_blades" else skill.fx_color
+		var tint: Color = def.skill_gesture_tints[i] if i < def.skill_gesture_tints.size() else skill.fx_color
 		_paint(hand, tint, alpha)
 		hand.show()
 

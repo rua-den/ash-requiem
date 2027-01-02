@@ -18,6 +18,8 @@
 script = ExtResource("12_4qbkh")
 launcher_pose = &"twin_rise"
 id = &"twin_blades"
+skill_gesture = 2
+skill_gesture_tints = Array[Color]([Color(1, 0.38, 0.12, 1), Color(0.22, 0.78, 1, 1)])
 display_name = "Ember & Rime"
 epithet = "Fire and Frost Entwined"
 lore = "Two cursed swords bound by a witch who could not choose between flame and winter. Together they dance, each leaving a wound the other envies."

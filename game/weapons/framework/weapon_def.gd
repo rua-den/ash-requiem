@@ -2,6 +2,8 @@ class_name WeaponDef
 extends Resource
 ## Everything the player needs to wield one weapon. See game/weapons/framework for the contract.
 
+enum SkillGesture { OPEN_BLADE, KNUCKLE_FACETS, PAIRED_ARCS, FLEXIBLE_ARC, NOCK_GLINT }
+
 const ROLES: Array[StringName] = [&"dash", &"heavy", &"charge", &"grapple", &"light", &"finish"]
 
 @export var id: StringName = &""
@@ -80,6 +82,10 @@ func is_ranged() -> bool:
 ## Same format as WeaponPresenter.POSES; entries are merged over the defaults.
 @export var pose_overrides: Dictionary = {}
 @export var trail: WeaponTrailStyle
+## Active-skill gesture geometry is presentation only. Paired arcs use both equipped hands;
+## optional per-hand tints override the skill's authored fx_color.
+@export var skill_gesture: SkillGesture = SkillGesture.OPEN_BLADE
+@export var skill_gesture_tints: Array[Color] = []
 
 ## Guard pose (AshGuardPoses): directions are Vector3(right, up, forward) relative to the body and give where the weapon's
 ## long axis (hilt to tip) points. Keys: "main" (right hand), "off" (left hand, optional), "reach" >= 0 (pulls a chain rig

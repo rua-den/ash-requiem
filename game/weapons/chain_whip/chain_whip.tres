@@ -16,6 +16,7 @@
 script = ExtResource("10_fi18n")
 launcher_pose = &"chain_snap"
 id = &"chain_whip"
+skill_gesture = 3
 display_name = "Mars"
 epithet = "Chain of the Drowned Gallows"
 lore = "Pulled from the gallows pit, its links still drag whatever they once hanged. It reaches far and lets nothing walk away."
