@@ -1,4 +1,4 @@
-name: W5 T6 terrain optical triage
+name: W5 T6 matched fixed native cover witness
 on:
   push:
     branches: [qa/w5-terrain-triage-20270102]
@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      PRODUCT_SHA: d543216ad60b8eb489dfebb0790575f678ad3fb8
+      PRODUCT_SHA: 4e5401681b7348f7d66912cd77db3160e1d0b4f9
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: d543216ad60b8eb489dfebb0790575f678ad3fb8
+          ref: 4e5401681b7348f7d66912cd77db3160e1d0b4f9
           persist-credentials: false
       - name: Prepare Godot 4.8 and isolated software display
         shell: bash
@@ -45,148 +45,23 @@ jobs:
           if changed: subprocess.run(['git','restore','--worktree','--',*changed],check=True)
           PY
           git diff --exit-code "$PRODUCT_SHA" --
-          cat > tests/playtest/w5_terrain_observer.gd <<'GDSCRIPT'
-          extends "res://tests/playtest/garden_save_base.gd"
-          const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
-          var arena: Node
-          var route: Variant
-          var rig: AshCombatCamera
-          var motor: CharacterBody3D
-          var out: String
-          var rows: FileAccess
-          
-          func _run() -> void:
-          	IsolatedUserConfig.begin("w5_terrain")
-          	PlaytestSession.mode = PlaytestSession.Mode.CAMPAIGN
-          	PlaytestSession.fixed_seed = 92
-          	PlaytestSession.intro_seen = true
-          	out = OS.get_environment("OUT")
-          	rows = FileAccess.open(out.path_join("terrain.jsonl"), FileAccess.WRITE)
-          	VeyrChapter.save_path = "user://terrain-veyr.cfg"
-          	GardenChapter.save_path = "user://terrain-garden.cfg"
-          	_check(VeyrChapter.replay() and VeyrChapter.run.complete_opening(), "Fixture opens Veyr")
-          	await _load(VeyrChapter.MAP_ONE_SCENE)
-          	await _vcase("01a", route.layout.point("01a") + Vector3(-1,0, -3), "AshField")
-          	_veyr_clear(VeyrChapter.run, ["01a","01b","02a","02b"])
-          	await _vcase("A1", route.layout.point("pillar_a") + Vector3(-0.973,0,-0.831), "A1Cover")
-          	_veyr_clear(VeyrChapter.run, ["A1","A2","A3"])
-          	await _vcase("A4", Vector3(-18.9727,-2.009,-84.83064), "A4Control")
-          	_veyr_clear(VeyrChapter.run, ["A4","B1"])
-          	await _vcase("B2", route.layout.point("Veyr.B2.02") + Vector3(0,0,1.4), "Weir")
-          	_veyr_clear(VeyrChapter.run, ["B2","04a","04b"])
-          	VeyrChapter.run.operate_court_winch()
-          	_veyr_clear(VeyrChapter.run, ["04c"])
-          	_check(VeyrChapter.run.change_map(2), "Enter Bellfoundry fixture")
-          	await _load(VeyrChapter.MAP_TWO_SCENE)
-          	await _vcase("05a", route.layout.point("pillar_forge") + Vector3(-0.973,0,-0.831), "ForgeCover")
-          	# Synthetic chapter prefix, no owner save. Garden maps are real.
-          	VeyrChapter.save_path = "user://terrain-garden-prefix-veyr.cfg"
-          	_complete_veyr(VeyrChapter.save_path)
-          	CampaignBook.chapter = GardenChapter.ID
-          	_check(GardenChapter.replay() == OK, "Garden fixture")
-          	await _load(GardenChapter.MAP_THREE_SCENE)
-          	await _gcase("07a", route.layout.point("07a") + Vector3(-1.5,0,-2), "Garden07a")
-          	_clear_all(GardenChapter.run, ["07a","07b","07c","07d","07e","07f","07g"])
-          	_check(GardenChapter.run.change_map(4), "Garden map four fixture")
-          	await _load(GardenChapter.MAP_FOUR_SCENE)
-          	await _gcase("08a", route.layout.point("08a") + Vector3(-1.5,0,-2), "Garden08a")
-          	rows.close()
-          	_finish("W5_TERRAIN_OBSERVER")
-          
-          func _load(path: String) -> void:
-          	change_scene_to_file(path)
-          	await scene_changed
-          	await _frames(5)
-          	arena = current_scene
-          	route = arena._campaign_route
-          	rig = arena.camera_rig
-          	motor = arena.player.motor
-          	input_target = arena.player
-          
-          func _vcase(id: String, feet: Vector3, label: String) -> void:
-          	var j := Journey.new(self,arena,_check)
-          	await j.enter(id)
-          	await _frames(3)
-          	await _case(feet,label)
-          	route.field.retreat()
-          	await _frames(2)
-          
-          func _gcase(id: String, feet: Vector3, label: String) -> void:
-          	_place(route.layout.point(id) + Vector3.FORWARD)
-          	await _frames(5)
-          	_check(route.run.active_group == id,"Garden active " + id)
-          	await _case(feet,label)
-          	route.field.retreat()
-          	await _frames(2)
-          
-          func _place(feet: Vector3) -> void:
-          	motor.global_position = feet + Vector3.UP * 0.91
-          	motor.velocity = Vector3.ZERO
-          	motor.reset_physics_interpolation()
-          	arena._last_safe = motor.global_position
-          	arena._floor_y = motor.global_position.y
-          	rig.teleport_to_floor(feet.y)
-          
-          func _snap(label: String, zoom: float, locked: bool) -> void:
-          	var s := rig.get_camera_snapshot()
-          	var space := motor.get_world_3d().direct_space_state
-          	var at := motor.global_position
-          	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at-Vector3.UP*3.0,1))
-          	var direction: Vector3 = (s.position-s.focus).normalized()
-          	var raw := space.intersect_ray(PhysicsRayQueryParameters3D.create(s.focus,s.focus+direction*AshCombatCamera.NOMINAL_BOOM,1,rig.occlusion_excludes))
-          	var floor_name := "" if hit.is_empty() else str(hit.collider.get_path())
-          	var cover_name := "" if raw.is_empty() else str(raw.collider.get_path())
-          	var actual_lock: int = arena.selector.get_locked_id()
-          	var entry := {"label":label,"zoom":zoom,"lock_requested":locked,"lock_id":actual_lock,"position":str(at),"grounded":motor.is_on_floor(),"falls":arena.player_falls,"floor":floor_name,"floor_y":null if hit.is_empty() else hit.position.y,"floor_up":null if hit.is_empty() else hit.normal.y,"boom":s.actual_boom,"raw_cover":cover_name,"raw_hit_distance":null if raw.is_empty() else s.focus.distance_to(raw.position),"near":rig.camera.near,"ortho":rig.camera.size,"pose_valid":s.pose_valid,"focus":str(s.focus)}
-          	rows.store_line(JSON.stringify(entry))
-          	rows.flush()
-          	print("T6 ",JSON.stringify(entry))
-          	# Native viewport rendered on demand to avoid a long llvmpipe run.
-          	RenderingServer.force_draw(false)
-          	var img := root.get_texture().get_image()
-          	if img != null and not img.is_empty():
-          		img.save_jpg(out.path_join("%s-%s-%s.jpg" % [label,int(zoom),int(locked)]),0.90)
-          
-          func _action(action: StringName, pressed: bool) -> void:
-          	for event: InputEvent in InputMap.action_get_events(action):
-          		if event is InputEventKey:
-          			_key((event as InputEventKey).physical_keycode,pressed)
-          			break
-          
-          func _case(feet: Vector3, label: String) -> void:
-          	# Controlled landmark seed, then real motor/camera and real lock key.
-          	# Keep each real renderer sample bounded; zoom convergence is set directly
-          	# to each valid settled target (not a test of animation).
-          	_place(feet)
-          	await _frames(5)
-          	for zoom: float in [AshCombatCamera.ZOOM_MIN,AshCombatCamera.ZOOM_DEFAULT,AshCombatCamera.ZOOM_MAX]:
-          		rig.set_zoom_target(zoom)
-          		rig.camera.size = zoom
-          		for i: int in 4:
-          			await physics_frame
-          		_snap(label,zoom,false)
-          		_action(&"target_lock",true)
-          		await _frames(3)
-          		_snap(label,zoom,true)
-          		_action(&"target_lock",false)
-          		await _frames(2)
-          	# A few real motor input steps away from the object; preserve floor/boom evidence even if blocked.
-          	_action(&"move_down",true)
-          	await _frames(10)
-          	_action(&"move_down",false)
-          	await _frames(3)
-          	_snap(label+"-step",rig.camera.size,false)
-          
-          GDSCRIPT
-          cp tests/playtest/w5_terrain_observer.gd "$OUT/"
           xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B > "$OUT/renderer.txt"
-          timeout 360s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 --disable-render-loop --path . --script res://tests/playtest/w5_terrain_observer.gd 2>&1 | tee "$OUT/route.log"
+          export ASH_W5_TERRAIN_OUT="$OUT"
+          timeout 300s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --audio-driver Dummy --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 --disable-render-loop --path . --script res://tests/playtest/w5_terrain_cover_smoke.gd 2>&1 | tee "$OUT/route.log"
           git diff --exit-code "$PRODUCT_SHA" --
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json
+          out=Path(os.environ['OUT'])
+          rows=[json.loads(line) for line in (out/'terrain.jsonl').read_text().splitlines()]
+          assert len(rows)==21 and all(r['boom']>25.8 and r['grounded'] and r['falls']==0 for r in rows),rows
+          assert len(list(out.glob('*.jpg')))==21
+          PY
           cd "$OUT"; sha256sum *.jpg terrain.jsonl route.log engine.txt renderer.txt source.txt > sha256.txt
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: w5-terrain-triage-d543216a
+          name: w5-terrain-fixed-4e540168
           path: ${{ runner.temp }}/proof
           if-no-files-found: error
           retention-days: 7
