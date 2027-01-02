@@ -1,0 +1,96 @@
+name: Ash UI capture pilot
+on:
+  push:
+    branches: [qa/ash-ui-capture-20270102]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PRODUCT_SHA: 54964f439dbc4d754e79261a34a74b6d1b7164b3
+      GODOT_VERSION: 4.8-stable
+      GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 54964f439dbc4d754e79261a34a74b6d1b7164b3
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Prepare native Linux display and exact build
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth mesa-utils libgl1-mesa-dri
+          curl -fL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ash-capture" "$RUNNER_TEMP/ash-profile"
+          echo "ASH_CAPTURE_DIR=$RUNNER_TEMP/ash-capture" >> "$GITHUB_ENV"
+          echo "HOME=$RUNNER_TEMP/ash-profile" >> "$GITHUB_ENV"
+          printf '%s\n' "$PRODUCT_SHA" > "$RUNNER_TEMP/ash-capture/product-sha.txt"
+          xvfb-run -a -s "-screen 0 1280x720x24" glxinfo -B | tee "$RUNNER_TEMP/ash-capture/renderer.txt"
+      - name: Import exact production source
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path "$GITHUB_WORKSPACE" --import > "$ASH_CAPTURE_DIR/import.log" 2>&1
+          ! grep -E 'SCRIPT ERROR|Parse Error' "$ASH_CAPTURE_DIR/import.log"
+      - name: Add capture-only observers in disposable checkout
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path('tests/playtest')
+          capture = r'''
+          func _capture_native(name_: String) -> void:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	var img: Image = root.get_texture().get_image()
+          	_check(not img.is_empty() and img.get_size() == Vector2i(1280, 720), "actual native 720p pixels %s" % name_)
+          	if not img.is_empty():
+          		var out := OS.get_environment("ASH_CAPTURE_DIR").path_join(name_ + ".png")
+          		_check(img.save_png(out) == OK, "save native PNG %s" % name_)
+          		print("CAPTURE %s %s %s" % [name_, img.get_size(), DisplayServer.get_name()])
+          '''
+          src = (root / 'skill_tree_readability_smoke.gd').read_text()
+          src = src.split('\tvar requirements: Control =')[0]
+          src += '\tawait _capture_native("01-skill-tree-gated-edge")\n'
+          src += '\tvar available: Button = screen.node_buttons[&"pyre_open_hand"]\n\tavailable.grab_focus()\n\tawait _settle()\n\t_check(screen.selected.id == &"pyre_open_hand" and screen._detail_meta.text.contains("10 CINDERS"), "actual Pyre price")\n\tawait _capture_native("02-skill-tree-available-pyre")\n\tIsolatedUserConfig.end()\n\t_finish("ASH_UI_CAPTURE_SKILL_TREE")\n'
+          (root / 'ash_ui_capture_tree.gd').write_text(src + capture)
+          src = (root / 'r2_training_skill_details_smoke.gd').read_text()
+          src = src.split('\tvar initial_ids: Array[StringName]')[0]
+          src += '\tawait _capture_native("03-training-original")\n\tawait _click(picker._alternate_buttons[0])\n\tvar alt := AshR2SkillCatalog.alternate_id(&"katana")\n\t_check(_match(picker, 0, &"katana", alt), "actual alternate selection")\n\tawait _capture_native("04-training-alternate")\n\tIsolatedUserConfig.end()\n\t_finish("ASH_UI_CAPTURE_TRAINING")\n'
+          (root / 'ash_ui_capture_training.gd').write_text(src + capture)
+          PY
+          git diff --exit-code -- . ':!tests/playtest/ash_ui_capture_tree.gd' ':!tests/playtest/ash_ui_capture_training.gd'
+      - name: Capture real native UI with X11 and Mesa
+        run: |
+          set -euo pipefail
+          for scene in tree training; do
+            timeout 180s xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --display-driver x11 --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$GITHUB_WORKSPACE" --script "res://tests/playtest/ash_ui_capture_$scene.gd" 2>&1 | tee "$ASH_CAPTURE_DIR/$scene.log"
+            ! grep -E 'SCRIPT ERROR|Parse Error|^FAIL ' "$ASH_CAPTURE_DIR/$scene.log"
+          done
+          python - <<'PY'
+          import os, struct, hashlib
+          from pathlib import Path
+          root=Path(os.environ['ASH_CAPTURE_DIR'])
+          images=sorted(root.glob('*.png'))
+          assert len(images)==4,images
+          for p in images:
+            data=p.read_bytes()
+            assert data[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',data[16:24])==(1280,720) and len(data)>10000,p
+            print(p.name,len(data),hashlib.sha256(data).hexdigest())
+          PY
+      - name: Upload source-labeled native capture proof
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ash-current-ui-native-54964f4
+          path: ${{ runner.temp }}/ash-capture
+          if-no-files-found: error
+          retention-days: 7
