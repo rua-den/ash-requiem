@@ -24,7 +24,22 @@ var hold_left := 0.0
 ## "", then "hit", "guard", "perfect_guard", "expired", "wall", "snuffed" or "cleared".
 var outcome := ""
 ## Set when dodge i-frames let it through: it flies on and never hits again.
-var slipped := false
+var slipped := false:
+	set(value):
+		slipped = value
+		if _wake != null:
+			_present()
+var _body: Node3D
+var _body_mesh: MeshInstance3D
+var _head: MeshInstance3D
+var _nock: MeshInstance3D
+var _wake: MeshInstance3D
+static var _quiet: Material
+static var _warm: Material
+static var _ivory: Material
+static var _barb: ArrayMesh
+static var _fletch: ArrayMesh
+static var _streak: ArrayMesh
 var _player: Node
 var _attacker: Variant
 var _attacker_id := 0
@@ -45,19 +60,62 @@ static func spawn(parent: Node, p_def: AshGardenArrowDef, from: Vector3, dir: Ve
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	var look := AshGardenShape.LOOK
-	# The stock arrow is hair-thin at the combat camera: thicken it and give it a red head.
-	var model := AshArrowVisual.model_node()
-	model.scale = Vector3(3.5, 3.5, 1.5)
-	add_child(model)
-	var head := SphereMesh.new()
-	head.radius = 0.11
-	head.height = 0.22
-	head.radial_segments = 8
-	head.rings = 4
-	var tip := AshGardenShape.instance(head, AshGardenShape.material(look.damage, 3))
-	tip.position = Vector3(0.0, 0.0, -0.62)
-	add_child(tip)
+	# All arrows share immutable geometry/materials. Only local mesh poses change: the rule
+	# still owns the origin, release tick, sweep and height. +Z trails the live sweep point.
+	if _barb == null:
+		_quiet = AshGardenShape.material(Color(0.73, 0.80, 0.9, 0.72), 2)
+		_warm = AshGardenShape.material(AshGardenShape.LOOK.damage, 3)
+		_ivory = AshGardenShape.material(AshGardenShape.LOOK.rim_bright, 4)
+		_barb = _kite(0.24, 0.12, 0.48)
+		_streak = _kite(0.14, 0.085, 1.38)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for side: float in [-1.0, 1.0]:
+			for vertex: Vector3 in [Vector3(0, 0, -0.13), Vector3(side * 0.32, 0.11, 0.26),
+					Vector3(side * 0.1, 0, 0.18), Vector3(0, 0, -0.13),
+					Vector3(side * 0.1, 0, 0.18), Vector3(side * 0.22, -0.12, 0.22)]:
+				st.add_vertex(vertex)
+		_fletch = st.commit()
+	_body = AshArrowVisual.model_node()
+	_body_mesh = _body.get_node("Arrow")
+	add_child(_body)
+	_head = _part("Broadhead", _barb, _warm)
+	_wake = _part("FlightWake", _streak, _ivory)
+	_wake.position.z = 0.30
+	_nock = _part("ReleaseNock", _fletch, _ivory)
+	_present()
+
+## A solid, four-faceted sliver, not a ground target or a billboard. Its point sits on the
+## arrow's logical origin and its long taper lies behind, never ahead of the collision sweep.
+static func _kite(width: float, height: float, length: float) -> ArrayMesh:
+	var ring: Array[Vector3] = [Vector3(width, 0, length * 0.30), Vector3(0, height, length * 0.30),
+		Vector3(-width, 0, length * 0.30), Vector3(0, -height, length * 0.30)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:
+		for vertex: Vector3 in [Vector3.ZERO, ring[i], ring[(i+1)%4], ring[i], Vector3.BACK * length, ring[(i+1)%4]]:
+			st.add_vertex(vertex)
+	return st.commit()
+
+func _part(label: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
+	var part := AshGardenShape.instance(mesh, mat)
+	part.name = label
+	add_child(part)
+	return part
+
+func _present() -> void:
+	var live := state == State.FLYING and not slipped
+	_body_mesh.material_override = null if live else _quiet
+	_body.scale = Vector3(3.5, 3.5, 1.5) if live else Vector3(2.8, 2.8, 1.85)
+	_body.position.z = 0.58 if live else 0.0
+	_head.visible = live
+	_wake.visible = live
+	_nock.visible = not slipped and is_blinking()
+	if _nock.visible:
+		# The split vanes draw together toward the nock once, then disappear at release.
+		var t := clampf(hold_left / maxf(1.0, def.blink_ticks), 0.0, 1.0)
+		_nock.scale = Vector3(lerpf(0.62, 1.35, t), 1.0, 1.0)
+		_nock.position.z = lerpf(0.32, 0.75, t)
 
 func is_held() -> bool:
 	return state == State.HELD
@@ -74,12 +132,14 @@ func hold(ticks := -1.0) -> void:
 		return
 	state = State.HELD
 	hold_left = INF if ticks < 0.0 else ticks
+	_present()
 
 ## Fly on after `ticks` (default: the configured release interval).
 func release_after(ticks := -1.0) -> void:
 	if state != State.HELD:
 		return
 	hold_left = def.blink_ticks if ticks < 0.0 else ticks
+	_present()
 
 ## Removed without harm (a Deflect, a gate, a reset).
 func clear(reason := "cleared") -> void:
@@ -96,6 +156,7 @@ func step(delta: float) -> void:
 			if hold_left <= AshGardenClock.EPSILON:
 				state = State.FLYING
 				hold_left = 0.0
+			_present()
 		State.FLYING:
 			_fly(delta)
 
