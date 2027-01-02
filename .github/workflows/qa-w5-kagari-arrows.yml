@@ -35,6 +35,23 @@ jobs:
           echo "XDG_DATA_HOME=$RUNNER_TEMP/profile" >> "$GITHUB_ENV"
           git fetch --no-tags --depth=1 origin 123612bc48f2a4071581634b9afbc37e29336a2d
           git show 123612bc48f2a4071581634b9afbc37e29336a2d:tests/playtest/w5_kagari_arrow_contact_smoke.gd > "$RUNNER_TEMP/kagari-observer.gd"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"]) / "kagari-observer.gd"
+          source = p.read_text()
+          # The visible Rematch path first enters AshLoadingScreen (not an arena,
+          # hence no ready_ok). Do not call bool(null); wait for the real arena.
+          source = source.replace('bool(current_scene.get("ready_ok"))', 'current_scene.get("ready_ok") == true')
+          source = source.replace('not bool(_arena.get("ready_ok"))', '_arena.get("ready_ok") != true')
+          # Capture the same intro after the real camera has settled, and the
+          # initial held arrows after the spawn flash clears, before the nock.
+          source = source.replace('await _frames(12)\n\t_check(not _has_shape(intro', 'await _frames(42)\n\t_check(not _has_shape(intro')
+          source = source.replace('\t\tawait _photo("held", middle)', '\t\tawait _frames(12)\n\t\tawait _photo("held", middle)')
+          source = source.replace('" state=", arrow.state, " ticks="', '" state=", AshGardenArrow.State.keys()[arrow.state], " harmless=", arrow.slipped, " ticks="')
+          assert 'bool(current_scene.get("ready_ok"))' not in source
+          p.write_text(source)
+          PY
           printf "product=%s\ntree=%s\nwitness=%s\n" "$(git rev-parse HEAD)" "$(git rev-parse 'HEAD^{tree}')" "$(sha256sum "$RUNNER_TEMP/kagari-observer.gd")" > "$RUNNER_TEMP/evidence/source.txt"
           test "$(git rev-parse HEAD)" = "$PRODUCT"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$GODOT_ARCHIVE"
@@ -68,6 +85,8 @@ jobs:
             test "$(grep -c '^FAIL .*\(hanging warning\|live release\)' "$RUNNER_TEMP/evidence/capture.log")" = 4
           fi
           test "$(find "$RUNNER_TEMP/evidence" -name '*.png' | wc -l)" = 8
+          test "$(grep -c '^W5_ARROW route=' "$RUNNER_TEMP/evidence/capture.log")" = 2
+          if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/evidence/capture.log"; then exit 1; fi
           test "$(sha256sum "$RUNNER_TEMP/evidence"/*.png | cut -c 1-64 | sort -u | wc -l)" -ge 4
           git diff --exit-code
       - if: always()
