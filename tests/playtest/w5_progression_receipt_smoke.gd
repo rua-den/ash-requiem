@@ -1,0 +1,123 @@
+extends SmokeBase
+## Real title, Veyr maps, blocked Varkhan transaction and Results. Journey controls positioning
+## and feeds decisive receiver hits; the explicit confirmed-hit feed isolates mastery bookkeeping.
+const Journey := preload("res://tests/playtest/support/veyr_journey.gd")
+const StyleStore := preload("res://game/style/chapter/chapter_style.gd")
+
+func _scene(path: String) -> Node:
+	for i in 900:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.scene_file_path == path:
+			return current_scene
+	return null
+
+func _hits(arena: Node, n: int) -> void:
+	var events: Array[Dictionary] = []
+	for i in n:
+		events.append({"health_before": 50.0, "health_after": 49.0})
+	arena.player.melee_hits_confirmed.emit(null, events)
+
+func _run() -> void:
+	IsolatedUserConfig.begin("w5_progression")
+	VeyrChapter.save_path = "user://w5_veyr.cfg"
+	AshWeaponMastery.save_path = "user://w5_weapon.cfg"
+	StyleStore.save_path = "user://w5_style.cfg"
+	PlaytestSession.fixed_seed = 92
+	GameSettings.set_tutorial_offered(true)
+	change_scene_to_file(PlaytestSession.MENU_SCENE)
+	var menu := await _scene(PlaytestSession.MENU_SCENE)
+	menu.campaign_button.pressed.emit()
+	var intro := await _scene(PlaytestSession.CAMPAIGN_INTRO_SCENE)
+	_check(intro != null, "real title opened Veyr")
+	if intro != null:
+		intro.skip_button.pressed.emit()
+		await _frames(3)
+		intro.skip_button.pressed.emit()
+		var map := await _scene(VeyrChapter.MAP_ONE_SCENE)
+		if map != null:
+			await _story(map)
+		else:
+			_check(false, "title reached map one")
+	await Journey.cleanup(self)
+	paused = false
+	await _failed_mastery()
+	IsolatedUserConfig.end()
+	_finish("W5_PROGRESSION_RECEIPT")
+
+func _story(map: Node) -> void:
+	_check(map.player.weapon_loadout.ids() == [&"katana"], "fresh Story has only Vesper")
+	var seed := AshWeaponMastery.load_saved()
+	seed.add(&"katana", 56)
+	_check(seed.save() == OK, "disposable profile at 56 XP")
+	_hits(map, 3)
+	if not await Journey.new(self, map, _check).cross():
+		_check(false, "actual map crossing")
+		return
+	map = await _scene(VeyrChapter.MAP_TWO_SCENE)
+	var journey := Journey.new(self, map, _check)
+	if not await journey.forge(false):
+		_check(false, "actual route reaches Varkhan")
+		return
+	_hits(map, 4)
+	var route: RefCounted = journey.route
+	var staging: String = route.run._store._staging_path
+	DirAccess.make_dir_absolute(staging)
+	var boss: Node = route.field.boss
+	boss.get_node("HitReceiver").apply_damage({"damage": 9999.0, "style_event": "light_1"})
+	await _frames(80)
+	_check(not route._pending.is_empty() and not route.run.chapter_complete and not map.results.visible, "blocked Varkhan death is pending, no unlock/Results")
+	DirAccess.remove_absolute(staging)
+	route._retry_write()
+	await _frames(3)
+	_check(route._subdual != null and AshStoryArsenal.loadout().ids().has(&"gauntlets"), "successful retry commits Moon before outro")
+	route._finish_outro()
+	await _frames(8)
+	var summary: Dictionary = map._last_summary
+	var receipt: Dictionary = summary.get("progression_receipt", {})
+	_check(map.results.visible and not receipt.is_empty(), "Results receives a frozen receipt")
+	_check(receipt.get("weapon_unlocks", []) == [&"gauntlets"], "only first committed Seal I announces Moon")
+	_check(receipt.get("run_id", "") == route.run.run_id and receipt.get("chapter", "") == VeyrChapter.ID, "receipt identifies this chapter run")
+	var row: Dictionary = receipt.get("weapon_mastery", {}).get(&"katana", {})
+	_check(row == {"xp_before": 56, "xp_after": 63, "xp_delta": 7, "rank_before": 0, "rank_after": 1}, "both maps' actual mastery transitions: %s" % row)
+	_check(receipt.is_read_only() and row.is_read_only(), "nested receipt cannot be changed")
+	var saved := FileAccess.get_sha256(AshWeaponMastery.save_path)
+	map.results.show_results(summary)
+	map.results.show_results(summary)
+	map._flush_settlement()
+	_check(saved == FileAccess.get_sha256(AshWeaponMastery.save_path) and summary.get("progression_receipt", {}) == receipt, "double Results and flush do not change receipt or saved XP")
+	_check(map.results.weapon_rank_box.visible, "earned rank is still available on repeated Results")
+	# Re-enter the same final map with its genuinely earned Seal: replayed outro is not a new unlock.
+	paused = false
+	reload_current_scene()
+	await scene_changed
+	var repeat := current_scene
+	repeat._campaign_route._finish_outro()
+	await _frames(8)
+	var replay_receipt: Dictionary = repeat._last_summary.get("progression_receipt", {})
+	_check(not replay_receipt.is_empty() and replay_receipt.get("weapon_unlocks", []).is_empty() and replay_receipt.get("weapon_mastery", {}).is_empty(), "earned Seal/cold outro do not fabricate new gains")
+
+func _failed_mastery() -> void:
+	PlaytestSession.mode = PlaytestSession.Mode.PLAY
+	PlaytestSession.endless = false
+	change_scene_to_file(PlaytestSession.ARENA_SCENE)
+	var arena := await _scene(PlaytestSession.ARENA_SCENE)
+	_check(arena != null, "real ordinary Lab loads")
+	_check(arena.player.weapon_loadout.ids().has(&"gauntlets"), "ordinary Lab starts with Moon independently of Story")
+	AshWeaponMastery.save_path = "user://missing_parent/w5_weapon.cfg"
+	_hits(arena, 5)
+	var observer: Node = arena.get_node("WeaponMastery")
+	var screen: Node = arena.results
+	screen.show_results({"outcome": "DEFEAT"})
+	_check(observer.pending_xp(&"katana") == 5, "reading Results cannot consume pending mastery")
+	paused = false
+	arena._finish("DEFEAT")
+	await _frames(8)
+	var receipt: Dictionary = arena._last_summary.get("progression_receipt", {})
+	_check(receipt.get("failed", []).has(&"weapon_mastery") and receipt.get("weapon_mastery", {}).is_empty(), "failed durable write becomes failure, not a successful delta")
+	AshWeaponMastery.save_path = "user://w5_weapon.cfg"
+	var before := AshWeaponMastery.load_saved().xp_of(&"katana")
+	screen.show_results(arena._last_summary)
+	_check(observer.pending_xp(&"katana") == 5 and AshWeaponMastery.load_saved().xp_of(&"katana") == before, "rendering a failed receipt must not retry persistence")
+	observer.flush()
+	_check(AshWeaponMastery.load_saved().xp_of(&"katana") == before + 5 and receipt.get("weapon_mastery", {}).is_empty(), "later retry commits exactly once; previous receipt stays frozen")
+	await Journey.cleanup(self)
