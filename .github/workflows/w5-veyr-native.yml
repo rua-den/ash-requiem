@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 24
     env:
-      PRODUCT_SHA: a614a332f9a88f287d506417d3ab0242099ac1ac
+      PRODUCT_SHA: 0d88b5bab4c8fb5d8bc4351f25753bf09eb99f2f
       GODOT_VERSION: 4.8-stable
       GODOT_ARCHIVE: Godot_v4.8-stable_linux.x86_64.zip
       LIBGL_ALWAYS_SOFTWARE: '1'
