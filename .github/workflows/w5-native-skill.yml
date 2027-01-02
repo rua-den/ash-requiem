@@ -15,13 +15,13 @@ jobs:
           - {width: 1280, height: 720}
           - {width: 1920, height: 1080}
     env:
-      PRODUCT: 0d88b5bab4c8fb5d8bc4351f25753bf09eb99f2f
+      PRODUCT: 709b07fa5d5bdf335a2f9dae3415939d2a439815
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v7
         with:
           path: product
-          ref: 0d88b5bab4c8fb5d8bc4351f25753bf09eb99f2f
+          ref: 709b07fa5d5bdf335a2f9dae3415939d2a439815
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
