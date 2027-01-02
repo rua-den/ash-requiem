@@ -70,10 +70,63 @@ func _test_route(expected: StringName, direct: bool = false) -> void:
 		if not await journey.clear("A1"):
 			return
 		await journey.enter("A2")
+		var attempt: int = route.run.active_attempt
+		var roster: Array[Node] = []
+		for tick: int in 60:
+			if arena.grunts.size() == route.run.actors("A2").size():
+				break
+			await physics_frame
+		roster.assign(arena.grunts)
+		_check(roster.size() == route.run.actors("A2").size(), "A2 roster fully activated before withdrawal")
+		if roster.is_empty():
+			return
+		var wounded := roster.front().get_node("HitReceiver") as HitReceiver
+		wounded.apply_damage({"damage": 5.0, "style_event": "light_1"})
+		_check(wounded.health > 0.0 and wounded.health < wounded.max_health, "A2 actor wounded without a kill")
+		var identities: Dictionary = {}
+		for body: Node in roster:
+			var hp := body.get_node("HitReceiver") as HitReceiver
+			identities[body.get_instance_id()] = [body.get_meta(&"veyr_actor"), body.get_meta(&"veyr_attempt"), int(body.get("stable_id")), hp.health]
+		var saved: Dictionary = route.run._snapshot()
+		var limit: StaticBody3D = route.field._limit
 		await journey.at("route_a")
-		_check(route.run.active_group.is_empty() and arena.grunts.is_empty()
-			and route.run.cleared_groups.has("A1") and not route.run.cleared_groups.has("A2"),
-			"Leaving A2 releases its enemies and keeps A1")
+		var retained: Dictionary = {}
+		for body: Node in arena.grunts:
+			var hp := body.get_node("HitReceiver") as HitReceiver
+			retained[body.get_instance_id()] = [body.get_meta(&"veyr_actor"), body.get_meta(&"veyr_attempt"), int(body.get("stable_id")), hp.health]
+		_check(route.run.active_group == "A2" and route.run.active_attempt == attempt
+			and retained == identities and arena.grunts == roster,
+			"Walking out of A2 preserves the wounded roster and attempt")
+		_check(route.run._snapshot() == saved and route.run.cleared_groups.has("A1")
+			and route.run.has_soul_credit("Veyr.A1.01") and not route.run.cleared_groups.has("A2")
+			and not route.run.court_open() and route.run.group_state("B1") == "locked"
+			and is_instance_valid(limit) and route.field._limit == limit and limit.collision_layer != 0,
+			"Walking away keeps A1 credit, save and A2 gate; no alternate group can overlap the active fight")
+		# Retry is the explicit checkpoint reset, not a physical retreat. Keep the
+		# original alternate Weir path with A2 unfinished, A1 credited, and no lore.
+		arena.player.receive_enemy_attack({"damage": 9999.0, "attack": "fixture", "unblockable": true})
+		await _frames(5)
+		_check(arena.results.visible and arena._last_summary.get("checkpoint") == "CPR", "Defeat offers the original fork checkpoint")
+		var old_arena := arena
+		arena.restart()
+		await scene_changed
+		arena = await _wait_map(VeyrChapter.MAP_ONE_SCENE)
+		_check(arena != null and arena != old_arena, "Explicit Retry reloads the real causeway")
+		if arena == null:
+			return
+		journey = Journey.new(self, arena, _check)
+		route = arena._campaign_route
+		fork = arena.get_node("CampaignMapOne/CausewayFork") as Fork
+		west = fork.get_node("aqueduct_marker/Waystone") as Label3D
+		east = fork.get_node("weir_marker/Waystone") as Label3D
+		input_target = arena.player
+		await _frames(5)
+		var checkpoint_at: Vector3 = route.layout.point("CPR") + Vector3.UP * 0.9
+		_check(arena.player.motor.global_position.distance_to(checkpoint_at) < 0.3
+			and arena.player.health == arena.player.max_health and arena.grunts.is_empty()
+			and route.run.active_group.is_empty() and route.run._snapshot() == saved
+			and route.run.group_state("B1") == "ready" and not route.run.court_open(),
+			"Retry preserves A1 and original gate state, resets only A2 attempt, and allows the independent Weir path")
 	if not await journey.branch("A" if expected == Fork.AQUEDUCT else "B"):
 		return
 	_check(fork.choice == expected and route.run.court_open(), "Cleared four groups after 02b opens court")
